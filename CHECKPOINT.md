@@ -1,4 +1,4 @@
-# TX-101 RC2 Checkpoint Manifest (`rc2-physics-true-2026-12-20`)
+# TX-101 RC2 Checkpoint Manifest (`rc2-physics-true-2026-12-20` + `BOM.md`)
 
 Verify every shipped file in this repository from the repository root with:
 
@@ -12,11 +12,12 @@ grep -E '^[0-9a-f]{64}  ' CHECKPOINT.md | sha256sum -c -
 
 ```text
 fa5b2d4433b835933b22140e01833a4972a0ee8532d76951286e3dd071994af0  .gitignore
+1756f58b726d04b0643cc890456f0c5e2da82d493665bb7dc8e7fd0384695590  BOM.md
 94b1592d85b5f3772a0e21fbee35c3c45b3ba45192dbd6b0f634807971a25a6f  DECISIONS.md
-7e39391f388ac40002f6fa2e2d3801dc5be92c2e5cb2600a487015ae9ba8561a  DESIGN.md
+54ec0ae41852d0e8112b3273ac58441644daeb56c21f1954234a2a57cf0263c0  DESIGN.md
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
 cd256bf0d38ab6eac5534124b8e774668a153c1d7cddbcf922f9ecd0de208ce0  PROVENANCE.md
-984dd7a6ab74f1cfcb95b777c9ee4be82597a36b78ee5d592d10a2a02fb1e76e  README.md
+424fd66ebd8955f8c2d8ed4968de2fd73071bcb20f2e7446f32973e8e64e2169  README.md
 9f08144e4635df671b95e9bd2e3327e26bfbbc7ad8cd0cb25a01706f6d2e2698  analysis/durability.md
 f54839a33c4249836c91fc284334c68e70bef48dfbea0040dfad0af20fb1c315  analysis/maintainability.md
 fa40089e21385f16bb303e696512afb0f812f9f6eb562aabc6d8c7e84bdbbf72  analysis/materials.md
@@ -76,8 +77,6 @@ fd25c8250d8fd490377f3cae66140c191353cec7899b8b5c3a02946f2b84345f  viewer/poster-
 ```
 
 ## Companion Hugging Face Media Dataset Cross-Check Anchors (`zk0bot/tx-101-media`, CC BY 4.0)
-
-Canonical media files hosted at `https://huggingface.co/datasets/zk0bot/tx-101-media` (`MANIFEST.md`):
 
 | SHA-256 | Hugging Face Dataset Path | Local Viewer Asset Equivalent |
 |---|---|---|

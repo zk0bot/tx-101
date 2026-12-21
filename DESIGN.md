@@ -115,7 +115,7 @@ Motor selection freezes at **G3** via vendor datum verification and 4-wire bench
 
 ## 8. Clean Bill of Materials Summary
 
-Full SKU-level audit and open procurement gates are detailed in [`analysis/supply-chain.md`](analysis/supply-chain.md).
+The standalone line-item purchasable Bill of Materials (separating `BENCH-FIRST` / `BUY` lines, `NOT YET FROZEN` gated items, Branch A default vs Branch B/C `ALTERNATE - DO NOT BUY`, and hard `DO-NOT-BUY` bans) is maintained in **[`BOM.md`](BOM.md)**; full vendor/sourcing notes are in [`analysis/supply-chain.md`](analysis/supply-chain.md).
 
 | Subsystem | Verified Baseline Range (USD) | Status / Open Gate |
 |---|---:|---|
