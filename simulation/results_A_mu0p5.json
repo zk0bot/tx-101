@@ -1,0 +1,535 @@
+{
+ "overall_pass": true,
+ "strict_variants_pass": true,
+ "criteria": {
+  "object_ends_in_target_zone": {
+   "pass": true,
+   "measured": {
+    "offset_mm": [
+     1.2655684683528512,
+     2.1976234271001704
+    ],
+    "centre_distance_mm": 2.5359834927358027,
+    "object_final_z_mm": 24.99
+   }
+  },
+  "gripper_open_at_end": {
+   "pass": true,
+   "measured": {
+    "jaw_opening_mm_geometric": 81.22289283914924,
+    "pad_geomDistance_mm": 69.16674848382199,
+    "pad_centres_gripper_frame": {
+     "pad_r": [
+      0.11406,
+      0.04211,
+      -0.0
+     ],
+     "pad_l": [
+      0.11406,
+      -0.04211,
+      -0.0
+     ]
+    }
+   }
+  },
+  "clean_disengagement": {
+   "pass": true,
+   "measured": {
+    "arm_crate_contacts_after_open": 0
+   }
+  },
+  "contact_free_tail": {
+   "pass": true,
+   "measured": {
+    "tail_duration_s": 1.5916700000000006,
+    "arm_contact_samples_in_tail": 0
+   }
+  },
+  "no_undo": {
+   "pass": true,
+   "measured": {
+    "object_displacement_after_release_mm": 0.0
+   }
+  }
+ },
+ "strict_variants": {
+  "whole_crate_corner_margin": {
+   "pass": true,
+   "measured": {
+    "corner_margin_mm": 10.723809355399808
+   }
+  },
+  "disengagement_zero_grace": {
+   "pass": true,
+   "measured": {
+    "arm_crate_contacts_after_open_end_no_grace": 0
+   }
+  },
+  "no_undo_from_open_start": {
+   "pass": true,
+   "measured": {
+    "object_displacement_from_open_start_mm": 0.247184141886158
+   }
+  },
+  "tail_contact_force_is_crate_weight_only": {
+   "pass": true,
+   "measured": {
+    "tail_total_force_min_N": 4.905,
+    "tail_total_force_max_N": 4.905,
+    "crate_weight_N": 4.905,
+    "tolerance_N": 0.05
+   }
+  }
+ },
+ "peak_motor_currents_A_M1_M2_M3": [
+  0.377,
+  0.5988,
+  0.6411
+ ],
+ "peak_demand_currents_A_M1_M2_M3": [
+  0.377,
+  0.5988,
+  0.6411
+ ],
+ "peak_joint_torques_Nm": [
+  0.8028,
+  2.2139,
+  1.6382,
+  0.6957,
+  0.0644,
+  2.5578
+ ],
+ "peak_joint_rates_rad_s": [
+  1.8461,
+  1.1396,
+  0.9997,
+  1.0235,
+  0.0267
+ ],
+ "rates_vs_caps": {
+  "peak_joint_rates_rad_s_j1_j2_j3": [
+   1.8461,
+   1.1396,
+   0.9997
+  ],
+  "branch_rate_cap_rad_s_j2j3": 5.41,
+  "j1_rate_cap_rad_s": 6.492,
+  "time_above_rated_slew_s_j1_j2_j3": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "branch_rated_slew_rad_s": 4.69
+ },
+ "thermal": {
+  "I_rms_A_per_motor_M1_M2_M3": [
+   0.0873,
+   0.3139,
+   0.3712
+  ],
+  "I_cont_A_branch": 1.85,
+  "I_rms_over_I_cont": [
+   0.047,
+   0.17,
+   0.201
+  ],
+  "I_peak_A_per_motor": [
+   0.377,
+   0.5988,
+   0.6411
+  ],
+  "I2t_Asq_per_motor": [
+   0.1197,
+   1.5496,
+   2.1659
+  ],
+  "Tj_peak_degC_per_motor_step": [
+   55.89,
+   57.24,
+   57.57
+  ],
+  "Tj_end_degC_per_motor_frame": [
+   55.0,
+   55.78,
+   55.74
+  ],
+  "Tj_note": "steady-state-equivalent bound Tj = 55 + I^2*(1.5*0.150)*27.8, not a transient thermal sim",
+  "demand_peak_A_per_motor_unclamped": [
+   0.377,
+   0.5988,
+   0.6411
+  ],
+  "demand_peak_vs_DRV8873H_10A": true
+ },
+ "belt_stages": {
+  "convention": "dT = |tau_stage|/r_pulley from APPLIED joint torques; tight-minus-slack differential; absolute tight-side needs assembly pretension T0 (not in record, S4/G12)",
+  "J2_stage_peak_dT_N": 64.39,
+  "J3_inner_stage_peak_dT_N": 95.3,
+  "J1_stage_peak_torque_Nm": 0.8028,
+  "J1_note": "stage torque only; J1 pulley radius not in the record (G6)",
+  "cap_band_J2_N_at_tau_6p5_7p67": [
+   189.1,
+   223.1
+  ],
+  "cap_band_J3_N_at_tau_6p5_7p67": [
+   378.1,
+   446.2
+  ]
+ },
+ "clamp_activity": {
+  "parallelogram_clamp_steps": 0,
+  "rate_taper_steps": 0,
+  "total_steps": 18867
+ },
+ "phase_stats": {
+  "home_hold": {
+   "duration_s": 0.5991666666666667,
+   "peak_tau": [
+    0.0,
+    1.4881,
+    0.9001,
+    0.2331,
+    0.004,
+    0.0027
+   ],
+   "peak_cur_A": [
+    0.0,
+    0.3534,
+    0.3523
+   ],
+   "peak_cur_demand_A": [
+    0.0,
+    0.3534,
+    0.3523
+   ],
+   "peak_rate_rad_s": [
+    0.0,
+    0.0035,
+    0.0023,
+    0.0156,
+    0.0013
+   ],
+   "peak_dT_N_J2_J3": [
+    43.28,
+    52.36
+   ],
+   "peak_min_pad_force_N": 0.0
+  },
+  "approach": {
+   "duration_s": 0.7749999999999999,
+   "peak_tau": [
+    0.0,
+    1.8562,
+    0.8763,
+    0.2823,
+    0.0041,
+    0.0032
+   ],
+   "peak_cur_A": [
+    0.0,
+    0.5988,
+    0.3429
+   ],
+   "peak_cur_demand_A": [
+    0.0,
+    0.5988,
+    0.3429
+   ],
+   "peak_rate_rad_s": [
+    0.0,
+    1.1396,
+    0.9997,
+    1.0235,
+    0.0
+   ],
+   "peak_dT_N_J2_J3": [
+    53.99,
+    50.98
+   ],
+   "peak_min_pad_force_N": 0.0
+  },
+  "descend": {
+   "duration_s": 1.399166666666667,
+   "peak_tau": [
+    0.0,
+    1.114,
+    0.7401,
+    0.0853,
+    0.0041,
+    0.0036
+   ],
+   "peak_cur_A": [
+    0.0,
+    0.2683,
+    0.2897
+   ],
+   "peak_cur_demand_A": [
+    0.0,
+    0.2683,
+    0.2897
+   ],
+   "peak_rate_rad_s": [
+    0.0,
+    0.225,
+    0.2057,
+    0.0369,
+    0.0
+   ],
+   "peak_dT_N_J2_J3": [
+    32.4,
+    43.06
+   ],
+   "peak_min_pad_force_N": 0.0
+  },
+  "close": {
+   "duration_s": 1.099166666666667,
+   "peak_tau": [
+    0.0,
+    1.1094,
+    0.6391,
+    0.0843,
+    0.0041,
+    0.1023
+   ],
+   "peak_cur_A": [
+    0.0,
+    0.2674,
+    0.2501
+   ],
+   "peak_cur_demand_A": [
+    0.0,
+    0.2674,
+    0.2501
+   ],
+   "peak_rate_rad_s": [
+    0.0,
+    0.0004,
+    0.0006,
+    0.0005,
+    0.0
+   ],
+   "peak_dT_N_J2_J3": [
+    32.27,
+    37.18
+   ],
+   "peak_min_pad_force_N": 0.0
+  },
+  "lift": {
+   "duration_s": 0.9991666666666665,
+   "peak_tau": [
+    0.0,
+    1.1152,
+    0.6921,
+    0.1378,
+    0.0041,
+    0.1044
+   ],
+   "peak_cur_A": [
+    0.0,
+    0.2672,
+    0.2709
+   ],
+   "peak_cur_demand_A": [
+    0.0,
+    0.2672,
+    0.2709
+   ],
+   "peak_rate_rad_s": [
+    0.0,
+    0.0052,
+    0.0898,
+    0.0938,
+    0.0
+   ],
+   "peak_dT_N_J2_J3": [
+    32.44,
+    40.26
+   ],
+   "peak_min_pad_force_N": 0.0
+  },
+  "carry": {
+   "duration_s": 2.645833333333334,
+   "peak_tau": [
+    0.8028,
+    2.2139,
+    1.6382,
+    0.2988,
+    0.0146,
+    1.4259
+   ],
+   "peak_cur_A": [
+    0.377,
+    0.4789,
+    0.6411
+   ],
+   "peak_cur_demand_A": [
+    0.377,
+    0.4789,
+    0.6411
+   ],
+   "peak_rate_rad_s": [
+    1.8461,
+    0.2159,
+    0.1333,
+    0.1092,
+    0.0067
+   ],
+   "peak_dT_N_J2_J3": [
+    64.39,
+    95.3
+   ],
+   "peak_min_pad_force_N": 11.266
+  },
+  "place_descend": {
+   "duration_s": 2.099166666666667,
+   "peak_tau": [
+    0.2942,
+    2.1476,
+    1.5825,
+    0.6957,
+    0.0644,
+    1.4526
+   ],
+   "peak_cur_A": [
+    0.1382,
+    0.4329,
+    0.6193
+   ],
+   "peak_cur_demand_A": [
+    0.1382,
+    0.4329,
+    0.6193
+   ],
+   "peak_rate_rad_s": [
+    0.0431,
+    0.2722,
+    0.167,
+    0.2092,
+    0.0267
+   ],
+   "peak_dT_N_J2_J3": [
+    62.47,
+    92.06
+   ],
+   "peak_min_pad_force_N": 18.261
+  },
+  "open": {
+   "duration_s": 0.9991666666666674,
+   "peak_tau": [
+    0.1059,
+    1.1103,
+    0.6399,
+    0.2614,
+    0.0133,
+    2.5578
+   ],
+   "peak_cur_A": [
+    0.0497,
+    0.2676,
+    0.2504
+   ],
+   "peak_cur_demand_A": [
+    0.0497,
+    0.2676,
+    0.2504
+   ],
+   "peak_rate_rad_s": [
+    0.009,
+    0.1067,
+    0.0999,
+    0.0437,
+    0.0028
+   ],
+   "peak_dT_N_J2_J3": [
+    32.29,
+    37.22
+   ],
+   "peak_min_pad_force_N": 11.57
+  },
+  "retreat": {
+   "duration_s": 3.4991666666666674,
+   "peak_tau": [
+    0.5665,
+    1.4897,
+    0.9965,
+    0.2848,
+    0.005,
+    0.0036
+   ],
+   "peak_cur_A": [
+    0.266,
+    0.3541,
+    0.39
+   ],
+   "peak_cur_demand_A": [
+    0.266,
+    0.3541,
+    0.39
+   ],
+   "peak_rate_rad_s": [
+    1.4333,
+    0.5527,
+    0.4862,
+    0.4994,
+    0.0002
+   ],
+   "peak_dT_N_J2_J3": [
+    43.33,
+    57.97
+   ],
+   "peak_min_pad_force_N": 0.0
+  },
+  "tail": {
+   "duration_s": 1.599166666666667,
+   "peak_tau": [
+    0.0121,
+    1.4873,
+    0.8772,
+    0.171,
+    0.0042,
+    0.0027
+   ],
+   "peak_cur_A": [
+    0.0057,
+    0.3534,
+    0.3433
+   ],
+   "peak_cur_demand_A": [
+    0.0057,
+    0.3534,
+    0.3433
+   ],
+   "peak_rate_rad_s": [
+    0.0041,
+    0.0014,
+    0.0022,
+    0.0052,
+    0.0002
+   ],
+   "peak_dT_N_J2_J3": [
+    43.26,
+    51.03
+   ],
+   "peak_min_pad_force_N": 0.0
+  }
+ },
+ "duration_s": 15.72205056150454,
+ "n_frames": 1887,
+ "slip": {
+  "endpoint_mm": 6.708,
+  "peak_excursion_mm": 28.095,
+  "peak_rotation_deg": 49.072
+ },
+ "squeeze_steady_carry_N": {
+  "pad_r_median": 10.833,
+  "pad_l_median": 10.906,
+  "F_target_N": 11.04
+ },
+ "deck_press_place_descend_N": {
+  "median": 12.749,
+  "peak": 21.024
+ },
+ "branch": "A",
+ "mu_variant": "mu0p5",
+ "mu_target": 0.5
+}
