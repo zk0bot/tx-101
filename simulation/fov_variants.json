@@ -1,0 +1,816 @@
+{
+ "source_frames": "traj_A_mu1p2.json (branch A, mu=1.2, level model run)",
+ "variants": {
+  "level": {
+   "home": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.78
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 2,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -30.58
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -84.62
+    }
+   },
+   "hover_pick": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.78
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 2,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -30.59
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 2,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -39.44
+    }
+   },
+   "grasp_pick": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.78
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 2,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -30.59
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -25.31
+    }
+   },
+   "carry_mid": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.89
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 2,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -30.16
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -27.06
+    }
+   },
+   "grasp_place": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": 11.73
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -22.38
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 5,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 2,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -25.66
+    }
+   },
+   "after_open": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": 11.68
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -22.37
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 5,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 2,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -23.95
+    }
+   },
+   "tail": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": 11.68
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -22.37
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -105.17
+    }
+   }
+  },
+  "level_front_summary": {
+   "crate_centre_out_poses": [
+    "home",
+    "hover_pick",
+    "grasp_pick",
+    "carry_mid"
+   ],
+   "grasp_pick_centre_angle_deg": -30.59,
+   "grasp_place_centre_angle_deg": -22.38,
+   "all_poses_centre_corners_tcp_zone_in": false
+  },
+  "tilt12": {
+   "home": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.78
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -18.58
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -84.62
+    }
+   },
+   "hover_pick": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.78
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -18.59
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 2,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -39.44
+    }
+   },
+   "grasp_pick": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.78
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -18.59
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -25.31
+    }
+   },
+   "carry_mid": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.89
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -18.16
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -27.06
+    }
+   },
+   "grasp_place": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": 11.73
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.38
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 5,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 2,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -25.66
+    }
+   },
+   "after_open": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": 11.68
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.37
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 5,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 2,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -23.95
+    }
+   },
+   "tail": {
+    "top_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": 11.68
+    },
+    "front_cam": {
+     "crate": {
+      "centre_in": true,
+      "points_in": 8,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": true,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": true,
+      "points_in": 4,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -10.37
+    },
+    "wrist_cam": {
+     "crate": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 8
+     },
+     "gripper_tcp": {
+      "centre_in": false,
+      "points_in": null,
+      "points_total": null
+     },
+     "target_zone": {
+      "centre_in": false,
+      "points_in": 0,
+      "points_total": 4
+     },
+     "crate_centre_vertical_angle_deg": -105.17
+    }
+   }
+  },
+  "tilt12_front_summary": {
+   "crate_centre_out_poses": [],
+   "grasp_pick_centre_angle_deg": -18.59,
+   "grasp_place_centre_angle_deg": -10.38,
+   "all_poses_centre_corners_tcp_zone_in": true
+  }
+ },
+ "checks": {
+  "level_reproduces_verified_table": true,
+  "tilt12_fixes_all_poses": true,
+  "tilt12_grasp_angle_near_minus18p6": true,
+  "tilt_sign_note": "tilt implemented as rotation about the camera local x-axis by -12 deg (see gen_rc2_xml.py); the angle moving from -30.6 to -18.6 deg confirms the pitch-down sense empirically"
+ }
+}

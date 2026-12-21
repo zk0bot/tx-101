@@ -1,0 +1,711 @@
+{
+ "engine": "MuJoCo 4.2.0",
+ "adaptations": "see module docstring (armature j1-j3 only; branch coax/Kt; CAPS then RC2 parallelogram clamp then rate taper in driven cases; 10 A DRV8873H peak)",
+ "branches": {
+  "A": {
+   "trajA_pick_place_full_elbow": {
+    "peak_joint_torque_nm": [
+     0.0,
+     3.697512236342752,
+     2.5976236379669384,
+     1.769991863373614,
+     0.0
+    ],
+    "peak_motor_current_a": [
+     1.0680450078089556,
+     1.0165710364292517
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     1.0680450078089556,
+     1.0165710364292517
+    ],
+    "err_max_deg": [
+     0.0,
+     0.08807666400738058,
+     0.4924426376261077,
+     1.220614567414837,
+     0.0
+    ],
+    "err_rms_deg": [
+     0.0,
+     0.041524268162790194,
+     0.1850140916238113,
+     0.4631273741298164,
+     0.0
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 0,
+    "steps": 10000,
+    "peak_joint_vel_rad_s": [
+     0.0,
+     0.4496704297655079,
+     2.539738333808246,
+     2.019320811596406,
+     0.0
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     107.55,
+     151.11
+    ]
+   },
+   "trajB_horizontal_lift_500g": {
+    "peak_joint_torque_nm": [
+     0.0,
+     3.9051726672604667,
+     2.5358095819115434,
+     1.2455694569957458,
+     0.0
+    ],
+    "peak_motor_current_a": [
+     0.9251130264010589,
+     0.9923803191476251
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     0.9251130264010589,
+     0.9923803191476251
+    ],
+    "err_max_deg": [
+     0.0,
+     0.3842093293173133,
+     0.2060461628675171,
+     0.40704693196296377,
+     0.0
+    ],
+    "err_rms_deg": [
+     0.0,
+     0.13027440401462434,
+     0.10030894501725451,
+     0.1848548172860851,
+     0.0
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 0,
+    "steps": 7000,
+    "peak_joint_vel_rad_s": [
+     0.0,
+     1.820309064259689,
+     1.030401574085723,
+     0.6495252965994981,
+     0.0
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     113.59,
+     147.52
+    ]
+   },
+   "trajC_envelope_trapezoid": {
+    "peak_joint_torque_nm": [
+     1.8931624793279374,
+     4.014767429870483,
+     2.2215079180304844,
+     1.295170632602566,
+     0.0008372994026513945
+    ],
+    "peak_motor_current_a": [
+     1.0683655262337255,
+     0.8693794488394558
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     1.0683655262337255,
+     0.8693794488394558
+    ],
+    "err_max_deg": [
+     1.6452587827309328,
+     0.849216660183641,
+     0.34337195947386,
+     0.4772911639295758,
+     0.002397096606176272
+    ],
+    "err_rms_deg": [
+     0.5747799983772476,
+     0.2513221831162282,
+     0.13990633553138934,
+     0.19566608969212695,
+     0.0014866270058431184
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 0,
+    "steps": 7518,
+    "peak_joint_vel_rad_s": [
+     4.769995650012254,
+     3.2222915853187453,
+     0.073334932405843,
+     0.10017734295882748,
+     0.0005964919284994353
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     116.78,
+     129.23
+    ],
+    "profile": [
+     {
+      "joint": "j2",
+      "delta_rad": 1.745,
+      "peak_vel_rad_s": 3.2357379374726873,
+      "duration_s": 1.0785793124908958
+     },
+     {
+      "joint": "j2",
+      "delta_rad": -1.745,
+      "peak_vel_rad_s": 3.2357379374726873,
+      "duration_s": 1.0785793124908958
+     },
+     {
+      "joint": "j1",
+      "delta_rad": 1.919,
+      "peak_vel_rad_s": 3.39322855109997,
+      "duration_s": 1.1310761836999899
+     },
+     {
+      "joint": "j1",
+      "delta_rad": -3.838,
+      "peak_vel_rad_s": 4.798749837197184,
+      "duration_s": 1.599583279065728
+     },
+     {
+      "joint": "j1",
+      "delta_rad": 1.919,
+      "peak_vel_rad_s": 3.39322855109997,
+      "duration_s": 1.1310761836999899
+     }
+    ]
+   },
+   "opposing_torque_case": {
+    "joint_torques_nm": [
+     6.5,
+     -6.5
+    ],
+    "motor_torques_nm": [
+     0.27557319223985893,
+     -0.16534391534391535
+    ],
+    "motor_currents_a": [
+     4.2396,
+     2.5438
+    ],
+    "drv8873h_peak_a": 10.0,
+    "exceeds_driver_peak": false,
+    "single_joint_clamp_motor_currents_a": [
+     2.5438,
+     0.0
+    ]
+   },
+   "T5": {
+    "coast_6p2": {
+     "stated_slew_rad_s": 6.2,
+     "j2_rate_at_first_contact_rad_s": 6.2,
+     "peak_contact_force_n": 244.33316078502037,
+     "peak_force_time_s": 0.011,
+     "first_contact_time_s": 0.011,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      69.29,
+      208.46
+     ],
+     "vs_280N_screening_ceiling": true
+    },
+    "coast_1p4": {
+     "stated_slew_rad_s": 1.4,
+     "j2_rate_at_first_contact_rad_s": 1.4,
+     "peak_contact_force_n": 51.74580247575581,
+     "peak_force_time_s": 0.05,
+     "first_contact_time_s": 0.049,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      94.33,
+      149.79
+     ],
+     "vs_280N_screening_ceiling": true
+    },
+    "driven_6p2": {
+     "stated_slew_rad_s": 6.2,
+     "j2_rate_at_first_contact_rad_s": 5.149565416329705,
+     "peak_contact_force_n": 258.62783490066687,
+     "peak_force_time_s": 0.01,
+     "first_contact_time_s": 0.01,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      189.06,
+      378.13
+     ],
+     "vs_280N_screening_ceiling": true
+    },
+    "screening_ceiling_N": 280.0,
+    "contact_model": "MuJoCo default plane contact, as run_exam.py T5 (rigid-deck screening, not an Annex A measurement)"
+   }
+  },
+  "B": {
+   "trajA_pick_place_full_elbow": {
+    "peak_joint_torque_nm": [
+     0.0,
+     3.6945373324059614,
+     2.6158268160998634,
+     1.7700111878644238,
+     0.0
+    ],
+    "peak_motor_current_a": [
+     1.1557058752132383,
+     1.1109070984137335
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     1.1557058752132383,
+     1.1109070984137335
+    ],
+    "err_max_deg": [
+     0.0,
+     0.08212346190368283,
+     0.5194736766321847,
+     1.2205537537634599,
+     0.0
+    ],
+    "err_rms_deg": [
+     0.0,
+     0.041281357214501865,
+     0.19178256072127028,
+     0.4631065243242155,
+     0.0
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 0,
+    "steps": 10000,
+    "peak_joint_vel_rad_s": [
+     0.0,
+     0.4500976695831156,
+     2.5424717695437717,
+     2.0193119866560068,
+     0.0
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     107.46,
+     152.17
+    ]
+   },
+   "trajB_horizontal_lift_500g": {
+    "peak_joint_torque_nm": [
+     0.0,
+     3.950802274519406,
+     2.561916080093188,
+     1.2455502552173607,
+     0.0
+    ],
+    "peak_motor_current_a": [
+     1.0020573677532771,
+     1.0880119208958965
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     1.0020573677532771,
+     1.0880119208958965
+    ],
+    "err_max_deg": [
+     0.0,
+     0.45027914243564554,
+     0.2059522569696761,
+     0.40707087947027454,
+     0.0
+    ],
+    "err_rms_deg": [
+     0.0,
+     0.14856629718550307,
+     0.10056485871510762,
+     0.18490472808542746,
+     0.0
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 0,
+    "steps": 7000,
+    "peak_joint_vel_rad_s": [
+     0.0,
+     1.8248591463951824,
+     1.032091823895785,
+     0.6495090221357787,
+     0.0
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     114.92,
+     149.04
+    ]
+   },
+   "trajC_envelope_trapezoid": {
+    "peak_joint_torque_nm": [
+     2.1025669123215396,
+     4.238824474907667,
+     2.269143060630425,
+     1.2981309769189944,
+     0.001701360688255084
+    ],
+    "peak_motor_current_a": [
+     1.2495695673486547,
+     0.9636750865369091
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     1.2495695673486547,
+     0.9636750865369091
+    ],
+    "err_max_deg": [
+     1.884297083015396,
+     0.9821895619004793,
+     0.360564163211735,
+     0.5013801226640511,
+     0.0027093753537110483
+    ],
+    "err_rms_deg": [
+     0.6288505136168298,
+     0.3012410646629086,
+     0.14198939566703123,
+     0.1970278132362093,
+     0.0015016598852690042
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 0,
+    "steps": 7518,
+    "peak_joint_vel_rad_s": [
+     4.782363556417795,
+     3.2325582647214874,
+     0.07388863590030709,
+     0.09883036342389952,
+     0.0005762783552659799
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     123.29,
+     132.0
+    ],
+    "profile": [
+     {
+      "joint": "j2",
+      "delta_rad": 1.745,
+      "peak_vel_rad_s": 3.2357379374726873,
+      "duration_s": 1.0785793124908958
+     },
+     {
+      "joint": "j2",
+      "delta_rad": -1.745,
+      "peak_vel_rad_s": 3.2357379374726873,
+      "duration_s": 1.0785793124908958
+     },
+     {
+      "joint": "j1",
+      "delta_rad": 1.919,
+      "peak_vel_rad_s": 3.39322855109997,
+      "duration_s": 1.1310761836999899
+     },
+     {
+      "joint": "j1",
+      "delta_rad": -3.838,
+      "peak_vel_rad_s": 4.798749837197184,
+      "duration_s": 1.599583279065728
+     },
+     {
+      "joint": "j1",
+      "delta_rad": 1.919,
+      "peak_vel_rad_s": 3.39322855109997,
+      "duration_s": 1.1310761836999899
+     }
+    ]
+   },
+   "opposing_torque_case": {
+    "joint_torques_nm": [
+     6.5,
+     -6.5
+    ],
+    "motor_torques_nm": [
+     0.16075102880658435,
+     -0.09645061728395062
+    ],
+    "motor_currents_a": [
+     4.6008,
+     2.7605
+    ],
+    "drv8873h_peak_a": 10.0,
+    "exceeds_driver_peak": false,
+    "single_joint_clamp_motor_currents_a": [
+     2.7605,
+     0.0
+    ]
+   },
+   "T5": {
+    "coast_6p2": {
+     "stated_slew_rad_s": 6.2,
+     "j2_rate_at_first_contact_rad_s": 6.2,
+     "peak_contact_force_n": 275.99150917992165,
+     "peak_force_time_s": 0.011,
+     "first_contact_time_s": 0.011,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      68.18,
+      189.96
+     ],
+     "vs_280N_screening_ceiling": true
+    },
+    "coast_1p4": {
+     "stated_slew_rad_s": 1.4,
+     "j2_rate_at_first_contact_rad_s": 1.4,
+     "peak_contact_force_n": 58.27873680539276,
+     "peak_force_time_s": 0.05,
+     "first_contact_time_s": 0.049,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      93.72,
+      144.83
+     ],
+     "vs_280N_screening_ceiling": true
+    },
+    "driven_6p2": {
+     "stated_slew_rad_s": 6.2,
+     "j2_rate_at_first_contact_rad_s": 6.402552117452626,
+     "peak_contact_force_n": 317.3721226124385,
+     "peak_force_time_s": 0.01,
+     "first_contact_time_s": 0.01,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      189.06,
+      378.13
+     ],
+     "vs_280N_screening_ceiling": false
+    },
+    "screening_ceiling_N": 280.0,
+    "contact_model": "MuJoCo default plane contact, as run_exam.py T5 (rigid-deck screening, not an Annex A measurement)"
+   }
+  },
+  "C": {
+   "trajA_pick_place_full_elbow": {
+    "peak_joint_torque_nm": [
+     0.0,
+     3.6820168066840786,
+     2.752555221995243,
+     1.7701098928565386,
+     0.0
+    ],
+    "peak_motor_current_a": [
+     0.5839665691895587,
+     0.5725586186744417
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     0.5839665691895587,
+     0.5725586186744417
+    ],
+    "err_max_deg": [
+     0.0,
+     0.11354928617841419,
+     0.7916853365195846,
+     1.220260532134451,
+     0.0
+    ],
+    "err_rms_deg": [
+     0.0,
+     0.05330883057565265,
+     0.2800108359602938,
+     0.4630077022718326,
+     0.0
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 0,
+    "steps": 10000,
+    "peak_joint_vel_rad_s": [
+     0.0,
+     0.452168688757459,
+     2.5557338029827568,
+     2.0192697132693334,
+     0.0
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     107.1,
+     160.13
+    ]
+   },
+   "trajB_horizontal_lift_500g": {
+    "peak_joint_torque_nm": [
+     0.0,
+     4.179034368674671,
+     2.6924166966374643,
+     1.2454578168626405,
+     0.0
+    ],
+    "peak_motor_current_a": [
+     0.5666396856387069,
+     0.5600492126022872
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     0.5666396856387069,
+     0.5600492126022872
+    ],
+    "err_max_deg": [
+     0.0,
+     0.82071781400437,
+     0.3487760966894778,
+     0.40719186347378744,
+     0.0
+    ],
+    "err_rms_deg": [
+     0.0,
+     0.26721390368127,
+     0.14749650316193808,
+     0.1851456265165671,
+     0.0
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 0,
+    "steps": 7000,
+    "peak_joint_vel_rad_s": [
+     0.0,
+     1.8473287455809477,
+     1.040342195826255,
+     0.6494311958341059,
+     0.0
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     121.55,
+     156.63
+    ]
+   },
+   "trajC_envelope_trapezoid": {
+    "peak_joint_torque_nm": [
+     3.017789352630433,
+     5.438156858444427,
+     2.301613519303299,
+     1.3092007927212483,
+     0.0036107701459244237
+    ],
+    "peak_motor_current_a": [
+     0.8279189338679347,
+     0.4787582994899837
+    ],
+    "peak_demand_current_a_pre_clamp": [
+     0.8279189338679347,
+     0.4787582994899837
+    ],
+    "err_max_deg": [
+     3.1750624208870137,
+     1.6235884614803007,
+     0.4037598273107484,
+     0.592855064551392,
+     0.0036638347402830353
+    ],
+    "err_rms_deg": [
+     1.1957256237166027,
+     0.5809025160502269,
+     0.1523995568077073,
+     0.20356844804008167,
+     0.0015709041219394166
+    ],
+    "caps_saturation_steps": 0,
+    "parallelogram_clamp_steps": 0,
+    "rate_taper_steps": 151,
+    "steps": 7518,
+    "peak_joint_vel_rad_s": [
+     4.6991230405619735,
+     3.26847462184351,
+     0.07106270045336743,
+     0.15622265442169858,
+     0.0013017978479696376
+    ],
+    "belt_dT_peak_N_J2_J3": [
+     158.18,
+     133.89
+    ],
+    "profile": [
+     {
+      "joint": "j2",
+      "delta_rad": 1.745,
+      "peak_vel_rad_s": 3.2357379374726873,
+      "duration_s": 1.0785793124908958
+     },
+     {
+      "joint": "j2",
+      "delta_rad": -1.745,
+      "peak_vel_rad_s": 3.2357379374726873,
+      "duration_s": 1.0785793124908958
+     },
+     {
+      "joint": "j1",
+      "delta_rad": 1.919,
+      "peak_vel_rad_s": 3.39322855109997,
+      "duration_s": 1.1310761836999899
+     },
+     {
+      "joint": "j1",
+      "delta_rad": -3.838,
+      "peak_vel_rad_s": 4.798749837197184,
+      "duration_s": 1.599583279065728
+     },
+     {
+      "joint": "j1",
+      "delta_rad": 1.919,
+      "peak_vel_rad_s": 3.39322855109997,
+      "duration_s": 1.1310761836999899
+     }
+    ]
+   },
+   "opposing_torque_case": {
+    "joint_torques_nm": [
+     6.5,
+     -6.5
+    ],
+    "motor_torques_nm": [
+     0.07873519778281682,
+     -0.047241118669690094
+    ],
+    "motor_currents_a": [
+     2.2534,
+     1.3521
+    ],
+    "drv8873h_peak_a": 10.0,
+    "exceeds_driver_peak": false,
+    "single_joint_clamp_motor_currents_a": [
+     1.3521,
+     0.0
+    ]
+   },
+   "T5": {
+    "coast_6p2": {
+     "stated_slew_rad_s": 6.2,
+     "j2_rate_at_first_contact_rad_s": 6.2,
+     "peak_contact_force_n": 389.05332844496974,
+     "peak_force_time_s": 0.064,
+     "first_contact_time_s": 0.011,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      71.76,
+      183.86
+     ],
+     "vs_280N_screening_ceiling": false
+    },
+    "coast_1p4": {
+     "stated_slew_rad_s": 1.4,
+     "j2_rate_at_first_contact_rad_s": 1.4,
+     "peak_contact_force_n": 90.86336870073022,
+     "peak_force_time_s": 0.312,
+     "first_contact_time_s": 0.049,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      91.21,
+      140.51
+     ],
+     "vs_280N_screening_ceiling": true
+    },
+    "driven_6p2": {
+     "stated_slew_rad_s": 6.2,
+     "j2_rate_at_first_contact_rad_s": 6.169134487125339,
+     "peak_contact_force_n": 352.11461371438537,
+     "peak_force_time_s": 0.011,
+     "first_contact_time_s": 0.01,
+     "parallelogram_clamp_first_trip_s": null,
+     "belt_dT_peak_N_J2_J3": [
+      189.06,
+      378.13
+     ],
+     "vs_280N_screening_ceiling": false
+    },
+    "screening_ceiling_N": 280.0,
+    "contact_model": "MuJoCo default plane contact, as run_exam.py T5 (rigid-deck screening, not an Annex A measurement)"
+   }
+  }
+ }
+}

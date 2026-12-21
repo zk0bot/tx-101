@@ -1,0 +1,87 @@
+# TX-101 RC2 Checkpoint Manifest (`rc2-physics-true-2026-12-20`)
+
+Verify every shipped file in this repository from the repository root with:
+
+```sh
+grep -E '^[0-9a-f]{64}  ' CHECKPOINT.md | sha256sum -c -
+```
+
+*(Every file shipped in `zk0bot/tx-101` is listed below; `CHECKPOINT.md` itself is self-excluded.)*
+
+## Shipped Repository Files (SHA-256)
+
+```text
+fa5b2d4433b835933b22140e01833a4972a0ee8532d76951286e3dd071994af0  .gitignore
+94b1592d85b5f3772a0e21fbee35c3c45b3ba45192dbd6b0f634807971a25a6f  DECISIONS.md
+7e39391f388ac40002f6fa2e2d3801dc5be92c2e5cb2600a487015ae9ba8561a  DESIGN.md
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
+cd256bf0d38ab6eac5534124b8e774668a153c1d7cddbcf922f9ecd0de208ce0  PROVENANCE.md
+984dd7a6ab74f1cfcb95b777c9ee4be82597a36b78ee5d592d10a2a02fb1e76e  README.md
+9f08144e4635df671b95e9bd2e3327e26bfbbc7ad8cd0cb25a01706f6d2e2698  analysis/durability.md
+f54839a33c4249836c91fc284334c68e70bef48dfbea0040dfad0af20fb1c315  analysis/maintainability.md
+fa40089e21385f16bb303e696512afb0f812f9f6eb562aabc6d8c7e84bdbbf72  analysis/materials.md
+cbe41391fde610a5af33f876a77ea2eff486d621e70d97ea5765af6cc345bfda  analysis/simplicity.md
+4c47ee8b0d27e5be1d6cb5c59e2d154ce1126a360c8427bab716dbdc3e7b4b70  analysis/supply-chain.md
+2b805e780fd22bc8c58c8282e39a5f2f0b8faa8f82c06625fa8c06ea94bd264c  simulation/OBJECTIVE.md
+63bcb91ef6e45ad8dcf0a55e1fc8c4449b29c57c5b271265ccc44d19f5122f55  simulation/PHYSICS_TRUE_REPORT.md
+e038d4afdb08b8f8f2b596bd5eb58165f06b600f72bdc41d9acc5eb982c35698  simulation/RENDER_REVERIFICATION.md
+10fb3c022cae945edef4cc583eda6935c48c6ca082331fe97411350273ecf1a4  simulation/SIM_VERIFICATION.md
+e5de8ab5517dc72f8c75b05e81b7561b1eee1c037d112b92a1e2a3204e98d9db  simulation/branch_results.json
+a518b3fc111ed7b6a9e25cf0872daa035596125b6ec4eaabd1a060e9bdf9d6a2  simulation/fov_variants.json
+bba807702d627e4c106395a7161cedc7dd32ed665365bea624384423ac7fb780  simulation/gen_rc2_xml.py
+ab9946bf5f7c05b5d0b43232f91d99e3a22688819cc489bef1dbdec84785e7e3  simulation/model_A_mu0p5_level.xml
+7f7c7cf9f392300a6a3bf0bf784ffe307742e92fd5ea33e25346b97758e02424  simulation/model_A_mu0p5_tilt12.xml
+7264bb4691ab5e63b81274de226ce159b0d6c0495b4ac20c2923531d1cbb78a0  simulation/model_A_mu1p2_level.xml
+e8e2892cc69140cd00b0f031a7142b77f050210a50f6d7065be66f1f4069e67f  simulation/model_A_mu1p2_tilt12.xml
+9414adc09094aca1d2360da74bc6c6e4d92f6ad2263ba4e7c8fdfc03e07b8db8  simulation/model_B_mu0p5_level.xml
+234f2ab0ece40258cfcccac1c55d77843f098be4d6ca3062161b62c3d00b5d5b  simulation/model_B_mu0p5_tilt12.xml
+10a4b0ca7a6c28be36bdb9cfe3e714b244ebdb8eb55134e82a0691d34f4c4bb9  simulation/model_B_mu1p2_level.xml
+22cab87969cb538e94aaa5cf01a0c123b70a9a69865ccf1c12e50e73ce2a7d4c  simulation/model_B_mu1p2_tilt12.xml
+5aa4e76b9d236a4a7d246a304413b38859d755b50fd5a63a83106117d87fad02  simulation/model_C_mu0p5_level.xml
+28f3e8d6ab1193a335dce8cb965fd62b19eb92f9687e1b7b169eb5df2c816124  simulation/model_C_mu0p5_tilt12.xml
+c24fab4b530a06adbccd834035d0ab77a1e80d6cf2934d56a14c7a647865a2a5  simulation/model_C_mu1p2_level.xml
+6de6bb91f4b7af1b668057dbaf6583bc716e6ac94fc86a1863feff26fc865971  simulation/model_C_mu1p2_tilt12.xml
+54d1bf8c76b8537179fb2dfa9264557c8ee7450e39de90c2f71b94bccd816df3  simulation/mu_calibration.json
+bf6e9b0fab5afaa94b5034bfe0667941d0df473d6b13a97c57ce3931c3ad152e  simulation/mu_calibration.py
+d8600610d61cf59914972afa6f7cffc2a6d13bdf9fb5e043157a160d79162e0f  simulation/pad_verification.json
+f7d0ce569eb24d8fc7a92c2a20ac971b8d666c8f00ead3c7c718ad556282d3dd  simulation/render/RENDER_NOTES.md
+4ea62a48bb9c347e36ba484289754328bc92c33245549ccd1e4c918fc2728bc5  simulation/render/render_rc2.py
+a7d91f6d7ff5c735f3648c5baa80fc773704b7cfd250df6ff47f9094ed48dbeb  simulation/render/tx101_rc2_render.xml
+3a48956ee1f875c8ebe64d97d78f768f7e9e0e0c3023a58ce8a92dba74dbdb9f  simulation/results_A_mu0p5.json
+4b5dcc6ddb50fab9ae192a877dff80ed33d7c82a5dc9da61e76e303a09efd668  simulation/results_A_mu1p2.json
+2d32759d5d47114faad5d9d155f6f81e97a7c9bd33dfb9ac2a8a5a24ba7ed873  simulation/results_B_mu0p5.json
+f5b98934f85c3a6781c4e01812f4248c30fb6b54bdbc0b63330a02fb70a8ceae  simulation/results_B_mu1p2.json
+6358cbb562066e66fd18b044cbe805b25556ab1dc49a4d0653192567162cc069  simulation/results_C_mu0p5.json
+57188e433b22bf74d973bc4c863715847861a6f5a73ce87ad20950324f8a2f0a  simulation/results_C_mu1p2.json
+32677d7b6e3a1d5eb882d49f8a87f5fbbfe94c9f9026f6869e806129641ffb1f  simulation/run_rc2_task.py
+f768fb90ed835f19e322431511d1cd24accbf77e89c16d45f2e1e7e5a759af65  simulation/spot_t3t5.py
+0be8753d25c0a1c1ca946236af27eaf27fe2ea00ab24451d8c1e60443b793240  simulation/spot_t3t5_results.json
+72180688b294a52c07ea4ff862cdfc9e32277ffbbf7c079e9ce7aa210f166179  simulation/step4_fov.py
+728a14c8e3d4b52d357f7b6583a9d26a56c85447cfd485a170a25297271e15f8  simulation/tactile_battery_rc2.py
+69ffd871ea97cb531c7e346b398d8c9e3769eac51518f32c78f890482134c8dc  simulation/tactile_rc2_results.json
+4e71929bb6798f3ef26afb078a255809485d69cac9fb22126ee342af1dad2923  simulation/traj_A_mu0p5.json
+e3c0e406e9a74759182070e83d275c1f901cfe58ba5aa8977429667371759d72  simulation/traj_A_mu1p2.json
+eab22cc5c0ee968da70667e6fc6a7f27d01a259e9fbcb3450f8d4f5eeda205a0  simulation/traj_B_mu0p5.json
+bb6a69576ed544a4af8a27725c9436db96929fc75119c60fbcf608d2150653dd  simulation/traj_B_mu1p2.json
+f1038298fd2946fc2525be9366c2e8ca837b9aa0652e3c816b1f39a6736fdbfc  simulation/traj_C_mu0p5.json
+95ccd9a486bebaca21188870be91bb41a9b581761ae666a3fd2075a5dcf967f2  simulation/traj_C_mu1p2.json
+386ef75732b9ece2b003adef6331506925adc5c87047760f1caa90ac700c9994  viewer/assets/index-2hd70vjk.css
+04d5957d64ee5ddb0af058691370b11c7e0b66db02abea5954cbc5e40808cb91  viewer/assets/index-knhxrdgd.js
+669b7978dacb5b958e9dcacf5fd4b89993538122179dec818dbee8afd436f44a  viewer/assets/mujoco-eqn7tagd.wasm
+1db59f643b1ae9baff00f9577b3ea5886752e26c0531dd1359d1af9aef108a3b  viewer/assets/tx101-rc2-belt-closeup-488hstm9.png
+fd25c8250d8fd490377f3cae66140c191353cec7899b8b5c3a02946f2b84345f  viewer/assets/tx101-rc2-iso-e6p7xb0w.png
+c8d08579d6002c8b37679131c34ec9aca00f3cd5664f3a617932cdc64099f864  viewer/assets/tx101-rc2-xray-eg4gmfqc.mp4
+91e6f6f823df89f0030a44c04a5d799ad925ba9f3ed06269267030402ad77993  viewer/index.html
+fd25c8250d8fd490377f3cae66140c191353cec7899b8b5c3a02946f2b84345f  viewer/poster-iso.png
+```
+
+## Companion Hugging Face Media Dataset Cross-Check Anchors (`zk0bot/tx-101-media`, CC BY 4.0)
+
+Canonical media files hosted at `https://huggingface.co/datasets/zk0bot/tx-101-media` (`MANIFEST.md`):
+
+| SHA-256 | Hugging Face Dataset Path | Local Viewer Asset Equivalent |
+|---|---|---|
+| `fd25c8250d8fd490377f3cae66140c191353cec7899b8b5c3a02946f2b84345f` | `stills/rc2/still_iso_labelled.png` (`viewer-assets/tx101-rc2-iso.png`) | `viewer/poster-iso.png` & `viewer/assets/tx101-rc2-iso-e6p7xb0w.png` |
+| `1db59f643b1ae9baff00f9577b3ea5886752e26c0531dd1359d1af9aef108a3b` | `stills/rc2/still_belt_closeup.png` (`viewer-assets/tx101-rc2-belt-closeup.png`) | `viewer/assets/tx101-rc2-belt-closeup-488hstm9.png` |
+| `c8d08579d6002c8b37679131c34ec9aca00f3cd5664f3a617932cdc64099f864` | `videos/rc2/tx101_rc2_xray.mp4` (`viewer-assets/tx101-rc2-xray.mp4`) | `viewer/assets/tx101-rc2-xray-eg4gmfqc.mp4` |
+| `669b7978dacb5b958e9dcacf5fd4b89993538122179dec818dbee8afd436f44a` | `@mujoco/mujoco@4.2.0` (`mujoco.wasm`, Apache-2.0) | `viewer/assets/mujoco-eqn7tagd.wasm` |

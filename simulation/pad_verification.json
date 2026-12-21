@@ -1,0 +1,29 @@
+{
+ "slide_reference": {
+  "pad_r": [
+   0.115,
+   0.026,
+   0.0
+  ],
+  "pad_l": [
+   0.115,
+   -0.026,
+   0.0
+  ]
+ },
+ "rc2_A_mu1p2_level": {
+  "pad_r": [
+   0.115,
+   0.026,
+   0.0
+  ],
+  "pad_l": [
+   0.115,
+   -0.026,
+   0.0
+  ]
+ },
+ "max_abs_diff_m": 0.0,
+ "criterion": "RC2 pad centres at theta=0 equal slide pad centres at q=0",
+ "pass": true
+}
