@@ -101,6 +101,11 @@ PARAMS = {
     "j4_clevis_len_mm": 52.0,
     "j4_clevis_web_mm": 48.0,
     "j4_clevis_flange_mm": 28.0,
+    # J4 dorsal bridge cap (5052-H32 inverted-U nesting INSIDE J4 clevis at distal end, flush top!)
+    "j4_bridge_len_mm": 20.0,
+    "j4_bridge_flange_mm": 14.0,
+    "j4_bridge_fit_clear_mm": 0.15,  # slip-fit per side inside 42.92 mm clevis inner clear -> 42.62 mm outer
+    "j4_bridge_x_center_mm": 28.0,    # distal region (clear of forearm nose at X <= +18 mm)
     # Densities (kg/m^3 -> g/mm^3 = 1e-6)
     "rho_6061_kg_m3": 2700.0,
     "rho_5052_kg_m3": 2680.0,
@@ -187,16 +192,17 @@ def build_bent_u_channel(length_mm: float, web_mm: float, flange_mm: float, spli
     L_tot = length_mm + 36.0
     with BuildPart() as bp:
         # Build U-channel cross-section directly in Plane.XY: X=web, Y=flange, extrude along +Z.
-        # Move so bottom-inner bends are filleted cleanly, then rotate into arm frame (X=length, Y=web, Z=flange).
+        # Use implicit extrude immediately after each BuildSketch so pending_faces is cleared (0 left behind)!
         with BuildSketch(Plane.XY) as sk_outer:
             Rectangle(web_mm, flange_mm, align=(Align.CENTER, Align.MIN))
             fillet(sk_outer.vertices().group_by(Axis.Y)[0], radius=r_out)
+        extrude(amount=L_tot)
         with BuildSketch(Plane.XY) as sk_inner:
             with Locations((0.0, t)):
                 Rectangle(web_mm - 2 * t, flange_mm - t + 1.0, align=(Align.CENTER, Align.MIN))
             fillet(sk_inner.vertices().group_by(Axis.Y)[0], radius=r_in)
-        extrude(sk_outer.sketch, amount=L_tot)
-        extrude(sk_inner.sketch, amount=L_tot, mode=Mode.SUBTRACT)
+        extrude(amount=L_tot, mode=Mode.SUBTRACT)
+        assert len(bp.pending_faces) == 0, "pending_faces must be empty after U-channel extrude"
         # Map (web=X, flange=Y, len=Z) -> (len=X, web=Y, flange=Z): R = [[0,0,1],[1,0,0],[0,1,0]] = Rot(90,0,90)?
         # Verify: Rot(0,90,0) maps (x,y,z)->(z,y,-x); then Rot(90,0,0) maps (z,y,-x)->(z,x,y)!
         # Wait: in build123d A * B applies B first then A! So Rot(90, 0, 0) * Rot(0, 90, 0) gives (z, x, y).
@@ -272,45 +278,51 @@ def build_front_cam_bracket_12deg():
     return bp.part
 
 
-def build_wrist_cam_cradle():
-    """Recessed dorsal wrist-camera cradle (5052-H32) sized to clear base/turret envelope."""
-    t = PARAMS["t_5052_sheet_mm"]
-    w = PARAMS["wrist_cam_pcb_mm"] + 2 * t + 2.0
-    d = PARAMS["wrist_cam_depth_mm"] + t
+def build_wrist_cam_cradle_fdm():
+    """FDM PETG/PLA recessed dorsal wrist-camera shroud (non-conductive, lightweight, uniform 2.0 mm walls)."""
+    t = 2.0
+    w = PARAMS["wrist_cam_pcb_mm"] + 2 * t + 1.0  # 35.0 mm outer (fits cleanly on 42.62 mm J4 bridge cap)
+    d = PARAMS["wrist_cam_depth_mm"] + t         # 14.0 mm outer
+    h = 26.0
     with BuildPart() as bp:
-        Box(d, w, 28.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        with BuildSketch(Plane.XY) as sk_ext:
+            Rectangle(d, w)
+            fillet(sk_ext.vertices(), radius=1.5)
+        extrude(amount=h)
         # Hollow recessed PCB bay (zero protruding camera box!)
         with Locations(Pos(t / 2.0, 0.0, t)):
-            Box(d - t + 1.0, PARAMS["wrist_cam_pcb_mm"] + 1.0, 24.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        # Front lens window
+            Box(d - t + 1.0, PARAMS["wrist_cam_pcb_mm"] + 1.0, h - t + 1.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Front lens window (+X face)
         with Locations(Pos(d / 2.0, 0.0, 14.0) * Rot(0, 90, 0)):
             Cylinder(radius=7.5, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
-        # 2x M3 dorsal clevis bolt holes
+        # 2x M3 vertical base mounting holes matching j4_dorsal_bridge_cap_5052 (spacing +/-12 mm)
         for sy in (-12.0, 12.0):
-            with Locations(Pos(-d / 2.0, sy, 14.0) * Rot(0, 90, 0)):
-                Cylinder(radius=1.7, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+            with Locations(Pos(0.0, sy, -0.5)):
+                Cylinder(radius=1.7, height=t + 2.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
     return bp.part
 
 
 def build_j4_wrist_clevis_120deg():
-    """5052-H32 (0.100") J4 wrist clevis sized for +120 deg inward pitch rescue & flush wrist-cam pad."""
+    """5052-H32 (0.100") J4 wrist clevis sized for +120 deg inward pitch rescue & bolted inner dorsal bridge."""
     t = PARAMS["t_5052_sheet_mm"]
     r_in = PARAMS["bend_r_inner_mm"]
     r_out = r_in + t
     length_mm = PARAMS["j4_clevis_len_mm"]
     web_mm = PARAMS["j4_clevis_web_mm"]
     flange_mm = PARAMS["j4_clevis_flange_mm"]
+    bx = PARAMS["j4_bridge_x_center_mm"]
     with BuildPart() as bp:
-        # Clean filleted U-clevis in Plane.XY -> rotate to arm frame (X=length, Y=web, Z=flange)
+        # Clean filleted U-clevis in Plane.XY (implicit extrude clears pending_faces!)
         with BuildSketch(Plane.XY) as sk_o:
             Rectangle(web_mm, flange_mm, align=(Align.CENTER, Align.MIN))
             fillet(sk_o.vertices().group_by(Axis.Y)[0], radius=r_out)
+        extrude(amount=length_mm)
         with BuildSketch(Plane.XY) as sk_i:
             with Locations((0.0, t)):
                 Rectangle(web_mm - 2 * t, flange_mm - t + 1.0, align=(Align.CENTER, Align.MIN))
             fillet(sk_i.vertices().group_by(Axis.Y)[0], radius=r_in)
-        extrude(sk_o.sketch, amount=length_mm)
-        extrude(sk_i.sketch, amount=length_mm, mode=Mode.SUBTRACT)
+        extrude(amount=length_mm, mode=Mode.SUBTRACT)
+        assert len(bp.pending_faces) == 0, "pending_faces must be empty after clevis extrude"
         bp.part = bp.part.moved(Pos(-14.0, 0.0, 0.0) * Rot(90, 0, 0) * Rot(0, 90, 0))
         # J4 coaxial pivot bore (clears +120 deg swing around forearm nose!)
         with Locations(Pos(0.0, 0.0, flange_mm * 0.56) * Rot(90, 0, 0)):
@@ -321,9 +333,48 @@ def build_j4_wrist_clevis_120deg():
                 Rectangle(12.0, 10.0, align=(Align.CENTER, Align.MIN))
                 fillet(sk_rel.vertices().group_by(Axis.Y)[0], radius=2.5)
             extrude(amount=web_mm / 2.0 + 2.0, both=True, mode=Mode.SUBTRACT)
-        # 2x M3 dorsal wrist-cam cradle bolt holes matching wrist_cam_cradle_5052 (spacing +/-12 mm)
+        # 2x M3 distal side-wall bolt holes matching j4_dorsal_bridge_cap_5052 flanges
+        with Locations(Pos(bx, 0.0, flange_mm - 8.5) * Rot(90, 0, 0)):
+            Cylinder(radius=1.7, height=web_mm + 6, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        # Rounded distal top corner relief for snag-free cable exit
+        with Locations(Pos(length_mm - 14.0, 0.0, flange_mm) * Rot(90, 0, 0)):
+            with BuildSketch(Plane.XY) as sk_dist:
+                Rectangle(6.0, 6.0)
+                fillet(sk_dist.vertices(), radius=2.5)
+            extrude(amount=web_mm / 2.0 + 2.0, both=True, mode=Mode.SUBTRACT)
+    return bp.part
+
+
+def build_j4_dorsal_bridge_cap():
+    """5052-H32 (0.100") inverted-U bridge cap nesting INSIDE distal J4 clevis (flush top, 0 overlap)."""
+    t = PARAMS["t_5052_sheet_mm"]
+    r_in = PARAMS["bend_r_inner_mm"]
+    r_out = r_in + t
+    length_mm = PARAMS["j4_bridge_len_mm"]
+    clevis_inner_w = PARAMS["j4_clevis_web_mm"] - 2.0 * t
+    outer_w = clevis_inner_w - 2.0 * PARAMS["j4_bridge_fit_clear_mm"]  # 42.62 mm (0.15 mm/side slip-fit!)
+    inner_w = outer_w - 2.0 * t
+    flange_h = PARAMS["j4_bridge_flange_mm"]
+    with BuildPart() as bp:
+        # Inverted-U cross-section built in Plane.XY (top web at Y=flange_h, flanges hang down to Y=0)
+        with BuildSketch(Plane.XY) as sk_o:
+            Rectangle(outer_w, flange_h, align=(Align.CENTER, Align.MIN))
+            fillet(sk_o.vertices().group_by(Axis.Y)[-1], radius=r_out)
+        extrude(amount=length_mm)
+        with BuildSketch(Plane.XY) as sk_i:
+            with Locations((0.0, -1.0)):
+                Rectangle(inner_w, flange_h - t + 1.0, align=(Align.CENTER, Align.MIN))
+            fillet(sk_i.vertices().group_by(Axis.Y)[-1], radius=r_in)
+        extrude(amount=length_mm, mode=Mode.SUBTRACT)
+        assert len(bp.pending_faces) == 0, "pending_faces must be empty after bridge cap extrude"
+        # Rotate into arm frame: X=length (centered at 0), Y=width, Z=height (flush top at Z=flange_h)
+        bp.part = bp.part.moved(Pos(-length_mm / 2.0, 0.0, 0.0) * Rot(90, 0, 0) * Rot(0, 90, 0))
+        # 2x M3 through-holes in downward side flanges matching J4 clevis distal holes (Z_clevis = 19.5 -> Z_cap = 14.0 - 8.5 = 5.5)
+        with Locations(Pos(0.0, 0.0, flange_h - 8.5) * Rot(90, 0, 0)):
+            Cylinder(radius=1.7, height=outer_w + 6.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        # 2x vertical M3 mounting holes on flat top web matching wrist_cam_cradle_fdm (spacing +/-12 mm)
         for sy in (-12.0, 12.0):
-            with Locations(Pos(24.0, sy, -0.5)):
+            with Locations(Pos(0.0, sy, flange_h - t - 0.5)):
                 Cylinder(radius=1.7, height=t + 2.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
     return bp.part
 
@@ -419,7 +470,8 @@ def main() -> int:
         ),
         "front_cam_bracket_12deg_5052": (build_front_cam_bracket_12deg(), MM3_TO_KG_5052),
         "j4_wrist_clevis_120deg_5052": (build_j4_wrist_clevis_120deg(), MM3_TO_KG_5052),
-        "wrist_cam_cradle_5052": (build_wrist_cam_cradle(), MM3_TO_KG_5052),
+        "j4_dorsal_bridge_cap_5052": (build_j4_dorsal_bridge_cap(), MM3_TO_KG_5052),
+        "wrist_cam_cradle_fdm": (build_wrist_cam_cradle_fdm(), 1.27e-6),  # PETG ~1270 kg/m^3
         "g11_waffle_pad_mold_fdm": (build_g11_waffle_pad_mold(), 1.24e-6),  # PLA ~1240 kg/m^3
     }
 
@@ -445,14 +497,17 @@ def main() -> int:
     # with tabs dropping cleanly inside the mortise slots (zero interference!).
     t_pl = PARAMS["t_6061_plate_mm"]
     y_side = PARAMS["turret_side_y_mm"]
+    j4_x = 14.0 + PARAMS["L1_upper_mm"] + PARAMS["L2_forearm_mm"]
+    clevis_top_z = 75.8 + PARAMS["j4_clevis_flange_mm"]
     placed = [
         parts["base_turret_plate_6061"][0],
         parts["turret_side_plate_6061"][0].moved(Pos(0.0, -y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
         parts["turret_side_plate_6061"][0].moved(Pos(0.0, y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
         parts["upper_arm_u_channel_5052"][0].moved(Pos(14.0, 0.0, 75.8)),
         parts["forearm_u_channel_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"], 0.0, 78.6)),
-        parts["j4_wrist_clevis_120deg_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"] + PARAMS["L2_forearm_mm"], 0.0, 75.8)),
-        parts["wrist_cam_cradle_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"] + PARAMS["L2_forearm_mm"] + 28.0, 0.0, 103.8)),
+        parts["j4_wrist_clevis_120deg_5052"][0].moved(Pos(j4_x, 0.0, 75.8)),
+        parts["j4_dorsal_bridge_cap_5052"][0].moved(Pos(j4_x + PARAMS["j4_bridge_x_center_mm"], 0.0, clevis_top_z - PARAMS["j4_bridge_flange_mm"])),
+        parts["wrist_cam_cradle_fdm"][0].moved(Pos(j4_x + PARAMS["j4_bridge_x_center_mm"], 0.0, clevis_top_z)),
     ]
     assy = Compound(children=placed)
     export_step(assy, str(out_dir / "tx101_g6_proto_assembly.step"))
