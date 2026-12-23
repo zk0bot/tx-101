@@ -1,0 +1,405 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""TX-101 RC2 — Parametric Gate G6 Sheet-Metal & Tooling CAD Prototype (Pre-G3 Draft).
+
+Builds garage-manufacturable, zero-CNC structural parts using SendCutSend-compatible
+alloys strictly matching DESIGN.md §1 (F1) and analysis/supply-chain.md:
+  - 6061-T6 flat plates (0.187" = 4.75 mm / 0.100" = 2.54 mm, ZERO bending)
+  - 5052-H32 bent U-channels & brackets (0.100" = 2.54 mm, press-brake formable)
+  - FDM-printable G11 4-corner waffle silicone pad mold (Dragon Skin 10 NV)
+
+Key Garage-Founder Innovations Encoded Parametrically:
+  1. Laser-cut 3.2 mm M3 hex-key witness holes at q = 0 (98x drift reduction vs.
+     un-jigged midpoint drift, $0 cost).
+  2. Tab-and-slot poka-yoke features for self-jigging square assembly without a
+     granite plate or machinist vise.
+  3. Asymmetric locked jackscrew idler slot enforcing D3 open-belt routing (blocks
+     crossed-belt 6.47x copper loss penalty).
+  4. F3 elbow fold relief + split side-access belt-service cutout (F2).
+  5. Recessed dorsal wrist-camera cradle mitigating base/turret collision envelope.
+  6. Exact 12.0 deg down-tilted front camera bracket (step4_fov.py verified).
+
+NOTE: Motor bolt patterns and exact bearing/brake stack-ups are symbolic
+placeholders marked OPEN_G2 / OPEN_G3. Do NOT send DXFs for production cutting
+until G2, G3, and G13 freeze final vendor datums.
+
+Usage:
+    python cad/tx101_rc2_g6_proto.py --out /tmp/tx101_g6_out
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+from build123d import (
+    Align,
+    Axis,
+    Box,
+    BuildPart,
+    BuildSketch,
+    Circle,
+    Compound,
+    Cylinder,
+    ExportDXF,
+    Locations,
+    Mode,
+    Plane,
+    Pos,
+    Rectangle,
+    Rot,
+    SlotOverall,
+    export_step,
+    export_stl,
+    extrude,
+    fillet,
+    make_face,
+)
+
+# ---------------------------------------------------------------------------
+# Parametric Dimensions (Single Source of Truth — regenerate when G3 freezes)
+# ---------------------------------------------------------------------------
+PARAMS = {
+    "status": "PRE_G3_PARAMETRIC_DRAFT",
+    # Stock thicknesses (DESIGN.md §1, F1)
+    "t_6061_plate_mm": 4.75,      # 0.187" flat 6061-T6 turret/base plates
+    "t_5052_sheet_mm": 2.54,      # 0.100" press-brake bent 5052-H32 channels
+    # Kinematics (DESIGN.md §1, SO-101 URDF class)
+    "L1_upper_mm": 116.0,         # J2 -> J3 coaxial belt center distance (HTD-3M-324)
+    "L2_forearm_mm": 135.0,       # J3 -> J4 center distance
+    "wrist_mm": 63.7,             # J4 -> J5
+    # Turret bearings & base (BOM.md: 2x 6808-2RS 40x52x7 mm)
+    "base_od_mm": 130.0,
+    "brg_6808_od_mm": 52.0,
+    "brg_f688_od_mm": 16.0,       # F688-2RS shaft/idler bore placeholder
+    # Bend radius (SendCutSend 5052-H32 0.100" >= 0.8t = 2.03 mm; use 1.0t = 2.54 mm)
+    "bend_r_inner_mm": 2.54,
+    # Turret cheek plate placement (Y = +/-34.0 mm, bottom at z = 4.75 mm flush on base)
+    "turret_side_y_mm": 34.0,
+    # Tab-and-slot poka-yoke
+    "witness_m3_d_mm": 3.2,       # Slip-fit for standard M3 hex key at q=0
+    "tab_w_mm": 14.0,
+    "tab_clear_mm": 0.15,         # Laser kerf + fit allowance
+    # Locked jackscrew idler take-up (HTD-3M-324 loop 322.28 mm, 1.72 mm take-up)
+    "idler_slot_len_mm": 12.0,
+    "idler_slot_w_mm": 5.2,       # M5 jackscrew / shoulder bolt
+    "idler_asym_offset_mm": 7.5,  # Asymmetric D3 open-belt side lock
+    # Channel cross-sections (sized for >= 5 mm ligaments around F688-2RS bore & clean telescoping nesting)
+    "upper_web_mm": 48.0,         # Inner clear = 42.92 mm > forearm outer 37.0 mm (2.96 mm/side!)
+    "upper_flange_mm": 32.0,      # Plenty of wall above/below Ø16 mm coaxial bore
+    "fore_web_mm": 37.0,
+    "fore_flange_mm": 28.0,
+    # Camera mounts (DESIGN.md §7, step4_fov.py)
+    "front_cam_tilt_deg": 12.0,
+    "wrist_cam_pcb_mm": 30.0,
+    "wrist_cam_depth_mm": 12.0,
+    # Densities (kg/m^3 -> g/mm^3 = 1e-6)
+    "rho_6061_kg_m3": 2700.0,
+    "rho_5052_kg_m3": 2680.0,
+}
+
+# Material helper
+MM3_TO_KG_6061 = PARAMS["rho_6061_kg_m3"] * 1e-9
+MM3_TO_KG_5052 = PARAMS["rho_5052_kg_m3"] * 1e-9
+
+
+def build_base_turret_plate():
+    """Flat 6061-T6 (0.187") base plate: 6808-2RS bore, 4x M5 mounts, M3 witness hole."""
+    t = PARAMS["t_6061_plate_mm"]
+    r_base = PARAMS["base_od_mm"] / 2.0
+    r_brg = PARAMS["brg_6808_od_mm"] / 2.0
+    with BuildPart() as bp:
+        Cylinder(radius=r_base, height=t, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Center 6808-2RS bearing housing bore
+        Cylinder(radius=r_brg, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # 4x M5 desk-clamp slots at 45 deg intervals
+        for ang in (45, 135, 225, 315):
+            rad = math.radians(ang)
+            x, y = 50.0 * math.cos(rad), 50.0 * math.sin(rad)
+            with Locations(Pos(x, y, -0.5) * Rot(0, 0, ang)):
+                Box(12.0, 5.5, t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # M3 hex-key witness hole at q1 = 0 (+X datum)
+        with Locations(Pos(42.0, 0.0, -0.5)):
+            Cylinder(radius=PARAMS["witness_m3_d_mm"] / 2.0, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Asymmetric poka-yoke locating notch on turret side (+Y only)
+        with Locations(Pos(0.0, r_base - 2.0, -0.5)):
+            Box(12.0, 6.0, t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Real mating mortise slots for turret_side_plate bottom tabs (zero interference!)
+        slot_len = PARAMS["tab_w_mm"] + 2 * PARAMS["tab_clear_mm"]
+        slot_w = t + 2 * PARAMS["tab_clear_mm"]
+        for side_y in (-PARAMS["turret_side_y_mm"] - t / 2.0, PARAMS["turret_side_y_mm"] - t / 2.0):
+            for tx in (-26.0, 26.0):
+                with Locations(Pos(tx, side_y, -0.5)):
+                    Box(slot_len, slot_w, t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return bp.part
+
+
+def build_turret_side_plate():
+    """Flat 6061-T6 (0.187") turret cheek plate with G3 placeholder mount & D3 idler slot."""
+    t = PARAMS["t_6061_plate_mm"]
+    w, h = 92.0, 118.0
+    with BuildPart() as bp:
+        Box(w, h, t, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # J2 coaxial shaft bore at top (y = +30 mm)
+        with Locations(Pos(14.0, 30.0, -0.5)):
+            Cylinder(radius=PARAMS["brg_f688_od_mm"] / 2.0, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # OPEN_G3 placeholder motor boss cutout (y = -24 mm, 42 mm bolt circle)
+        with Locations(Pos(-16.0, -24.0, -0.5)):
+            Cylinder(radius=14.0, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            for ang in (0, 90, 180, 270):
+                rad = math.radians(ang)
+                with Locations(Pos(21.0 * math.cos(rad), 21.0 * math.sin(rad), 0.0)):
+                    Cylinder(radius=2.1, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Asymmetric locked jackscrew idler slot (D3 open-belt side lock)
+        with Locations(Pos(22.0, 2.0 + PARAMS["idler_asym_offset_mm"], -0.5) * Rot(0, 0, 90)):
+            with BuildSketch(Plane.XY):
+                SlotOverall(PARAMS["idler_slot_len_mm"], PARAMS["idler_slot_w_mm"])
+            extrude(amount=t + 2, mode=Mode.SUBTRACT)
+        # M3 hex-key witness hole at q2 = 0
+        with Locations(Pos(14.0, 50.0, -0.5)):
+            Cylinder(radius=PARAMS["witness_m3_d_mm"] / 2.0, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Poka-yoke bottom tabs for square seating into base plate
+        for tx in (-26.0, 26.0):
+            with Locations(Pos(tx, -h / 2.0 - t / 2.0, t / 2.0)):
+                Box(PARAMS["tab_w_mm"], t, t, mode=Mode.ADD)
+    return bp.part
+
+
+def build_bent_u_channel(length_mm: float, web_mm: float, flange_mm: float, split_access: bool = False):
+    """5052-H32 (0.100") boxed U-channel with >=1.0t bend fillets, coaxial bores, F3 relief, witness hole & idler slot."""
+    t = PARAMS["t_5052_sheet_mm"]
+    r_in = PARAMS["bend_r_inner_mm"]
+    r_out = r_in + t
+    L_tot = length_mm + 36.0
+    with BuildPart() as bp:
+        # Build U-channel cross-section directly in Plane.XY: X=web, Y=flange, extrude along +Z.
+        # Move so bottom-inner bends are filleted cleanly, then rotate into arm frame (X=length, Y=web, Z=flange).
+        with BuildSketch(Plane.XY) as sk_outer:
+            Rectangle(web_mm, flange_mm, align=(Align.CENTER, Align.MIN))
+            fillet(sk_outer.vertices().group_by(Axis.Y)[0], radius=r_out)
+        with BuildSketch(Plane.XY) as sk_inner:
+            with Locations((0.0, t)):
+                Rectangle(web_mm - 2 * t, flange_mm - t + 1.0, align=(Align.CENTER, Align.MIN))
+            fillet(sk_inner.vertices().group_by(Axis.Y)[0], radius=r_in)
+        extrude(sk_outer.sketch, amount=L_tot)
+        extrude(sk_inner.sketch, amount=L_tot, mode=Mode.SUBTRACT)
+        # Map (web=X, flange=Y, len=Z) -> (len=X, web=Y, flange=Z): R = [[0,0,1],[1,0,0],[0,1,0]] = Rot(90,0,90)?
+        # Verify: Rot(0,90,0) maps (x,y,z)->(z,y,-x); then Rot(90,0,0) maps (z,y,-x)->(z,x,y)!
+        # Wait: in build123d A * B applies B first then A! So Rot(90, 0, 0) * Rot(0, 90, 0) gives (z, x, y).
+        # Then shift X by -18.0 so J_in pivot sits at X = 0.
+        bp.part = bp.part.moved(Pos(-18.0, 0.0, 0.0) * Rot(90, 0, 0) * Rot(0, 90, 0))
+
+        bore_z = flange_mm * 0.56
+        # Coaxial joint bores through both side walls (Y axis)
+        for bx in (0.0, length_mm):
+            with Locations(Pos(bx, 0.0, bore_z) * Rot(90, 0, 0)):
+                Cylinder(radius=PARAMS["brg_f688_od_mm"] / 2.0, height=web_mm + 6, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+
+        # F3 elbow fold relief notch on distal top edge (prevents self-touch at +97 deg)
+        with Locations(Pos(length_mm + 11.0, 0.0, flange_mm - 3.5)):
+            Box(14.0, web_mm + 4.0, 8.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+        # Asymmetric D3 locked jackscrew idler slot (side wall +Y ONLY)
+        with Locations(Pos(length_mm * 0.48, web_mm / 2.0 - t / 2.0, bore_z) * Rot(90, 0, 0)):
+            with BuildSketch(Plane.XY):
+                SlotOverall(PARAMS["idler_slot_len_mm"], PARAMS["idler_slot_w_mm"])
+            extrude(amount=t + 4.0, both=True, mode=Mode.SUBTRACT)
+
+        # M3 hex-key witness holes at q=0 alignment datum through both side walls
+        with Locations(Pos(length_mm * 0.22, 0.0, flange_mm * 0.34) * Rot(90, 0, 0)):
+            Cylinder(radius=PARAMS["witness_m3_d_mm"] / 2.0, height=web_mm + 6, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+
+        # F2 split side-access belt inspection/replacement window (forearm)
+        if split_access:
+            with Locations(Pos(length_mm * 0.50, -web_mm / 2.0, flange_mm * 0.56)):
+                Box(length_mm * 0.42, t + 4.0, flange_mm * 0.42, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+            # 4x M3 captive screws framing split cover plate
+            for sx in (length_mm * 0.26, length_mm * 0.74):
+                for sz in (flange_mm * 0.30, flange_mm * 0.82):
+                    with Locations(Pos(sx, -web_mm / 2.0, sz) * Rot(90, 0, 0)):
+                        Cylinder(radius=1.7, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+
+        # Weight-reduction / harness routing slots in web (rounded ends, preserves edge margins)
+        for wx in (length_mm * 0.30, length_mm * 0.70):
+            with Locations(Pos(wx, 0.0, -0.5)):
+                with BuildSketch(Plane.XY):
+                    SlotOverall(20.0, 10.0)
+                extrude(amount=t + 2.0, mode=Mode.SUBTRACT)
+
+    return bp.part
+
+
+def build_front_cam_bracket_12deg():
+    """5052-H32 (0.100") front camera L-bracket with exact 12.0 deg down-tilt (step4_fov.py)."""
+    t = PARAMS["t_5052_sheet_mm"]
+    tilt = PARAMS["front_cam_tilt_deg"]
+    with BuildPart() as bp:
+        # Desk base foot
+        Box(42.0, 36.0, t, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Upright mast tilted 12 deg forward (+X)
+        with Locations(Pos(0.0, 0.0, t) * Rot(0, tilt, 0)):
+            Box(t, 36.0, 56.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            # Camera lens clearance bore + 4x M2/M3 mounting holes
+            with Locations(Pos(0.0, 0.0, 42.0) * Rot(0, 90, 0)):
+                Cylinder(radius=8.5, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+                for dy, dz in ((-11, -11), (-11, 11), (11, -11), (11, 11)):
+                    with Locations(Pos(dz, dy, 0.0)):
+                        Cylinder(radius=1.6, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        # 2x M5 base mounting holes
+        for sx in (-13.0, 13.0):
+            with Locations(Pos(sx, 0.0, -0.5)):
+                Cylinder(radius=2.7, height=t + 2.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return bp.part
+
+
+def build_wrist_cam_cradle():
+    """Recessed dorsal wrist-camera cradle (5052-H32) sized to clear base/turret envelope."""
+    t = PARAMS["t_5052_sheet_mm"]
+    w = PARAMS["wrist_cam_pcb_mm"] + 2 * t + 2.0
+    d = PARAMS["wrist_cam_depth_mm"] + t
+    with BuildPart() as bp:
+        Box(d, w, 28.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Hollow recessed PCB bay (zero protruding camera box!)
+        with Locations(Pos(t / 2.0, 0.0, t)):
+            Box(d - t + 1.0, PARAMS["wrist_cam_pcb_mm"] + 1.0, 24.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Front lens window
+        with Locations(Pos(d / 2.0, 0.0, 14.0) * Rot(0, 90, 0)):
+            Cylinder(radius=7.5, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        # 2x M3 dorsal clevis bolt holes
+        for sy in (-12.0, 12.0):
+            with Locations(Pos(-d / 2.0, sy, 14.0) * Rot(0, 90, 0)):
+                Cylinder(radius=1.7, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+    return bp.part
+
+
+def build_g11_waffle_pad_mold():
+    """$2 FDM-printable mold for casting Dragon Skin 10 NV 4-corner waffle pads (G11)."""
+    with BuildPart() as bp:
+        # Outer mold block (62 x 38 x 10 mm)
+        Box(62.0, 38.0, 10.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Main pad cavity (50 x 26 x 4 mm) matching RC2 pad footprint
+        with Locations(Pos(0.0, 0.0, 6.0)):
+            Box(50.0, 26.0, 5.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # 4 deep corner waffle wells (18 x 10 x +2.5 mm raised grip nubs!)
+        for dx, dy in ((-15.0, -8.0), (-15.0, 8.0), (15.0, -8.0), (15.0, 8.0)):
+            with Locations(Pos(dx, dy, 3.5)):
+                Box(18.0, 10.0, 3.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # 2x M3 alignment pin holes for lid clamping
+        for px in (-27.0, 27.0):
+            with Locations(Pos(px, 0.0, -0.5)):
+                Cylinder(radius=1.6, height=12.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return bp.part
+
+
+def build_flat_dxf_profiles(out_dir: Path) -> list[str]:
+    """Export clean 2D laser-cut DXF outlines for flat 6061-T6 plates (SendCutSend G6 prep)."""
+    dxfs = []
+    t = PARAMS["t_6061_plate_mm"]
+    # Base turret plate 2D outline
+    with BuildSketch(Plane.XY) as sk_base:
+        Circle(PARAMS["base_od_mm"] / 2.0)
+        Circle(PARAMS["brg_6808_od_mm"] / 2.0, mode=Mode.SUBTRACT)
+        for ang in (45, 135, 225, 315):
+            rad = math.radians(ang)
+            with Locations(Pos(50.0 * math.cos(rad), 50.0 * math.sin(rad)) * Rot(0, 0, ang)):
+                Rectangle(12.0, 5.5, mode=Mode.SUBTRACT)
+        for side_y in (-PARAMS["turret_side_y_mm"] - t / 2.0, PARAMS["turret_side_y_mm"] - t / 2.0):
+            for tx in (-26.0, 26.0):
+                with Locations(Pos(tx, side_y)):
+                    Rectangle(PARAMS["tab_w_mm"] + 2 * PARAMS["tab_clear_mm"], t + 2 * PARAMS["tab_clear_mm"], mode=Mode.SUBTRACT)
+        with Locations(Pos(42.0, 0.0)):
+            Circle(PARAMS["witness_m3_d_mm"] / 2.0, mode=Mode.SUBTRACT)
+    p_base = out_dir / "flat_6061_base_turret_plate.dxf"
+    dxf_b = ExportDXF()  # defaults to Unit.MM
+    dxf_b.add_shape(sk_base.sketch)
+    dxf_b.write(str(p_base))
+    dxfs.append(p_base.name)
+
+    # Turret side plate 2D outline
+    with BuildSketch(Plane.XY) as sk_side:
+        Rectangle(92.0, 118.0)
+        with Locations(Pos(14.0, 30.0)):
+            Circle(PARAMS["brg_f688_od_mm"] / 2.0, mode=Mode.SUBTRACT)
+        with Locations(Pos(-16.0, -24.0)):
+            Circle(14.0, mode=Mode.SUBTRACT)
+            for ang in (0, 90, 180, 270):
+                rad = math.radians(ang)
+                with Locations(Pos(21.0 * math.cos(rad), 21.0 * math.sin(rad))):
+                    Circle(2.1, mode=Mode.SUBTRACT)
+        with Locations(Pos(22.0, 2.0 + PARAMS["idler_asym_offset_mm"]) * Rot(0, 0, 90)):
+            SlotOverall(PARAMS["idler_slot_len_mm"], PARAMS["idler_slot_w_mm"], mode=Mode.SUBTRACT)
+        with Locations(Pos(14.0, 50.0)):
+            Circle(PARAMS["witness_m3_d_mm"] / 2.0, mode=Mode.SUBTRACT)
+    p_side = out_dir / "flat_6061_turret_side_plate.dxf"
+    dxf_s = ExportDXF()
+    dxf_s.add_shape(sk_side.sketch)
+    dxf_s.write(str(p_side))
+    dxfs.append(p_side.name)
+    return dxfs
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build TX-101 RC2 G6 parametric CAD prototype.")
+    parser.add_argument("--out", type=Path, required=True, help="Output directory for STEP/STL/DXF/JSON")
+    args = parser.parse_args()
+    out_dir: Path = args.out
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    parts = {
+        "base_turret_plate_6061": (build_base_turret_plate(), MM3_TO_KG_6061),
+        "turret_side_plate_6061": (build_turret_side_plate(), MM3_TO_KG_6061),
+        "upper_arm_u_channel_5052": (
+            build_bent_u_channel(PARAMS["L1_upper_mm"], PARAMS["upper_web_mm"], PARAMS["upper_flange_mm"], False),
+            MM3_TO_KG_5052,
+        ),
+        "forearm_u_channel_5052": (
+            build_bent_u_channel(PARAMS["L2_forearm_mm"], PARAMS["fore_web_mm"], PARAMS["fore_flange_mm"], True),
+            MM3_TO_KG_5052,
+        ),
+        "front_cam_bracket_12deg_5052": (build_front_cam_bracket_12deg(), MM3_TO_KG_5052),
+        "wrist_cam_cradle_5052": (build_wrist_cam_cradle(), MM3_TO_KG_5052),
+        "g11_waffle_pad_mold_fdm": (build_g11_waffle_pad_mold(), 1.24e-6),  # PLA ~1240 kg/m^3
+    }
+
+    report = {"params": PARAMS, "parts": {}, "dxfs": []}
+    for name, (solid, rho) in parts.items():
+        valid = bool(solid.is_valid)
+        vol = float(solid.volume)
+        mass_g = vol * rho * 1000.0
+        bb = solid.bounding_box()
+        step_p = out_dir / f"{name}.step"
+        stl_p = out_dir / f"{name}.stl"
+        export_step(solid, str(step_p))
+        export_stl(solid, str(stl_p))
+        report["parts"][name] = {
+            "is_valid_brep": valid,
+            "volume_mm3": round(vol, 1),
+            "est_mass_g": round(mass_g, 1),
+            "bbox_mm": [round(bb.size.X, 2), round(bb.size.Y, 2), round(bb.size.Z, 2)],
+        }
+        assert valid, f"Invalid B-Rep generated for {name}"
+
+    # Simple kinematic assembly STEP (q = [0,0,0,0]) — side plates seated flush on base plate (z = 4.75 mm)
+    # with tabs dropping cleanly inside the mortise slots (zero interference!).
+    t_pl = PARAMS["t_6061_plate_mm"]
+    y_side = PARAMS["turret_side_y_mm"]
+    placed = [
+        parts["base_turret_plate_6061"][0],
+        parts["turret_side_plate_6061"][0].moved(Pos(0.0, -y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
+        parts["turret_side_plate_6061"][0].moved(Pos(0.0, y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
+        parts["upper_arm_u_channel_5052"][0].moved(Pos(14.0, 0.0, 75.8)),
+        parts["forearm_u_channel_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"], 0.0, 78.6)),
+        parts["wrist_cam_cradle_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"] + PARAMS["L2_forearm_mm"] + 20.0, 0.0, 108.0)),
+    ]
+    assy = Compound(children=placed)
+    export_step(assy, str(out_dir / "tx101_g6_proto_assembly.step"))
+
+    report["dxfs"] = build_flat_dxf_profiles(out_dir)
+    (out_dir / "metrology_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TX-101 Acoustic Belt-Tensioning Tuner (G12 / S4)</title>
+  <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1318;
+      --panel: #171d25;
+      --border: #2a3441;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 18px; }
+    h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.01em; }
+    .tag { font-size: 0.78rem; color: var(--warn); border: 1px solid #6b4e16; background: #261d0b; padding: 3px 8px; border-radius: 999px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card h2 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 12px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 3px; }
+    input, select {
+      width: 100%; background: #0d1117; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 9px; font-size: 0.92rem;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); border-radius: 7px; padding: 8px 14px;
+      background: #212a36; color: var(--text); font-weight: 600; font-size: 0.88rem;
+    }
+    button.primary { background: #0c4a6e; border-color: #0284c7; color: #e0f2fe; }
+    button.danger { background: #451a1a; border-color: #dc2626; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin-bottom: 12px; }
+    .kpi { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 12px 8px; }
+    .kpi .v { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kpi .k { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .status { text-align: center; font-weight: 700; padding: 8px; border-radius: 7px; margin-bottom: 12px; font-size: 0.92rem; border: 1px solid var(--border); background: #0d1117; color: var(--muted); }
+    .status.ok { color: #86efac; border-color: #166534; background: #0c2416; }
+    .status.warn { color: #fcd34d; border-color: #854d0e; background: #261b08; }
+    .status.bad { color: #fca5a5; border-color: #991b1b; background: #2b1111; }
+    canvas { width: 100%; height: 180px; display: block; background: #0d1117; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+    code { background: #0d1117; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TX-101 Acoustic Belt-Tensioning Tuner</h1>
+        <p class="sub">Offline WebAudio FFT pluck tuner for rigid locked-idler timing belts &mdash; <code>T = 4 L&sup2; &lambda; f&sub1;&sup2;</code> (Apache-2.0, zero external fetches).</p>
+      </div>
+      <span class="tag">OPEN GATE G12 &bull; Set &lambda; &amp; T&#8320; from bench data</span>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Belt Span &amp; Target Parameters</h2>
+        <label for="preset">TX-101 RC2 Stage Preset</label>
+        <select id="preset">
+          <option value="j2">J2 Coaxial HTD-3M-324 (72T, L &approx; 116.0 mm CD)</option>
+          <option value="j3">J3 Inner Coaxial HTD-3M-324 (36T, L &approx; 116.0 mm CD)</option>
+          <option value="j1">J1 Turret Belt HTD-3M (custom span length)</option>
+          <option value="custom">Custom Span / Belt</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label for="spanMm">Free span L (mm)</label>
+            <input id="spanMm" type="number" step="0.1" min="20" max="600" value="116.0" />
+          </div>
+          <div>
+            <label for="lambdaGm">Belt mass &lambda; (g/m)</label>
+            <input id="lambdaGm" type="number" step="0.1" min="1" max="200" value="25.0" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="targetN">Target T&#8320; (N) <small>(G12)</small></label>
+            <input id="targetN" type="number" step="1" min="10" max="500" value="120" />
+          </div>
+          <div>
+            <label for="tolPct">Tolerance (&plusmn;%)</label>
+            <input id="tolPct" type="number" step="1" min="2" max="30" value="10" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="minHz">Search min (Hz)</label>
+            <input id="minHz" type="number" step="5" min="20" max="1000" value="60" />
+          </div>
+          <div>
+            <label for="maxHz">Search max (Hz)</label>
+            <input id="maxHz" type="number" step="10" min="100" max="2000" value="700" />
+          </div>
+        </div>
+
+        <p class="note">
+          <strong>Gate G12 reminder:</strong> Default <code>&lambda; = 25.0 g/m</code> and <code>T&#8320; = 120 N</code> are editable placeholders only &mdash; weigh your actual cut <code>HTD-3M-324</code> belt (<code>mass / 0.324 m</code>) and enter your logged G12 target before tensioning.
+          Target fundamental: <strong id="targetHzOut">&mdash; Hz</strong>.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>2. Live Pluck Analyzer</h2>
+        <div class="readout">
+          <div class="kpi"><div class="v" id="freqOut">&mdash;</div><div class="k">Peak f&#8321; (Hz)</div></div>
+          <div class="kpi"><div class="v" id="tensionOut">&mdash;</div><div class="k">Span T (N)</div></div>
+          <div class="kpi"><div class="v" id="deltaOut">&mdash;</div><div class="k">vs. Target</div></div>
+        </div>
+        <div id="statusBox" class="status">Idle &mdash; Start Mic or click Simulate Pluck</div>
+        <canvas id="spec" width="600" height="180" aria-label="FFT frequency spectrum"></canvas>
+        <div class="btns">
+          <button id="startBtn" class="primary">Start Mic</button>
+          <button id="stopBtn" class="danger" disabled>Stop</button>
+          <button id="simBtn">Simulate Pluck</button>
+          <button id="logBtn" disabled>Log Reading</button>
+        </div>
+        <p class="note">Pluck the belt span cleanly at mid-span with a guitar pick or hex key; hold mic 3&ndash;5 cm away. Lock jackscrew idler (no springs — <code>ADR-002</code>) and re-check after <code>24&ndash;48 h</code> run-in.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;">3. Assembly &amp; 24&ndash;48 h Run-In Tension Log</h2>
+        <div class="btns" style="margin:0;">
+          <button id="exportBtn" disabled>Export CSV</button>
+          <button id="clearBtn" disabled>Clear Log</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Timestamp (UTC)</th><th>Stage</th><th>L (mm)</th><th>&lambda; (g/m)</th><th>f&#8321; (Hz)</th><th>T (N)</th><th>Delta</th></tr>
+        </thead>
+        <tbody id="logBody">
+          <tr><td colspan="7" style="color:var(--muted);">No readings logged yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("spec");
+      const ctx = canvas.getContext("2d");
+      const logs = [];
+
+      let audioCtx = null;
+      let analyser = null;
+      let stream = null;
+      let rafId = null;
+      let lastPeak = null;
+      let peakHoldHz = null;
+      let peakHoldTension = null;
+
+      const presets = {
+        j2: { spanMm: 116.0, lambdaGm: 25.0, targetN: 120, minHz: 60, maxHz: 700 },
+        j3: { spanMm: 116.0, lambdaGm: 25.0, targetN: 140, minHz: 60, maxHz: 750 },
+        j1: { spanMm: 100.0, lambdaGm: 25.0, targetN: 100, minHz: 60, maxHz: 800 },
+      };
+
+      function params() {
+        const L = Math.max(0.02, Number($("spanMm").value) / 1000.0);
+        const lam = Math.max(0.001, Number($("lambdaGm").value) / 1000.0); // g/m -> kg/m
+        const targetN = Math.max(1, Number($("targetN").value));
+        const tol = Math.max(0.01, Number($("tolPct").value) / 100.0);
+        const minHz = Math.max(20, Number($("minHz").value));
+        const maxHz = Math.max(minHz + 20, Number($("maxHz").value));
+        const targetHz = (1 / (2 * L)) * Math.sqrt(targetN / lam);
+        return { L, lam, targetN, tol, minHz, maxHz, targetHz };
+      }
+
+      function refreshTarget() {
+        const p = params();
+        $("targetHzOut").textContent = `${p.targetHz.toFixed(1)} Hz (±${(p.tol * 100).toFixed(0)}% T)`;
+      }
+
+      function tensionFromHz(f, L, lam) {
+        return 4 * L * L * lam * f * f;
+      }
+
+      function updateReadout(fHz) {
+        const p = params();
+        const T = tensionFromHz(fHz, p.L, p.lam);
+        const pct = ((T - p.targetN) / p.targetN) * 100;
+        peakHoldHz = fHz;
+        peakHoldTension = T;
+        $("freqOut").textContent = fHz.toFixed(1);
+        $("tensionOut").textContent = T.toFixed(1);
+        $("deltaOut").textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
+        $("logBtn").disabled = false;
+
+        const box = $("statusBox");
+        if (Math.abs(pct) <= p.tol * 100) {
+          box.className = "status ok";
+          box.textContent = `IN SPEC — ${T.toFixed(1)} N (${fHz.toFixed(1)} Hz). Lock jackscrew & log.`;
+        } else if (pct < 0) {
+          box.className = "status warn";
+          box.textContent = `TOO LOOSE — Tighten jackscrew (${pct.toFixed(1)}% below target).`;
+        } else {
+          box.className = "status bad";
+          box.textContent = `TOO TIGHT — Back off jackscrew (+${pct.toFixed(1)}% above target).`;
+        }
+      }
+
+      function drawSpectrum(bins, sampleRate, peakBin, peakHz) {
+        const p = params();
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const binHz = sampleRate / (bins.length * 2);
+        const iMin = Math.max(1, Math.floor(p.minHz / binHz));
+        const iMax = Math.min(bins.length - 2, Math.ceil(p.maxHz / binHz));
+        const span = Math.max(1, iMax - iMin);
+
+        // Target tension band
+        const fLo = (1 / (2 * p.L)) * Math.sqrt((p.targetN * (1 - p.tol)) / p.lam);
+        const fHi = (1 / (2 * p.L)) * Math.sqrt((p.targetN * (1 + p.tol)) / p.lam);
+        const xOf = (f) => ((f - p.minHz) / (p.maxHz - p.minHz)) * w;
+        const bx0 = Math.max(0, xOf(fLo)), bx1 = Math.min(w, xOf(fHi));
+        ctx.fillStyle = "rgba(34, 197, 94, 0.14)";
+        ctx.fillRect(bx0, 0, Math.max(2, bx1 - bx0), h);
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 1;
+        const xt = xOf(p.targetHz);
+        if (xt >= 0 && xt <= w) {
+          ctx.beginPath(); ctx.moveTo(xt, 0); ctx.lineTo(xt, h); ctx.stroke();
+        }
+
+        // Spectrum curve
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = iMin; i <= iMax; i++) {
+          const x = ((i - iMin) / span) * w;
+          const norm = Math.max(0, Math.min(1, (bins[i] + 100) / 85));
+          const y = h - norm * (h - 14) - 6;
+          if (i === iMin) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Peak marker
+        if (peakHz !== null && peakHz >= p.minHz && peakHz <= p.maxHz) {
+          const xp = xOf(peakHz);
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(xp, 0); ctx.lineTo(xp, h); ctx.stroke();
+          ctx.fillStyle = "#fcd34d";
+          ctx.font = "12px monospace";
+          ctx.fillText(`${peakHz.toFixed(1)} Hz`, Math.min(w - 72, xp + 5), 16);
+        }
+
+        ctx.fillStyle = "#93a1b3";
+        ctx.font = "11px monospace";
+        ctx.fillText(`${p.minHz} Hz`, 6, h - 6);
+        ctx.fillText(`${p.maxHz} Hz`, w - 52, h - 6);
+      }
+
+      function tick() {
+        if (!analyser) return;
+        const p = params();
+        const bins = new Float32Array(analyser.frequencyBinCount);
+        analyser.getFloatFrequencyData(bins);
+        const sr = audioCtx.sampleRate;
+        const binHz = sr / (bins.length * 2);
+        const iMin = Math.max(1, Math.floor(p.minHz / binHz));
+        const iMax = Math.min(bins.length - 2, Math.ceil(p.maxHz / binHz));
+
+        let bestI = iMin, bestVal = -Infinity;
+        for (let i = iMin; i <= iMax; i++) {
+          if (bins[i] > bestVal) { bestVal = bins[i]; bestI = i; }
+        }
+        let peakHz = null;
+        if (bestVal > -70 && bestI > iMin && bestI < iMax) {
+          // Parabolic sub-bin interpolation
+          const y1 = bins[bestI - 1], y2 = bins[bestI], y3 = bins[bestI + 1];
+          const denom = y1 - 2 * y2 + y3;
+          const delta = Math.abs(denom) > 1e-6 ? Math.max(-0.5, Math.min(0.5, 0.5 * (y1 - y3) / denom)) : 0;
+          peakHz = (bestI + delta) * binHz;
+          lastPeak = peakHz;
+          updateReadout(peakHz);
+        }
+        drawSpectrum(bins, sr, bestI, peakHz ?? lastPeak);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      async function startMic() {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = audioCtx.createMediaStreamSource(stream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 16384;
+          analyser.smoothingTimeConstant = 0.25;
+          src.connect(analyser);
+          $("startBtn").disabled = true;
+          $("stopBtn").disabled = false;
+          $("statusBox").className = "status";
+          $("statusBox").textContent = "Listening — pluck the belt span cleanly...";
+          tick();
+        } catch (err) {
+          $("statusBox").className = "status bad";
+          $("statusBox").textContent = `Mic unavailable (${err.message}). Use Simulate Pluck to test offline.`;
+        }
+      }
+
+      function stopMic() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        if (audioCtx) audioCtx.close();
+        stream = null; audioCtx = null; analyser = null;
+        $("startBtn").disabled = false;
+        $("stopBtn").disabled = true;
+      }
+
+      function simulatePluck() {
+        const p = params();
+        // Synthetic pluck near target with slight realistic offset so user sees spectrum + indicator
+        const simF = p.targetHz * (0.96 + Math.random() * 0.08);
+        const sr = 48000, nBins = 4096, binHz = sr / (nBins * 2);
+        const bins = new Float32Array(nBins).fill(-92);
+        for (let i = 1; i < nBins - 1; i++) {
+          const f = i * binHz;
+          const d1 = (f - simF) / 4.0;
+          const d2 = (f - 2 * simF) / 6.0;
+          bins[i] = -92 + 65 * Math.exp(-d1 * d1) + 28 * Math.exp(-d2 * d2) + Math.random() * 2.5;
+        }
+        drawSpectrum(bins, sr, Math.round(simF / binHz), simF);
+        updateReadout(simF);
+      }
+
+      function renderLog() {
+        const body = $("logBody");
+        if (!logs.length) {
+          body.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">No readings logged yet.</td></tr>';
+          $("exportBtn").disabled = true;
+          $("clearBtn").disabled = true;
+          return;
+        }
+        body.innerHTML = logs.map((r) =>
+          `<tr><td>${r.ts}</td><td>${r.stage}</td><td>${r.Lmm}</td><td>${r.lam}</td><td>${r.f}</td><td>${r.T}</td><td>${r.delta}</td></tr>`
+        ).join("");
+        $("exportBtn").disabled = false;
+        $("clearBtn").disabled = false;
+      }
+
+      $("preset").addEventListener("change", (e) => {
+        const pr = presets[e.target.value];
+        if (!pr) return;
+        $("spanMm").value = pr.spanMm;
+        $("lambdaGm").value = pr.lambdaGm;
+        $("targetN").value = pr.targetN;
+        $("minHz").value = pr.minHz;
+        $("maxHz").value = pr.maxHz;
+        refreshTarget();
+      });
+      ["spanMm", "lambdaGm", "targetN", "tolPct", "minHz", "maxHz"].forEach((id) =>
+        $(id).addEventListener("input", refreshTarget)
+      );
+      $("startBtn").addEventListener("click", startMic);
+      $("stopBtn").addEventListener("click", stopMic);
+      $("simBtn").addEventListener("click", simulatePluck);
+      $("logBtn").addEventListener("click", () => {
+        if (peakHoldHz === null) return;
+        const p = params();
+        const pct = ((peakHoldTension - p.targetN) / p.targetN) * 100;
+        logs.unshift({
+          ts: new Date().toISOString().replace(".000Z", "Z"),
+          stage: $("preset").value.toUpperCase(),
+          Lmm: (p.L * 1000).toFixed(1),
+          lam: (p.lam * 1000).toFixed(1),
+          f: peakHoldHz.toFixed(1),
+          T: peakHoldTension.toFixed(1),
+          delta: `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`,
+        });
+        renderLog();
+      });
+      $("clearBtn").addEventListener("click", () => { logs.length = 0; renderLog(); });
+      $("exportBtn").addEventListener("click", () => {
+        const header = "timestamp_utc,stage,span_mm,lambda_g_per_m,peak_hz,tension_N,delta_pct\n";
+        const rows = logs.map((r) => `${r.ts},${r.stage},${r.Lmm},${r.lam},${r.f},${r.T},${r.delta}`).join("\n");
+        const blob = new Blob([header + rows + "\n"], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "tx101_belt_tension_log.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      refreshTarget();
+      drawSpectrum(new Float32Array(2048).fill(-92), 48000, 0, null);
+    })();
+  </script>
+</body>
+</html>
