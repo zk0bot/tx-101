@@ -196,9 +196,12 @@ def build_bent_u_channel(length_mm: float, web_mm: float, flange_mm: float, spli
             with Locations(Pos(bx, 0.0, bore_z) * Rot(90, 0, 0)):
                 Cylinder(radius=PARAMS["brg_f688_od_mm"] / 2.0, height=web_mm + 6, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
 
-        # F3 elbow fold relief notch on distal top edge (prevents self-touch at +97 deg)
-        with Locations(Pos(length_mm + 11.0, 0.0, flange_mm - 3.5)):
-            Box(14.0, web_mm + 4.0, 8.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # F3 elbow fold relief notch on distal top edge with rounded 2.5 mm corners (prevents self-touch at +97 deg)
+        with Locations(Pos(length_mm + 11.0, 0.0, flange_mm - 3.5) * Rot(90, 0, 0)):
+            with BuildSketch(Plane.XY) as sk_f3:
+                Rectangle(14.0, 8.0, align=(Align.CENTER, Align.MIN))
+                fillet(sk_f3.vertices().group_by(Axis.Y)[0], radius=2.5)
+            extrude(amount=web_mm / 2.0 + 2.0, both=True, mode=Mode.SUBTRACT)
 
         # Asymmetric D3 locked jackscrew idler slot (side wall +Y ONLY)
         with Locations(Pos(length_mm * 0.48, web_mm / 2.0 - t / 2.0, bore_z) * Rot(90, 0, 0)):
@@ -210,10 +213,13 @@ def build_bent_u_channel(length_mm: float, web_mm: float, flange_mm: float, spli
         with Locations(Pos(length_mm * 0.22, 0.0, flange_mm * 0.34) * Rot(90, 0, 0)):
             Cylinder(radius=PARAMS["witness_m3_d_mm"] / 2.0, height=web_mm + 6, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
 
-        # F2 split side-access belt inspection/replacement window (forearm)
+        # F2 split side-access belt inspection/replacement window (forearm) with rounded 2.5 mm corners
         if split_access:
-            with Locations(Pos(length_mm * 0.50, -web_mm / 2.0, flange_mm * 0.56)):
-                Box(length_mm * 0.42, t + 4.0, flange_mm * 0.42, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+            with Locations(Pos(length_mm * 0.50, -web_mm / 2.0, flange_mm * 0.56) * Rot(90, 0, 0)):
+                with BuildSketch(Plane.XY) as sk_win:
+                    Rectangle(length_mm * 0.42, flange_mm * 0.42)
+                    fillet(sk_win.vertices(), radius=2.5)
+                extrude(amount=t + 4.0, both=True, mode=Mode.SUBTRACT)
             # 4x M3 captive screws framing split cover plate
             for sx in (length_mm * 0.26, length_mm * 0.74):
                 for sz in (flange_mm * 0.30, flange_mm * 0.82):
