@@ -24,18 +24,19 @@ Strictly aligned with `DESIGN.md` §1 (`F1`) and `analysis/supply-chain.md` (zer
 
 | Part | Alloy / Process | Gauge (mm) | Valid B-Rep | Volume (`mm³`) | Est. Mass (`g`) | BBox (`mm`) |
 |---|---|---:|---|---:|---:|---|
-| `base_turret_plate_6061` | `6061-T6` flat laser-cut (no bends) | `4.75` (`0.187"`) | PASS | `50,175.4` | `135.5` | `130.0 × 129.7 × 4.75` |
+| `base_turret_plate_6061` | `6061-T6` flat laser-cut (no bends, `HS25` dump-resistor holes) | `4.75` (`0.187"`) | PASS | `50,099.0` | `135.3` | `130.0 × 129.7 × 4.75` |
 | `turret_side_plate_6061` (×2) | `6061-T6` flat laser-cut (no bends) | `4.75` (`0.187"`) | PASS | `47,747.6` | `128.9` ea | `92.0 × 122.8 × 4.75` |
 | `upper_arm_u_channel_5052` | `5052-H32` press-brake bent (`r_in = 2.54 mm = 1.0t`) | `2.54` (`0.100"`) | PASS | `32,283.6` | `86.5` | `152.0 × 48.0 × 32.0` |
 | `forearm_u_channel_5052` | `5052-H32` press-brake bent (`r_in = 2.54 mm = 1.0t`) | `2.54` (`0.100"`) | PASS | `28,858.3` | `77.3` | `171.0 × 37.0 × 28.0` |
 | `front_cam_bracket_12deg_5052` | `5052-H32` bent (`12.0°` down-tilt) | `2.54` (`0.100"`) | PASS | `8,180.4` | `21.9` | `42.0 × 36.0 × 57.6` |
+| `j4_wrist_clevis_120deg_5052` | `5052-H32` bent (`+120°` inward pitch relief) | `2.54` (`0.100"`) | PASS | `7,591.1` | `20.3` | `52.0 × 48.0 × 28.0` |
 | `wrist_cam_cradle_5052` | `5052-H32` dorsal recessed bay | `2.54` (`0.100"`) | PASS | `5,759.0` | `15.4` | `14.5 × 37.1 × 28.0` |
 | `g11_waffle_pad_mold_fdm` | FDM PLA cavity mold (`Dragon Skin 10 NV`) | — | PASS | `16,399.2` | `20.3` | `62.0 × 38.0 × 10.0` |
 
 ### Assembly & DFM Audit Notes
-- **Assembly STEP (`tx101_g6_proto_assembly.step`, 6 solids, 13,012 tris):** `interference_free = true`, **`0` colliding pairs (`0.0 mm³` overlap)**, `is_watertight = true`, `is_manifold = true`. Turret cheek tabs seat cleanly inside base-plate mortise slots; forearm (`37.0 mm` outer) telescopes inside upper arm (`48.0 mm` outer, `42.92 mm` inner clear → `2.96 mm/side`). Disconnected `forearm` / `wrist_cam_cradle` components are expected because bearings, shafts, and the `J4/J5` wrist housing are not yet modeled in this draft.
+- **Assembly STEP (`tx101_g6_proto_assembly.step`, 7 solids, 14,928 tris):** `interference_free = true`, **`0` colliding pairs (`0.0 mm³` overlap)**, `is_watertight = true`, `is_manifold = true`. Three-tier telescoping nest: turret cheeks (`±29.25 mm` inner) → `upper_arm` (`48 mm` outer) → `forearm` (`37 mm` outer) → `j4_wrist_clevis_120deg` (`48 mm` outer). Dorsal bridge plate connecting the `wrist_cam_cradle` bolts to the open top of the `J4` clevis is queued for the post-`G3` pass.
 - **Sheet-metal DFM:** Both U-channels pass wall-thickness & uniform-gauge checks (`median = 2.54 mm`, `gauge_spread_ratio ≤ 0.004`) with real `r_in = 2.54 mm` (`1.0t`) / `r_out = 5.08 mm` (`2.0t`) longitudinal bends and `2.5 mm` rounded fillets on the `F3` fold-relief notch and `F2` split side-access window (sharp-edge count reduced from `7 → 1` on forearm, `3 → 1` on upper arm — the single remaining edge is the flat distal cut boundary where the `F3` notch meets the end face, not a brake bend).
-- **Accompanying `G7` math & test suite:** See [`../software/tx101_kinematics.py`](../software/tx101_kinematics.py) and `pytest software/test_tx101_kinematics.py` (`14/14` PASS), including closed-form 3-DOF planar IK verifying that extending `j4_max` by `+25°` (`+95° → +120°`) unlocks inner angled rescue down to `r = 9 cm` (`40°` inward).
+- **Accompanying `G7`/`G9`/`G15` software & test suite:** See [`../software/tx101_kinematics.py`](../software/tx101_kinematics.py) and [`../software/tx101_safety_sim.py`](../software/tx101_safety_sim.py) (`pytest software/` → **`19/19` PASS**), including closed-form 3-DOF planar IK (`j4_max = +120°`), `G15` active brake-chopper ODE & hot-swap droop screening, and `G9` MuJoCo `4.2.0` compliant EPDM bumper impact sweep.
 
 ---
 

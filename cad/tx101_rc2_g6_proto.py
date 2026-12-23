@@ -94,6 +94,13 @@ PARAMS = {
     "front_cam_tilt_deg": 12.0,
     "wrist_cam_pcb_mm": 30.0,
     "wrist_cam_depth_mm": 12.0,
+    # G15 chassis-mount 25 W dump resistor footprint (HS25 class, 18 mm M3 spacing on base plate)
+    "hs25_mount_spacing_mm": 18.0,
+    "hs25_mount_offset_x_mm": -46.0,
+    # J4 +120 deg wrist clevis (5052-H32, nests over forearm_u_channel 37 mm outer -> 42.1 mm inner clear!)
+    "j4_clevis_len_mm": 52.0,
+    "j4_clevis_web_mm": 48.0,
+    "j4_clevis_flange_mm": 28.0,
     # Densities (kg/m^3 -> g/mm^3 = 1e-6)
     "rho_6061_kg_m3": 2700.0,
     "rho_5052_kg_m3": 2680.0,
@@ -132,6 +139,12 @@ def build_base_turret_plate():
             for tx in (-26.0, 26.0):
                 with Locations(Pos(tx, side_y, -0.5)):
                     Box(slot_len, slot_w, t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # G15: 2x M3 mounting holes for 25 W chassis-mount brake-chopper dump resistor (free base-plate heatsink!)
+        hs_x = PARAMS["hs25_mount_offset_x_mm"]
+        hs_dy = PARAMS["hs25_mount_spacing_mm"] / 2.0
+        for hy in (-hs_dy, hs_dy):
+            with Locations(Pos(hs_x, hy, -0.5)):
+                Cylinder(radius=PARAMS["witness_m3_d_mm"] / 2.0, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
     return bp.part
 
 
@@ -279,6 +292,42 @@ def build_wrist_cam_cradle():
     return bp.part
 
 
+def build_j4_wrist_clevis_120deg():
+    """5052-H32 (0.100") J4 wrist clevis sized for +120 deg inward pitch rescue & flush wrist-cam pad."""
+    t = PARAMS["t_5052_sheet_mm"]
+    r_in = PARAMS["bend_r_inner_mm"]
+    r_out = r_in + t
+    length_mm = PARAMS["j4_clevis_len_mm"]
+    web_mm = PARAMS["j4_clevis_web_mm"]
+    flange_mm = PARAMS["j4_clevis_flange_mm"]
+    with BuildPart() as bp:
+        # Clean filleted U-clevis in Plane.XY -> rotate to arm frame (X=length, Y=web, Z=flange)
+        with BuildSketch(Plane.XY) as sk_o:
+            Rectangle(web_mm, flange_mm, align=(Align.CENTER, Align.MIN))
+            fillet(sk_o.vertices().group_by(Axis.Y)[0], radius=r_out)
+        with BuildSketch(Plane.XY) as sk_i:
+            with Locations((0.0, t)):
+                Rectangle(web_mm - 2 * t, flange_mm - t + 1.0, align=(Align.CENTER, Align.MIN))
+            fillet(sk_i.vertices().group_by(Axis.Y)[0], radius=r_in)
+        extrude(sk_o.sketch, amount=length_mm)
+        extrude(sk_i.sketch, amount=length_mm, mode=Mode.SUBTRACT)
+        bp.part = bp.part.moved(Pos(-14.0, 0.0, 0.0) * Rot(90, 0, 0) * Rot(0, 90, 0))
+        # J4 coaxial pivot bore (clears +120 deg swing around forearm nose!)
+        with Locations(Pos(0.0, 0.0, flange_mm * 0.56) * Rot(90, 0, 0)):
+            Cylinder(radius=PARAMS["brg_f688_od_mm"] / 2.0, height=web_mm + 6, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        # +120 deg proximal underside relief notch (prevents forearm flange interference!)
+        with Locations(Pos(-14.0, 0.0, flange_mm - 4.0) * Rot(90, 0, 0)):
+            with BuildSketch(Plane.XY) as sk_rel:
+                Rectangle(12.0, 10.0, align=(Align.CENTER, Align.MIN))
+                fillet(sk_rel.vertices().group_by(Axis.Y)[0], radius=2.5)
+            extrude(amount=web_mm / 2.0 + 2.0, both=True, mode=Mode.SUBTRACT)
+        # 2x M3 dorsal wrist-cam cradle bolt holes matching wrist_cam_cradle_5052 (spacing +/-12 mm)
+        for sy in (-12.0, 12.0):
+            with Locations(Pos(24.0, sy, -0.5)):
+                Cylinder(radius=1.7, height=t + 2.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return bp.part
+
+
 def build_g11_waffle_pad_mold():
     """$2 FDM-printable mold for casting Dragon Skin 10 NV 4-corner waffle pads (G11)."""
     with BuildPart() as bp:
@@ -314,6 +363,11 @@ def build_flat_dxf_profiles(out_dir: Path) -> list[str]:
             for tx in (-26.0, 26.0):
                 with Locations(Pos(tx, side_y)):
                     Rectangle(PARAMS["tab_w_mm"] + 2 * PARAMS["tab_clear_mm"], t + 2 * PARAMS["tab_clear_mm"], mode=Mode.SUBTRACT)
+        hs_x = PARAMS["hs25_mount_offset_x_mm"]
+        hs_dy = PARAMS["hs25_mount_spacing_mm"] / 2.0
+        for hy in (-hs_dy, hs_dy):
+            with Locations(Pos(hs_x, hy)):
+                Circle(PARAMS["witness_m3_d_mm"] / 2.0, mode=Mode.SUBTRACT)
         with Locations(Pos(42.0, 0.0)):
             Circle(PARAMS["witness_m3_d_mm"] / 2.0, mode=Mode.SUBTRACT)
     p_base = out_dir / "flat_6061_base_turret_plate.dxf"
@@ -364,6 +418,7 @@ def main() -> int:
             MM3_TO_KG_5052,
         ),
         "front_cam_bracket_12deg_5052": (build_front_cam_bracket_12deg(), MM3_TO_KG_5052),
+        "j4_wrist_clevis_120deg_5052": (build_j4_wrist_clevis_120deg(), MM3_TO_KG_5052),
         "wrist_cam_cradle_5052": (build_wrist_cam_cradle(), MM3_TO_KG_5052),
         "g11_waffle_pad_mold_fdm": (build_g11_waffle_pad_mold(), 1.24e-6),  # PLA ~1240 kg/m^3
     }
@@ -396,7 +451,8 @@ def main() -> int:
         parts["turret_side_plate_6061"][0].moved(Pos(0.0, y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
         parts["upper_arm_u_channel_5052"][0].moved(Pos(14.0, 0.0, 75.8)),
         parts["forearm_u_channel_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"], 0.0, 78.6)),
-        parts["wrist_cam_cradle_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"] + PARAMS["L2_forearm_mm"] + 20.0, 0.0, 108.0)),
+        parts["j4_wrist_clevis_120deg_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"] + PARAMS["L2_forearm_mm"], 0.0, 75.8)),
+        parts["wrist_cam_cradle_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"] + PARAMS["L2_forearm_mm"] + 28.0, 0.0, 103.8)),
     ]
     assy = Compound(children=placed)
     export_step(assy, str(out_dir / "tx101_g6_proto_assembly.step"))
