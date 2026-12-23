@@ -1,0 +1,520 @@
+# SPDX-License-Identifier: Apache-2.0
+"""LeRobot v3 Robot-compatible adapter & safety supervisor for TX-101 RC2.
+
+Zero hard dependencies at import time (pure Python stdlib + tx101_kinematics).
+Includes:
+  - Canonical 6-DOF LeRobot v3 joint mapping matching simulation/model_A_mu1p2_tilt12.xml
+  - Two-tier G9 speed envelope: COLLABORATIVE (<= 1.4 rad/s default) and
+    SUPERVISED_FAST (<= 5.4 rad/s, locked behind explicit G9 acknowledgment)
+  - Contact-gated piezo (LDT0-028K) / barometric (LPS28DFW) SoftCloseStateMachine
+    preventing barometric-lag overshoot and classifying soft vs rigid objects
+  - Additive v3 telemetry: S3 coaxial belt-slip residuals (r2/r3), G15 bus
+    overvoltage monitoring, E2 motor current clamp, and auto episode quarantine
+  - MockTX101Transport (unit tests) and lazy MuJoCoTX101Transport (4.2.0 sim)
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+from typing import Protocol
+
+try:
+    from tx101_kinematics import (
+        BRANCH_A,
+        BranchParams,
+        joint_to_motor_rad,
+        motor_currents_a,
+        parallelogram_clamp,
+        slip_residuals_rad,
+    )
+except ImportError:  # pragma: no cover - package-qualified import fallback
+    from software.tx101_kinematics import (
+        BRANCH_A,
+        BranchParams,
+        joint_to_motor_rad,
+        motor_currents_a,
+        parallelogram_clamp,
+        slip_residuals_rad,
+    )
+
+LEROBOT_JOINTS: tuple[str, ...] = (
+    "shoulder_pan",
+    "shoulder_lift",
+    "elbow_flex",
+    "wrist_flex",
+    "wrist_roll",
+    "gripper",
+)
+
+LEROBOT_TO_TX101_JOINT: dict[str, str] = {
+    "shoulder_pan": "j1",
+    "shoulder_lift": "j2",
+    "elbow_flex": "j3",
+    "wrist_flex": "j4",
+    "wrist_roll": "j5",
+    "gripper": "j6a",
+}
+
+TX101_TO_LEROBOT_JOINT: dict[str, str] = {v: k for k, v in LEROBOT_TO_TX101_JOINT.items()}
+
+# Matches simulation/model_A_mu1p2_tilt12.xml exactly (j6a: +0.30 open, -0.10 closed)
+JOINT_LIMITS_RAD: dict[str, tuple[float, float]] = {
+    "j1": (-1.919, 1.919),
+    "j2": (-1.745, 1.745),
+    "j3": (-1.693, 1.693),
+    "j4": (-1.658, 1.658),
+    "j5": (-2.74, 2.845),
+    "j6a": (-0.10, 0.30),
+}
+
+G6_J4_MAX_RAD: float = math.radians(120.0)
+
+
+class SafetyMode(str, Enum):
+    COLLABORATIVE = "collaborative"
+    SUPERVISED_FAST = "supervised_fast"
+
+    @property
+    def max_vel_rad_s(self) -> float:
+        return 1.4 if self is SafetyMode.COLLABORATIVE else 5.4
+
+
+@dataclass(frozen=True)
+class TX101Config:
+    branch: BranchParams = BRANCH_A
+    safety_mode: SafetyMode = SafetyMode.COLLABORATIVE
+    acknowledge_g9_bench_passed: bool = False
+    allow_g6_j4_120deg: bool = False
+    control_dt_s: float = 0.02
+    slip_threshold_rad: float = math.radians(2.5)
+    bus_overvoltage_v: float = 33.0
+    piezo_contact_v: float = 0.35
+    baro_contact_n: float = 0.5
+    soft_travel_threshold_mm: float = 12.0
+    jaw_lever_mm: float = 55.0
+    soft_hold_force_n: float = 2.5
+    rigid_hold_force_n: float = 6.0
+    max_grasp_force_n: float = 15.0
+
+    def __post_init__(self) -> None:
+        if self.safety_mode is SafetyMode.SUPERVISED_FAST and not self.acknowledge_g9_bench_passed:
+            raise ValueError(
+                "SafetyMode.SUPERVISED_FAST (<= 5.4 rad/s) requires "
+                "acknowledge_g9_bench_passed=True after physical G9 validation."
+            )
+        if self.control_dt_s <= 0.0:
+            raise ValueError("control_dt_s must be positive")
+
+    def joint_limits(self, tx_joint: str) -> tuple[float, float]:
+        lo, hi = JOINT_LIMITS_RAD[tx_joint]
+        if tx_joint == "j4" and self.allow_g6_j4_120deg:
+            hi = max(hi, G6_J4_MAX_RAD)
+        return lo, hi
+
+
+@dataclass
+class SoftCloseStateMachine:
+    """Contact-gated piezo/barometric soft-close controller (j6a: +0.30 open -> -0.10 close)."""
+
+    piezo_contact_v: float = 0.35
+    baro_contact_n: float = 0.5
+    soft_travel_threshold_mm: float = 12.0
+    jaw_lever_mm: float = 55.0
+    soft_hold_force_n: float = 2.5
+    rigid_hold_force_n: float = 6.0
+    max_grasp_force_n: float = 15.0
+
+    state: str = "open"
+    grasp_class: str = "none"
+    q_contact_rad: float | None = None
+    travel_to_2n_mm: float = 0.0
+
+    def reset(self) -> None:
+        self.state = "open"
+        self.grasp_class = "none"
+        self.q_contact_rad = None
+        self.travel_to_2n_mm = 0.0
+
+    def update(
+        self,
+        cmd_gripper_rad: float,
+        q_gripper_rad: float,
+        piezo_v: float,
+        baro_force_n: float,
+    ) -> tuple[float, float, str, str]:
+        """Return (safe_gripper_target_rad, force_limit_n, state, grasp_class)."""
+        # Larger j6a opens the right finger (+Z right-hand rule around pivot).
+        if cmd_gripper_rad > q_gripper_rad + 0.02:
+            self.reset()
+            return cmd_gripper_rad, self.max_grasp_force_n, self.state, self.grasp_class
+
+        contact_hit = (piezo_v >= self.piezo_contact_v) or (baro_force_n >= self.baro_contact_n)
+        if self.state == "open" and cmd_gripper_rad < q_gripper_rad - 0.005:
+            self.state = "closing"
+
+        if contact_hit and self.state != "contact_hold":
+            self.state = "contact_hold"
+            self.q_contact_rad = q_gripper_rad
+
+        if self.state == "contact_hold":
+            if self.q_contact_rad is not None and baro_force_n >= 2.0 and self.grasp_class == "none":
+                self.travel_to_2n_mm = abs(q_gripper_rad - self.q_contact_rad) * self.jaw_lever_mm
+                self.grasp_class = (
+                    "soft_compliant"
+                    if self.travel_to_2n_mm >= self.soft_travel_threshold_mm
+                    else "rigid"
+                )
+            # Freeze closing target at contact pose so barometric lag cannot overshoot to 24-35 N.
+            safe_target = max(cmd_gripper_rad, q_gripper_rad)
+            if self.grasp_class == "soft_compliant":
+                force_limit = min(self.soft_hold_force_n, self.max_grasp_force_n)
+            elif self.grasp_class == "rigid":
+                force_limit = min(self.rigid_hold_force_n, self.max_grasp_force_n)
+            else:
+                force_limit = min(self.soft_hold_force_n, self.max_grasp_force_n)
+            return safe_target, force_limit, self.state, self.grasp_class
+
+        return cmd_gripper_rad, self.max_grasp_force_n, self.state, self.grasp_class
+
+
+@dataclass
+class TX101HardwareState:
+    q_rad: dict[str, float]
+    dq_rad_s: dict[str, float]
+    theta_m2_rad: float
+    theta_m3_rad: float
+    bus_v: float = 24.0
+    piezo_v: float = 0.0
+    baro_force_n: float = 0.0
+    i_m2_a: float = 0.0
+    i_m3_a: float = 0.0
+
+
+class TX101Transport(Protocol):
+    def connect(self) -> None: ...
+    def disconnect(self) -> None: ...
+    def read_state(self) -> TX101HardwareState: ...
+    def write_command(
+        self,
+        q_target_rad: dict[str, float],
+        torque_limits_nm: dict[str, float],
+        gripper_force_limit_n: float,
+    ) -> None: ...
+
+
+def _zero_joints() -> dict[str, float]:
+    return {j: 0.0 for j in LEROBOT_TO_TX101_JOINT.values()}
+
+
+class MockTX101Transport:
+    """Pure-Python deterministic transport for offline adapter & policy testing."""
+
+    def __init__(self, branch: BranchParams = BRANCH_A) -> None:
+        self.branch = branch
+        self.connected = False
+        self._q = _zero_joints()
+        self._q["j6a"] = 0.25
+        self._dq = _zero_joints()
+        self._slip_m2 = 0.0
+        self._slip_m3 = 0.0
+        self._bus_v = 24.0
+        self._piezo_v = 0.0
+        self._baro_force_n = 0.0
+        self._i_m2_a = 0.0
+        self._i_m3_a = 0.0
+        self.last_command: dict[str, float] | None = None
+        self.last_gripper_force_limit_n: float = 0.0
+
+    def connect(self) -> None:
+        self.connected = True
+
+    def disconnect(self) -> None:
+        self.connected = False
+
+    def inject_slip(self, d_m2_rad: float, d_m3_rad: float) -> None:
+        self._slip_m2 += d_m2_rad
+        self._slip_m3 += d_m3_rad
+
+    def set_bus_voltage(self, v: float) -> None:
+        self._bus_v = v
+
+    def set_tactile(self, piezo_v: float, baro_force_n: float) -> None:
+        self._piezo_v = piezo_v
+        self._baro_force_n = baro_force_n
+
+    def set_joint_position(self, tx_joint: str, q_rad: float) -> None:
+        self._q[tx_joint] = q_rad
+
+    def read_state(self) -> TX101HardwareState:
+        tm2, tm3 = joint_to_motor_rad(self._q["j2"], self._q["j3"], self.branch.n_total)
+        return TX101HardwareState(
+            q_rad=dict(self._q),
+            dq_rad_s=dict(self._dq),
+            theta_m2_rad=tm2 + self._slip_m2,
+            theta_m3_rad=tm3 + self._slip_m3,
+            bus_v=self._bus_v,
+            piezo_v=self._piezo_v,
+            baro_force_n=self._baro_force_n,
+            i_m2_a=self._i_m2_a,
+            i_m3_a=self._i_m3_a,
+        )
+
+    def write_command(
+        self,
+        q_target_rad: dict[str, float],
+        torque_limits_nm: dict[str, float],
+        gripper_force_limit_n: float,
+    ) -> None:
+        self.last_command = dict(q_target_rad)
+        self.last_gripper_force_limit_n = gripper_force_limit_n
+        self._q.update(q_target_rad)
+        t2, t3, _ = parallelogram_clamp(
+            torque_limits_nm.get("j2", 0.0),
+            torque_limits_nm.get("j3", 0.0),
+            self.branch,
+        )
+        self._i_m2_a, self._i_m3_a = motor_currents_a(t2, t3, self.branch)
+
+
+class MuJoCoTX101Transport:
+    """Lazy MuJoCo 4.2.0 transport backed by simulation/model_A_mu1p2_tilt12.xml."""
+
+    def __init__(
+        self,
+        xml_path: str | Path | None = None,
+        branch: BranchParams = BRANCH_A,
+        n_substeps: int = 20,  # 20 x 0.001 s XML timestep = 0.02 s control_dt_s
+    ) -> None:
+        self.branch = branch
+        self.n_substeps = n_substeps
+        if xml_path is None:
+            xml_path = Path(__file__).resolve().parent.parent / "simulation" / "model_A_mu1p2_tilt12.xml"
+        self.xml_path = Path(xml_path)
+        self._mj = None
+        self._model = None
+        self._data = None
+        self._qadr: dict[str, int] = {}
+        self._vadr: dict[str, int] = {}
+        self._aidx: dict[str, int] = {}
+        self._slip_m2 = 0.0
+        self._slip_m3 = 0.0
+        self._bus_v = 24.0
+        self._i_m2_a = 0.0
+        self._i_m3_a = 0.0
+        self.connected = False
+
+    def connect(self) -> None:
+        import mujoco  # lazy import keeps module pure-Python by default
+
+        self._mj = mujoco
+        self._model = mujoco.MjModel.from_xml_path(str(self.xml_path))
+        self._data = mujoco.MjData(self._model)
+        for j in LEROBOT_TO_TX101_JOINT.values():
+            jid = mujoco.mj_name2id(self._model, mujoco.mjtObj.mjOBJ_JOINT, j)
+            self._qadr[j] = int(self._model.jnt_qposadr[jid])
+            self._vadr[j] = int(self._model.jnt_dofadr[jid])
+        act_map = {"j1": "a_j1", "j2": "a_j2", "j3": "a_j3", "j4": "a_j4", "j5": "a_j5", "j6a": "a_j6"}
+        for j, aname in act_map.items():
+            self._aidx[j] = int(mujoco.mj_name2id(self._model, mujoco.mjtObj.mjOBJ_ACTUATOR, aname))
+        mujoco.mj_forward(self._model, self._data)
+        self.connected = True
+
+    def disconnect(self) -> None:
+        self.connected = False
+
+    def read_state(self) -> TX101HardwareState:
+        assert self._data is not None, "MuJoCoTX101Transport is not connected"
+        q = {j: float(self._data.qpos[self._qadr[j]]) for j in LEROBOT_TO_TX101_JOINT.values()}
+        dq = {j: float(self._data.qvel[self._vadr[j]]) for j in LEROBOT_TO_TX101_JOINT.values()}
+        tm2, tm3 = joint_to_motor_rad(q["j2"], q["j3"], self.branch.n_total)
+        return TX101HardwareState(
+            q_rad=q,
+            dq_rad_s=dq,
+            theta_m2_rad=tm2 + self._slip_m2,
+            theta_m3_rad=tm3 + self._slip_m3,
+            bus_v=self._bus_v,
+            piezo_v=0.0,
+            baro_force_n=0.0,
+            i_m2_a=self._i_m2_a,
+            i_m3_a=self._i_m3_a,
+        )
+
+    def write_command(
+        self,
+        q_target_rad: dict[str, float],
+        torque_limits_nm: dict[str, float],
+        gripper_force_limit_n: float,
+    ) -> None:
+        assert self._mj is not None and self._model is not None and self._data is not None
+        kp = {"j1": 35.0, "j2": 60.0, "j3": 50.0, "j4": 12.0, "j5": 8.0, "j6a": 20.0}
+        kd = {"j1": 3.5, "j2": 6.0, "j3": 5.0, "j4": 1.2, "j5": 0.8, "j6a": 1.5}
+        for _ in range(self.n_substeps):
+            taus: dict[str, float] = {}
+            for j in LEROBOT_TO_TX101_JOINT.values():
+                err = q_target_rad[j] - float(self._data.qpos[self._qadr[j]])
+                vel = float(self._data.qvel[self._vadr[j]])
+                raw = kp[j] * err - kd[j] * vel
+                lim = float(torque_limits_nm.get(j, 10.0))
+                if j == "j6a":
+                    lim = min(lim, gripper_force_limit_n)
+                taus[j] = max(-lim, min(lim, raw))
+            t2, t3, _ = parallelogram_clamp(taus["j2"], taus["j3"], self.branch)
+            taus["j2"], taus["j3"] = t2, t3
+            self._i_m2_a, self._i_m3_a = motor_currents_a(t2, t3, self.branch)
+            for j, tau in taus.items():
+                ai = self._aidx[j]
+                lo, hi = self._model.actuator_ctrlrange[ai]
+                self._data.ctrl[ai] = max(float(lo), min(float(hi), tau))
+            self._mj.mj_step(self._model, self._data)
+
+
+@dataclass
+class TX101Robot:
+    """LeRobot v3 compatible TX-101 Robot interface with additive safety telemetry."""
+
+    config: TX101Config = field(default_factory=TX101Config)
+    transport: TX101Transport = field(default_factory=MockTX101Transport)
+    _connected: bool = False
+    _episode_quarantined: bool = False
+    _quarantine_reason: str = ""
+    _soft_close: SoftCloseStateMachine = field(init=False)
+
+    def __post_init__(self) -> None:
+        self._soft_close = SoftCloseStateMachine(
+            piezo_contact_v=self.config.piezo_contact_v,
+            baro_contact_n=self.config.baro_contact_n,
+            soft_travel_threshold_mm=self.config.soft_travel_threshold_mm,
+            jaw_lever_mm=self.config.jaw_lever_mm,
+            soft_hold_force_n=self.config.soft_hold_force_n,
+            rigid_hold_force_n=self.config.rigid_hold_force_n,
+            max_grasp_force_n=self.config.max_grasp_force_n,
+        )
+
+    @property
+    def observation_features(self) -> dict[str, type]:
+        feats: dict[str, type] = {f"{name}.pos": float for name in LEROBOT_JOINTS}
+        feats.update(
+            {
+                "tx101.r2_slip_rad": float,
+                "tx101.r3_slip_rad": float,
+                "tx101.slip_fault": bool,
+                "tx101.bus_v": float,
+                "tx101.bus_fault": bool,
+                "tx101.i_m2_a": float,
+                "tx101.i_m3_a": float,
+                "tx101.piezo_v": float,
+                "tx101.baro_force_n": float,
+                "tx101.gripper_state": str,
+                "tx101.grasp_class": str,
+                "tx101.episode_quarantined": bool,
+                "tx101.quarantine_reason": str,
+            }
+        )
+        return feats
+
+    @property
+    def action_features(self) -> dict[str, type]:
+        return {f"{name}.pos": float for name in LEROBOT_JOINTS}
+
+    @property
+    def is_connected(self) -> bool:
+        return self._connected
+
+    def connect(self) -> None:
+        self.transport.connect()
+        self._connected = True
+
+    def disconnect(self) -> None:
+        self.transport.disconnect()
+        self._connected = False
+
+    def reset_episode(self) -> None:
+        self._soft_close.reset()
+        self._episode_quarantined = False
+        self._quarantine_reason = ""
+
+    def _evaluate_faults(self, st: TX101HardwareState) -> tuple[float, float, bool, bool]:
+        r2, r3 = slip_residuals_rad(
+            st.q_rad["j2"],
+            st.q_rad["j3"],
+            st.theta_m2_rad,
+            st.theta_m3_rad,
+            self.config.branch.n_total,
+        )
+        slip_fault = (abs(r2) > self.config.slip_threshold_rad) or (
+            abs(r3) > self.config.slip_threshold_rad
+        )
+        bus_fault = st.bus_v > self.config.bus_overvoltage_v
+        if slip_fault and not self._episode_quarantined:
+            self._episode_quarantined = True
+            self._quarantine_reason = "belt_slip"
+        elif bus_fault and not self._episode_quarantined:
+            self._episode_quarantined = True
+            self._quarantine_reason = "bus_overvoltage"
+        return r2, r3, slip_fault, bus_fault
+
+    def get_observation(self) -> dict[str, float | bool | str]:
+        if not self._connected:
+            raise RuntimeError("TX101Robot is not connected")
+        st = self.transport.read_state()
+        r2, r3, slip_fault, bus_fault = self._evaluate_faults(st)
+        obs: dict[str, float | bool | str] = {
+            f"{name}.pos": float(st.q_rad[tx_j]) for name, tx_j in LEROBOT_TO_TX101_JOINT.items()
+        }
+        obs.update(
+            {
+                "tx101.r2_slip_rad": r2,
+                "tx101.r3_slip_rad": r3,
+                "tx101.slip_fault": slip_fault,
+                "tx101.bus_v": st.bus_v,
+                "tx101.bus_fault": bus_fault,
+                "tx101.i_m2_a": st.i_m2_a,
+                "tx101.i_m3_a": st.i_m3_a,
+                "tx101.piezo_v": st.piezo_v,
+                "tx101.baro_force_n": st.baro_force_n,
+                "tx101.gripper_state": self._soft_close.state,
+                "tx101.grasp_class": self._soft_close.grasp_class,
+                "tx101.episode_quarantined": self._episode_quarantined,
+                "tx101.quarantine_reason": self._quarantine_reason,
+            }
+        )
+        return obs
+
+    def send_action(self, action: dict[str, float]) -> dict[str, float]:
+        if not self._connected:
+            raise RuntimeError("TX101Robot is not connected")
+        st = self.transport.read_state()
+        self._evaluate_faults(st)
+        max_step = self.config.safety_mode.max_vel_rad_s * self.config.control_dt_s
+
+        q_cmd: dict[str, float] = {}
+        for name, tx_j in LEROBOT_TO_TX101_JOINT.items():
+            key = f"{name}.pos"
+            cur = float(st.q_rad[tx_j])
+            raw = float(action.get(key, cur))
+            lo, hi = self.config.joint_limits(tx_j)
+            clamped = max(lo, min(hi, raw))
+            delta = max(-max_step, min(max_step, clamped - cur))
+            q_cmd[tx_j] = cur + delta
+
+        safe_grip, grip_force_limit, _, _ = self._soft_close.update(
+            cmd_gripper_rad=q_cmd["j6a"],
+            q_gripper_rad=float(st.q_rad["j6a"]),
+            piezo_v=st.piezo_v,
+            baro_force_n=st.baro_force_n,
+        )
+        lo_g, hi_g = self.config.joint_limits("j6a")
+        q_cmd["j6a"] = max(lo_g, min(hi_g, safe_grip))
+
+        torque_limits = {
+            "j1": 10.0,
+            "j2": self.config.branch.t1_clamp_nm,
+            "j3": self.config.branch.t1_clamp_nm,
+            "j4": 2.4,
+            "j5": 2.0,
+            "j6a": 6.0,
+        }
+        self.transport.write_command(q_cmd, torque_limits, grip_force_limit)
+        return {f"{name}.pos": q_cmd[tx_j] for name, tx_j in LEROBOT_TO_TX101_JOINT.items()}
