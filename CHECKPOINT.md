@@ -1,4 +1,4 @@
-# TX-101 RC2 Checkpoint Manifest (`rc2-physics-true-2026-12-20` + `BOM.md`)
+# TX-101 RC2 Checkpoint Manifest (`rc2-physics-true-2026-12-20` + `BOM.md` + Repro)
 
 Verify every shipped file in this repository from the repository root with:
 
@@ -13,11 +13,12 @@ grep -E '^[0-9a-f]{64}  ' CHECKPOINT.md | sha256sum -c -
 ```text
 fa5b2d4433b835933b22140e01833a4972a0ee8532d76951286e3dd071994af0  .gitignore
 ebe018e782c8347992815aa39058e24c7a4f769366944fd6f9d79270c2986920  BOM.md
+15fd5b858ff32ca225ecb844d7f07c5609859ab6a98a60d8cf03cf3bdf42e65e  CONTRIBUTING.md
 94b1592d85b5f3772a0e21fbee35c3c45b3ba45192dbd6b0f634807971a25a6f  DECISIONS.md
 54ec0ae41852d0e8112b3273ac58441644daeb56c21f1954234a2a57cf0263c0  DESIGN.md
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
 cd256bf0d38ab6eac5534124b8e774668a153c1d7cddbcf922f9ecd0de208ce0  PROVENANCE.md
-424fd66ebd8955f8c2d8ed4968de2fd73071bcb20f2e7446f32973e8e64e2169  README.md
+53386c9425bc37bea89d9e638e4b251f98d6a962f9a42d3119a4c73200385313  README.md
 9f08144e4635df671b95e9bd2e3327e26bfbbc7ad8cd0cb25a01706f6d2e2698  analysis/durability.md
 f54839a33c4249836c91fc284334c68e70bef48dfbea0040dfad0af20fb1c315  analysis/maintainability.md
 fa40089e21385f16bb303e696512afb0f812f9f6eb562aabc6d8c7e84bdbbf72  analysis/materials.md
@@ -66,6 +67,7 @@ eab22cc5c0ee968da70667e6fc6a7f27d01a259e9fbcb3450f8d4f5eeda205a0  simulation/tra
 bb6a69576ed544a4af8a27725c9436db96929fc75119c60fbcf608d2150653dd  simulation/traj_B_mu1p2.json
 f1038298fd2946fc2525be9366c2e8ca837b9aa0652e3c816b1f39a6736fdbfc  simulation/traj_C_mu0p5.json
 95ccd9a486bebaca21188870be91bb41a9b581761ae666a3fd2075a5dcf967f2  simulation/traj_C_mu1p2.json
+83bba301dd5a81fd08c1567e0b2c1b65fad7c8940a779c8074a24b80ec476229  simulation/verify_repro.py
 386ef75732b9ece2b003adef6331506925adc5c87047760f1caa90ac700c9994  viewer/assets/index-2hd70vjk.css
 04d5957d64ee5ddb0af058691370b11c7e0b66db02abea5954cbc5e40808cb91  viewer/assets/index-knhxrdgd.js
 669b7978dacb5b958e9dcacf5fd4b89993538122179dec818dbee8afd436f44a  viewer/assets/mujoco-eqn7tagd.wasm
