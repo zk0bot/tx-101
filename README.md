@@ -34,8 +34,9 @@ RC2 is a **design release candidate**, **not a build release**. Every physics-ve
 | [`BOM.md`](BOM.md) | Standalone purchasable line-item Bill of Materials separating `BENCH-FIRST` / `BUY` lines from `NOT YET FROZEN` gated items (`G2`–`G15`), enforcing Branch A default vs Branch B/C `ALTERNATE - DO NOT BUY` and explicit `DO-NOT-BUY` bans. |
 | [`DECISIONS.md`](DECISIONS.md) | Dated ADR index, quantitative root-cause records for every load-bearing RC2 decision, one-line Eliminated Alternatives, and 3–5 line Quantitative Rejection Cards with Re-open Triggers. |
 | [`analysis/`](analysis/supply-chain.md) | Deep-dive engineering analyses grounded strictly in the RC2 record: [`supply-chain.md`](analysis/supply-chain.md), [`materials.md`](analysis/materials.md), [`simplicity.md`](analysis/simplicity.md), [`maintainability.md`](analysis/maintainability.md), [`durability.md`](analysis/durability.md). |
-| [`simulation/`](simulation/OBJECTIVE.md) | Complete independent MuJoCo 4.2.0 verification package: all 12 RC2 XML models, task/crash/tactile/calibration/FOV runners, certified `branch_results.json` and trajectories, [`PHYSICS_TRUE_REPORT.md`](simulation/PHYSICS_TRUE_REPORT.md), [`SIM_VERIFICATION.md`](simulation/SIM_VERIFICATION.md), and [`RENDER_REVERIFICATION.md`](simulation/RENDER_REVERIFICATION.md). |
+| [`simulation/`](simulation/OBJECTIVE.md) | Complete independent MuJoCo 4.2.0 verification package: [`verify_repro.py`](simulation/verify_repro.py) (one-command read-only verifier), all 12 RC2 XML models, task/crash/tactile/calibration/FOV runners, certified `branch_results.json` and trajectories, [`PHYSICS_TRUE_REPORT.md`](simulation/PHYSICS_TRUE_REPORT.md), [`SIM_VERIFICATION.md`](simulation/SIM_VERIFICATION.md), and [`RENDER_REVERIFICATION.md`](simulation/RENDER_REVERIFICATION.md). |
 | [`viewer/`](viewer/index.html) | Self-contained static WebAssembly live MuJoCo 4.2.0 viewer (`index.html` + `assets/` including certified still posters and x-ray video; zero server or external runtime calls). |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guest onboarding guide, `git worktree` best practices, permissive CAD setup, open gate table, and PR checklist. |
 | [`CHECKPOINT.md`](CHECKPOINT.md) | Freshly generated SHA-256 manifest of every file shipped in this repository, plus cross-check hashes for the Hugging Face media dataset. |
 | [`PROVENANCE.md`](PROVENANCE.md) | Full licence audit, explicit exclusion list, cryptographic SHA-256 commitment to the sealed internal design archive, and disclosure policy. |
 | [`LICENSE`](LICENSE) | Apache License 2.0. |
@@ -44,29 +45,42 @@ RC2 is a **design release candidate**, **not a build release**. Every physics-ve
 
 ## First-Principles Independent Verification Path
 
-Any independent reviewer can verify the RC2 physics record from scratch:
+Any independent reviewer can verify the RC2 physics record from scratch without modifying tracked files:
 
 ```sh
+# 0. Verify file integrity before installing any packages (Python stdlib only)
+python3 simulation/verify_repro.py --manifest-only
+
+# 1. Install exact certified engine version (Apache-2.0 / BSD)
 pip install "mujoco==4.2.0" numpy
-# 1. Inspect the pre-run objective and pass/fail tolerances
+
+# 2. One-command fast guest check (< 30 s): manifest + 12/12 XMLs + Branch A mu=1.2 task run
+python simulation/verify_repro.py
+
+# 3. Full suite: mu calibration + all 6 task runs + 792-trial LPS28DFW tactile battery
+python simulation/verify_repro.py --full
+```
+
+You can also inspect or run the standalone simulation scripts individually (use a temp copy or `git worktree` if you want to keep `main` clean):
+
+```sh
+# Inspect the pre-run objective and pass/fail tolerances
 cat simulation/OBJECTIVE.md
 
-# 2. Re-run whole-task verification from the shipped RC2 XMLs
+# Run individual physics scripts directly
+python simulation/mu_calibration.py
 python simulation/run_rc2_task.py
-
-# 3. Re-run ISO/TS 15066 crash screening (T5) and tracking (T3)
-python simulation/spot_t3t5.py
-
-# 4. Re-run the LPS28DFW Mode-2 tactile battery (792 trials, 15 cells)
 python simulation/tactile_battery_rc2.py
 
-# 5. Verify repository integrity against the checkpoint manifest
-sha256sum -c CHECKPOINT.md
+# Verify repository integrity against the checkpoint manifest (POSIX shells)
+grep -E '^[0-9a-f]{64}  ' CHECKPOINT.md | sha256sum -c -
 ```
+
+> **Note on two scripts with excluded pre-RC2 dependencies:** Certified outputs [`simulation/spot_t3t5_results.json`](simulation/spot_t3t5_results.json) and all 12 `simulation/model_*.xml` files are shipped and hash-verified. However, in a clean clone `simulation/spot_t3t5.py` currently imports `../mujoco_v3/run_exam.py` and `simulation/gen_rc2_xml.py` reads `../mujoco_assembly/assembly_model.xml` — both pre-RC2 baselines were excluded from the clean tree per [`PROVENANCE.md`](PROVENANCE.md) §2 and are queued for standalone extraction.
 
 Compare your outputs directly against `simulation/branch_results.json`, `simulation/spot_t3t5_results.json`, `simulation/tactile_rc2_results.json`, [`simulation/PHYSICS_TRUE_REPORT.md`](simulation/PHYSICS_TRUE_REPORT.md), [`simulation/SIM_VERIFICATION.md`](simulation/SIM_VERIFICATION.md), and [`simulation/RENDER_REVERIFICATION.md`](simulation/RENDER_REVERIFICATION.md). Engine version matters: all certified outputs are **MuJoCo 4.2.0**.
 
-To inspect the live interactive 3D viewer locally, serve `viewer/` with any static HTTP server (for example `python3 -m http.server -d viewer 8080`). Certified still poster path for website integration: [`viewer/assets/tx101-rc2-iso-e6p7xb0w.png`](viewer/assets/tx101-rc2-iso-e6p7xb0w.png) (and stable alias [`viewer/poster-iso.png`](viewer/poster-iso.png), matching Hugging Face `stills/rc2/still_iso_labelled.png`).
+To inspect the live interactive 3D viewer locally, serve `viewer/` with any static HTTP server (for example `python3 -m http.server -d viewer 8080`). Certified still poster path for website integration: [`viewer/assets/tx101-rc2-iso-e6p7xb0w.png`](viewer/assets/tx101-rc2-iso-e6p7xb0w.png) (and stable alias [`viewer/poster-iso.png`](viewer/poster-iso.png), matching Hugging Face `stills/rc2/still_iso_labelled.png`). See [`CONTRIBUTING.md`](CONTRIBUTING.md) for `git worktree` workflow guidance and open build-release gates.
 
 ---
 
