@@ -97,3 +97,26 @@ python cad/tx101_epdm_bumpers.py --out /tmp/tx101_epdm_out
   - `30%` bulb compression (`3.0 mm`, chord `9.17 mm`) over a `20 mm` patch → **`A_eff = 1.83 cm² ≥ 1.20 cm²`** (**`156.9 N/cm² ≤ 240 N/cm²`**) on all 5 guard profiles.
 - **Assembly (`tx101_g6_with_epdm_bumpers_assembly.step`, `17` solids, `282,102.3 mm³`, `378.15 × 129.72 × 132.90 mm`):** **`valid_solid_count = 17/17`**, **`open_shell_count = 0`**, **`interference_free = true` (`0.0 mm³` overlap across all `136/136` pairs)**. First pass caught a `0.3275 mm³` (`0.0684 mm`) overlap between `epdm_j4_clevis_cheek_guard` and the telescoping `forearm_u_channel_5052` wall; resolved by shifting the J4 cheek bulb `1.2 mm` outward (`0.43 mm` radial clearance). `epdm_forearm_top_guard` includes two `R = 3.6 mm` scallops keeping `F2` split-window M3 screws accessible without guard removal.
 - **DFM (`gemcad_check_step`, `process="extrusion"`):** All 5 audited profiles passed with **`findings = []`**, `ray_coverage = 1.0`, `p01 = 1.48–1.50 mm`, `p50 = 2.00 mm`, and `0` sharp slivers. Visually inspected via 4-view contact sheet and `yz` cross-section render.
+
+---
+
+## 6. Single-Axis `G3` + `G15` Bench Test Fixture (`tx101_g3_bench_rig.py`)
+
+> **Status: `PRE_G3_BENCH_FIXTURE_DRAFT` — Motor bolt pattern (`OPEN_G3`) and `AMT21` mounting square (`OPEN_G10`) are symbolic placeholders.** Freeze exact vendor datums before ordering final laser-cut metal.
+
+Zero-CNC test stand sharing the exact `0.187"` (`6061-T6`) and `0.100"` (`5052-H32`) stock thicknesses as `G6` and `B6` (all flat plates nest onto one sheet). Supports closing `G3` (motor/thermal/torque), `G8` (`DRV8873HPWPR`), `G10` (`AMT21` rear-shaft absolute encoder), `G12` (`HTD-3M-324` open-front acoustic pluck run-in), and `G15` (`HS25` `3.3 Ω` brake-chopper oscilloscope proof) before cutting full 6-DOF metal:
+
+```sh
+python cad/tx101_g3_bench_rig.py --out /tmp/tx101_g3_rig_out
+```
+
+| Part | Alloy / Process | Gauge (mm) | Valid B-Rep | Vol (`mm³`) | Est. Mass (`g`) | BBox (`mm`) |
+|---|---|---:|---|---:|---:|---|
+| `g3_bench_base_plate_6061` | `6061-T6` flat laser-cut (DXF, `HS25` heatsink + `64×40` PCB bay) | `4.75` (`0.187"`) | PASS | `122,333.0` | `330.3` | `220.0 × 120.0 × 4.75` |
+| `g3_bench_cheek_6061` | `6061-T6` flat laser-cut (DXF, `116.0 mm` belt centers, `D3` idler slot) | `4.75` (`0.187"`) | PASS | `92,777.8` | `250.5` | `196.0 × 108.75 × 4.75` |
+| `g3_amt21_encoder_bracket_5052` | `5052-H32` single-bend L-bracket (`r_in = 2.54 mm = 1.0t`, `OPEN_G10`) | `2.54` (`0.100"`) | PASS | `11,311.8` | `30.3` | `48.0 × 22.0 × 80.0` |
+| `g3_bench_inertia_arm_5052` | `5052-H32` flat laser-cut (`135.0 mm` lever, `3×` M5 test-mass holes) | `2.54` (`0.100"`) | PASS | `12,240.9` | `32.8` | `167.0 × 32.0 × 2.54` |
+
+- **DXFs exported (`Unit.MM`):** `flat_6061_g3_bench_base_plate.dxf`, `flat_6061_g3_bench_cheek.dxf`, `flat_5052_g3_inertia_arm.dxf`.
+- **Assembly (`tx101_g3_bench_rig_assembly.step`, `4` solids, `238,663.5 mm³`, `643.9 g` total aluminum, `220.0 × 120.0 × 215.75 mm`):** **`4/4` valid solids**, `open_shell_count = 0`, **`interference_free = true` (`0.0 mm³` overlap across all `6/6` pairs)**. Base, cheek, and `AMT21` L-bracket form `1` connected component; `g3_bench_inertia_arm_5052` sits at the intentional `9.46 mm` pulley/hub standoff clearance (`q = 0` vertical, witness hole coaxial).
+- **DFM (`gemcad_check_step`):** **`4/4` PASS (`findings = []`, `ray_coverage = 1.0`)**, including `g3_amt21_encoder_bracket_5052` under `process="sheet_metal"` (`gauge_spread_ratio = 0.0`, `p50 = 2.54 mm`). Visually inspected via 4-view contact sheet and `yz` cross-section render.
