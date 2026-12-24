@@ -416,7 +416,7 @@ def main() -> int:
             evaluate_bilateral_grasp(ContactSummary(1, 1, 0, 2), 0.005)
         ),
         "calibration_ok": asdict(
-            check_predicate_calibration([True] * 98 + [True, False], [True] * 98 + [False, True])
+            check_predicate_calibration([True] * 49 + [False] + [False] * 49 + [True], [True] * 50 + [False] * 50)
         ),
     }
     print(json.dumps(demo, indent=2))
