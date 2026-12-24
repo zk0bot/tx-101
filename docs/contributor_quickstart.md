@@ -12,7 +12,7 @@ pip install pytest "mujoco==4.2.0"
 pytest -v software/
 ```
 
-Expected: **`94 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout + 6-channel carrier PCB copper-area/thermal-via audit, `G9` ISO/TS 15066 MuJoCo `4.2.0` `m_eff(q)` screening, `G11-FTO` strain-gauge bridge & `LDT0-028K` `ISR_N` signal-chain model, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics + `10`-check commissioning self-test CLI, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening + total arm mass/static-torque rollup, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
+Expected: **`97 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator, `LowLightBrakeParkStateMachine` `0 W` dark park, segment-boundary `action_is_pad` leak guard & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout + 6-channel carrier PCB copper-area/thermal-via audit, `G9` ISO/TS 15066 MuJoCo `4.2.0` `m_eff(q)` screening, `G11-FTO` strain-gauge bridge & `LDT0-028K` `ISR_N` signal-chain model, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics + `10`-check commissioning self-test CLI, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening + total arm mass/static-torque rollup, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
 
 Run the standalone pure-stdlib first-power-on commissioning self-test (`< 5 ms`, exit `0` + JSON report):
 
@@ -34,6 +34,7 @@ python cad/tx101_g11_fto_strain_finger.py --out /tmp/tx101_fto_finger_out
 python cad/tx101_belt_tensioner_audit.py --out /tmp/tx101_tensioner_out
 python cad/tx101_witness_pin_jig.py --out /tmp/tx101_witness_out
 python cad/tx101_belt_access_cover.py --out /tmp/tx101_belt_cover_out
+python cad/tx101_base_deflector_skirt.py --out /tmp/tx101_skirt_out
 python cad/tx101_sheet_nesting.py --out /tmp/tx101_nest_out
 ```
 
@@ -49,6 +50,7 @@ All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `60
 | [`../cad/tx101_belt_tensioner_audit.py`](../cad/tx101_belt_tensioner_audit.py) | Rigid locked-jackscrew `HTD-3M-324` tensioner (`36T/24T @ 116 mm = 322.283 mm`, `11.62–11.63T` mesh, `52.16 g`, `0.0 mm³` overlap) | `PRE_G3_CAD_SCREENING` |
 | [`../cad/tx101_witness_pin_jig.py`](../cad/tx101_witness_pin_jig.py) | Printable `3.2 mm` M3 witness-pin & `±5.0°` brake-sag gauge kit (`35.93 g` PETG, `3/3` `fdm` DFM `findings=[]`, `0.0 mm²` overhang) | `PRE_G10_CAD_SCREENING` |
 | [`../cad/tx101_belt_access_cover.py`](../cad/tx101_belt_access_cover.py) | `F2`/`G12` split side-access belt cover (`71.40 × 21.16 mm` `5052-H32`) + `1.60 mm` TPU gasket (`+11.43 g`, `+0.50 mm` witness clear, `DXF +0.0134%`, `M3 × 12 mm` stack) | `PRE_G6_CAD_SCREENING` |
+| [`../cad/tx101_base_deflector_skirt.py`](../cad/tx101_base_deflector_skirt.py) | Smooth `35.06°` FDM anti-trap base skirt (`r=65.25 → 96.0 mm`, `0.0 mm²` overhang, `45°` gable `HS25`/cable slot, `0.0 g` moving mass) + `wrist_cam_cradle_fdm` FOV audit (`+21.85°` margin, `J4 +120°` clear) | `PRE_G6_CAD_SCREENING` |
 | [`../cad/tx101_sheet_nesting.py`](../cad/tx101_sheet_nesting.py) | Zero-overlap MaxRects laser-cut nesting & DXF-vs-OCCT parity check (`9/9` DXFs, `12` inst, `+0.01%–+0.11%`, `12×24 in` `51.41%`/`72.81%`) | `PRE_G6_NESTING_SCREENING` |
 
 ---
@@ -76,7 +78,7 @@ See [`../tools/README.md`](../tools/README.md) for usage notes.
 - [`bench_build_pack_g3_g15_g11.md`](bench_build_pack_g3_g15_g11.md) — First-dollar parallel `G3`+`G15` and `G11` bench bring-up & pass/fail tables before cutting full `G6` metal.
 - [`g4_estop_brake_notes.md`](g4_estop_brake_notes.md) — `G4`/`B3` + `G2` dual-pole `P-2` E-stop topology, `SB115-105-G` exclusion, and exact `RL` spring-brake fast-decay flyback curves (`5.25×–7.08×` faster vs. bare diode).
 - [`g15_chopper_electrical_notes.md`](g15_chopper_electrical_notes.md) — `G15` active brake-chopper `E96` divider tolerance (`±0.5% ref / ±0.1% R`), `HS25` pulse rating, `SMCJ26A` margin & downstream `G4`/`P-2` E-stop topology.
-- [`g8_carrier_pcb_notes.md`](g8_carrier_pcb_notes.md) — `G8` 6-channel `DRV8873HPWPR` carrier PCB stackup (`4L 2oz 16v`, `≥ 26.42 cm²` still-air / `15.19 cm²` breeze), thermal via-farm, IPC-2221 widths & star-ground layout rules.
+- [`g8_carrier_pcb_notes.md`](g8_carrier_pcb_notes.md) — `G8` 6-channel `DRV8873HPWPR` carrier PCB stackup (`4L 2oz 16v`, `≥ 26.42 cm²` still-air / `15.19 cm²` breeze), thermal via-farm, IPC-2221 widths, star-ground layout & camera-glare LED-shielding hygiene.
 - [`g11_fto_signal_chain_notes.md`](g11_fto_signal_chain_notes.md) — `G11-FTO` distal-to-`J5` (`320.0°`) `P-4` daughter-PCB signal chain (`1,000 Ω` foil gauges, ratiometric 24-bit Σ-Δ ADC, `LDT0-028K` high-Z buffer & guard ring).
 - [`sourcing_audit_draft.md`](sourcing_audit_draft.md) — Verified US sourcing matrix, zero-CNC alloy table, `G2–G15` closure checklists, and verbatim `DO-NOT-BUY` cross-check.
 - [`ip_legal_and_fto_screening.md`](ip_legal_and_fto_screening.md) — Prior-art & IP/FTO screening (**not legal advice**), `G11` potted-barometer patent watch, `B6` OEM trademark boundary, and `CERN-OHL-P v2` evaluation note.
