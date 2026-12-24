@@ -382,8 +382,8 @@ def build_j4_dorsal_bridge_cap():
 def build_g11_waffle_pad_mold():
     """$2 FDM-printable mold for casting Dragon Skin 10 NV 4-corner waffle pads (G11)."""
     with BuildPart() as bp:
-        # Outer mold block (62 x 38 x 10 mm)
-        Box(62.0, 38.0, 10.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Outer mold block (68 x 38 x 10 mm — >= 3.4 mm leak-proof silicone wall around M3 pins)
+        Box(68.0, 38.0, 10.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
         # Main pad cavity (50 x 26 x 4 mm) matching RC2 pad footprint
         with Locations(Pos(0.0, 0.0, 6.0)):
             Box(50.0, 26.0, 5.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -391,8 +391,8 @@ def build_g11_waffle_pad_mold():
         for dx, dy in ((-15.0, -8.0), (-15.0, 8.0), (15.0, -8.0), (15.0, 8.0)):
             with Locations(Pos(dx, dy, 3.5)):
                 Box(18.0, 10.0, 3.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        # 2x M3 alignment pin holes for lid clamping
-        for px in (-27.0, 27.0):
+        # 2x M3 alignment pin holes for lid clamping (at +/-30 mm -> 3.4 mm inner wall, 2.4 mm outer wall)
+        for px in (-30.0, 30.0):
             with Locations(Pos(px, 0.0, -0.5)):
                 Cylinder(radius=1.6, height=12.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
     return bp.part
