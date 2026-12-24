@@ -159,13 +159,15 @@ class SoftCloseStateMachine:
             self.q_contact_rad = q_gripper_rad
 
         if self.state == "contact_hold":
-            if self.q_contact_rad is not None and baro_force_n >= 2.0 and self.grasp_class == "none":
-                self.travel_to_2n_mm = abs(q_gripper_rad - self.q_contact_rad) * self.jaw_lever_mm
-                self.grasp_class = (
-                    "soft_compliant"
-                    if self.travel_to_2n_mm >= self.soft_travel_threshold_mm
-                    else "rigid"
-                )
+            if self.q_contact_rad is not None and self.grasp_class == "none":
+                travel_mm = abs(q_gripper_rad - self.q_contact_rad) * self.jaw_lever_mm
+                if travel_mm >= self.soft_travel_threshold_mm:
+                    # Ultra-soft koozie/foam cup: stop immediately at deflection threshold before crushing.
+                    self.travel_to_2n_mm = travel_mm
+                    self.grasp_class = "soft_compliant"
+                elif baro_force_n >= 2.0:
+                    self.travel_to_2n_mm = travel_mm
+                    self.grasp_class = "rigid"
             # Freeze closing target at contact pose so barometric lag cannot overshoot to 24-35 N.
             safe_target = max(cmd_gripper_rad, q_gripper_rad)
             if self.grasp_class == "soft_compliant":
@@ -348,14 +350,16 @@ class MuJoCoTX101Transport:
         gripper_force_limit_n: float,
     ) -> None:
         assert self._mj is not None and self._model is not None and self._data is not None
-        kp = {"j1": 35.0, "j2": 60.0, "j3": 50.0, "j4": 12.0, "j5": 8.0, "j6a": 20.0}
-        kd = {"j1": 3.5, "j2": 6.0, "j3": 5.0, "j4": 1.2, "j5": 0.8, "j6a": 1.5}
+        kp = {"j1": 35.0, "j2": 60.0, "j3": 50.0, "j4": 30.0, "j5": 8.0, "j6a": 20.0}
+        kd = {"j1": 3.5, "j2": 6.0, "j3": 5.0, "j4": 3.0, "j5": 0.8, "j6a": 1.5}
         for _ in range(self.n_substeps):
             taus: dict[str, float] = {}
             for j in LEROBOT_TO_TX101_JOINT.values():
+                vidx = self._vadr[j]
                 err = q_target_rad[j] - float(self._data.qpos[self._qadr[j]])
-                vel = float(self._data.qvel[self._vadr[j]])
-                raw = kp[j] * err - kd[j] * vel
+                vel = float(self._data.qvel[vidx])
+                bias = float(self._data.qfrc_bias[vidx])
+                raw = kp[j] * err - kd[j] * vel + bias
                 lim = float(torque_limits_nm.get(j, 10.0))
                 if j == "j6a":
                     lim = min(lim, gripper_force_limit_n)
@@ -379,6 +383,7 @@ class TX101Robot:
     _connected: bool = False
     _episode_quarantined: bool = False
     _quarantine_reason: str = ""
+    _q_ref: dict[str, float] = field(default_factory=dict)
     _soft_close: SoftCloseStateMachine = field(init=False)
 
     def __post_init__(self) -> None:
@@ -425,6 +430,7 @@ class TX101Robot:
     def connect(self) -> None:
         self.transport.connect()
         self._connected = True
+        self._q_ref = dict(self.transport.read_state().q_rad)
 
     def disconnect(self) -> None:
         self.transport.disconnect()
@@ -434,6 +440,8 @@ class TX101Robot:
         self._soft_close.reset()
         self._episode_quarantined = False
         self._quarantine_reason = ""
+        if self._connected:
+            self._q_ref = dict(self.transport.read_state().q_rad)
 
     def _evaluate_faults(self, st: TX101HardwareState) -> tuple[float, float, bool, bool]:
         r2, r3 = slip_residuals_rad(
@@ -496,8 +504,17 @@ class TX101Robot:
             raw = float(action.get(key, cur))
             lo, hi = self.config.joint_limits(tx_j)
             clamped = max(lo, min(hi, raw))
-            delta = max(-max_step, min(max_step, clamped - cur))
-            q_cmd[tx_j] = cur + delta
+            if tx_j == "j6a":
+                # Tactile gripper tracks measured jaw directly so external/compliant motion never triggers false open.
+                q_cmd[tx_j] = cur + max(-max_step, min(max_step, clamped - cur))
+                self._q_ref[tx_j] = q_cmd[tx_j]
+            else:
+                # Ramped setpoint with +/-0.25 rad following-error safety leash prevents gravity-sag lockup.
+                ref = self._q_ref.get(tx_j, cur)
+                ref = max(cur - 0.25, min(cur + 0.25, ref))
+                next_ref = ref + max(-max_step, min(max_step, clamped - ref))
+                self._q_ref[tx_j] = next_ref
+                q_cmd[tx_j] = next_ref
 
         safe_grip, grip_force_limit, _, _ = self._soft_close.update(
             cmd_gripper_rad=q_cmd["j6a"],
