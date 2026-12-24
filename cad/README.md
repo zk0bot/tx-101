@@ -49,3 +49,22 @@ Strictly aligned with `DESIGN.md` §1 (`F1`) and `analysis/supply-chain.md` (zer
 4. **`F3` elbow fold relief & `F2` split side-access window:** Field belt inspection/replacement without tearing down the arm.
 5. **Exact `12.0°` down-tilted front camera bracket & recessed dorsal wrist-cam cradle:** Addresses `step4_fov.py` full-pose framing and wrist-camera self-collision clearance.
 6. **`$2` FDM `G11` 4-corner waffle pad mold:** Casts `Dragon Skin 10 NV` Shore 10A 4-corner pads (reduced revolute-jaw pitch-pendulum rotation `4.3×–7.9×` in MuJoCo `4.2.0` `condim=4` A/B testing; physical proof stays **OPEN GATE `G11`**).
+
+---
+
+## 4. Modular `B6` `18–20 V` Garage Tool-Battery UPS Dock (`tx101_b6_battery_dock.py`)
+
+Optional plug-in auxiliary dock (status **`PRE_G15_MODULAR_DRAFT`**) — base v1 runs on `24 V` wall DC + mandatory `G15` active brake-chopper (`3.3 Ω` `HS25`); add this dock when cordless demos or brownout ride-through (`≤ 2.0 ms` ideal-diode OR-ing gap) are desired:
+
+```sh
+python cad/tx101_b6_battery_dock.py --out /tmp/tx101_b6_out
+```
+
+| Part | Alloy / Process | Gauge (mm) | Valid B-Rep | Volume (`mm³`) | Est. Mass (`g`) | BBox (`mm`) |
+|---|---|---:|---|---:|---:|---|
+| `b6_base_plate_6061` | `6061-T6` flat laser-cut (shared `0.187"` stock, DXF exported) | `4.75` (`0.187"`) | PASS | `68,089.2` | `183.8` | `136.0 × 108.0 × 4.75` |
+| `b6_dock_riser_5052` | `5052-H32` inverted-U electronics shroud (`r_in = 2.54 mm = 1.0t`) | `2.54` (`0.100"`) | PASS | `35,400.9` | `94.9` | `104.0 × 88.0 × 30.0` |
+| `b6_tool_battery_shoe_fdm` | FDM PETG brand-swappable shoe (`OPEN_G15` terminal pitch) | `2.50` | PASS | `28,491.5` | `36.2` | `90.0 × 74.0 × 12.0` |
+
+- **Assembly (`tx101_b6_dock_assembly.step`, 3 solids, `131,981.7 mm³`):** `interference_free = true` (`0.0 mm³` overlap), `mechanically_connected = true` (`1` component), visually inspected across 2×2 + `xz` cross-section renders.
+- **DFM:** `b6_dock_riser_5052` (`sheet_metal`, `spread = 0.0`) and `b6_tool_battery_shoe_fdm` (`fdm`, `unsupported_fraction = 0.0`, `0` knife edges) PASSED with `findings = []`; flat `b6_base_plate_6061` has zero bends and `r = 2.0 mm` rounded `XT60` cable-exit notch.
