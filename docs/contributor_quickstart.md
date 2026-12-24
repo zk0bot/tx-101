@@ -12,7 +12,7 @@ pip install pytest "mujoco==4.2.0"
 pytest -v software/
 ```
 
-Expected: **`86 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout + 6-channel carrier PCB copper-area/thermal-via audit, `G9` ISO/TS 15066 MuJoCo `4.2.0` `m_eff(q)` screening, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics + `10`-check commissioning self-test CLI, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
+Expected: **`90 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout + 6-channel carrier PCB copper-area/thermal-via audit, `G9` ISO/TS 15066 MuJoCo `4.2.0` `m_eff(q)` screening, `G11-FTO` strain-gauge bridge & `LDT0-028K` `ISR_N` signal-chain model, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics + `10`-check commissioning self-test CLI, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
 
 Run the standalone pure-stdlib first-power-on commissioning self-test (`< 5 ms`, exit `0` + JSON report):
 
@@ -33,6 +33,7 @@ python cad/tx101_g3_bench_rig.py --out /tmp/tx101_g3_rig_out
 python cad/tx101_g11_fto_strain_finger.py --out /tmp/tx101_fto_finger_out
 python cad/tx101_belt_tensioner_audit.py --out /tmp/tx101_tensioner_out
 python cad/tx101_witness_pin_jig.py --out /tmp/tx101_witness_out
+python cad/tx101_belt_access_cover.py --out /tmp/tx101_belt_cover_out
 python cad/tx101_sheet_nesting.py --out /tmp/tx101_nest_out
 ```
 
@@ -47,6 +48,7 @@ All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `60
 | [`../cad/tx101_g11_fto_strain_finger.py`](../cad/tx101_g11_fto_strain_finger.py) | Patent-clean `G11-FTO` foil strain-gauge flexure finger + passive unpotted waffle pad (`26.58 g`/finger) | `PRE_G11_FTO_CAD_SCREENING` |
 | [`../cad/tx101_belt_tensioner_audit.py`](../cad/tx101_belt_tensioner_audit.py) | Rigid locked-jackscrew `HTD-3M-324` tensioner (`36T/24T @ 116 mm = 322.283 mm`, `11.62–11.63T` mesh, `52.16 g`, `0.0 mm³` overlap) | `PRE_G3_CAD_SCREENING` |
 | [`../cad/tx101_witness_pin_jig.py`](../cad/tx101_witness_pin_jig.py) | Printable `3.2 mm` M3 witness-pin & `±5.0°` brake-sag gauge kit (`35.93 g` PETG, `3/3` `fdm` DFM `findings=[]`, `0.0 mm²` overhang) | `PRE_G10_CAD_SCREENING` |
+| [`../cad/tx101_belt_access_cover.py`](../cad/tx101_belt_access_cover.py) | `F2`/`G12` split side-access belt cover (`71.40 × 21.16 mm` `5052-H32`) + `1.60 mm` TPU gasket (`+11.43 g`, `+0.50 mm` witness clear, `DXF +0.0134%`, `M3 × 12 mm` stack) | `PRE_G6_CAD_SCREENING` |
 | [`../cad/tx101_sheet_nesting.py`](../cad/tx101_sheet_nesting.py) | Zero-overlap MaxRects laser-cut nesting & DXF-vs-OCCT parity check (`8/8` DXFs, `11` inst, `+0.01%–+0.11%`, `12×24 in` `51.41%`/`72.81%`) | `PRE_G6_NESTING_SCREENING` |
 
 ---
