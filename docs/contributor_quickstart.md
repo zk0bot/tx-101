@@ -12,7 +12,7 @@ pip install pytest "mujoco==4.2.0"
 pytest -v software/
 ```
 
-Expected: **`66 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()`, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner, `G10` `AMT21` homing/brownout recovery, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
+Expected: **`74 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics, `G10` `AMT21` homing/brownout recovery, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
 
 ---
 
@@ -25,10 +25,11 @@ python cad/tx101_b6_battery_dock.py --out /tmp/tx101_b6_out
 python cad/tx101_epdm_bumpers.py --out /tmp/tx101_epdm_out
 python cad/tx101_g3_bench_rig.py --out /tmp/tx101_g3_rig_out
 python cad/tx101_g11_fto_strain_finger.py --out /tmp/tx101_fto_finger_out
+python cad/tx101_belt_tensioner_audit.py --out /tmp/tx101_tensioner_out
 python cad/tx101_sheet_nesting.py --out /tmp/tx101_nest_out
 ```
 
-All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `6061-T6`)** SendCutSend-compatible stock thicknesses and require zero CNC billet milling. `tx101_sheet_nesting.py` cross-checks all **`7` unique flat DXFs (`9` instances)** against OpenCASCADE 3D volume (`+0.01% to +0.11%`) and packs the `0.187"` set onto a single **`12×24 in`** blank (`72.12%` min-blank net utilization). See [`../cad/README.md`](../cad/README.md) for full metrology tables, DFM audits, nesting SVGs, and `DIN 985` through-bolt guidance.
+All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `6061-T6`)** SendCutSend-compatible stock thicknesses and require zero CNC billet milling. `tx101_sheet_nesting.py` cross-checks all **`8` unique flat DXFs (`11` instances)** against OpenCASCADE 3D volume (`+0.01% to +0.11%`) and packs the `0.187"` set onto a single **`12×24 in`** blank (`51.41%` sheet / `72.81%` min-blank net utilization). See [`../cad/README.md`](../cad/README.md) for full metrology tables, DFM audits, nesting SVGs, and `DIN 985` through-bolt guidance.
 
 | Script | Purpose | Gate / Status |
 |---|---|---|
@@ -37,7 +38,8 @@ All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `60
 | [`../cad/tx101_epdm_bumpers.py`](../cad/tx101_epdm_bumpers.py) | `5` clip-on hollow-bulb EPDM guard profiles (`17/17` valid assembly, `0.0 mm³` overlap, `A_eff ≥ 1.20 cm²`) | `PRE_G9_CAD_SCREENING` |
 | [`../cad/tx101_g3_bench_rig.py`](../cad/tx101_g3_bench_rig.py) | Single-axis `G3`+`G15` bench stand (`116 mm` `HTD-3M-324` centers, `HS25` heatsink, coaxial `AMT21` bracket) | `PRE_G3_BENCH_FIXTURE_DRAFT` |
 | [`../cad/tx101_g11_fto_strain_finger.py`](../cad/tx101_g11_fto_strain_finger.py) | Patent-clean `G11-FTO` foil strain-gauge flexure finger + passive unpotted waffle pad (`26.58 g`/finger) | `PRE_G11_FTO_CAD_SCREENING` |
-| [`../cad/tx101_sheet_nesting.py`](../cad/tx101_sheet_nesting.py) | Zero-overlap MaxRects laser-cut nesting & DXF-vs-OCCT parity check (`7/7` DXFs, `+0.01%–+0.11%`, `12×24 in` blank) | `PRE_G6_NESTING_SCREENING` |
+| [`../cad/tx101_belt_tensioner_audit.py`](../cad/tx101_belt_tensioner_audit.py) | Rigid locked-jackscrew `HTD-3M-324` tensioner (`36T/24T @ 116 mm = 322.283 mm`, `11.62–11.63T` mesh, `52.16 g`, `0.0 mm³` overlap) | `PRE_G3_CAD_SCREENING` |
+| [`../cad/tx101_sheet_nesting.py`](../cad/tx101_sheet_nesting.py) | Zero-overlap MaxRects laser-cut nesting & DXF-vs-OCCT parity check (`8/8` DXFs, `11` inst, `+0.01%–+0.11%`, `12×24 in` `51.41%`/`72.81%`) | `PRE_G6_NESTING_SCREENING` |
 
 ---
 
