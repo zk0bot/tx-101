@@ -12,8 +12,8 @@
 | Layer | Count | Key Verification Result | Entry Point |
 |---|---:|---|---|
 | **Zero-CNC CAD scripts** | **`7`** | `8/8` unique flat DXFs (`11` instances) match OCCT within **`+0.01% to +0.11%`**; single `12×24 in` `0.187"` `6061-T6` blank (**`51.41%` sheet / `72.81%` min-blank**, `1,225.0 g`); **`0.0 mm³` overlap** across checked assemblies | [`../cad/README.md`](../cad/README.md) |
-| **Software & safety modules** | **`14`** (+ `14` tests) | **`74/74` `pytest` PASS (`~1.56 s`)**, **`80/80`** integrated multi-fault soak events PASS, pure stdlib at import (`mujoco` optional) | [`../software/README.md`](../software/README.md) |
-| **Offline browser tools** | **`4`** | **`4/4` `ZERO_EXTERNAL_URLS`**, single-file HTML5 (`zk0.bot`, Apache-2.0), bit-exact Python/Node parity on `chopper-calc` | [`../tools/README.md`](../tools/README.md) |
+| **Software & safety modules** | **`17`** (+ `17` tests) | **`81/81` `pytest` PASS (`~1.6 s`)**, **`80/80`** multi-fault soak events PASS, **`10/10`** commissioning CLI (`4.8 ms`), pure stdlib at import (`mujoco` optional) | [`../software/README.md`](../software/README.md) |
+| **Offline browser tools** | **`5`** | **`5/5` `ZERO_EXTERNAL_URLS`**, single-file HTML5 (`zk0.bot`, Apache-2.0), exact Python/Node parity on `chopper-calc` & `brake-power-calc` | [`../tools/README.md`](../tools/README.md) |
 | **Engineering & legal docs** | **`8`** | `G0-IP` patent screening, `G4`/`G15`/`G11-FTO` electrical specs, US sourcing matrix, first-dollar bench pack | [`contributor_quickstart.md`](contributor_quickstart.md) |
 
 ---
@@ -30,6 +30,8 @@
 | **`G11-FTO` Signal Chain** | Unbuffered `50–100 pF` cable across `J5` (`320.0°`) loses `9.4–21.3%` of piezo signal; BJT `50 nA` adds `500 mV` offset | Mount distal-to-`J5` daughter PCB (`P-4`) with CMOS/JFET buffer (`10 pA` = `0.100 mV`), **`1,000 Ω`** foil gauges (`~2.86×` less heating vs `350 Ω`), and ratiometric 24-bit Σ-Δ ADC — [`g11_fto_signal_chain_notes.md`](g11_fto_signal_chain_notes.md) |
 | **`G6` Sheet-Metal & Fasteners** | Caught & fixed `base_turret_plate` clamp-slot overlap, missing DXF notch/tabs, `g11` mold `0.485 mm` thin pin wall, and missing `M8` locknut clearance slot on tensioner base | All `7` CAD scripts clean (`0.0 mm³` overlap); **`M3 × 10 mm` SHCS + `DIN 985` locknuts** mandatory on `0.100"` sheet joints — [`../cad/README.md`](../cad/README.md) |
 | **`G12` Keep-Out & Escape** | Straight-line retract from `(1.0, 0.0, 0.0)` clips deck; unguarded `cab_*` + `wrist_cam_col` hit `22.87%` of poses | Default-on `enforce_g12_keepout=True` (**`58.6×` reduction**) + **`TX101Robot.retract_safely()`** monotonic escape (`80/80` soak PASS) — [`../software/tx101_collision_audit.py`](../software/tx101_collision_audit.py) |
+| **`G10` `RS-485` Bus Bandwidth** | `115.2 kbaud` fails `1 kHz` polling (`88.63%` `3`-enc / `177.26%` `6`-enc; `0` retries) | Mandate **`2.0 Mbaud`** (`15.0%` `3`-enc, `30.0%` `6`-enc, **`54.0%`** conservative `50 µs` turnaround) + 14-bit parity check — [`../software/tx101_rs485_budget.py`](../software/tx101_rs485_budget.py) |
+| **`G9` `m_eff(q)` Speed Gate** | `SUPERVISED_FAST` (`5.4 rad/s`) hits **`335.2 N > 280 N`** on unpadded hand strikes (`257.1 N` chest) | Keep `COLLABORATIVE` (`1.4 rad/s`: `66.6 N` chest / `86.9 N` hand) default; lock `SUPERVISED_FAST` behind `acknowledge_g9_bench_passed=True` — [`../software/tx101_iso15066_audit.py`](../software/tx101_iso15066_audit.py) |
 
 ---
 

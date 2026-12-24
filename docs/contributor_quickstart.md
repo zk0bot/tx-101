@@ -12,7 +12,13 @@ pip install pytest "mujoco==4.2.0"
 pytest -v software/
 ```
 
-Expected: **`78 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
+Expected: **`81 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G9` ISO/TS 15066 MuJoCo `4.2.0` `m_eff(q)` screening, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics + `10`-check commissioning self-test CLI, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
+
+Run the standalone pure-stdlib first-power-on commissioning self-test (`< 5 ms`, exit `0` + JSON report):
+
+```sh
+python software/tx101_commissioning_selftest.py
+```
 
 ---
 
