@@ -15,6 +15,8 @@ state machine, and quarantine path executes end-to-end):
   6. `g15_bus_overvoltage`: 33.5 V (> 33.0 V) latches `bus_overvoltage`.
   7. `excessive_sag_witness_lockout`: > 5 deg outage sag locks motion until
      manual 3.2 mm M3 witness-pin zero confirmation at q = 0.
+  8. `g12_safe_retract_escape`: recovers from violating pose (1.0, 0.0, 0.0)
+     to (-0.2, -0.2, 0.2) via `plan_safe_retract()` monotonic tuck escape.
 
 SIM_SCREENING_ONLY: software interlock verification does NOT close physical
 gates G2-G15.
@@ -29,11 +31,13 @@ import math
 from dataclasses import asdict, dataclass
 
 try:
+    from tx101_collision_audit import is_pose_collision_safe
     from tx101_homing_recovery import AMT21HomingRecovery, EncoderSnapshot, HomingConfig
     from tx101_kinematics import BRANCH_A, joint_to_motor_rad
     from tx101_lerobot_adapter import MockTX101Transport, TX101Config, TX101Robot
     from tx101_thermal_guard import StallAndThermalGuard
 except ImportError:  # pragma: no cover
+    from software.tx101_collision_audit import is_pose_collision_safe
     from software.tx101_homing_recovery import AMT21HomingRecovery, EncoderSnapshot, HomingConfig
     from software.tx101_kinematics import BRANCH_A, joint_to_motor_rad
     from software.tx101_lerobot_adapter import MockTX101Transport, TX101Config, TX101Robot
@@ -198,6 +202,32 @@ def scenario_excessive_sag_witness_lockout() -> FaultScenarioResult:
     return FaultScenarioResult("excessive_sag_witness_lockout", ok, f"sag={s_sag.reason} pin={s_pin.reason}")
 
 
+def scenario_g12_safe_retract_escape() -> FaultScenarioResult:
+    bot, tr = _new_connected_robot(control_dt_s=0.05)
+    # Place arm at the Sprint 24 violating pose (1.0, 0.0, 0.0) and recover via monotonic tuck escape
+    tr.set_joint_position("j2", 1.0)
+    tr.set_joint_position("j3", 0.0)
+    tr.set_joint_position("j4", 0.0)
+    bot.reset_episode()
+    res = bot.retract_safely((-0.2, -0.2, 0.2))
+    obs = bot.get_observation()
+    tr.disconnect()
+    safe_end, end_reason = is_pose_collision_safe(*res.final_pose)
+    ok = (
+        res.completed
+        and res.plan.strategy == "escape_lift_then_direct"
+        and res.ticks >= 1
+        and safe_end
+        and (not bool(obs["tx101.keepout_blocked"]))
+        and (not bool(obs["tx101.episode_quarantined"]))
+    )
+    return FaultScenarioResult(
+        "g12_safe_retract_escape",
+        ok,
+        f"strategy={res.plan.strategy} ticks={res.ticks} end_safe={safe_end} ({end_reason}) abort={res.aborted_reason}",
+    )
+
+
 def run_multi_fault_soak(cycles: int = 10) -> dict:
     if cycles < 1:
         raise ValueError("cycles must be >= 1")
@@ -209,6 +239,7 @@ def run_multi_fault_soak(cycles: int = 10) -> dict:
         scenario_s3_single_tooth_belt_slip,
         scenario_g15_bus_overvoltage,
         scenario_excessive_sag_witness_lockout,
+        scenario_g12_safe_retract_escape,
     )
     total_events = 0
     passed_events = 0

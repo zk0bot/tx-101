@@ -29,10 +29,10 @@ try:
         parallelogram_clamp,
         slip_residuals_rad,
     )
-    from tx101_collision_audit import is_pose_collision_safe
+    from tx101_collision_audit import SafeRetractPlan, is_pose_collision_safe, plan_safe_retract
     from tx101_thermal_guard import StallAndThermalGuard
 except ImportError:  # pragma: no cover - package-qualified import fallback
-    from software.tx101_collision_audit import is_pose_collision_safe
+    from software.tx101_collision_audit import SafeRetractPlan, is_pose_collision_safe, plan_safe_retract
     from software.tx101_kinematics import (
         BRANCH_A,
         BranchParams,
@@ -386,6 +386,15 @@ class MuJoCoTX101Transport:
             self._mj.mj_step(self._model, self._data)
 
 
+@dataclass(frozen=True)
+class SafeRetractExecution:
+    plan: SafeRetractPlan
+    completed: bool
+    ticks: int
+    aborted_reason: str
+    final_pose: tuple[float, float, float]
+
+
 @dataclass
 class TX101Robot:
     """LeRobot v3 compatible TX-101 Robot interface with additive safety telemetry."""
@@ -527,6 +536,14 @@ class TX101Robot:
         return obs
 
     def send_action(self, action: dict[str, float]) -> dict[str, float]:
+        return self._send_action_impl(action, bypass_keepout_for_escape=False)
+
+    def _send_action_impl(
+        self,
+        action: dict[str, float],
+        *,
+        bypass_keepout_for_escape: bool = False,
+    ) -> dict[str, float]:
         if not self._connected:
             raise RuntimeError("TX101Robot is not connected")
         st = self.transport.read_state()
@@ -559,7 +576,7 @@ class TX101Robot:
                 self._q_ref[tx_j] = next_ref
                 q_cmd[tx_j] = next_ref
 
-        if self.config.enforce_g12_keepout:
+        if self.config.enforce_g12_keepout and not bypass_keepout_for_escape:
             safe_pose, reason = is_pose_collision_safe(q_cmd["j2"], q_cmd["j3"], q_cmd["j4"])
             if not safe_pose:
                 # Hold last safe (j2, j3, j4) without permanently quarantining the episode so policy can recover.
@@ -571,7 +588,7 @@ class TX101Robot:
             else:
                 self._keepout_blocked = False
                 self._keepout_reason = ""
-        else:
+        elif not self.config.enforce_g12_keepout:
             self._keepout_blocked = False
             self._keepout_reason = ""
 
@@ -601,3 +618,104 @@ class TX101Robot:
             torque_limits = {k: 0.0 for k in torque_limits}
         self.transport.write_command(q_cmd, torque_limits, grip_force_limit)
         return {f"{name}.pos": q_cmd[tx_j] for name, tx_j in LEROBOT_TO_TX101_JOINT.items()}
+
+    def retract_safely(
+        self,
+        q_goal_j234: tuple[float, float, float],
+        *,
+        max_step_rad: float = 0.05,
+        max_ticks: int = 200,
+        tol_rad: float = 0.05,
+    ) -> SafeRetractExecution:
+        """Execute a G12-planned safe retract/escape for (j2, j3, j4) under active safety guards."""
+        if not self._connected:
+            raise RuntimeError("TX101Robot is not connected")
+        st = self.transport.read_state()
+        self._evaluate_faults(st)
+        q_start = (float(st.q_rad["j2"]), float(st.q_rad["j3"]), float(st.q_rad["j4"]))
+        if self._episode_quarantined:
+            return SafeRetractExecution(
+                plan=SafeRetractPlan(False, "quarantined", self._quarantine_reason, ()),
+                completed=False,
+                ticks=0,
+                aborted_reason=self._quarantine_reason,
+                final_pose=q_start,
+            )
+
+        plan = plan_safe_retract(q_start, q_goal_j234, max_step_rad=max_step_rad)
+        if not plan.ok:
+            return SafeRetractExecution(
+                plan=plan,
+                completed=False,
+                ticks=0,
+                aborted_reason=plan.reason,
+                final_pose=q_start,
+            )
+
+        slew_step = max(
+            1e-6,
+            min(max_step_rad, self.config.safety_mode.max_vel_rad_s * self.config.control_dt_s),
+        )
+        hold_j1 = float(st.q_rad["j1"])
+        hold_j5 = float(st.q_rad["j5"])
+        hold_j6 = float(st.q_rad["j6a"])
+        ticks = 0
+
+        for leg_idx, (qa, qb) in enumerate(zip(plan.waypoints[:-1], plan.waypoints[1:])):
+            is_escape_leg = (leg_idx == 0) and plan.strategy.startswith("escape_lift_")
+            dist = max(abs(qb[k] - qa[k]) for k in range(3))
+            n_steps = max(1, math.ceil(dist / slew_step))
+            for step in range(1, n_steps + 1):
+                if ticks >= max_ticks:
+                    st_now = self.transport.read_state()
+                    fp = (float(st_now.q_rad["j2"]), float(st_now.q_rad["j3"]), float(st_now.q_rad["j4"]))
+                    return SafeRetractExecution(plan, False, ticks, "max_ticks_exceeded", fp)
+                if self._episode_quarantined:
+                    st_now = self.transport.read_state()
+                    fp = (float(st_now.q_rad["j2"]), float(st_now.q_rad["j3"]), float(st_now.q_rad["j4"]))
+                    return SafeRetractExecution(plan, False, ticks, self._quarantine_reason, fp)
+                frac = step / n_steps
+                qt = (
+                    qa[0] + frac * (qb[0] - qa[0]),
+                    qa[1] + frac * (qb[1] - qa[1]),
+                    qa[2] + frac * (qb[2] - qa[2]),
+                )
+                act = {
+                    "shoulder_pan.pos": hold_j1,
+                    "shoulder_lift.pos": qt[0],
+                    "elbow_flex.pos": qt[1],
+                    "wrist_flex.pos": qt[2],
+                    "wrist_roll.pos": hold_j5,
+                    "gripper.pos": hold_j6,
+                }
+                self._send_action_impl(act, bypass_keepout_for_escape=is_escape_leg)
+                ticks += 1
+                st_now = self.transport.read_state()
+                self._evaluate_faults(st_now)
+                fp = (float(st_now.q_rad["j2"]), float(st_now.q_rad["j3"]), float(st_now.q_rad["j4"]))
+                if self._episode_quarantined:
+                    return SafeRetractExecution(plan, False, ticks, self._quarantine_reason, fp)
+                if (not is_escape_leg) and self._keepout_blocked:
+                    return SafeRetractExecution(
+                        plan,
+                        False,
+                        ticks,
+                        f"keepout_blocked:{self._keepout_reason}",
+                        fp,
+                    )
+
+        st_end = self.transport.read_state()
+        final_pose = (float(st_end.q_rad["j2"]), float(st_end.q_rad["j3"]), float(st_end.q_rad["j4"]))
+        safe_end, _ = is_pose_collision_safe(*final_pose)
+        reached = max(abs(final_pose[k] - q_goal_j234[k]) for k in range(3)) <= tol_rad
+        completed = bool(safe_end and reached)
+        if completed:
+            self._keepout_blocked = False
+            self._keepout_reason = ""
+        return SafeRetractExecution(
+            plan=plan,
+            completed=completed,
+            ticks=ticks,
+            aborted_reason="" if completed else "goal_not_reached",
+            final_pose=final_pose,
+        )
