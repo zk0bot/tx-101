@@ -29,6 +29,7 @@ try:
         parallelogram_clamp,
         slip_residuals_rad,
     )
+    from tx101_thermal_guard import StallAndThermalGuard
 except ImportError:  # pragma: no cover - package-qualified import fallback
     from software.tx101_kinematics import (
         BRANCH_A,
@@ -38,6 +39,7 @@ except ImportError:  # pragma: no cover - package-qualified import fallback
         parallelogram_clamp,
         slip_residuals_rad,
     )
+    from software.tx101_thermal_guard import StallAndThermalGuard
 
 LEROBOT_JOINTS: tuple[str, ...] = (
     "shoulder_pan",
@@ -97,6 +99,9 @@ class TX101Config:
     soft_hold_force_n: float = 2.5
     rigid_hold_force_n: float = 6.0
     max_grasp_force_n: float = 15.0
+    ambient_c: float = 45.0
+    pcb_r_theta_ja_c_w: float = 27.8
+    stall_timeout_s: float = 3.0
 
     def __post_init__(self) -> None:
         if self.safety_mode is SafetyMode.SUPERVISED_FAST and not self.acknowledge_g9_bench_passed:
@@ -125,6 +130,9 @@ class SoftCloseStateMachine:
     soft_hold_force_n: float = 2.5
     rigid_hold_force_n: float = 6.0
     max_grasp_force_n: float = 15.0
+    ambient_c: float = 45.0
+    pcb_r_theta_ja_c_w: float = 27.8
+    stall_timeout_s: float = 3.0
 
     state: str = "open"
     grasp_class: str = "none"
@@ -385,6 +393,7 @@ class TX101Robot:
     _quarantine_reason: str = ""
     _q_ref: dict[str, float] = field(default_factory=dict)
     _soft_close: SoftCloseStateMachine = field(init=False)
+    _thermal_guard: StallAndThermalGuard = field(init=False)
 
     def __post_init__(self) -> None:
         self._soft_close = SoftCloseStateMachine(
@@ -395,6 +404,11 @@ class TX101Robot:
             soft_hold_force_n=self.config.soft_hold_force_n,
             rigid_hold_force_n=self.config.rigid_hold_force_n,
             max_grasp_force_n=self.config.max_grasp_force_n,
+        )
+        self._thermal_guard = StallAndThermalGuard(
+            ambient_c=self.config.ambient_c,
+            r_theta_ja_c_w=self.config.pcb_r_theta_ja_c_w,
+            stall_timeout_s=self.config.stall_timeout_s,
         )
 
     @property
@@ -407,6 +421,8 @@ class TX101Robot:
                 "tx101.slip_fault": bool,
                 "tx101.bus_v": float,
                 "tx101.bus_fault": bool,
+                "tx101.stall_fault": bool,
+                "tx101.i_limit_derated_a": float,
                 "tx101.i_m2_a": float,
                 "tx101.i_m3_a": float,
                 "tx101.piezo_v": float,
@@ -438,6 +454,7 @@ class TX101Robot:
 
     def reset_episode(self) -> None:
         self._soft_close.reset()
+        self._thermal_guard.reset()
         self._episode_quarantined = False
         self._quarantine_reason = ""
         if self._connected:
@@ -461,6 +478,9 @@ class TX101Robot:
         elif bus_fault and not self._episode_quarantined:
             self._episode_quarantined = True
             self._quarantine_reason = "bus_overvoltage"
+        elif self._thermal_guard.stall_fault and not self._episode_quarantined:
+            self._episode_quarantined = True
+            self._quarantine_reason = "stall_timeout"
         return r2, r3, slip_fault, bus_fault
 
     def get_observation(self) -> dict[str, float | bool | str]:
@@ -478,6 +498,10 @@ class TX101Robot:
                 "tx101.slip_fault": slip_fault,
                 "tx101.bus_v": st.bus_v,
                 "tx101.bus_fault": bus_fault,
+                "tx101.stall_fault": self._thermal_guard.stall_fault,
+                "tx101.i_limit_derated_a": (
+                    0.0 if self._thermal_guard.stall_fault else self._thermal_guard.i_limit_a
+                ),
                 "tx101.i_m2_a": st.i_m2_a,
                 "tx101.i_m3_a": st.i_m3_a,
                 "tx101.piezo_v": st.piezo_v,
@@ -494,6 +518,13 @@ class TX101Robot:
         if not self._connected:
             raise RuntimeError("TX101Robot is not connected")
         st = self.transport.read_state()
+        stall_fault, _ = self._thermal_guard.update(
+            dt_s=self.config.control_dt_s,
+            i_m2_a=st.i_m2_a,
+            i_m3_a=st.i_m3_a,
+            dq2_rad_s=st.dq_rad_s.get("j2", 0.0),
+            dq3_rad_s=st.dq_rad_s.get("j3", 0.0),
+        )
         self._evaluate_faults(st)
         max_step = self.config.safety_mode.max_vel_rad_s * self.config.control_dt_s
 
@@ -525,13 +556,20 @@ class TX101Robot:
         lo_g, hi_g = self.config.joint_limits("j6a")
         q_cmd["j6a"] = max(lo_g, min(hi_g, safe_grip))
 
+        t_j23 = self._thermal_guard.max_joint_torque_nm(
+            self.config.branch.n_total,
+            self.config.branch.eta,
+            self.config.branch.kt_nm_per_a,
+        )
         torque_limits = {
             "j1": 10.0,
-            "j2": self.config.branch.t1_clamp_nm,
-            "j3": self.config.branch.t1_clamp_nm,
+            "j2": t_j23,
+            "j3": t_j23,
             "j4": 2.4,
             "j5": 2.0,
             "j6a": 6.0,
         }
+        if stall_fault:
+            torque_limits = {k: 0.0 for k in torque_limits}
         self.transport.write_command(q_cmd, torque_limits, grip_force_limit)
         return {f"{name}.pos": q_cmd[tx_j] for name, tx_j in LEROBOT_TO_TX101_JOINT.items()}
