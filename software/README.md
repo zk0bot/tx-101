@@ -6,7 +6,7 @@
 
 ```sh
 pip install pytest
-pytest -v software/
+python software/verify_tx101_branch.py --with-pytest
 ```
 
 `tx101_kinematics.py`, `tx101_safety_sim.py`, and `tx101_lerobot_adapter.py` have **zero hard third-party dependencies at import time**. Install `mujoco==4.2.0` optionally to run `MuJoCoTX101Transport` and the `G9` impact sweep.
@@ -34,8 +34,10 @@ pytest -v software/
 | `tx101_pcb_thermal_audit.py` | `G8` 6-channel `DRV8873HPWPR` carrier PCB copper-area & `0.30 mm` plated thermal via-farm audit (Thomas-algorithm annular fin calibrated to TI `SLVSET1` `27.80 °C/W`; min `26.42 cm²` `4L 2oz 16v` still air / `15.19 cm²` breeze) |
 | `tx101_fto_signal_chain.py` | `G11-FTO` strain-gauge Wheatstone bridge & `LDT0-028K` `ISR_N` signal-chain model (`1,000 Ω` vs `350 Ω` = `2.86×` less heating, `CMOS` `0.100 mV` vs `BJT` `500 mV`, `0.100/0.235 ms` comparator trip, `1 MΩ` weak-tap miss) |
 | `tx101_mass_rollup.py` | `G13`/`G12` total arm mass & static horizontal-torque rollup (`< 1e-5 N·m` MuJoCo `4.2.0` `qfrc_bias` parity; moving `J2–J6 +134.15 g`, full-dress `500 g` `J2=4.024 N·m` `85.3%` cont., station `4,247.71 g`) |
+| `tx101_eval_predicates.py` | Hardened MuJoCo `4.2.0` + stdlib mechanical eval invariants (bilateral jaw + opening floor, post-`s0` `mj_forward` baseline, dynamic `model.geom_size` bounds, `≤ 25 mm` active retention on soft targets, `≥ 0.30 s` post-settle + `≤ 2%` FP / `≤ 5%` FF calibration) |
+| `verify_tx101_branch.py` | One-command zero-friction guest verifier (`--with-pytest`, `--json`): zero-CDN tools, relative links, Apache-2.0 SPDX headers, zero binary CAD blobs, public-hygiene scan, `10/10` commissioning self-test, & optional `pytest` (`7/7 PASS` in `~1.9 s`) |
 | `tx101_lerobot_adapter.py` | LeRobot v3 `TX101Robot` interface wiring two-tier `G9` speed envelope, `SoftCloseStateMachine`, `StallAndThermalGuard`, default-on `enforce_g12_keepout=True`, `retract_safely()`, `S3`/`G15` quarantine, `MockTX101Transport`, and lazy `MuJoCoTX101Transport` (with in-memory `xml_string`) |
-| `test_tx101_*.py` | `97`-test `pytest` verification suite covering all modules above (`~1.68 s`) |
+| `test_*.py` | `103`-test `pytest` verification suite covering all modules above (`~1.69 s`) |
 
 ## LeRobot v3 Contract & Safety Modes
 
