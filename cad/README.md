@@ -120,3 +120,28 @@ python cad/tx101_g3_bench_rig.py --out /tmp/tx101_g3_rig_out
 - **DXFs exported (`Unit.MM`):** `flat_6061_g3_bench_base_plate.dxf`, `flat_6061_g3_bench_cheek.dxf`, `flat_5052_g3_inertia_arm.dxf`.
 - **Assembly (`tx101_g3_bench_rig_assembly.step`, `4` solids, `238,663.5 mm³`, `643.9 g` total aluminum, `220.0 × 120.0 × 215.75 mm`):** **`4/4` valid solids**, `open_shell_count = 0`, **`interference_free = true` (`0.0 mm³` overlap across all `6/6` pairs)**. Base, cheek, and `AMT21` L-bracket form `1` connected component; `g3_bench_inertia_arm_5052` sits at the intentional `9.46 mm` pulley/hub standoff clearance (`q = 0` vertical, witness hole coaxial).
 - **DFM (`gemcad_check_step`):** **`4/4` PASS (`findings = []`, `ray_coverage = 1.0`)**, including `g3_amt21_encoder_bracket_5052` under `process="sheet_metal"` (`gauge_spread_ratio = 0.0`, `p50 = 2.54 mm`). Visually inspected via 4-view contact sheet and `yz` cross-section render.
+
+---
+
+## 7. FTO-Clean `G11-FTO` Strain-Gauge Flexure Gripper Finger (`tx101_g11_fto_strain_finger.py`)
+
+> **Status: `PRE_G11_FTO_CAD_SCREENING` — `FTO_CLEAN_PUBLIC_DOMAIN_PRIOR_ART`.** Built on 1938 Simmons/Ruge bonded foil strain-gauge prior art paired with a **passive, unpotted** `Dragon Skin 10 NV` 4-corner waffle pad (`0` embedded barometer, `0` vacuum pump). See [`../docs/ip_legal_and_fto_screening.md`](../docs/ip_legal_and_fto_screening.md).
+
+```sh
+python cad/tx101_g11_fto_strain_finger.py --out /tmp/tx101_fto_finger_out
+```
+
+| Part | Material / Process | Gauge (mm) | Valid B-Rep | Vol (`mm³`) | Est. Mass (`g`) | BBox (`mm`) |
+|---|---|---:|---|---:|---:|---|
+| `g11_fto_flexure_beam_6061` | `6061-T6` flat laser-cut binocular flexure (DXF, `1.0×t` webs) | `2.54` (`0.100"`) | PASS | `4,962.2` | `13.40` | `124.0 × 22.0 × 2.54` |
+| `g11_fto_pad_backing_fdm` | FDM PETG bolt-on pocket carrier (`0` overhangs, `0` knife edges) | `2.40` base | PASS | `4,486.7` | `5.70` | `54.0 × 30.0 × 4.6` |
+| `g11_fto_passive_waffle_pad` | Unpotted `Dragon Skin 10 NV` (`g11_waffle_pad_mold_fdm` compatible) | `4.0+2.5` | PASS | `6,995.1` | `7.48` | `50.0 × 26.0 × 6.5` |
+
+- **Analytical Euler-Bernoulli flexure screening (`b = h = 2.54 mm`, `L_flex = 30.0 mm`, `Z = 2.731 mm³`, `GF = 2.0`, `5 V` full bridge):**
+  - `0.50 N` contact: `19.9 µε` · `0.040 mV/V` (`0.20 mV`) · `δ = 0.0024 mm` · `FoS = 201`
+  - `2.00 N` rigid gate: `79.7 µε` · `0.159 mV/V` (`0.80 mV`) · `δ = 0.0094 mm` · `FoS = 50.3`
+  - `11.04 N` design squeeze: `440.0 µε` · `0.880 mV/V` (`4.40 mV`) · `δ = 0.052 mm` · `FoS = 9.1`
+  - `15.00 N` max grasp: `597.8 µε` · `1.196 mV/V` (`5.98 mV`) · `δ = 0.071 mm` · **`FoS = 6.70`** (vs. `276 MPa` yield)
+- **DXF exported (`Unit.MM`):** `flat_6061_g11_fto_flexure_beam.dxf`.
+- **Assembly (`tx101_g11_fto_finger_assembly.step`, `3` solids, `16,443.9 mm³`, `26.58 g` total/finger, `125.0 × 30.0 × 11.44 mm`):** **`passed = true` (`findings = []`)**, **`3/3` valid solids**, `open_shell_count = 0`, **`interference_free = true` (`0.0 mm³` overlap)**, **`mechanically_connected = true` (`1` component)**. Carrier sits `2.54 mm` distal to flexure slot end (`X = 68.46 → 71.0 mm`) for clean strain isolation.
+- **DFM (`gemcad_check_step`):** **`3/3` PASS (`findings = []`, `ray_coverage = 1.0`)**, including `g11_fto_pad_backing_fdm` (`fdm`, `unsupported_fraction = 0.0`, `knife_edge_count = 0`). Visually inspected via 4-view contact sheet and `xz` cross-section render.
