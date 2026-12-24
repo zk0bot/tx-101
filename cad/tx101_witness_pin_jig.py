@@ -80,8 +80,8 @@ _HOMING = HomingConfig()
 # Derived exact witness-hole radii from tx101_rc2_g6_proto.py geometry:
 #   J1 base_turret_plate: bore (0, 0), witness (42.0, 0)
 R_WITNESS_J1_BASE_MM = 42.0
-#   J2 turret_side_plate: bore (14.0, 30.0), witness (14.0, 50.0)
-R_WITNESS_J2_CHEEK_MM = 50.0 - 30.0
+#   J2 turret_side_plate: bore (14.0, 30.0), witness (14.0, j2_witness_y_mm=53.0)
+R_WITNESS_J2_CHEEK_MM = G6_PARAMS["j2_witness_y_mm"] - 30.0
 #   Upper U-channel: bore_z = flange*0.56, witness_x = L1*0.22, witness_z = flange*0.34
 _U_DX = G6_PARAMS["L1_upper_mm"] * 0.22
 _U_DZ = G6_PARAMS["upper_flange_mm"] * (0.34 - 0.56)
@@ -175,7 +175,7 @@ def build_witness_sag_gauge():
         )
 
         # Four witness-pin stations at exact G6 radii, angularly separated:
-        #   Station 1 (0°):    J2 turret cheek      R = 20.000 mm
+        #   Station 1 (0°):    J2 turret cheek      R = 23.000 mm
         #   Station 2 (-90°):  Upper U-channel      R = 26.473 mm
         #   Station 3 (180°):  Forearm U-channel    R = 30.332 mm
         #   Station 4 (+90°):  J1 base turret       R = 42.000 mm
@@ -357,7 +357,7 @@ def build_assembly(gauge, flag, pin_ref):
     t_g = JIG_PARAMS["gauge_t_mm"]
     t_f = JIG_PARAMS["flag_t_mm"]
     cb_depth = JIG_PARAMS["flag_shcs_cb_depth_mm"]
-    wx = R_WITNESS_J2_CHEEK_MM  # 20.0 mm (+X datum)
+    wx = R_WITNESS_J2_CHEEK_MM  # 23.0 mm (+X datum)
 
     # Flag flat bottom rests flush on top of gauge (z = t_g), rotated -50° into open
     # lower-right quadrant so the ±5.0° sag window and ±1.0° ticks stay fully unobstructed.

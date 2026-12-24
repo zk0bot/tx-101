@@ -84,6 +84,7 @@ PARAMS = {
     "turret_side_y_mm": 34.0,
     # Tab-and-slot poka-yoke
     "witness_m3_d_mm": 3.2,       # Slip-fit for standard M3 hex key at q=0
+    "j2_witness_y_mm": 53.0,      # R = 23.0 mm from J2 bore (30.0) -> 0.947° WC (< 1.0° HomingConfig)
     "tab_w_mm": 14.0,
     "tab_clear_mm": 0.15,         # Laser kerf + fit allowance
     # Locked jackscrew idler take-up (HTD-3M-324 loop 322.28 mm, 1.72 mm take-up)
@@ -109,7 +110,7 @@ PARAMS = {
     # J4 dorsal bridge cap (5052-H32 inverted-U nesting INSIDE J4 clevis at distal end, flush top!)
     "j4_bridge_len_mm": 20.0,
     "j4_bridge_flange_mm": 14.0,
-    "j4_bridge_fit_clear_mm": 0.15,  # slip-fit per side inside 42.92 mm clevis inner clear -> 42.62 mm outer
+    "j4_bridge_fit_clear_mm": 0.55,  # slip-fit per side inside 42.92 mm clevis inner clear -> 41.82 mm outer (clears ±0.25 bend drift!)
     "j4_bridge_x_center_mm": 28.0,    # distal region (clear of forearm nose at X <= +18 mm)
     # Densities (kg/m^3 -> g/mm^3 = 1e-6)
     "rho_6061_kg_m3": 2700.0,
@@ -182,8 +183,8 @@ def build_turret_side_plate():
             with BuildSketch(Plane.XY):
                 SlotOverall(PARAMS["idler_slot_len_mm"], PARAMS["idler_slot_w_mm"])
             extrude(amount=t + 2, mode=Mode.SUBTRACT)
-        # M3 hex-key witness hole at q2 = 0
-        with Locations(Pos(14.0, 50.0, -0.5)):
+        # M3 hex-key witness hole at q2 = 0 (R = 23.0 mm -> WC angular error 0.947° < 1.0°)
+        with Locations(Pos(14.0, PARAMS["j2_witness_y_mm"], -0.5)):
             Cylinder(radius=PARAMS["witness_m3_d_mm"] / 2.0, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
         # Poka-yoke bottom tabs for square seating into base plate
         for tx in (-26.0, 26.0):
@@ -456,7 +457,7 @@ def build_flat_dxf_profiles(out_dir: Path) -> list[str]:
                     Circle(2.1, mode=Mode.SUBTRACT)
         with Locations(Pos(22.0, 2.0 + PARAMS["idler_asym_offset_mm"]) * Rot(0, 0, 90)):
             SlotOverall(PARAMS["idler_slot_len_mm"], PARAMS["idler_slot_w_mm"], mode=Mode.SUBTRACT)
-        with Locations(Pos(14.0, 50.0)):
+        with Locations(Pos(14.0, PARAMS["j2_witness_y_mm"])):
             Circle(PARAMS["witness_m3_d_mm"] / 2.0, mode=Mode.SUBTRACT)
     p_side = out_dir / "flat_6061_turret_side_plate.dxf"
     dxf_s = ExportDXF()

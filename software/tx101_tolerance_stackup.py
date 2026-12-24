@@ -42,7 +42,7 @@ HTD_MIN_TEETH = 6.0
 
 WITNESS_RADII_MM: dict[str, float] = {
     "j1_base": 42.0,
-    "j2_cheek": 20.0,
+    "j2_cheek": 23.0,  # Updated from 20.0 -> 23.0 mm in G6 CAD (0.947° WC < 1.0°)
     "upper_channel": math.hypot(116.0 * 0.22, 32.0 * (0.34 - 0.56)),
     "forearm_channel": math.hypot(135.0 * 0.22, 28.0 * (0.34 - 0.56)),
 }
@@ -201,10 +201,10 @@ def build_tolerance_audit() -> dict:
             "j4_bridge_in_clevis_total_clearance",
             [
                 StackTerm("clevis_inner_web", 48.0 - 2.0 * 2.54, math.hypot(LASER_TOL_MM, 2.0 * BEND_FLANGE_TOL_MM), +1.0),
-                StackTerm("bridge_outer_web", 42.62, math.hypot(LASER_TOL_MM, 2.0 * BEND_FLANGE_TOL_MM), -1.0),
+                StackTerm("bridge_outer_web", 41.82, math.hypot(LASER_TOL_MM, 2.0 * BEND_FLANGE_TOL_MM), -1.0),
             ],
             min_required_mm=0.0,
-            note="Press-brake flange drift can exceed +0.15 mm/side slip fit — recommend slotted side holes or test bend coupon.",
+            note="Updated +0.55 mm/side clearance clears press-brake drift even at worst-case (+0.067 mm min); shim M3 side bolts if loose.",
         ),
         evaluate_stack(
             "f2_cover_m3x10_thread_protrusion",

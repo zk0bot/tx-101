@@ -21,10 +21,10 @@ def test_turret_and_f2_clamp_stackups():
     assert mw["wc_passes"] is True and mw["wc_min_mm"] == 0.04
     assert mt["wc_passes"] is True and mt["wc_min_mm"] == 0.04
 
-    # Press-brake bend drift exceeds +/-0.15 mm/side nominal on J4 bridge cap!
+    # J4 dorsal bridge cap widened to +0.55 mm/side -> clears press-brake drift BOTH WC & RSS!
     j4 = by_name["j4_bridge_in_clevis_total_clearance"]
-    assert j4["wc_passes"] is False
-    assert j4["rss_passes"] is False
+    assert j4["wc_passes"] is True and j4["wc_min_mm"] > 0.0
+    assert j4["rss_passes"] is True
 
     # F2 gasketed cover: M3x10 fails outright; M3x12 passes RSS (+0.53 mm) and stays positive WC (+0.16 mm)
     m10 = by_name["f2_cover_m3x10_thread_protrusion"]
@@ -45,9 +45,10 @@ def test_htd3m_324_center_distance_sensitivity_and_tooth_mesh():
 def test_witness_pin_angular_error_and_bearing_advisory():
     wit = audit_witness_pin_angular_error()
     assert wit["j1_base"]["within_1deg_limit"] is True
-    # Conservative full diametral gap at shortest radius J2 (20 mm) flags >1.0 deg!
-    assert wit["j2_cheek"]["radius_mm"] == 20.0
-    assert wit["j2_cheek"]["wc_angular_error_deg"] > 1.0
+    # J2 cheek witness moved r=20 -> 23 mm -> WC angular error drops below 1.0 deg limit!
+    assert wit["j2_cheek"]["radius_mm"] == 23.0
+    assert wit["j2_cheek"]["wc_angular_error_deg"] <= 1.0
+    assert wit["j2_cheek"]["within_1deg_limit"] is True
 
     rep = build_tolerance_audit()
     assert rep["bearing_bore_advisory"]["6808_2rs_52mm_laser_bore"]["laser_meets_h7_press_fit"] is False
