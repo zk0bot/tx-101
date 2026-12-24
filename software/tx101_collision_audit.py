@@ -109,6 +109,131 @@ def is_pose_collision_safe(
     return True, "ok"
 
 
+SAFE_TRANSIT_POSES: tuple[tuple[float, float, float], ...] = (
+    (-0.35, -0.45, 0.20),
+    (-0.20, -0.60, 0.0),
+    (-0.50, -0.20, 0.0),
+    (0.0, -0.90, 0.0),
+)
+
+
+@dataclass(frozen=True)
+class SafeRetractPlan:
+    ok: bool
+    strategy: str
+    reason: str
+    waypoints: tuple[tuple[float, float, float], ...]
+
+
+def is_segment_collision_safe(
+    q_start: tuple[float, float, float],
+    q_goal: tuple[float, float, float],
+    *,
+    max_step_rad: float = 0.05,
+    skip_start: bool = False,
+) -> tuple[bool, str]:
+    """Check densely sampled joint-space segment against is_pose_collision_safe."""
+    dist = max(abs(q_goal[i] - q_start[i]) for i in range(3))
+    steps = max(1, math.ceil(dist / max_step_rad))
+    i0 = 1 if skip_start else 0
+    for i in range(i0, steps + 1):
+        t = i / steps
+        q = (
+            q_start[0] + t * (q_goal[0] - q_start[0]),
+            q_start[1] + t * (q_goal[1] - q_start[1]),
+            q_start[2] + t * (q_goal[2] - q_start[2]),
+        )
+        ok, reason = is_pose_collision_safe(*q)
+        if not ok:
+            return False, reason
+    return True, "ok"
+
+
+def _pose_min_clear_z(q: tuple[float, float, float]) -> float:
+    """Minimum height (m) of elbow, wrist, mid_grip, and TCP above deck."""
+    pts = _xz_chain(*q)
+    return min(z for _, z in pts[1:])
+
+
+def plan_safe_retract(
+    q_start: tuple[float, float, float],
+    q_goal: tuple[float, float, float],
+    *,
+    max_step_rad: float = 0.05,
+    transit_poses: tuple[tuple[float, float, float], ...] = SAFE_TRANSIT_POSES,
+) -> SafeRetractPlan:
+    """Plan a G12-safe (j2, j3, j4) path from q_start to q_goal.
+
+    Strategies (in order):
+      1. `direct`: straight-line joint interpolation stays collision-safe.
+      2. `retract_via_transit`: 2-leg safe detour via an elbow-tucked high-clearance pose.
+      3. `escape_lift_then_transit`: when `q_start` begins inside a keep-out / below-deck
+         violation, tuck `j3`/`j4` upward monotonically toward a safe lift pose (never
+         decreasing clearance on the exit leg), then route via a safe transit pose.
+    """
+    ok_goal, goal_reason = is_pose_collision_safe(*q_goal)
+    if not ok_goal:
+        return SafeRetractPlan(False, "invalid_goal", goal_reason, ())
+
+    ok_direct, direct_reason = is_segment_collision_safe(q_start, q_goal, max_step_rad=max_step_rad)
+    if ok_direct:
+        return SafeRetractPlan(True, "direct", "ok", (q_start, q_goal))
+
+    # Strategy 2: safe-start -> high-clearance transit -> goal
+    for transit in transit_poses:
+        ok1, _ = is_segment_collision_safe(q_start, transit, max_step_rad=max_step_rad)
+        if not ok1:
+            continue
+        ok2, _ = is_segment_collision_safe(transit, q_goal, max_step_rad=max_step_rad)
+        if ok2:
+            return SafeRetractPlan(True, "retract_via_transit", "ok", (q_start, transit, q_goal))
+
+    # Strategy 3: start is already inside keep-out/deck violation -> monotonic tuck escape
+    ok_start, start_reason = is_pose_collision_safe(*q_start)
+    if not ok_start:
+        lift_candidates = [
+            (min(q_start[0], J2_HARNESS_MAX_RAD), -1.30, 0.0),
+            (min(q_start[0], J2_HARNESS_MAX_RAD), -1.50, -0.30),
+            (min(q_start[0], J2_HARNESS_MAX_RAD), -1.10, -0.60),
+            (0.0, -1.20, 0.0),
+        ]
+        z0 = _pose_min_clear_z(q_start)
+        for q_lift in lift_candidates:
+            ok_lift, _ = is_pose_collision_safe(*q_lift)
+            if not ok_lift:
+                continue
+            # Verify monotonic non-decreasing clearance on the escape leg
+            dist = max(abs(q_lift[i] - q_start[i]) for i in range(3))
+            steps = max(1, math.ceil(dist / max_step_rad))
+            prev_z = z0
+            mono_ok = True
+            for i in range(1, steps + 1):
+                t = i / steps
+                qi = tuple(q_start[k] + t * (q_lift[k] - q_start[k]) for k in range(3))
+                zi = _pose_min_clear_z(qi)
+                if zi < prev_z - 1e-4:
+                    mono_ok = False
+                    break
+                prev_z = zi
+            if not mono_ok:
+                continue
+            if is_segment_collision_safe(q_lift, q_goal, max_step_rad=max_step_rad)[0]:
+                return SafeRetractPlan(True, "escape_lift_then_direct", start_reason, (q_start, q_lift, q_goal))
+            for transit in transit_poses:
+                if (
+                    is_segment_collision_safe(q_lift, transit, max_step_rad=max_step_rad)[0]
+                    and is_segment_collision_safe(transit, q_goal, max_step_rad=max_step_rad)[0]
+                ):
+                    return SafeRetractPlan(
+                        True,
+                        "escape_lift_then_transit",
+                        start_reason,
+                        (q_start, q_lift, transit, q_goal),
+                    )
+
+    return SafeRetractPlan(False, "blocked", direct_reason, ())
+
+
 @dataclass(frozen=True)
 class CollisionAuditSummary:
     n_sampled: int
