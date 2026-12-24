@@ -31,8 +31,9 @@ pytest -v software/
 | `tx101_rs485_budget.py` | `G10` / `S1` half-duplex `RS-485` `AMT21` `8N1` polling/retry budget (`115.2 k–2 Mbaud`, `3/6` encoders, `200 Hz–1 kHz`) & 14-bit inverted even/odd parity check |
 | `tx101_iso15066_audit.py` | `G9` ISO/TS 15066 operational-space `m_eff(q)` screening via MuJoCo `4.2.0` (`mj_fullM`/`mj_jacSite`), baseline vs. `G11-FTO` full dress, `COLLABORATIVE` `1.4 rad/s` vs. `SUPERVISED_FAST` `5.4 rad/s` (`335.2 N > 280 N` hand!) |
 | `tx101_commissioning_selftest.py` | Single pure-stdlib JSON-reporting first-power-on commissioning CLI chaining `10` checks (`G10`/`G8`/`G12`/`S3`/`G15`/`S4`/`G7`/`B6`) in `~4.8 ms` |
+| `tx101_pcb_thermal_audit.py` | `G8` 6-channel `DRV8873HPWPR` carrier PCB copper-area & `0.30 mm` plated thermal via-farm audit (Thomas-algorithm annular fin calibrated to TI `SLVSET1` `27.80 °C/W`; min `26.42 cm²` `4L 2oz 16v` still air / `15.19 cm²` breeze) |
 | `tx101_lerobot_adapter.py` | LeRobot v3 `TX101Robot` interface wiring two-tier `G9` speed envelope, `SoftCloseStateMachine`, `StallAndThermalGuard`, default-on `enforce_g12_keepout=True`, `retract_safely()`, `S3`/`G15` quarantine, `MockTX101Transport`, and lazy `MuJoCoTX101Transport` (with in-memory `xml_string`) |
-| `test_tx101_*.py` | `81`-test `pytest` verification suite covering all modules above (`~1.6 s`) |
+| `test_tx101_*.py` | `86`-test `pytest` verification suite covering all modules above (`~1.54 s`) |
 
 ## LeRobot v3 Contract & Safety Modes
 
