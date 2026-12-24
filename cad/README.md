@@ -214,3 +214,41 @@ python cad/tx101_belt_tensioner_audit.py --out /tmp/tx101_tensioner_out
   - `tensioner_base_plate_6061` (`0.187"` `6061-T6`, `33.49 g`, `12,403.2 mm³`, `flat_6061_tensioner_base_plate.dxf`, `$INSUNITS=4`, `24` entities): `wall_thickness PASS` (`4.75 mm`, `ray_coverage = 1.0`), `sheet_metal_gauge PASS` (`spread = 0.0`). *Note:* checker reports `dfm_sheet_metal_bend_radius` `1.70 mm` — expected heuristic false-positive on the laser-cut `M3` `SlotOverall(11.4, 3.4)` semicircle (part is flat `6061-T6`, **zero bends**).
   - `tensioner_slider_5052` (`0.100"` `5052-H32`, `11.40 g`, `4,254.9 mm³`): **PASS (`findings = []`, `spread = 0.0`)**.
   - `tensioner_end_stop_5052` (`0.100"` `5052-H32`, `7.27 g`, `2,713.6 mm³`): **PASS (`findings = []`, `spread = 0.0033`)**.
+
+---
+
+## 10. `G10` / `G6` Printable `3.2 mm` M3 Witness-Pin Commissioning Gauge (`tx101_witness_pin_jig.py`)
+
+> **Status: `PRE_G10_CAD_SCREENING` — Zero-CNC, zero-overhang FDM PETG/PLA commissioning kit (`G0-IP` clean: public-domain protractor/pin gauge prior art; zero invented SKUs/prices).** Regenerate locally into `/tmp`; zero binary CAD blobs are committed to git. **SAFETY: always remove the steel M3 witness pin before energizing 24 V motor drivers.**
+
+```sh
+python cad/tx101_witness_pin_jig.py --out /tmp/tx101_witness_out
+```
+
+### Derived Exact `G6` Witness-Pin Stations & `HomingConfig` Parity
+
+Directly imports `PARAMS` from `cad/tx101_rc2_g6_proto.py` and `HomingConfig` from `software/tx101_homing_recovery.py` (single source of truth):
+
+| Station | Angle | Exact Radius (`mm`) | Gauge Bore (`mm`) | Datum Source |
+|---|---:|---:|---:|---|
+| **`J2` turret cheek** | `0°` | `20.000` | `Ø3.25` | `turret_side_plate` (`50.0 - 30.0 mm`) |
+| **Upper U-channel** | `-90°` | `26.473` | `Ø3.25` | `L1 = 116.0 mm`, `upper_flange = 32.0 mm` |
+| **Forearm U-channel** | `180°` | `30.332` | `Ø3.25` | `L2 = 135.0 mm`, `fore_flange = 28.0 mm` |
+| **`J1` base turret** | `+90°` | `42.000` | `Ø3.25` | `base_turret_plate` (`(42.0, 0.0)`) |
+
+- **Central coaxial datum:** `Ø16.30 mm` slip-fit bore over `F688-2RS` (`16.0 + 0.30 mm` FDM clearance).
+- **`G2` / `G10` brake-hold sag window:** `±5.0°` arc go/no-go slot at `R = 34.0 mm` (`3.4 mm` wide) with **`±1.0°`** witness-tolerance ticks flanking `0°`, matching `HomingConfig.max_outage_sag_rad` and `HomingConfig.witness_tol_rad`.
+- **Integrated FDM fit coupon:** `Ø3.0 / Ø3.2 / Ø3.4 mm` horizontal-hole calibration strip along the `-X` tail handle so builders verify printer hole compensation before commissioning.
+
+### Verified OpenCASCADE `gemcad_check_step` Results (`fdm` DFM + Assembly)
+
+| Part / Assembly | Material / Role | BBox (`mm`) | Volume (`mm³`) | Mass (`g`) | Min Wall (`mm`) | Overhang (`mm²`) | Knife Edges | Status |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| `g10_witness_sag_gauge_fdm` | PETG/PLA (`4.0 mm` flat) | `105.0 × 90.0 × 4.0` | `21,546.99` | `27.36` | `3.200` | `0.0` | `0` | **PASS (`findings = []`, min wedge `86.49°`)** |
+| `g10_witness_pin_flag_fdm` | PETG/PLA (`5.0 mm` flat, `"REMOVE BEFORE POWER-ON"` flag) | `57.6 × 16.0 × 5.0` | `3,622.50` | `4.60` | `3.000` | `0.0` | `0` | **PASS (`findings = []`, flush `Ø16.0 mm` boss)** |
+| `g10_witness_park_clip_fdm` | PETG/PLA (`4.0 mm` flat bench saddle) | `34.0 × 24.0 × 4.0` | `3,125.21` | `3.97` | `3.301` | `0.0` | `0` | **PASS (`findings = []`)** |
+| `m3_witness_pin_ref` | Reference ISO 4762 `M3 × 25 mm` steel pin envelope (do NOT print for torque-loaded checks) | `5.5 × 5.5 × 28.0` | `242.15` | `1.90` | — | — | — | Contact/fit reference only |
+| **`tx101_witness_pin_jig_assembly.step`** | Gauge + seated flag + M3 pin @ `J2` `q = 0` | `119.74 × 90.0 × 28.0` | **`25,411.64`** | — | — | — | — | **PASS (`3/3` valid, `0.0 mm³` overlap, `1` component)** |
+
+- **Total printable kit mass:** **`35.93 g` PETG** (flat `z = 0` bed contact, zero supports required).
+- **Visual inspection polish (v2 6-panel + `XZ` section renders):** Enlarged flag boss `14.0 → 16.0 mm` to sit flush with the paddle width, and rotated assembled safety flag `35° → -50°` into the open lower-right quadrant so the `±5.0°` sag arc slot and `±1.0°` ticks stay 100% unobstructed; `XZ` cross-section confirms dead-flush `M3` SHCS head seating at `z = 7.0 mm` with clean shank slip clearance.
