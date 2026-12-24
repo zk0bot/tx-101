@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TX-101 G4/B3 Spring-Brake Flyback &amp; B6 Power Budget Calculator</title>
+  <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1318;
+      --panel: #171d25;
+      --border: #2a3441;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.89rem; margin: 2px 0 0; }
+    .badge { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); background: #12202c; }
+    .badge.ok { color: #86efac; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
+    .badge.warn { color: #fde68a; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+    .badge.bad { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+    .banner {
+      border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; margin-bottom: 14px;
+      border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.09); color: #fde68a;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.02rem; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); }
+    input[type="number"] {
+      width: 100%; margin-top: 4px; background: #0c1015; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 0.88rem;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button {
+      background: #1d2633; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: #bae6fd; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { background: #0c1015; border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+    .kpi .k { font-size: 0.73rem; color: var(--muted); }
+    .kpi .v { font-size: 1.02rem; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    canvas { width: 100%; height: 245px; display: block; background: #0b0f14; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    canvas.bar { height: 110px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+    code { color: #bae6fd; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TX-101 <code>G4/B3</code> Spring-Brake Flyback &amp; <code>B6</code> Runtime Calculator</h1>
+        <p class="sub">Exact analytical RL coil fast-decay curves + <code>129.6 Wh</code> station battery &amp; PWM brake-economizer budget (Apache-2.0, zero CDNs).</p>
+      </div>
+      <span class="badge">SIM_SCREENING_ONLY &bull; OPEN GATES G2 / G4 / G13 / G15</span>
+    </header>
+
+    <div class="banner">
+      <strong>Experimental Hardware Disclaimer:</strong> Not UL/CE/ISO 13849 certified. Verify exact coil <code>R</code>, <code>L</code>, dropout current, and PWM economizer rating against the frozen <strong>G2</strong> non-PM spring-applied brake datasheet. Never use a bare freewheeling diode across <code>J2/J3</code> brake coils.
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. <code>G4/B3</code> Spring-Brake Fast-Decay Flyback</h2>
+        <div class="fields">
+          <label>Bus Voltage V<sub>bus</sub> (V)<input id="bVbus" type="number" step="0.1" min="5" max="48" value="24.0" /></label>
+          <label>Coil Power P (W)<input id="bPower" type="number" step="0.5" min="1" max="30" value="6.0" /></label>
+          <label>Coil Inductance L (H)<input id="bInd" type="number" step="0.05" min="0.05" max="5" value="0.50" /></label>
+          <label>Effective Clamp V<sub>clamp</sub> (V)<input id="bVclamp" type="number" step="0.1" min="0.5" max="60" value="24.7" /></label>
+          <label>Coast Speed v (m/s)<input id="bSpeed" type="number" step="0.1" min="0" max="5" value="0.5" /></label>
+          <label>Coil Count (informational)<input id="bCount" type="number" step="1" min="1" max="4" value="2" /></label>
+        </div>
+        <div class="btns">
+          <button type="button" data-brake-clamp="0.7">Bare Diode (0.7 V)</button>
+          <button type="button" data-brake-clamp="24.7">24 V TVS+D (24.7 V)</button>
+          <button type="button" data-brake-clamp="33.7">33 V TVS+D (33.7 V)</button>
+          <button type="button" data-brake-clamp="36.7">36 V TVS+D (36.7 V)</button>
+          <button type="button" data-brake-coil="8,1.0">Heavy 8 W / 1.0 H</button>
+          <button type="button" data-brake-coil="6,0.5">Nom 6 W / 0.5 H</button>
+        </div>
+        <div class="kpis" id="brakeKpis"></div>
+        <canvas id="brakeCanvas" width="540" height="245"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#38bdf8"></span>Selected Clamp i(t)</span>
+          <span><span class="dot" style="background:#ef4444"></span>Bare 0.7 V Diode Baseline</span>
+          <span><span class="dot" style="background:#f59e0b"></span>10% / 20% Dropout Band</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. <code>B6</code> Station Runtime &amp; PWM Economizer</h2>
+        <div class="fields">
+          <label>Usable Pack (Wh post-boost)<input id="pWh" type="number" step="0.1" min="10" max="500" value="129.6" /></label>
+          <label>Base Loads (W, Jetson+logic)<input id="pBase" type="number" step="0.01" min="1" max="100" value="22.99" /></label>
+          <label>Brake Coil Each (W)<input id="pBrakeW" type="number" step="0.5" min="0" max="20" value="6.0" /></label>
+          <label>PWM Hold Duty (0&ndash;1)<input id="pDuty" type="number" step="0.05" min="0" max="1" value="0.50" /></label>
+          <label>Arm Motion Avg (W)<input id="pMotion" type="number" step="0.5" min="0" max="40" value="4.0" /></label>
+          <label>J4 Hold Extra (W)<input id="pJ4" type="number" step="0.5" min="0" max="20" value="1.0" /></label>
+          <label>Tactile Bridge Total (W)<input id="pTac" type="number" step="0.001" min="0" max="2" value="0.050" /></label>
+          <label>Brake Count<input id="pN" type="number" step="1" min="0" max="6" value="2" /></label>
+        </div>
+        <div class="btns">
+          <button type="button" data-pwr="base">Base Only (5.64 h)</button>
+          <button type="button" data-pwr="light">Light Econ (4 W, 25%)</button>
+          <button type="button" data-pwr="nom_econ">Nom Econ (6 W, 50%)</button>
+          <button type="button" data-pwr="nom_dc">Nom Full DC (6 W)</button>
+          <button type="button" data-pwr="heavy_dc">Heavy Full DC (8 W)</button>
+          <button type="button" data-pwr="heavy_econ">Heavy Econ (8 W, 35%)</button>
+          <button type="button" id="copyBtn">Copy JSON</button>
+        </div>
+        <div style="margin-top:10px"><span id="bandBadge" class="badge"></span></div>
+        <div class="kpis" id="pwrKpis"></div>
+        <canvas id="pwrCanvas" class="bar" width="540" height="110"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#38bdf8"></span>Base</span>
+          <span><span class="dot" style="background:#f59e0b"></span>Brakes</span>
+          <span><span class="dot" style="background:#22c55e"></span>Motion</span>
+          <span><span class="dot" style="background:#a78bfa"></span>J4 Hold</span>
+          <span><span class="dot" style="background:#94a3b8"></span>3.7&ndash;5.2 h Band Limits</span>
+        </div>
+      </section>
+    </div>
+
+    <footer>zk0.bot &bull; TX-101 Open-Source Autonomous Personal Robot &bull; Apache-2.0 &bull; 100% Offline Single-File Tool</footer>
+  </div>
+
+  <script>
+    (function () {
+      const G = 9.81;
+      const $ = (id) => document.getElementById(id);
+
+      function solveBrakeDecay(vBus, powerW, L, vClamp, speedMps) {
+        const R = (vBus * vBus) / powerW;
+        const I0 = vBus / R;
+        const E = 0.5 * L * I0 * I0;
+        const tTo = (frac) => (L / R) * Math.log((I0 + vClamp / R) / (frac * I0 + vClamp / R));
+        const t20 = tTo(0.20);
+        const t10 = tTo(0.10);
+        const t0 = tTo(0.0);
+        const qC = (L / R) * I0 - (vClamp / R) * t0;
+        const eClamp = vClamp * qC;
+        const t0Diode = (L / R) * Math.log((I0 + 0.7 / R) / (0.7 / R));
+        return {
+          R, I0, E_mJ: E * 1000,
+          vSw: vBus + vClamp,
+          t20_ms: t20 * 1000,
+          t10_ms: t10 * 1000,
+          t0_ms: t0 * 1000,
+          t0_diode_ms: t0Diode * 1000,
+          speedup: t0Diode / t0,
+          eClamp_mJ: eClamp * 1000,
+          eClamp_pct: (eClamp / E) * 100,
+          drop_mm: 0.5 * G * t0 * t0 * 1000,
+          coast_mm: speedMps * t0 * 1000,
+        };
+      }
+
+      function currentAt(t_s, vBus, R, L, vClamp) {
+        const I0 = vBus / R;
+        const val = (I0 + vClamp / R) * Math.exp((-R / L) * t_s) - vClamp / R;
+        return Math.max(0, val);
+      }
+
+      function evalPower(p) {
+        const brakesW = p.n * p.brakeW * p.duty;
+        const totalW = p.baseW + brakesW + p.motionW + p.j4W + p.tacW;
+        const runtimeH = p.wh / totalW;
+        const baseH = p.wh / 22.99;
+        return {
+          baseW: p.baseW,
+          brakesW,
+          motionW: p.motionW,
+          j4W: p.j4W,
+          tacW: p.tacW,
+          totalW,
+          runtimeH,
+          inBand: runtimeH >= 3.7 && runtimeH <= 5.2,
+          deltaVsBaseH: runtimeH - baseH,
+          packs8h: Math.ceil(8.0 / runtimeH),
+        };
+      }
+
+      function renderBrakeCanvas(vBus, res, L, vClamp) {
+        const c = $("brakeCanvas");
+        const ctx = c.getContext("2d");
+        const W = c.width, H = c.height;
+        const padL = 48, padR = 16, padT = 16, padB = 28;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#0b0f14";
+        ctx.fillRect(0, 0, W, H);
+
+        const tMax = Math.max(res.t0_diode_ms * 1.08, 10);
+        const xOf = (t) => padL + (t / tMax) * (W - padL - padR);
+        const yOf = (frac) => H - padB - frac * (H - padT - padB);
+
+        ctx.strokeStyle = "#1f2937";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = yOf(i / 4);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.fillStyle = "#93a1b3"; ctx.font = "11px sans-serif";
+          ctx.fillText(((i / 4) * 100).toFixed(0) + "%", 8, y + 4);
+        }
+
+        // Dropout band 10-20%
+        ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
+        ctx.fillRect(padL, yOf(0.20), W - padL - padR, yOf(0.10) - yOf(0.20));
+
+        // Bare diode dashed
+        ctx.strokeStyle = "#ef4444";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const t_ms = (i / 200) * tMax;
+          const frac = currentAt(t_ms / 1000, vBus, res.R, L, 0.7) / res.I0;
+          const x = xOf(t_ms), y = yOf(frac);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Selected clamp
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const t_ms = (i / 200) * tMax;
+          const frac = currentAt(t_ms / 1000, vBus, res.R, L, vClamp) / res.I0;
+          const x = xOf(t_ms), y = yOf(frac);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#93a1b3"; ctx.font = "11px sans-serif";
+        ctx.fillText("0 ms", padL, H - 8);
+        ctx.fillText((tMax / 2).toFixed(1) + " ms", (padL + W - padR) / 2 - 18, H - 8);
+        ctx.fillText(tMax.toFixed(1) + " ms", W - padR - 44, H - 8);
+      }
+
+      function renderPowerCanvas(wh, res) {
+        const c = $("pwrCanvas");
+        const ctx = c.getContext("2d");
+        const W = c.width, H = c.height;
+        const padL = 16, padR = 16, barY = 34, barH = 34;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#0b0f14";
+        ctx.fillRect(0, 0, W, H);
+
+        const maxW = Math.max(55, res.totalW * 1.12);
+        const xOf = (w) => padL + (w / maxW) * (W - padL - padR);
+        ctx.fillStyle = "#171d25";
+        ctx.fillRect(padL, barY, W - padL - padR, barH);
+
+        const segs = [
+          [res.baseW, "#38bdf8"],
+          [res.brakesW, "#f59e0b"],
+          [res.motionW, "#22c55e"],
+          [res.j4W, "#a78bfa"],
+          [res.tacW, "#cbd5e1"],
+        ];
+        let acc = 0;
+        for (const [w, col] of segs) {
+          if (w <= 0) continue;
+          const x0 = xOf(acc), x1 = xOf(acc + w);
+          ctx.fillStyle = col;
+          ctx.fillRect(x0, barY, Math.max(1, x1 - x0), barH);
+          acc += w;
+        }
+
+        // 5.2 h (lower W) and 3.7 h (upper W) markers
+        const w52 = wh / 5.2, w37 = wh / 3.7;
+        ctx.strokeStyle = "#94a3b8";
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.5;
+        for (const [wm, lbl] of [[w52, "5.2h (" + w52.toFixed(1) + "W)"], [w37, "3.7h (" + w37.toFixed(1) + "W)"]]) {
+          const x = xOf(wm);
+          ctx.beginPath(); ctx.moveTo(x, barY - 12); ctx.lineTo(x, barY + barH + 10); ctx.stroke();
+          ctx.fillStyle = "#cbd5e1"; ctx.font = "10.5px sans-serif";
+          ctx.fillText(lbl, Math.max(padL, Math.min(W - 88, x - 30)), 18);
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#93a1b3"; ctx.font = "11px sans-serif";
+        ctx.fillText("Total: " + res.totalW.toFixed(2) + " W  ->  " + res.runtimeH.toFixed(2) + " h", padL, H - 12);
+      }
+
+      function kpi(k, v) {
+        return `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+      }
+
+      let lastPayload = {};
+
+      function update() {
+        const vBus = Math.max(1, Number($("bVbus").value));
+        const powerW = Math.max(0.5, Number($("bPower").value));
+        const L = Math.max(0.01, Number($("bInd").value));
+        const vClamp = Math.max(0.5, Number($("bVclamp").value));
+        const speed = Math.max(0, Number($("bSpeed").value));
+        const br = solveBrakeDecay(vBus, powerW, L, vClamp, speed);
+
+        $("brakeKpis").innerHTML = [
+          kpi("I\u2080 / R", `${br.I0.toFixed(3)} A / ${br.R.toFixed(1)} \u03a9`),
+          kpi("Coil E", `${br.E_mJ.toFixed(1)} mJ`),
+          kpi("Peak V_sw", `${br.vSw.toFixed(1)} V`),
+          kpi("t\u2080 (Zero I)", `${br.t0_ms.toFixed(2)} ms`),
+          kpi("vs Bare Diode", `${br.speedup.toFixed(2)}\u00d7`),
+          kpi("E_clamp", `${br.eClamp_mJ.toFixed(1)} mJ (${br.eClamp_pct.toFixed(1)}%)`),
+          kpi("Free-Fall \u00bdgt\u2080\u00b2", `${br.drop_mm.toFixed(2)} mm`),
+          kpi(`Coast @ ${speed.toFixed(1)} m/s`, `${br.coast_mm.toFixed(2)} mm`),
+        ].join("");
+        renderBrakeCanvas(vBus, br, L, vClamp);
+
+        const pIn = {
+          wh: Math.max(1, Number($("pWh").value)),
+          baseW: Math.max(0.1, Number($("pBase").value)),
+          brakeW: Math.max(0, Number($("pBrakeW").value)),
+          duty: Math.max(0, Math.min(1, Number($("pDuty").value))),
+          motionW: Math.max(0, Number($("pMotion").value)),
+          j4W: Math.max(0, Number($("pJ4").value)),
+          tacW: Math.max(0, Number($("pTac").value)),
+          n: Math.max(0, Number($("pN").value)),
+        };
+        const pr = evalPower(pIn);
+        const bb = $("bandBadge");
+        if (pr.inBand) {
+          bb.className = "badge ok";
+          bb.textContent = `IN PLANNING BAND (3.7\u20135.2 h): ${pr.runtimeH.toFixed(2)} h`;
+        } else if (pr.runtimeH > 5.2) {
+          bb.className = "badge warn";
+          bb.textContent = `ABOVE BAND (Base-only anchor / light load): ${pr.runtimeH.toFixed(2)} h`;
+        } else {
+          bb.className = "badge bad";
+          bb.textContent = `BELOW 3.7 h BAND: ${pr.runtimeH.toFixed(2)} h (needs economizer or wall power)`;
+        }
+        $("pwrKpis").innerHTML = [
+          kpi("Total Avg Power", `${pr.totalW.toFixed(2)} W`),
+          kpi("Brakes Total", `${pr.brakesW.toFixed(2)} W`),
+          kpi("Est. Runtime", `${pr.runtimeH.toFixed(2)} h`),
+          kpi("vs 5.64 h Anchor", `${pr.deltaVsBaseH >= 0 ? "+" : ""}${pr.deltaVsBaseH.toFixed(2)} h`),
+          kpi("Packs / 8 h Shift", `${pr.packs8h}`),
+        ].join("");
+        renderPowerCanvas(pIn.wh, pr);
+
+        lastPayload = { brake_flyback: br, power_budget: pr };
+      }
+
+      const PRESETS = {
+        base: { brakeW: 0, duty: 0, motionW: 0, j4W: 0, tacW: 0 },
+        light: { brakeW: 4, duty: 0.25, motionW: 2, j4W: 0.5, tacW: 0.05 },
+        nom_econ: { brakeW: 6, duty: 0.5, motionW: 4, j4W: 1, tacW: 0.05 },
+        nom_dc: { brakeW: 6, duty: 1.0, motionW: 4, j4W: 1, tacW: 0.05 },
+        heavy_dc: { brakeW: 8, duty: 1.0, motionW: 8, j4W: 2, tacW: 0.05 },
+        heavy_econ: { brakeW: 8, duty: 0.35, motionW: 8, j4W: 2, tacW: 0.05 },
+      };
+
+      document.querySelectorAll("input").forEach((el) => el.addEventListener("input", update));
+      document.querySelectorAll("[data-brake-clamp]").forEach((btn) =>
+        btn.addEventListener("click", () => { $("bVclamp").value = btn.dataset.brakeClamp; update(); })
+      );
+      document.querySelectorAll("[data-brake-coil]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const [pw, li] = btn.dataset.brakeCoil.split(",");
+          $("bPower").value = pw; $("bInd").value = li; update();
+        })
+      );
+      document.querySelectorAll("[data-pwr]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const pr = PRESETS[btn.dataset.pwr];
+          $("pBrakeW").value = pr.brakeW; $("pDuty").value = pr.duty;
+          $("pMotion").value = pr.motionW; $("pJ4").value = pr.j4W;
+          $("pTac").value = pr.tacW; update();
+        })
+      );
+      $("copyBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(lastPayload, null, 2));
+          $("copyBtn").textContent = "Copied!";
+          setTimeout(() => { $("copyBtn").textContent = "Copy JSON"; }, 1200);
+        } catch {
+          $("copyBtn").textContent = "Clipboard N/A";
+        }
+      });
+
+      window.__tx101BrakePower = { solveBrakeDecay, evalPower };
+      update();
+    })();
+  </script>
+</body>
+</html>
