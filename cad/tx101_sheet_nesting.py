@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """TX-101 Pre-G3 Single-Sheet Laser-Cut Nesting & Stock Utilization Estimator.
 
-Generates all 8 flat laser-cut DXF outlines directly from the 5 parametric
+Generates all 9 flat laser-cut DXF outlines directly from the 6 parametric
 Build123d scripts (`G6`, `B6`, `G3` bench rig, `G11-FTO` strain-gauge flexure
-finger, and `G6/D2` locked-jackscrew belt tensioner) into a temporary directory, parses real `ezdxf` bounds and
+finger, `G6/D2` locked-jackscrew belt tensioner, and `F2/G12` belt-access cover) into a temporary directory, parses real `ezdxf` bounds and
 closed contours (`$INSUNITS == 4`, mm), packs parts deterministically onto
 standard garage/supplier sheet blanks using MaxRects (0/90 deg rotation), and
 verifies strict boundary + kerf-spacing invariants with zero overlap.
@@ -35,6 +35,7 @@ if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
 
 import tx101_b6_battery_dock as b6_dock
+import tx101_belt_access_cover as belt_cover
 import tx101_belt_tensioner_audit as belt_tens
 import tx101_g11_fto_strain_finger as g11_fto
 import tx101_g3_bench_rig as g3_rig
@@ -65,6 +66,7 @@ REF_OCCT_VOLUMES_MM3: dict[str, float] = {
     "flat_5052_g3_inertia_arm.dxf": 12240.9,
     "flat_6061_g11_fto_flexure_beam.dxf": 4962.2,
     "flat_6061_tensioner_base_plate.dxf": 12403.2,
+    "flat_5052_f2_belt_access_cover.dxf": 3731.6,
 }
 
 
@@ -147,6 +149,15 @@ FLAT_PARTS_MANIFEST: tuple[FlatPartSpec, ...] = (
         "flat_5052_g3_inertia_arm.dxf",
         "g3_bench_inertia_arm_5052",
         "tx101_g3_bench_rig.py",
+        "5052-H32",
+        '0.100"',
+        2.54,
+        1,
+    ),
+    FlatPartSpec(
+        "flat_5052_f2_belt_access_cover.dxf",
+        "f2_belt_access_cover_5052",
+        "tx101_belt_access_cover.py",
         "5052-H32",
         '0.100"',
         2.54,
@@ -595,6 +606,11 @@ def generate_all_dxfs(dxf_dir: Path) -> None:
     g3_rig.build_dxfs(dxf_dir)
     g11_fto.build_beam_dxf(dxf_dir)
     belt_tens.export_base_plate_dxf(dxf_dir / "flat_6061_tensioner_base_plate.dxf")
+    from build123d import ExportDXF
+
+    dxf_exp = ExportDXF(version="R2010", unit="mm")
+    dxf_exp.add_shape(belt_cover.build_cover_dxf_sketch())
+    dxf_exp.write(str(dxf_dir / "flat_5052_f2_belt_access_cover.dxf"))
 
 
 def run_nesting(out_dir: Path, margin_mm: float = 6.35, spacing_mm: float = 3.175) -> dict:
