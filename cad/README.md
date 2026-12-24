@@ -187,3 +187,29 @@ python cad/tx101_sheet_nesting.py --out /tmp/tx101_nesting_out
 3. **`flat_6061_turret_side_plate.dxf` bottom mounting tabs (resolved):** Added both `14.0 × 4.75 mm` tabs matching 3D (`-1.28% → +0.04%` DXF-vs-OCCT volume parity).
 
 *(All **7/7** flat DXFs now match OpenCASCADE 3D B-Rep volumes within **`+0.01% to +0.11%`**.)*
+
+---
+
+## 9. `G6` / `D2` Locked-Jackscrew `HTD-3M-324` Tensioner & Tooth-Mesh Audit (`tx101_belt_tensioner_audit.py`)
+
+> **Status: `PRE_G3_CAD_SCREENING` — Zero-CNC rigid locked-jackscrew concept (zero passive spring idlers per `D2`/`F2`).** Regenerate locally into `/tmp`; zero binary CAD blobs are committed to git.
+
+```sh
+python cad/tx101_belt_tensioner_audit.py --out /tmp/tx101_tensioner_out
+```
+
+### Exact `HTD-3M-324` (`36T / 24T`, `p = 3.0 mm`) Loop & Tooth-Mesh Audit
+
+| Case | Belt Length (`mm`) | Center Dist (`mm`) | Take-Up vs `116.0 mm` | Small Pulley Mesh (`24T`) | Wrap Angle | `≥ 6T` Gate |
+|---|---:|---:|---:|---:|---:|---|
+| Tight loop (`116.0 mm`) | `322.283` | `116.000` | `0.000 mm` | `11.62T` | `174.3°` | **PASS** |
+| Nominal `HTD-3M-324` | `324.000` | `116.860` | `+0.860 mm` | `11.63T` | `174.4°` | **PASS** |
+| Run-in `+1.5 mm` | `325.500` | `117.610` | `+1.610 mm` | `11.63T` | `174.4°` | **PASS** |
+| End-of-life `+3.0 mm` | `327.000` | `118.361` | `+2.361 mm` | `11.63T` | `174.5°` | **PASS** |
+
+- **Exact `DESIGN.md §2` confirmation:** `36T / 24T` at `C = 116.0 mm` produces **`L = 322.283 mm`** (**`+1.717 mm`** nominal slack vs. `324.0 mm`), giving **`~1.94×`** the `6-tooth` HTD minimum across `0–3.0 mm` stretch.
+- **Assembly (`tx101_belt_tensioner_assembly.step`, `3` solids, `19,371.7 mm³`, `52.16 g`, `76.0 × 38.0 × 26.75 mm`, `15.46 mm` M4 jackscrew chamber, `8.0 mm` stroke):** **`passed = true` (`findings = []`)**, **`3/3` valid solids**, `open_shell_count = 0`, **`interference_free = true` (`0.0 mm³` overlap)**, **`mechanically_connected = true` (`1` component)**. Visually inspected via 4-view + `xz` section + top-down renders (added `16.6 × 8.6 mm` `M8 DIN 985` idler-bolt clearance through-slot caught on visual inspection).
+- **Parts & DFM (`gemcad_check_step`, `sheet_metal`):**
+  - `tensioner_base_plate_6061` (`0.187"` `6061-T6`, `33.49 g`, `12,403.2 mm³`, `flat_6061_tensioner_base_plate.dxf`, `$INSUNITS=4`, `24` entities): `wall_thickness PASS` (`4.75 mm`, `ray_coverage = 1.0`), `sheet_metal_gauge PASS` (`spread = 0.0`). *Note:* checker reports `dfm_sheet_metal_bend_radius` `1.70 mm` — expected heuristic false-positive on the laser-cut `M3` `SlotOverall(11.4, 3.4)` semicircle (part is flat `6061-T6`, **zero bends**).
+  - `tensioner_slider_5052` (`0.100"` `5052-H32`, `11.40 g`, `4,254.9 mm³`): **PASS (`findings = []`, `spread = 0.0`)**.
+  - `tensioner_end_stop_5052` (`0.100"` `5052-H32`, `7.27 g`, `2,713.6 mm³`): **PASS (`findings = []`, `spread = 0.0033`)**.
