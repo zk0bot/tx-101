@@ -480,6 +480,79 @@ class CameraStalenessSummary:
 
 
 @dataclass(frozen=True)
+class CameraCadenceStats:
+    camera: str
+    n_frames: int
+    p50_ms: float
+    p95_ms: float
+    max_ms: float
+    stale_gt_50ms_count: int
+    stale_gt_75ms_count: int
+    duplicate_frame_count: int
+
+
+def _percentile(sorted_vals: Sequence[float], q: float) -> float:
+    """Linear-interpolated percentile over a non-empty sorted sequence (`0 <= q <= 1`)."""
+    n = len(sorted_vals)
+    if n == 0:
+        raise ValueError("sorted_vals must be non-empty")
+    if n == 1:
+        return float(sorted_vals[0])
+    pos = max(0.0, min(1.0, q)) * (n - 1)
+    lo = int(math.floor(pos))
+    hi = min(n - 1, lo + 1)
+    frac = pos - lo
+    return float(sorted_vals[lo]) * (1.0 - frac) + float(sorted_vals[hi]) * frac
+
+
+def predict_camera_beat_age_ms(cam_fps: float, loop_hz: float) -> dict[str, float]:
+    """Predict beat-frequency camera frame age (ms) when `cam_fps != loop_hz`."""
+    if cam_fps <= 0.0 or loop_hz <= 0.0:
+        raise ValueError("cam_fps and loop_hz must be positive")
+    frame_period = 1000.0 / cam_fps
+    loop_period = 1000.0 / loop_hz
+    return {
+        "frame_period_ms": round(frame_period, 3),
+        "loop_period_ms": round(loop_period, 3),
+        "theoretical_beat_max_ms": round(frame_period, 3),
+        "one_frame_pipeline_max_ms": round(2.0 * frame_period, 3),
+    }
+
+
+def summarize_camera_staleness_percentiles(
+    per_frame_staleness_ms: Mapping[str, Sequence[float]],
+    *,
+    per_frame_seq_ids: Mapping[str, Sequence[int]] | None = None,
+) -> dict[str, CameraCadenceStats]:
+    """Compute per-camera `p50`/`p95`/`max` staleness, threshold counts, & duplicates."""
+    stats: dict[str, CameraCadenceStats] = {}
+    for cam, ages in per_frame_staleness_ms.items():
+        if not ages:
+            raise ValueError(f"empty staleness series for camera '{cam}'")
+        vals = [float(a) for a in ages]
+        if any(not math.isfinite(v) or v < 0.0 for v in vals):
+            raise ValueError(f"invalid staleness value for camera '{cam}'")
+        svals = sorted(vals)
+        dup_count = 0
+        if per_frame_seq_ids is not None and cam in per_frame_seq_ids:
+            seqs = per_frame_seq_ids[cam]
+            for i in range(1, len(seqs)):
+                if seqs[i] == seqs[i - 1]:
+                    dup_count += 1
+        stats[cam] = CameraCadenceStats(
+            camera=cam,
+            n_frames=len(vals),
+            p50_ms=round(_percentile(svals, 0.50), 3),
+            p95_ms=round(_percentile(svals, 0.95), 3),
+            max_ms=round(svals[-1], 3),
+            stale_gt_50ms_count=sum(1 for v in vals if v > 50.0),
+            stale_gt_75ms_count=sum(1 for v in vals if v > 75.0),
+            duplicate_frame_count=dup_count,
+        )
+    return stats
+
+
+@dataclass(frozen=True)
 class ClampWallResult:
     joint_name: str
     limit_value: float
@@ -592,6 +665,15 @@ def validate_episode_bench_meta(
         if not isinstance(metrics, Mapping) or metric_key not in metrics:
             errors.append(f"missing_family_metric:{fam}.{metric_key}")
 
+    if "target_error_applicable" in meta:
+        tea = meta.get("target_error_applicable")
+        if not isinstance(tea, bool):
+            errors.append("non_bool:target_error_applicable")
+        elif fam == "sweep" and tea is True:
+            errors.append("sweep_must_set_target_error_applicable_false")
+        elif fam == "zone_place" and tea is False:
+            errors.append("zone_place_requires_target_error_applicable_true")
+
     zone_map = meta.get("zone_map")
     if not isinstance(zone_map, Mapping) or not zone_map:
         errors.append("missing_zone_map")
@@ -644,7 +726,10 @@ def validate_episode_bench_meta(
                 spec.get("values", ()),  # type: ignore[arg-type]
                 float(spec["limit_value"]),
                 joint_name=str(jname),
-                clamp_documented=bool(spec.get("clamp_documented", False)),
+                clamp_documented=(
+                    bool(spec.get("clamp_documented", False))
+                    or bool(spec.get("rest_setpoint_documented", False))
+                ),
             )
             if res.flagged:
                 errors.append(f"undocumented_clamp_wall:{jname}:{res.limit_value}")

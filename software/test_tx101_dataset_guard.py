@@ -14,6 +14,8 @@ from tx101_dataset_guard import (
     detect_silent_clamp_wall,
     export_outcome_blind_bundle,
     filter_dataset_episodes,
+    predict_camera_beat_age_ms,
+    summarize_camera_staleness_percentiles,
     validate_episode_bench_meta,
     validate_episode_frames,
     validate_modality_draft,
@@ -329,3 +331,72 @@ def test_export_outcome_blind_bundle_strips_leaks_and_pins_sha256():
     bad_units["motor_current"] = "mA"
     with pytest.raises(ValueError, match="unit_mismatch:motor_current"):
         export_outcome_blind_bundle(meta, frames, units=bad_units)
+
+
+def test_camera_staleness_percentiles_and_duplicate_frame_count():
+    beat = predict_camera_beat_age_ms(30.0, 20.0)
+    assert beat["frame_period_ms"] == 33.333
+    assert beat["loop_period_ms"] == 50.0
+    assert beat["theoretical_beat_max_ms"] == 33.333
+    assert beat["one_frame_pipeline_max_ms"] == 66.667
+
+    ages = {"top_cam": [10.0, 20.0, 30.0, 55.0, 80.0], "front_cam": [12.0, 18.0, 24.0, 30.0, 36.0]}
+    seqs = {"top_cam": [100, 101, 101, 102, 102]}
+    stats = summarize_camera_staleness_percentiles(ages, per_frame_seq_ids=seqs)
+
+    top = stats["top_cam"]
+    assert top.n_frames == 5
+    assert top.p50_ms == 30.0
+    assert top.p95_ms == 75.0
+    assert top.max_ms == 80.0
+    assert top.stale_gt_50ms_count == 2
+    assert top.stale_gt_75ms_count == 1
+    assert top.duplicate_frame_count == 2
+
+    front = stats["front_cam"]
+    assert front.stale_gt_50ms_count == 0
+    assert front.duplicate_frame_count == 0
+
+
+def test_target_error_applicable_and_rest_setpoint_gating():
+    base = {
+        "success": True,
+        "success_basis": "mechanical_predicate",
+        "zone_map": {"Z0": {"x_min": 0.0, "x_max": 0.1, "y_min": 0.0, "y_max": 0.1}},
+        "camera_staleness_ms": {"top_cam": [10.0, 12.0, 15.0]},
+        "split": "eval",
+        "dataset_license": "CC BY 4.0",
+        "code_license": "Apache-2.0",
+        "wrist_present": True,
+    }
+
+    sweep_bad = {
+        **base,
+        "task_family": "sweep",
+        "family_metrics": {"displacement_m": 0.08},
+        "target_error_applicable": True,
+    }
+    assert "sweep_must_set_target_error_applicable_false" in validate_episode_bench_meta(sweep_bad)
+    sweep_ok = {**sweep_bad, "target_error_applicable": False}
+    assert validate_episode_bench_meta(sweep_ok) == []
+
+    place_bad = {
+        **base,
+        "task_family": "zone_place",
+        "family_metrics": {"final_distance_m": 0.005},
+        "target_error_applicable": False,
+    }
+    assert "zone_place_requires_target_error_applicable_true" in validate_episode_bench_meta(place_bad)
+    place_ok = {
+        **place_bad,
+        "target_error_applicable": True,
+        "clamp_check": {
+            "shoulder_lift": {
+                "values": [-90.0, -90.0, -45.0, -20.0],
+                "limit_value": -90.0,
+                "clamp_documented": False,
+                "rest_setpoint_documented": True,
+            }
+        },
+    }
+    assert validate_episode_bench_meta(place_ok) == []
