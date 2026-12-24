@@ -28,8 +28,9 @@ pytest -v software/
 | `tx101_grasp_benchmark.py` | Pure sensor-feedback soft-close chaos benchmark (`±20%` `α`) + 16-trial MuJoCo `4.2.0` baseline vs. full-dress `G11-FTO` (`+120°` clevis) pick-place comparison |
 | `tx101_belt_diagnostics.py` | `G12` / `S4` pure-stdlib radix-2 FFT acoustic pluck tension estimator (`T = 4 L² λ f₁²`, matches `tools/belt-tuner/index.html` presets), `0/24/48 h` run-in check, & OLS `Δ(dθ/dτ)` stiffness-drift diagnostics |
 | `tx101_dataset_guard.py` | `G7` LeRobotDataset v3.0 telemetry/quarantine validator (`keepout_blocked` warning vs. slip/bus/stall/NaN/jitter/limit rejects) & GR00T-compatible `modality.json` draft generator/validator |
+| `tx101_rs485_budget.py` | `G10` / `S1` half-duplex `RS-485` `AMT21` `8N1` polling/retry budget (`115.2 k–2 Mbaud`, `3/6` encoders, `200 Hz–1 kHz`) & 14-bit inverted even/odd parity check |
 | `tx101_lerobot_adapter.py` | LeRobot v3 `TX101Robot` interface wiring two-tier `G9` speed envelope, `SoftCloseStateMachine`, `StallAndThermalGuard`, default-on `enforce_g12_keepout=True`, `retract_safely()`, `S3`/`G15` quarantine, `MockTX101Transport`, and lazy `MuJoCoTX101Transport` (with in-memory `xml_string`) |
-| `test_tx101_*.py` | `74`-test `pytest` verification suite covering all modules above (`~1.55 s`) |
+| `test_tx101_*.py` | `78`-test `pytest` verification suite covering all modules above (`~1.5 s`) |
 
 ## LeRobot v3 Contract & Safety Modes
 

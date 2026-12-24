@@ -12,7 +12,7 @@ pip install pytest "mujoco==4.2.0"
 pytest -v software/
 ```
 
-Expected: **`74 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics, `G10` `AMT21` homing/brownout recovery, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
+Expected: **`78 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
 
 ---
 
@@ -53,6 +53,7 @@ Double-click any HTML file directly in a local browser — **zero build step, ze
 | [`../tools/reach-inspector/index.html`](../tools/reach-inspector/index.html) | Click/drag 3-DOF reachability (`RC2 +95°` vs. `G6 +120°` + live `G12` keep-out), `E2` `3 A` parallelogram & `DRV8873` `Tj` calculator |
 | [`../tools/tactile-cal/index.html`](../tools/tactile-cal/index.html) | `G11`/`G11-FTO` dead-weight curve-fitter (`strain`, `FSR`, `EXP` barometer w/ patent banner), `k`/`μ` estimator & `SoftCloseStateMachine` JSON/CSV export |
 | [`../tools/chopper-calc/index.html`](../tools/chopper-calc/index.html) | `G15` active brake-chopper & `E96` tolerance calculator (`SMCJ26A` knee margin, `0–80 ms` `dt=10 µs` ODE canvas, hot-swap droop & JSON copy) |
+| [`../tools/brake-power-calc/index.html`](../tools/brake-power-calc/index.html) | `G4`/`B3` spring-brake `RL` fast-decay flyback (`0.7 V` vs `24.7/33.7/36.7 V` TVS+D) & `B6` `129.6 Wh` runtime / PWM economizer calculator |
 
 See [`../tools/README.md`](../tools/README.md) for usage notes.
 
@@ -60,6 +61,7 @@ See [`../tools/README.md`](../tools/README.md) for usage notes.
 
 ## 4. Engineering, Bench & Legal Reference Docs
 
+- [`g3_readiness_packet.md`](g3_readiness_packet.md) — Executive summary of Draft PR #5, top verified engineering catches, `G0-IP` boundaries, and `G2–G15` physical exit criteria.
 - [`bench_build_pack_g3_g15_g11.md`](bench_build_pack_g3_g15_g11.md) — First-dollar parallel `G3`+`G15` and `G11` bench bring-up & pass/fail tables before cutting full `G6` metal.
 - [`g4_estop_brake_notes.md`](g4_estop_brake_notes.md) — `G4`/`B3` + `G2` dual-pole `P-2` E-stop topology, `SB115-105-G` exclusion, and exact `RL` spring-brake fast-decay flyback curves (`5.25×–7.08×` faster vs. bare diode).
 - [`g15_chopper_electrical_notes.md`](g15_chopper_electrical_notes.md) — `G15` active brake-chopper `E96` divider tolerance (`±0.5% ref / ±0.1% R`), `HS25` pulse rating, `SMCJ26A` margin & downstream `G4`/`P-2` E-stop topology.
