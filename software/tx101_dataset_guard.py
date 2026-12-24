@@ -454,6 +454,201 @@ def validate_modality_draft(modality: Mapping[str, object]) -> list[str]:
     return errors
 
 
+# --- Born-Compliant LeRobot v3 Episode Bench-Meta Validator (G7) ---
+ALLOWED_TASK_FAMILIES: dict[str, str] = {
+    "zone_place": "final_distance_m",
+    "sweep": "displacement_m",
+    "rotate": "orientation_err_deg",
+    "recovery": "recovery_outcome",
+}
+ALLOWED_SUCCESS_BASES: frozenset[str] = frozenset(
+    {"independent_panel", "mechanical_predicate", "self_vision_provisional"}
+)
+ALLOWED_SPLITS: frozenset[str] = frozenset({"train", "eval"})
+EXPECTED_DATASET_LICENSE = "CC BY 4.0"
+EXPECTED_CODE_LICENSE = "Apache-2.0"
+
+
+@dataclass(frozen=True)
+class CameraStalenessSummary:
+    max_staleness_ms: dict[str, float]
+    stale_frame_counts: dict[str, int]
+    stale_frame_frac: dict[str, float]
+    passed: bool
+    reasons: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ClampWallResult:
+    joint_name: str
+    limit_value: float
+    pinned_count: int
+    total_frames: int
+    pinned_frac: float
+    clamp_documented: bool
+    flagged: bool
+
+
+def audit_camera_staleness(
+    per_frame_staleness_ms: Mapping[str, Sequence[float]],
+    *,
+    max_allowed_staleness_ms: float = 50.0,
+    max_stale_frame_frac: float = 0.05,
+) -> CameraStalenessSummary:
+    """Audit per-frame per-camera age (ms) instead of episode-level max alone."""
+    if not per_frame_staleness_ms:
+        return CameraStalenessSummary({}, {}, {}, False, ("missing_per_frame_camera_staleness",))
+    max_ms: dict[str, float] = {}
+    counts: dict[str, int] = {}
+    fracs: dict[str, float] = {}
+    reasons: list[str] = []
+    for cam, ages in per_frame_staleness_ms.items():
+        if not ages:
+            reasons.append(f"empty_staleness_series:{cam}")
+            max_ms[cam] = 0.0
+            counts[cam] = 0
+            fracs[cam] = 1.0
+            continue
+        vals = [float(a) for a in ages]
+        if any(not math.isfinite(v) or v < 0.0 for v in vals):
+            reasons.append(f"invalid_staleness_value:{cam}")
+            max_ms[cam] = float("nan")
+            counts[cam] = len(vals)
+            fracs[cam] = 1.0
+            continue
+        mx = max(vals)
+        stale_n = sum(1 for v in vals if v > max_allowed_staleness_ms)
+        frac = stale_n / len(vals)
+        max_ms[cam] = round(mx, 3)
+        counts[cam] = stale_n
+        fracs[cam] = round(frac, 4)
+        if frac > max_stale_frame_frac:
+            reasons.append(f"excessive_stale_frames:{cam}")
+    return CameraStalenessSummary(
+        max_staleness_ms=max_ms,
+        stale_frame_counts=counts,
+        stale_frame_frac=fracs,
+        passed=(len(reasons) == 0),
+        reasons=tuple(reasons),
+    )
+
+
+def detect_silent_clamp_wall(
+    values: Sequence[float],
+    limit_value: float,
+    *,
+    joint_name: str = "shoulder_lift",
+    tol: float = 1e-4,
+    max_pin_frac: float = 0.10,
+    clamp_documented: bool = False,
+) -> ClampWallResult:
+    """Catch silent software clamping where values pin flat at a joint bound."""
+    if not values:
+        raise ValueError("values must be non-empty")
+    pinned = sum(1 for v in values if math.isfinite(float(v)) and abs(float(v) - limit_value) <= tol)
+    frac = pinned / len(values)
+    flagged = (frac >= max_pin_frac) and not clamp_documented
+    return ClampWallResult(
+        joint_name=joint_name,
+        limit_value=limit_value,
+        pinned_count=pinned,
+        total_frames=len(values),
+        pinned_frac=round(frac, 4),
+        clamp_documented=clamp_documented,
+        flagged=flagged,
+    )
+
+
+def validate_episode_bench_meta(
+    meta: Mapping[str, object],
+    *,
+    require_wrist_cam: bool = False,
+) -> list[str]:
+    """Validate born-compliant LeRobot v3 episode bench metadata (8 checks).
+
+    Checks: (1) explicit `success` + `success_basis`, (2) declared `zone_map`
+    covering referenced zones, (3) `task_family` matched to its metric key,
+    (4) per-frame per-camera staleness summary, (5) `documented_clamps` rule,
+    (6) pre-designated `split` (`train`/`eval`), (7) `dataset_license` ==
+    `CC BY 4.0` & `code_license` == `Apache-2.0`, (8) explicit `wrist_present`.
+    """
+    errors: list[str] = []
+
+    if not isinstance(meta.get("success"), bool):
+        errors.append("missing_or_non_bool:success")
+    basis = meta.get("success_basis")
+    if not isinstance(basis, str) or basis not in ALLOWED_SUCCESS_BASES:
+        errors.append(f"invalid_success_basis:{basis}")
+
+    fam = meta.get("task_family")
+    if not isinstance(fam, str) or fam not in ALLOWED_TASK_FAMILIES:
+        errors.append(f"invalid_task_family:{fam}")
+    else:
+        metric_key = ALLOWED_TASK_FAMILIES[fam]
+        metrics = meta.get("family_metrics")
+        if not isinstance(metrics, Mapping) or metric_key not in metrics:
+            errors.append(f"missing_family_metric:{fam}.{metric_key}")
+
+    zone_map = meta.get("zone_map")
+    if not isinstance(zone_map, Mapping) or not zone_map:
+        errors.append("missing_zone_map")
+    else:
+        for zname, bounds in zone_map.items():
+            if not isinstance(bounds, Mapping):
+                errors.append(f"bad_zone_bounds:{zname}")
+                continue
+            try:
+                xmin, xmax = float(bounds["x_min"]), float(bounds["x_max"])
+                ymin, ymax = float(bounds["y_min"]), float(bounds["y_max"])
+                if not (xmax > xmin and ymax > ymin):
+                    errors.append(f"degenerate_zone_bounds:{zname}")
+            except (KeyError, TypeError, ValueError):
+                errors.append(f"incomplete_zone_bounds:{zname}")
+        for zref in ("source_zone", "target_zone"):
+            zval = meta.get(zref)
+            if zval is not None and (not isinstance(zval, str) or zval not in zone_map):
+                errors.append(f"undeclared_zone_ref:{zref}={zval}")
+
+    staleness = meta.get("camera_staleness_ms")
+    if not isinstance(staleness, Mapping) or not staleness:
+        errors.append("missing_per_frame_camera_staleness")
+    else:
+        st_res = audit_camera_staleness(staleness)  # type: ignore[arg-type]
+        if not st_res.passed:
+            errors.extend(st_res.reasons)
+
+    split = meta.get("split")
+    if not isinstance(split, str) or split not in ALLOWED_SPLITS:
+        errors.append(f"invalid_split:{split}")
+
+    if meta.get("dataset_license") != EXPECTED_DATASET_LICENSE:
+        errors.append(f"bad_dataset_license:{meta.get('dataset_license')}")
+    if meta.get("code_license") != EXPECTED_CODE_LICENSE:
+        errors.append(f"bad_code_license:{meta.get('code_license')}")
+
+    wrist = meta.get("wrist_present")
+    if not isinstance(wrist, bool):
+        errors.append("missing_or_non_bool:wrist_present")
+    elif require_wrist_cam and not wrist:
+        errors.append("wrist_camera_required_for_eval")
+
+    clamp_check = meta.get("clamp_check")
+    if isinstance(clamp_check, Mapping):
+        for jname, spec in clamp_check.items():
+            if not isinstance(spec, Mapping):
+                continue
+            res = detect_silent_clamp_wall(
+                spec.get("values", ()),  # type: ignore[arg-type]
+                float(spec["limit_value"]),
+                joint_name=str(jname),
+                clamp_documented=bool(spec.get("clamp_documented", False)),
+            )
+            if res.flagged:
+                errors.append(f"undocumented_clamp_wall:{jname}:{res.limit_value}")
+
+    return errors
+
+
 def main() -> int:
     mod = build_groot_modality_draft()
     errs = validate_modality_draft(mod)

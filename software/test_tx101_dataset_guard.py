@@ -7,9 +7,12 @@ import math
 from tx101_dataset_guard import (
     LowLightBrakeParkStateMachine,
     LowLightParkConfig,
+    audit_camera_staleness,
     build_groot_modality_draft,
     clamp_segment_chunk_pad_mask,
+    detect_silent_clamp_wall,
     filter_dataset_episodes,
+    validate_episode_bench_meta,
     validate_episode_frames,
     validate_modality_draft,
     validate_segment_chunk_boundaries,
@@ -186,3 +189,69 @@ def test_low_light_sunrise_locks_out_on_excessive_sag_or_invalid_amt21():
     fault_enc = sm_bad.update(20.0, amt21_valid=False)
     assert fault_enc.state == "fault_requires_witness_home"
     assert fault_enc.reason == "amt21_invalid_on_sunrise"
+
+
+def test_born_compliant_episode_bench_meta_validator():
+    good_meta = {
+        "success": True,
+        "success_basis": "mechanical_predicate",
+        "task_family": "zone_place",
+        "family_metrics": {"final_distance_m": 0.008},
+        "zone_map": {
+            "Z0": {"x_min": 0.12, "x_max": 0.24, "y_min": -0.06, "y_max": 0.06},
+            "Z1": {"x_min": 0.12, "x_max": 0.24, "y_min": 0.06, "y_max": 0.18},
+        },
+        "source_zone": "Z0",
+        "target_zone": "Z1",
+        "camera_staleness_ms": {
+            "top_cam": [4.0, 5.0, 6.0, 8.0, 4.0],
+            "front_cam_tilt12": [5.0, 6.0, 7.0, 5.0, 5.0],
+            "wrist_cam": [3.0, 4.0, 4.0, 5.0, 4.0],
+        },
+        "split": "eval",
+        "dataset_license": "CC BY 4.0",
+        "code_license": "Apache-2.0",
+        "wrist_present": True,
+        "clamp_check": {
+            "shoulder_lift": {"values": [-40.0, -35.0, -90.0, -20.0, -10.0], "limit_value": -90.0, "clamp_documented": True}
+        },
+    }
+    assert validate_episode_bench_meta(good_meta, require_wrist_cam=True) == []
+
+    # Corrupt multiple v3 invariants at once -> all caught loudly
+    bad_meta = dict(good_meta)
+    bad_meta["success"] = "yes"
+    bad_meta["task_family"] = "sweep"  # expects displacement_m, not final_distance_m
+    bad_meta["target_zone"] = "Z9"
+    bad_meta["dataset_license"] = "Apache-2.0"  # wrong license for dataset!
+    bad_meta["wrist_present"] = False
+    bad_meta["split"] = "all"
+    bad_meta["camera_staleness_ms"] = {"top_cam": [103.0, 102.0, 5.0, 4.0]}  # 50% stale!
+    bad_meta["clamp_check"] = {
+        "shoulder_lift": {"values": [-90.0, -90.0, -45.0, -20.0], "limit_value": -90.0, "clamp_documented": False}
+    }
+    errs = validate_episode_bench_meta(bad_meta, require_wrist_cam=True)
+    for expected in (
+        "missing_or_non_bool:success",
+        "missing_family_metric:sweep.displacement_m",
+        "undeclared_zone_ref:target_zone=Z9",
+        "bad_dataset_license:Apache-2.0",
+        "wrist_camera_required_for_eval",
+        "invalid_split:all",
+        "excessive_stale_frames:top_cam",
+        "undocumented_clamp_wall:shoulder_lift:-90.0",
+    ):
+        assert expected in errs, (expected, errs)
+
+
+def test_staleness_and_silent_clamp_helpers():
+    st = audit_camera_staleness({"top_cam": [10.0, 12.0, 14.0, 103.0] + [10.0] * 16})
+    assert st.passed is True  # 1/20 = 5.0% <= 5.0% bar
+    assert st.max_staleness_ms["top_cam"] == 103.0
+    assert st.stale_frame_counts["top_cam"] == 1
+
+    wall = detect_silent_clamp_wall([-90.0, -90.0, -50.0, -40.0], -90.0, clamp_documented=False)
+    assert wall.flagged is True
+    assert wall.pinned_frac == 0.5
+    wall_doc = detect_silent_clamp_wall([-90.0, -90.0, -50.0, -40.0], -90.0, clamp_documented=True)
+    assert wall_doc.flagged is False
