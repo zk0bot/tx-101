@@ -43,6 +43,227 @@ class EpisodeAuditResult:
     first_fault_frame: int | None
 
 
+@dataclass(frozen=True)
+class BoundaryAuditResult:
+    """Audit result checking V5 1C segment-boundary action_is_pad leakage."""
+
+    total_samples: int
+    total_slots: int
+    leaked_samples: int
+    leaked_slots: int
+    leaked_by_primitive: dict[str, int]
+    passed: bool
+
+
+def clamp_segment_chunk_pad_mask(
+    t: int,
+    chunk_size: int,
+    segment_end_s1: int,
+    episode_len: int | None = None,
+) -> tuple[list[int], list[bool]]:
+    """Build segment-safe action chunk indices and `action_is_pad` mask.
+
+    Clamps future indices to `segment_end_s1 - 1` (never full parent `episode_len`)
+    and marks every slot with `t + k >= segment_end_s1` as `action_is_pad=True`.
+    Prevents next-primitive action leakage (approach/lift overrun bug).
+    """
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+    if segment_end_s1 <= 0:
+        raise ValueError("segment_end_s1 must be positive")
+    bound = segment_end_s1 if episode_len is None else min(segment_end_s1, episode_len)
+    if bound <= 0 or t < 0:
+        raise ValueError("Invalid segment bound or frame index")
+    last_valid = bound - 1
+    indices: list[int] = []
+    pad_mask: list[bool] = []
+    for k in range(chunk_size):
+        raw = t + k
+        is_pad = raw >= bound
+        indices.append(last_valid if is_pad else raw)
+        pad_mask.append(is_pad)
+    return indices, pad_mask
+
+
+def validate_segment_chunk_boundaries(
+    samples: Sequence[Mapping[str, object]],
+) -> BoundaryAuditResult:
+    """Detect unmasked next-primitive leakage past segment end `s1`.
+
+    Each sample mapping expects:
+      - `t`: int start frame index
+      - `segment_end_s1`: int exclusive segment end index
+      - `action_is_pad`: Sequence[bool] of length `chunk_size`
+      - `primitive` (optional): str label for per-primitive breakdown
+      - `chunk_indices` (optional): Sequence[int] raw parent-episode indices
+    """
+    leaked_samples = 0
+    leaked_slots = 0
+    total_slots = 0
+    by_prim: dict[str, int] = {}
+
+    for sample in samples:
+        t = int(sample["t"])  # type: ignore[arg-type]
+        s1 = int(sample["segment_end_s1"])  # type: ignore[arg-type]
+        pad_seq = sample["action_is_pad"]
+        if not isinstance(pad_seq, Sequence) or isinstance(pad_seq, (str, bytes)):
+            raise ValueError("action_is_pad must be a sequence of booleans")
+        raw_idx = sample.get("chunk_indices")
+        prim = str(sample.get("primitive") or "unknown")
+        sample_leaked = 0
+        for k, is_pad in enumerate(pad_seq):
+            total_slots += 1
+            eff_idx = (
+                int(raw_idx[k])  # type: ignore[index]
+                if isinstance(raw_idx, Sequence) and not isinstance(raw_idx, (str, bytes))
+                else t + k
+            )
+            if eff_idx >= s1 and not bool(is_pad):
+                sample_leaked += 1
+        if sample_leaked > 0:
+            leaked_samples += 1
+            leaked_slots += sample_leaked
+            by_prim[prim] = by_prim.get(prim, 0) + 1
+
+    return BoundaryAuditResult(
+        total_samples=len(samples),
+        total_slots=total_slots,
+        leaked_samples=leaked_samples,
+        leaked_slots=leaked_slots,
+        leaked_by_primitive=by_prim,
+        passed=(leaked_samples == 0 and leaked_slots == 0),
+    )
+
+
+@dataclass(frozen=True)
+class LowLightParkConfig:
+    """Hysteresis parameters for dusk 0 W spring-brake parking & sunrise resume."""
+
+    pause_below_gray: float = 8.0
+    resume_above_gray: float = 14.0
+    pause_confirm_frames: int = 3
+    resume_confirm_frames: int = 5
+    max_resume_sag_deg: float = 5.0
+
+
+@dataclass(frozen=True)
+class LowLightParkStatus:
+    state: str
+    motor_enable: bool
+    brake_coil_energized: bool
+    cameras_released: bool
+    estimated_hold_power_w: float
+    reason: str
+
+
+class LowLightBrakeParkStateMachine:
+    """Zero-watt spring-brake dark-park controller with zero-drift AMT21 resume.
+
+    Combines live-bench low-light auto-pause (`mean_gray < 8.0`) with TX-101's
+    non-PM spring-applied brakes (G2) and absolute AMT21 encoders (G10) so dark
+    hours consume 0 W of motor/brake holding power and sunrise resume verifies
+    zero drift before re-energizing.
+    """
+
+    def __init__(self, config: LowLightParkConfig | None = None) -> None:
+        self.config = config or LowLightParkConfig()
+        if self.config.resume_above_gray <= self.config.pause_below_gray:
+            raise ValueError("resume_above_gray must exceed pause_below_gray for hysteresis")
+        self.state = "active"
+        self._dark_count = 0
+        self._bright_count = 0
+        self._park_reason = ""
+
+    def confirm_witness_home(self) -> None:
+        """Clear latched witness-home lockout after manual 3.2 mm M3 pin check."""
+        if self.state == "fault_requires_witness_home":
+            self.state = "active"
+            self._dark_count = 0
+            self._bright_count = 0
+            self._park_reason = ""
+
+    def update(
+        self,
+        mean_gray: float,
+        *,
+        amt21_valid: bool = True,
+        measured_sag_deg: float = 0.0,
+        active_brake_power_w: float = 6.0,
+    ) -> LowLightParkStatus:
+        if not math.isfinite(mean_gray):
+            raise ValueError("mean_gray must be finite")
+        if self.state == "fault_requires_witness_home":
+            return LowLightParkStatus(
+                state=self.state,
+                motor_enable=False,
+                brake_coil_energized=False,
+                cameras_released=True,
+                estimated_hold_power_w=0.0,
+                reason=self._park_reason or "witness_home_required",
+            )
+
+        if self.state == "active":
+            if mean_gray < self.config.pause_below_gray:
+                self._dark_count += 1
+                self._bright_count = 0
+                if self._dark_count >= self.config.pause_confirm_frames:
+                    self.state = "paused_low_light"
+                    self._dark_count = 0
+                    self._park_reason = "low_light_park"
+                    return LowLightParkStatus(
+                        state=self.state,
+                        motor_enable=False,
+                        brake_coil_energized=False,
+                        cameras_released=True,
+                        estimated_hold_power_w=0.0,
+                        reason=self._park_reason,
+                    )
+            else:
+                self._dark_count = 0
+            return LowLightParkStatus(
+                state=self.state,
+                motor_enable=True,
+                brake_coil_energized=True,
+                cameras_released=False,
+                estimated_hold_power_w=active_brake_power_w,
+                reason="ok",
+            )
+
+        # state == "paused_low_light"
+        if mean_gray >= self.config.resume_above_gray:
+            self._bright_count += 1
+            if self._bright_count >= self.config.resume_confirm_frames:
+                self._bright_count = 0
+                if not amt21_valid:
+                    self.state = "fault_requires_witness_home"
+                    self._park_reason = "amt21_invalid_on_sunrise"
+                elif abs(measured_sag_deg) > self.config.max_resume_sag_deg:
+                    self.state = "fault_requires_witness_home"
+                    self._park_reason = "excessive_park_sag"
+                else:
+                    self.state = "active"
+                    self._park_reason = ""
+                    return LowLightParkStatus(
+                        state=self.state,
+                        motor_enable=True,
+                        brake_coil_energized=True,
+                        cameras_released=False,
+                        estimated_hold_power_w=active_brake_power_w,
+                        reason="sunrise_resumed_zero_drift",
+                    )
+        else:
+            self._bright_count = 0
+
+        return LowLightParkStatus(
+            state=self.state,
+            motor_enable=False,
+            brake_coil_energized=False,
+            cameras_released=True,
+            estimated_hold_power_w=0.0,
+            reason=self._park_reason or "low_light_park",
+        )
+
+
 def validate_episode_frames(
     frames: Sequence[Mapping[str, float | bool | str]],
     *,
