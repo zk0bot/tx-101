@@ -12,7 +12,7 @@ pip install pytest "mujoco==4.2.0"
 pytest -v software/
 ```
 
-Expected: **`90 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout + 6-channel carrier PCB copper-area/thermal-via audit, `G9` ISO/TS 15066 MuJoCo `4.2.0` `m_eff(q)` screening, `G11-FTO` strain-gauge bridge & `LDT0-028K` `ISR_N` signal-chain model, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics + `10`-check commissioning self-test CLI, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
+Expected: **`94 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()` + LeRobotDataset v3.0 quarantine validator & GR00T `modality.json` draft, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout + 6-channel carrier PCB copper-area/thermal-via audit, `G9` ISO/TS 15066 MuJoCo `4.2.0` `m_eff(q)` screening, `G11-FTO` strain-gauge bridge & `LDT0-028K` `ISR_N` signal-chain model, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner + `S4` FFT acoustic pluck & OLS stiffness-drift diagnostics + `10`-check commissioning self-test CLI, `G10` `AMT21` homing/brownout recovery & `RS-485` `115.2 k–2 Mbaud` polling/parity audit, `G13` wrist/gripper `J4–J6` torque/thermal screening + total arm mass/static-torque rollup, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
 
 Run the standalone pure-stdlib first-power-on commissioning self-test (`< 5 ms`, exit `0` + JSON report):
 
@@ -37,7 +37,7 @@ python cad/tx101_belt_access_cover.py --out /tmp/tx101_belt_cover_out
 python cad/tx101_sheet_nesting.py --out /tmp/tx101_nest_out
 ```
 
-All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `6061-T6`)** SendCutSend-compatible stock thicknesses and require zero CNC billet milling. `tx101_sheet_nesting.py` cross-checks all **`8` unique flat DXFs (`11` instances)** against OpenCASCADE 3D volume (`+0.01% to +0.11%`) and packs the `0.187"` set onto a single **`12×24 in`** blank (`51.41%` sheet / `72.81%` min-blank net utilization). See [`../cad/README.md`](../cad/README.md) for full metrology tables, DFM audits, nesting SVGs, and `DIN 985` through-bolt guidance.
+All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `6061-T6`)** SendCutSend-compatible stock thicknesses and require zero CNC billet milling. `tx101_sheet_nesting.py` cross-checks all **`9` unique flat DXFs (`12` instances)** against OpenCASCADE 3D volume (`+0.01% to +0.11%`) and packs the `0.187"` set onto a single **`12×24 in`** blank (`51.41%` sheet / `72.81%` min-blank net utilization) and the `0.100"` `5052-H32` set onto a single **`12×12 in`** blank (`6.77%` / `55.35%`). See [`../cad/README.md`](../cad/README.md) for full metrology tables, DFM audits, nesting SVGs, and `DIN 985` through-bolt guidance.
 
 | Script | Purpose | Gate / Status |
 |---|---|---|
@@ -49,7 +49,7 @@ All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `60
 | [`../cad/tx101_belt_tensioner_audit.py`](../cad/tx101_belt_tensioner_audit.py) | Rigid locked-jackscrew `HTD-3M-324` tensioner (`36T/24T @ 116 mm = 322.283 mm`, `11.62–11.63T` mesh, `52.16 g`, `0.0 mm³` overlap) | `PRE_G3_CAD_SCREENING` |
 | [`../cad/tx101_witness_pin_jig.py`](../cad/tx101_witness_pin_jig.py) | Printable `3.2 mm` M3 witness-pin & `±5.0°` brake-sag gauge kit (`35.93 g` PETG, `3/3` `fdm` DFM `findings=[]`, `0.0 mm²` overhang) | `PRE_G10_CAD_SCREENING` |
 | [`../cad/tx101_belt_access_cover.py`](../cad/tx101_belt_access_cover.py) | `F2`/`G12` split side-access belt cover (`71.40 × 21.16 mm` `5052-H32`) + `1.60 mm` TPU gasket (`+11.43 g`, `+0.50 mm` witness clear, `DXF +0.0134%`, `M3 × 12 mm` stack) | `PRE_G6_CAD_SCREENING` |
-| [`../cad/tx101_sheet_nesting.py`](../cad/tx101_sheet_nesting.py) | Zero-overlap MaxRects laser-cut nesting & DXF-vs-OCCT parity check (`8/8` DXFs, `11` inst, `+0.01%–+0.11%`, `12×24 in` `51.41%`/`72.81%`) | `PRE_G6_NESTING_SCREENING` |
+| [`../cad/tx101_sheet_nesting.py`](../cad/tx101_sheet_nesting.py) | Zero-overlap MaxRects laser-cut nesting & DXF-vs-OCCT parity check (`9/9` DXFs, `12` inst, `+0.01%–+0.11%`, `12×24 in` `51.41%`/`72.81%`) | `PRE_G6_NESTING_SCREENING` |
 
 ---
 
@@ -64,6 +64,7 @@ Double-click any HTML file directly in a local browser — **zero build step, ze
 | [`../tools/tactile-cal/index.html`](../tools/tactile-cal/index.html) | `G11`/`G11-FTO` dead-weight curve-fitter (`strain`, `FSR`, `EXP` barometer w/ patent banner), `k`/`μ` estimator & `SoftCloseStateMachine` JSON/CSV export |
 | [`../tools/chopper-calc/index.html`](../tools/chopper-calc/index.html) | `G15` active brake-chopper & `E96` tolerance calculator (`SMCJ26A` knee margin, `0–80 ms` `dt=10 µs` ODE canvas, hot-swap droop & JSON copy) |
 | [`../tools/brake-power-calc/index.html`](../tools/brake-power-calc/index.html) | `G4`/`B3` spring-brake `RL` fast-decay flyback (`0.7 V` vs `24.7/33.7/36.7 V` TVS+D) & `B6` `129.6 Wh` runtime / PWM economizer calculator |
+| [`../tools/pcb-tactile-calc/index.html`](../tools/pcb-tactile-calc/index.html) | `G8` `DRV8873HPWPR` PCB copper-area / thermal-via solver (TI `SLVSET1`-calibrated) & `G11-FTO` strain-gauge / `LDT0-028K` `ISR_N` signal-chain calculator |
 
 See [`../tools/README.md`](../tools/README.md) for usage notes.
 

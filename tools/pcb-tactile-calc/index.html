@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TX-101 G8 PCB Thermal &amp; G11-FTO Signal-Chain Calculator</title>
+  <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1318;
+      --panel: #171d25;
+      --border: #2a3441;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.89rem; margin: 2px 0 0; }
+    .badge { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); background: #12202c; }
+    .badge.ok { color: #86efac; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
+    .badge.warn { color: #fde68a; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+    .badge.bad { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+    .banner {
+      border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; margin-bottom: 14px;
+      border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.09); color: #fde68a;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.02rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); }
+    input[type="number"], select {
+      width: 100%; margin-top: 4px; background: #0c1015; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 0.88rem;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button {
+      background: #1d2633; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: #bae6fd; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { background: #0c1015; border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+    .kpi .k { font-size: 0.73rem; color: var(--muted); }
+    .kpi .v { font-size: 1.02rem; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi .v.ok { color: #86efac; }
+    .kpi .v.warn { color: #fde68a; }
+    .kpi .v.bad { color: #fca5a5; }
+    canvas { width: 100%; height: 245px; display: block; background: #0b0f14; border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+    .mini { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+    .mini th, .mini td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    .mini th:first-child, .mini td:first-child { text-align: left; }
+    .mini th { color: var(--muted); font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 8px; }
+    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+    code { color: #bae6fd; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TX-101 <code>G8</code> Carrier PCB Thermal &amp; <code>G11-FTO</code> Signal-Chain Calculator</h1>
+        <p class="sub">Thomas-algorithm annular-fin + plated thermal-via network calibrated to TI <code>SLVSET1</code> (<code>27.80 &deg;C/W</code>) &amp; 1938 public-domain foil strain-gauge + <code>LDT0-028K</code> <code>ISR_N</code> model (Apache-2.0, zero CDNs).</p>
+      </div>
+      <span class="badge">SIM_SCREENING_ONLY &bull; OPEN GATES G8 / G11-FTO</span>
+    </header>
+
+    <div class="banner">
+      <strong>Experimental Hardware Disclaimer &amp; <code>G0-IP</code>:</strong> Not UL/CE/FCC/ISO certified. Actual <code>G8</code> closure requires thermocouple or thermal-camera measurement on the fabricated 6-channel carrier PCB. <code>G11-FTO</code> uses bonded foil strain gauges (1938 public-domain prior art) + passive unpotted waffle pad + <code>LDT0-028K</code> piezo film (zero potted barometers). Zero invented SKUs or prices.
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>
+          <span>1. <code>G8</code> <code>DRV8873HPWPR</code> PCB Thermal &amp; Via Farm</span>
+          <span class="badge" id="pcbStatusBadge">PASS</span>
+        </h2>
+        <div class="fields">
+          <label>Layers
+            <select id="pLayers">
+              <option value="2">2-layer FR-4</option>
+              <option value="4" selected>4-layer FR-4 (2 inner GND)</option>
+            </select>
+          </label>
+          <label>Outer Cu Weight (oz/ft&sup2;)<input id="pOuterOz" type="number" step="0.5" min="0.5" max="4" value="2.0" /></label>
+          <label>Inner Cu Weight (4L, oz)<input id="pInnerOz" type="number" step="0.5" min="0.5" max="4" value="1.0" /></label>
+          <label>Thermal Vias (0.30 mm)<input id="pVias" type="number" step="1" min="0" max="40" value="16" /></label>
+          <label>Dedicated Cu Area (cm&sup2;)<input id="pArea" type="number" step="0.5" min="6" max="100" value="30.0" /></label>
+          <label>Ambient T<sub>a</sub> (&deg;C)<input id="pAmb" type="number" step="1" min="15" max="75" value="55.0" /></label>
+          <label>h<sub>top</sub> (W/m&sup2;&middot;K)<input id="pHtop" type="number" step="0.5" min="3" max="40" value="9.5" /></label>
+          <label>h<sub>bot</sub> (W/m&sup2;&middot;K)<input id="pHbot" type="number" step="0.5" min="2" max="40" value="6.5" /></label>
+        </div>
+        <div class="btns">
+          <button type="button" data-pcb-preset="slvset1">TI SLVSET1 Ref (57.76 cm&sup2;)</button>
+          <button type="button" data-pcb-preset="fail2l0v">18 cm&sup2; 2L 1oz 0v (FAIL)</button>
+          <button type="button" data-pcb-preset="fail4l18">18 cm&sup2; 4L 2oz 16v Still (FAIL)</button>
+          <button type="button" data-pcb-preset="pass4l30">30 cm&sup2; 4L 2oz 16v Still (PASS)</button>
+          <button type="button" data-pcb-preset="breeze18">18 cm&sup2; 4L 2oz 16v Breeze (PASS)</button>
+        </div>
+        <div class="kpis" id="pcbKpis"></div>
+        <canvas id="pcbCanvas" width="540" height="245"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#38bdf8"></span>Stackup R<sub>&theta;JA</sub>(A)</span>
+          <span><span class="dot" style="background:#94a3b8"></span>Isothermal Conv. Floor</span>
+          <span><span class="dot" style="background:#ef4444"></span>G8 Max 35.0 &deg;C/W</span>
+          <span><span class="dot" style="background:#22c55e"></span>Selected Point</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>2. <code>G11-FTO</code> Bridge &amp; <code>LDT0-028K</code> <code>ISR_N</code></span>
+          <span class="badge" id="ftoStatusBadge">PASS</span>
+        </h2>
+        <div class="fields">
+          <label>Contact Force F (N)<input id="fForce" type="number" step="0.5" min="0.05" max="40" value="15.0" /></label>
+          <label>Excitation V<sub>exc</sub> (V)<input id="fVexc" type="number" step="0.1" min="1.8" max="10" value="5.0" /></label>
+          <label>Gauge Resistance (&Omega;)
+            <select id="fRohm">
+              <option value="350">350 &Omega;</option>
+              <option value="1000" selected>1,000 &Omega; (2.86&times; cooler)</option>
+            </select>
+          </label>
+          <label>Σ-&Delta; PGA Gain<input id="fPga" type="number" step="1" min="1" max="128" value="128" /></label>
+          <label>Piezo R<sub>in</sub> (M&Omega;)<input id="fRin" type="number" step="1" min="0.5" max="100" value="10.0" /></label>
+          <label>Piezo C<sub>p</sub> (pF)<input id="fCp" type="number" step="10" min="200" max="1000" value="480" /></label>
+          <label>Tap Open-Circuit Peak (V)<input id="fVpk" type="number" step="0.05" min="0.2" max="5" value="1.20" /></label>
+          <label>Tap Rise &tau; (ms)<input id="fTau" type="number" step="0.05" min="0.05" max="2" value="0.25" /></label>
+        </div>
+        <div class="btns">
+          <button type="button" data-fto-preset="nom">Nom 1.2 V / 10 M&Omega;</button>
+          <button type="button" data-fto-preset="gentle">Gentle 0.6 V / 22 M&Omega;</button>
+          <button type="button" data-fto-preset="weak1m">Weak 0.45 V / 1 M&Omega; (MISS)</button>
+          <button type="button" data-fto-preset="dusty">Dusty 11.04 N</button>
+          <button type="button" data-fto-preset="g350">350 &Omega; @ 5 V</button>
+        </div>
+        <div class="kpis" id="ftoKpis"></div>
+        <canvas id="ftoCanvas" width="540" height="245"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#38bdf8"></span>HPF Output v<sub>out</sub>(t)</span>
+          <span><span class="dot" style="background:#f59e0b"></span>0.35 V ISR Threshold</span>
+          <span><span class="dot" style="background:#ef4444"></span>1.0 ms ISR Budget</span>
+          <span><span class="dot" style="background:#22c55e"></span>Trip Marker</span>
+        </div>
+        <table class="mini" id="ftoSummaryTable"></table>
+      </section>
+    </div>
+
+    <div class="card">
+      <div class="actions">
+        <span style="font-size:0.84rem;color:var(--muted);">Matches <code>software/tx101_pcb_thermal_audit.py</code> &amp; <code>software/tx101_fto_signal_chain.py</code> (<code>SIM_SCREENING_ONLY</code>).</span>
+        <div class="btns" style="margin-top:0;">
+          <button type="button" id="copyJsonBtn">Copy JSON Report</button>
+          <span id="copyMsg" style="font-size:0.78rem;color:var(--ok);"></span>
+        </div>
+      </div>
+    </div>
+
+    <footer>TX-101 Autonomous Personal Robots &bull; <code>zk0.bot</code> &bull; Apache-2.0 &bull; 100% Offline Single-File Utility</footer>
+  </div>
+
+<script>
+"use strict";
+
+// --- Exact constants from software/tx101_pcb_thermal_audit.py ---
+const CU_K_W_MK = 390.0;
+const FR4_KZ_W_MK = 0.30;
+const CU_1OZ_M = 35.0e-6;
+const POWERPAD_AREA_M2 = 3.2e-3 * 4.4e-3;
+const JEDEC_2S2P_AREA_CM2 = 76.0 * 76.0 * 1e-2;
+const H_TOP_STILL = 9.5;
+const H_BOT_STILL = 6.5;
+const H_TOP_BREEZE = 16.0;
+const H_BOT_BREEZE = 11.0;
+const DRV8873_RDS_HOT_OHM = 0.225;
+const DRV8873_RTH_JA_TYP_C_W = 27.8;
+const DRV8873_RTH_JA_G8_MAX_C_W = 35.0;
+const DRV8873_TJ_DESIGN_MAX_C = 125.0;
+const DRV8873_TJ_ABS_MAX_C = 150.0;
+const BRANCH_A_CLAMP_I_A = 3.0;
+
+// --- Exact constants from software/tx101_fto_signal_chain.py ---
+const AL6061_E_MPA = 68900.0;
+const AL6061_YIELD_MPA = 276.0;
+const FLEX_B_MM = 2.54;
+const FLEX_H_MM = 2.54;
+const FLEX_L_MM = 30.0;
+const GAUGE_FACTOR = 2.0;
+const BRIDGE_NOISE_UV_RMS = 1.0;
+const PIEZO_C_MIN_PF = 370.0;
+const PIEZO_C_TYP_PF = 480.0;
+const CMOS_IB_A = 10.0e-12;
+const BJT_IB_A = 50.0e-9;
+const PIEZO_CONTACT_THRESH_V = 0.35;
+const COMP_PROP_DELAY_MS = 0.01;
+const PIEZO_DT_MS = 0.005;
+const PIEZO_T_END_MS = 5.0;
+
+function drv8873TjC(iA, ambientC, rJa) {
+  return ambientC + (iA * iA * DRV8873_RDS_HOT_OHM) * rJa;
+}
+
+function deratedCurrentLimitA(ambientC, rJa) {
+  const headroomC = Math.max(0.0, DRV8873_TJ_DESIGN_MAX_C - ambientC);
+  if (headroomC === 0.0) return 0.0;
+  const iMax = Math.sqrt(headroomC / (DRV8873_RDS_HOT_OHM * rJa));
+  return Math.max(0.0, Math.min(BRANCH_A_CLAMP_I_A, iMax - 0.03));
+}
+
+function viaArrayResistanceCW(nVias, viaDrillMm = 0.30, viaPlatingMm = 0.025, pcbThicknessMm = 1.60) {
+  const tPcb = pcbThicknessMm * 1e-3;
+  const dIn = viaDrillMm * 1e-3;
+  const dOut = dIn + 2.0 * (viaPlatingMm * 1e-3);
+  const aVia = Math.PI * 0.25 * (dOut * dOut - dIn * dIn);
+  const gFr4 = FR4_KZ_W_MK * POWERPAD_AREA_M2 / tPcb;
+  const gVias = nVias * (CU_K_W_MK * aVia / tPcb);
+  return 1.0 / (gFr4 + gVias);
+}
+
+function annularFinResistanceCW(rPadM, rOutM, tCuM, hConv, nRings = 200) {
+  const dr = (rOutM - rPadM) / nRings;
+  const a = new Array(nRings).fill(0.0);
+  const b = new Array(nRings).fill(0.0);
+  const c = new Array(nRings).fill(0.0);
+  const d = new Array(nRings).fill(0.0);
+  for (let i = 0; i < nRings; i++) {
+    const r0 = rPadM + i * dr;
+    const r1 = r0 + dr;
+    const areaRing = Math.PI * (r1 * r1 - r0 * r0);
+    const gConv = hConv * areaRing;
+    const gPrev = i > 0 ? (2.0 * Math.PI * r0 * CU_K_W_MK * tCuM / dr) : 0.0;
+    const gNext = i < nRings - 1 ? (2.0 * Math.PI * r1 * CU_K_W_MK * tCuM / dr) : 0.0;
+    a[i] = -gPrev;
+    c[i] = -gNext;
+    b[i] = gPrev + gNext + gConv;
+    d[i] = i === 0 ? 1.0 : 0.0;
+  }
+  for (let i = 1; i < nRings; i++) {
+    const w = a[i] / b[i - 1];
+    b[i] -= w * c[i - 1];
+    d[i] -= w * d[i - 1];
+  }
+  const t = new Array(nRings).fill(0.0);
+  t[nRings - 1] = d[nRings - 1] / b[nRings - 1];
+  for (let i = nRings - 2; i >= 0; i--) {
+    t[i] = (d[i] - c[i] * t[i + 1]) / b[i];
+  }
+  return t[0];
+}
+
+function pcbSpreadingNetwork(spec) {
+  const rPad = Math.sqrt(POWERPAD_AREA_M2 / Math.PI);
+  const rOut = Math.sqrt(spec.copperAreaCm2 * 1e-4 / Math.PI);
+  const tOut = CU_1OZ_M * spec.outerOz;
+  const tIn = spec.layers === 4 ? CU_1OZ_M * spec.innerOz : 0.0;
+  const rTop = annularFinResistanceCW(rPad, rOut, tOut * 0.70, spec.hTop);
+  const tBotEff = tOut + (spec.layers === 4 ? 2.0 * tIn * 0.80 : 0.0);
+  const rBot = annularFinResistanceCW(rPad, rOut, tBotEff, spec.hBot);
+  const rVias = viaArrayResistanceCW(spec.nVias);
+  const viaSeriesFactor = spec.layers === 4 ? 0.70 : 1.0;
+  const rDown = rVias * viaSeriesFactor + rBot;
+  return { rVias, rTop, rDown };
+}
+
+function calibratePkgNeckCW() {
+  const ref = {
+    layers: 4, outerOz: 1.0, innerOz: 1.0, nVias: 16,
+    copperAreaCm2: JEDEC_2S2P_AREA_CM2, hTop: H_TOP_STILL, hBot: H_BOT_STILL
+  };
+  const net = pcbSpreadingNetwork(ref);
+  const rPcb = 1.0 / (1.0 / net.rTop + 1.0 / net.rDown);
+  return DRV8873_RTH_JA_TYP_C_W - rPcb;
+}
+
+const CALIBRATED_R_PKG_NECK_C_W = calibratePkgNeckCW();
+
+function evaluatePcb(spec, ambientC = 55.0) {
+  const net = pcbSpreadingNetwork(spec);
+  const rPcb = 1.0 / (1.0 / net.rTop + 1.0 / net.rDown);
+  const rJa = CALIBRATED_R_PKG_NECK_C_W + rPcb;
+  const hTotal = spec.hTop + spec.hBot;
+  const convFloor = 1.0 / (hTotal * (spec.copperAreaCm2 * 1e-4));
+  const tj3aAmb = drv8873TjC(BRANCH_A_CLAMP_I_A, ambientC, rJa);
+  const tj3a55 = drv8873TjC(BRANCH_A_CLAMP_I_A, 55.0, rJa);
+  const iDerated = deratedCurrentLimitA(ambientC, rJa);
+  const meetsG8 = rJa <= DRV8873_RTH_JA_G8_MAX_C_W;
+  const meets125 = tj3a55 <= DRV8873_TJ_DESIGN_MAX_C;
+  const meets150 = tj3a55 <= DRV8873_TJ_ABS_MAX_C;
+  let classification = "FAIL_THERMAL_OVERLOAD";
+  if (meetsG8 && meets125) classification = "PASS";
+  else if (meetsG8) classification = "PASS_RTH_DERATE_AT_55C";
+  else if (meets150) classification = "FAIL_G8_DERATE_REQUIRED";
+  return {
+    rPkgNeck: CALIBRATED_R_PKG_NECK_C_W,
+    rVias: net.rVias,
+    rTop: net.rTop,
+    rDown: net.rDown,
+    hTotal,
+    convFloor,
+    rJa,
+    tj3aAmb,
+    tj3a55,
+    iDerated,
+    meetsG8,
+    meets125,
+    meets150,
+    classification
+  };
+}
+
+function minAreaForG8Cm2(specBase) {
+  let lo = 5.0;
+  let hi = 200.0;
+  for (let i = 0; i < 40; i++) {
+    const mid = 0.5 * (lo + hi);
+    const res = evaluatePcb({ ...specBase, copperAreaCm2: mid }, 55.0);
+    if (Math.round(res.rJa * 100.0) / 100.0 <= DRV8873_RTH_JA_G8_MAX_C_W) hi = mid;
+    else lo = mid;
+  }
+  return Math.ceil(hi * 100.0) / 100.0;
+}
+
+function flexureLoadPoint(forceN, vExcV) {
+  const mNmm = forceN * FLEX_L_MM / 4.0;
+  const zMm3 = FLEX_B_MM * FLEX_H_MM * FLEX_H_MM / 6.0;
+  const iMm4 = FLEX_B_MM * Math.pow(FLEX_H_MM, 3) / 12.0;
+  const stressMpa = mNmm / zMm3;
+  const strainUe = (stressMpa / AL6061_E_MPA) * 1.0e6;
+  const bridgeMvV = GAUGE_FACTOR * strainUe * 1.0e-3;
+  const outputMv = bridgeMvV * vExcV;
+  const snrDb = 20.0 * Math.log10((outputMv * 1.0e3) / BRIDGE_NOISE_UV_RMS);
+  const tipDeltaMm = forceN * Math.pow(FLEX_L_MM, 3) / (24.0 * AL6061_E_MPA * iMm4);
+  const yieldFos = AL6061_YIELD_MPA / stressMpa;
+  return { forceN, mNmm, stressMpa, strainUe, bridgeMvV, outputMv, snrDb, tipDeltaMm, yieldFos };
+}
+
+function bridgeSelfHeating(gaugeOhm, vExcV) {
+  const iMa = (vExcV / gaugeOhm) * 1.0e3;
+  const totalMw = (vExcV * vExcV / gaugeOhm) * 1.0e3;
+  return { iMa, totalMw, perGaugeMw: totalMw / 4.0 };
+}
+
+function simulatePiezoIsr(vPk, riseTauMs, rInMohm, cPiezoPf) {
+  const tauRcMs = (rInMohm * 1.0e6) * (cPiezoPf * 1.0e-12) * 1.0e3;
+  let vOut = 0.0;
+  let vPrev = 0.0;
+  let tripMs = null;
+  const trace = [[0, 0]];
+  const steps = Math.round(PIEZO_T_END_MS / PIEZO_DT_MS);
+  for (let k = 1; k <= steps; k++) {
+    const t = k * PIEZO_DT_MS;
+    const vS = vPk * (1.0 - Math.exp(-t / riseTauMs));
+    const dvS = vS - vPrev;
+    vOut = (tauRcMs / (tauRcMs + PIEZO_DT_MS)) * (vOut + dvS);
+    vPrev = vS;
+    if (tripMs === null && vOut >= PIEZO_CONTACT_THRESH_V) {
+      tripMs = Math.round((t + COMP_PROP_DELAY_MS) * 1000.0) / 1000.0;
+    }
+    if (k % 5 === 0 && t <= 2.5) trace.push([t, vOut]);
+  }
+  return {
+    tripMs,
+    fcHz: 1.0 / (2.0 * Math.PI * (rInMohm * 1.0e6) * (cPiezoPf * 1.0e-12)),
+    trace
+  };
+}
+
+function drawAxes(ctx, w, h, pad, xLabel, yLabel) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "#1f2937";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + ((h - pad.t - pad.b) * i) / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    const x = pad.l + ((w - pad.l - pad.r) * i) / 4;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+  }
+  ctx.strokeStyle = "#475569";
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, h - pad.b);
+  ctx.lineTo(w - pad.r, h - pad.b);
+  ctx.stroke();
+  ctx.fillStyle = "#93a1b3";
+  ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
+  ctx.fillText(xLabel, w - pad.r - ctx.measureText(xLabel).width, h - 6);
+  ctx.fillText(yLabel, pad.l + 4, pad.t + 10);
+}
+
+function setKpis(id, items) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = items.map(it =>
+    `<div class="kpi"><div class="k">${it.k}</div><div class="v ${it.cls || ""}">${it.v}</div></div>`
+  ).join("");
+}
+
+let lastReport = {};
+
+function updateAll() {
+  if (typeof document === "undefined") return;
+
+  // --- PCB ---
+  const spec = {
+    layers: Number(document.getElementById("pLayers").value),
+    outerOz: Math.max(0.5, Number(document.getElementById("pOuterOz").value) || 1.0),
+    innerOz: Math.max(0.5, Number(document.getElementById("pInnerOz").value) || 1.0),
+    nVias: Math.max(0, Math.round(Number(document.getElementById("pVias").value) || 0)),
+    copperAreaCm2: Math.max(6, Number(document.getElementById("pArea").value) || 18.0),
+    hTop: Math.max(2, Number(document.getElementById("pHtop").value) || H_TOP_STILL),
+    hBot: Math.max(2, Number(document.getElementById("pHbot").value) || H_BOT_STILL)
+  };
+  const ambC = Number(document.getElementById("pAmb").value) || 55.0;
+  const pcb = evaluatePcb(spec, ambC);
+  const minArea = minAreaForG8Cm2(spec);
+
+  const pcbBadge = document.getElementById("pcbStatusBadge");
+  pcbBadge.textContent = pcb.classification;
+  pcbBadge.className = "badge " + (pcb.classification === "PASS" ? "ok" : pcb.classification.startsWith("PASS") ? "warn" : "bad");
+
+  setKpis("pcbKpis", [
+    { k: "R_θJA", v: `${pcb.rJa.toFixed(2)} °C/W`, cls: pcb.meetsG8 ? "ok" : "bad" },
+    { k: "Conv. Floor", v: `${pcb.convFloor.toFixed(2)} °C/W`, cls: pcb.convFloor <= 35.0 ? "" : "bad" },
+    { k: `Tj @ 3A, ${ambC.toFixed(0)}°C`, v: `${pcb.tj3aAmb.toFixed(2)} °C`, cls: pcb.tj3aAmb <= 125 ? "ok" : pcb.tj3aAmb <= 150 ? "warn" : "bad" },
+    { k: "Derated Icap", v: `${pcb.iDerated.toFixed(3)} A`, cls: pcb.iDerated >= 2.95 ? "ok" : "warn" },
+    { k: "Min Area (≤35)", v: `${minArea.toFixed(2)} cm²`, cls: spec.copperAreaCm2 >= minArea ? "ok" : "warn" },
+    { k: "R_pkg_neck", v: `${pcb.rPkgNeck.toFixed(4)} °C/W` }
+  ]);
+
+  const pc = document.getElementById("pcbCanvas");
+  const pctx = pc.getContext("2d");
+  const pad = { l: 42, r: 14, t: 16, b: 26 };
+  const aMin = 10, aMax = 65, rMax = 80;
+  const px = a => pad.l + ((a - aMin) / (aMax - aMin)) * (pc.width - pad.l - pad.r);
+  const py = r => pc.height - pad.b - (Math.min(rMax, Math.max(0, r)) / rMax) * (pc.height - pad.t - pad.b);
+  drawAxes(pctx, pc.width, pc.height, pad, "Cu Area (cm²)", "R_θJA (°C/W)");
+  pctx.fillStyle = "#64748b";
+  pctx.font = "10px ui-sans-serif, system-ui, sans-serif";
+  for (let a = 10; a <= 65; a += 11) pctx.fillText(String(a), px(a) - 6, pc.height - 12);
+  for (let r = 0; r <= 80; r += 20) pctx.fillText(String(r), 10, py(r) + 3);
+
+  // 35 C/W limit
+  pctx.setLineDash([5, 4]);
+  pctx.strokeStyle = "#ef4444";
+  pctx.lineWidth = 1.5;
+  pctx.beginPath(); pctx.moveTo(pad.l, py(35)); pctx.lineTo(pc.width - pad.r, py(35)); pctx.stroke();
+
+  // Convection floor
+  pctx.strokeStyle = "#94a3b8";
+  pctx.beginPath();
+  for (let a = aMin; a <= aMax; a += 1) {
+    const fl = 1.0 / (pcb.hTotal * a * 1e-4);
+    if (a === aMin) pctx.moveTo(px(a), py(fl));
+    else pctx.lineTo(px(a), py(fl));
+  }
+  pctx.stroke();
+  pctx.setLineDash([]);
+
+  // R_theta_JA curve
+  pctx.strokeStyle = "#38bdf8";
+  pctx.lineWidth = 2.2;
+  pctx.beginPath();
+  for (let a = aMin; a <= aMax; a += 1.5) {
+    const rr = evaluatePcb({ ...spec, copperAreaCm2: a }, ambC).rJa;
+    if (a === aMin) pctx.moveTo(px(a), py(rr));
+    else pctx.lineTo(px(a), py(rr));
+  }
+  pctx.stroke();
+
+  // Operating dot
+  const ca = Math.min(aMax, Math.max(aMin, spec.copperAreaCm2));
+  pctx.fillStyle = pcb.meetsG8 ? "#22c55e" : "#ef4444";
+  pctx.beginPath(); pctx.arc(px(ca), py(pcb.rJa), 5, 0, Math.PI * 2); pctx.fill();
+
+  // --- G11-FTO ---
+  const forceN = Math.max(0.05, Number(document.getElementById("fForce").value) || 15.0);
+  const vExcV = Math.max(1.0, Number(document.getElementById("fVexc").value) || 5.0);
+  const gaugeOhm = Number(document.getElementById("fRohm").value) || 1000.0;
+  const pgaGain = Math.max(1, Number(document.getElementById("fPga").value) || 128);
+  const rInMohm = Math.max(0.5, Number(document.getElementById("fRin").value) || 10.0);
+  const cPiezoPf = Math.max(100, Number(document.getElementById("fCp").value) || 480.0);
+  const vPk = Math.max(0.1, Number(document.getElementById("fVpk").value) || 1.2);
+  const riseTauMs = Math.max(0.02, Number(document.getElementById("fTau").value) || 0.25);
+
+  const fl = flexureLoadPoint(forceN, vExcV);
+  const sh = bridgeSelfHeating(gaugeOhm, vExcV);
+  const fsMv = (vExcV / pgaGain) * 1000.0;
+  const fsUtilPct = (fl.outputMv / fsMv) * 100.0;
+  const pz = simulatePiezoIsr(vPk, riseTauMs, rInMohm, cPiezoPf);
+  const cmosOffMv = CMOS_IB_A * (rInMohm * 1e6) * 1e3;
+  const bjtOffMv = BJT_IB_A * (rInMohm * 1e6) * 1e3;
+  const cableLoss50 = (50.0 / (cPiezoPf + 50.0)) * 100.0;
+  const isrPass = pz.tripMs !== null && pz.tripMs <= 1.0;
+
+  const ftoBadge = document.getElementById("ftoStatusBadge");
+  ftoBadge.textContent = isrPass ? "ISR_N PASS" : (pz.tripMs === null ? "ISR_N MISS" : "ISR_N SLOW");
+  ftoBadge.className = "badge " + (isrPass ? "ok" : "bad");
+
+  setKpis("ftoKpis", [
+    { k: "Bridge Output", v: `${fl.outputMv.toFixed(3)} mV` },
+    { k: "SNR (1 µV rms)", v: `${fl.snrDb.toFixed(1)} dB` },
+    { k: "Yield FoS / δ", v: `${fl.yieldFos.toFixed(1)} / ${fl.tipDeltaMm.toFixed(4)} mm`, cls: fl.yieldFos >= 3 ? "ok" : "bad" },
+    { k: "Power / Gauge", v: `${sh.perGaugeMw.toFixed(2)} mW`, cls: gaugeOhm >= 1000 ? "ok" : "warn" },
+    { k: "Piezo fc", v: `${pz.fcHz.toFixed(1)} Hz`, cls: (rInMohm >= 10 && rInMohm <= 22) ? "ok" : "warn" },
+    { k: "ISR_N Trip", v: pz.tripMs === null ? "MISS (>5 ms)" : `${pz.tripMs.toFixed(3)} ms`, cls: isrPass ? "ok" : "bad" }
+  ]);
+
+  const fc = document.getElementById("ftoCanvas");
+  const fctx = fc.getContext("2d");
+  const tMax = 2.5;
+  const vMax = Math.max(0.8, Math.ceil(vPk * 1.15 * 2) / 2);
+  const fx = t => pad.l + (t / tMax) * (fc.width - pad.l - pad.r);
+  const fy = v => fc.height - pad.b - (Math.min(vMax, Math.max(0, v)) / vMax) * (fc.height - pad.t - pad.b);
+  drawAxes(fctx, fc.width, fc.height, pad, "Time (ms)", "v_out (V)");
+  fctx.fillStyle = "#64748b";
+  fctx.font = "10px ui-sans-serif, system-ui, sans-serif";
+  for (let t = 0; t <= 2.5; t += 0.5) fctx.fillText(t.toFixed(1), fx(t) - 6, fc.height - 12);
+  for (let i = 0; i <= 4; i++) {
+    const vv = (vMax * i) / 4;
+    fctx.fillText(vv.toFixed(2), 6, fy(vv) + 3);
+  }
+
+  // 0.35 V threshold
+  fctx.setLineDash([5, 4]);
+  fctx.strokeStyle = "#f59e0b";
+  fctx.lineWidth = 1.4;
+  fctx.beginPath(); fctx.moveTo(pad.l, fy(PIEZO_CONTACT_THRESH_V)); fctx.lineTo(fc.width - pad.r, fy(PIEZO_CONTACT_THRESH_V)); fctx.stroke();
+
+  // 1.0 ms ISR budget
+  fctx.strokeStyle = "#ef4444";
+  fctx.beginPath(); fctx.moveTo(fx(1.0), pad.t); fctx.lineTo(fx(1.0), fc.height - pad.b); fctx.stroke();
+  fctx.setLineDash([]);
+
+  // Transient trace
+  fctx.strokeStyle = "#38bdf8";
+  fctx.lineWidth = 2.2;
+  fctx.beginPath();
+  pz.trace.forEach(([t, v], idx) => {
+    if (idx === 0) fctx.moveTo(fx(t), fy(v));
+    else fctx.lineTo(fx(t), fy(v));
+  });
+  fctx.stroke();
+
+  if (pz.tripMs !== null && pz.tripMs <= tMax) {
+    fctx.fillStyle = isrPass ? "#22c55e" : "#f59e0b";
+    fctx.beginPath(); fctx.arc(fx(Math.max(0, pz.tripMs - COMP_PROP_DELAY_MS)), fy(PIEZO_CONTACT_THRESH_V), 5, 0, Math.PI * 2); fctx.fill();
+  }
+
+  document.getElementById("ftoSummaryTable").innerHTML = `
+    <thead><tr><th>Metric</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Σ-Δ FS (±V<sub>exc</sub>/${pgaGain})</td><td>±${fsMv.toFixed(2)} mV</td><td>${fsUtilPct.toFixed(1)}% utilized @ ${forceN.toFixed(2)} N</td></tr>
+      <tr><td>CMOS vs BJT Offset (${rInMohm} MΩ)</td><td>${cmosOffMv.toFixed(3)} mV</td><td>BJT 50 nA = ${bjtOffMv.toFixed(1)} mV</td></tr>
+      <tr><td>Unbuffered 50 pF Cable Loss</td><td>${cableLoss50.toFixed(1)}%</td><td>100 pF @ 370 pF = ${((100/(370+100))*100).toFixed(1)}%</td></tr>
+    </tbody>`;
+
+  lastReport = {
+    status: "SIM_SCREENING_ONLY",
+    gates: ["OPEN_GATE_G8", "OPEN_GATE_G11_FTO"],
+    pcb_thermal: {
+      layers: spec.layers, outer_oz: spec.outerOz, inner_oz: spec.innerOz,
+      n_vias: spec.nVias, copper_area_cm2: spec.copperAreaCm2,
+      h_total_w_m2k: Number(pcb.hTotal.toFixed(2)),
+      r_pkg_neck_c_w: Number(pcb.rPkgNeck.toFixed(4)),
+      r_theta_ja_c_w: Number(pcb.rJa.toFixed(2)),
+      isothermal_conv_floor_c_w: Number(pcb.convFloor.toFixed(2)),
+      tj_3a_ambient_c: Number(pcb.tj3aAmb.toFixed(2)),
+      i_derated_a: Number(pcb.iDerated.toFixed(3)),
+      min_area_35cw_cm2: minArea,
+      classification: pcb.classification
+    },
+    g11_fto: {
+      force_n: forceN, v_exc_v: vExcV, gauge_ohm: gaugeOhm,
+      output_mv: Number(fl.outputMv.toFixed(3)),
+      snr_db: Number(fl.snrDb.toFixed(1)),
+      yield_fos: Number(fl.yieldFos.toFixed(1)),
+      power_per_gauge_mw: Number(sh.perGaugeMw.toFixed(2)),
+      piezo_fc_hz: Number(pz.fcHz.toFixed(1)),
+      piezo_isr_trip_ms: pz.tripMs,
+      cmos_offset_mv: Number(cmosOffMv.toFixed(3)),
+      bjt_offset_mv: Number(bjtOffMv.toFixed(1))
+    }
+  };
+}
+
+if (typeof document !== "undefined") {
+  const pcbPresets = {
+    slvset1: { pLayers: "4", pOuterOz: 1.0, pInnerOz: 1.0, pVias: 16, pArea: 57.76, pAmb: 55, pHtop: 9.5, pHbot: 6.5 },
+    fail2l0v: { pLayers: "2", pOuterOz: 1.0, pInnerOz: 1.0, pVias: 0, pArea: 18.0, pAmb: 55, pHtop: 9.5, pHbot: 6.5 },
+    fail4l18: { pLayers: "4", pOuterOz: 2.0, pInnerOz: 1.0, pVias: 16, pArea: 18.0, pAmb: 55, pHtop: 9.5, pHbot: 6.5 },
+    pass4l30: { pLayers: "4", pOuterOz: 2.0, pInnerOz: 1.0, pVias: 16, pArea: 30.0, pAmb: 55, pHtop: 9.5, pHbot: 6.5 },
+    breeze18: { pLayers: "4", pOuterOz: 2.0, pInnerOz: 1.0, pVias: 16, pArea: 18.0, pAmb: 55, pHtop: 16.0, pHbot: 11.0 }
+  };
+  const ftoPresets = {
+    nom: { fForce: 15.0, fVexc: 5.0, fRohm: "1000", fPga: 128, fRin: 10.0, fCp: 480, fVpk: 1.20, fTau: 0.25 },
+    gentle: { fForce: 2.0, fVexc: 5.0, fRohm: "1000", fPga: 128, fRin: 22.0, fCp: 480, fVpk: 0.60, fTau: 0.25 },
+    weak1m: { fForce: 0.5, fVexc: 5.0, fRohm: "1000", fPga: 128, fRin: 1.0, fCp: 370, fVpk: 0.45, fTau: 0.60 },
+    dusty: { fForce: 11.04, fVexc: 5.0, fRohm: "1000", fPga: 128, fRin: 10.0, fCp: 480, fVpk: 1.20, fTau: 0.25 },
+    g350: { fForce: 15.0, fVexc: 5.0, fRohm: "350", fPga: 128, fRin: 10.0, fCp: 480, fVpk: 1.20, fTau: 0.25 }
+  };
+
+  document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", updateAll));
+  document.querySelectorAll("[data-pcb-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = pcbPresets[btn.dataset.pcbPreset];
+      Object.entries(p).forEach(([k, v]) => { document.getElementById(k).value = v; });
+      updateAll();
+    });
+  });
+  document.querySelectorAll("[data-fto-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = ftoPresets[btn.dataset.ftoPreset];
+      Object.entries(p).forEach(([k, v]) => { document.getElementById(k).value = v; });
+      updateAll();
+    });
+  });
+  document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+    const msg = document.getElementById("copyMsg");
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(lastReport, null, 2));
+      msg.textContent = "Copied!";
+    } catch {
+      msg.textContent = "Clipboard blocked — open console";
+    }
+    setTimeout(() => { msg.textContent = ""; }, 2000);
+  });
+
+  updateAll();
+}
+</script>
+</body>
+</html>
