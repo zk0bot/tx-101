@@ -17,9 +17,13 @@ Parts generated (zero CNC milling, SendCutSend + FDM PETG):
 Exported DXF:
   - flat_6061_b6_base_plate.dxf (2D laser-cut outline, Unit.MM)
 
-NOTE: Symbolic terminal-blade pocket & latch dimensions are marked OPEN_G15. Measure exact
-brand-specific battery pack latch/terminal datums before cutting production metal or printing
-final live-contact shoes.
+NOTE (OPEN_G15 & IP/TRADEMARK BOUNDARY):
+  b6_tool_battery_shoe_fdm is intentionally a GENERIC blank mounting carrier
+  for a keyed XT60 pigtail with mandatory external BMS / low-voltage cutoff
+  (LVC). Do NOT commit proprietary OEM power-tool slide-rail, latch, contour
+  (design-patent), logo, or color trade-dress geometry into this repository.
+  Prefer open standard 18-24 V XT60 packs (e.g., BMS-protected LiFePO4) or
+  user-sourced third-party adapters. See docs/ip_legal_and_fto_screening.md.
 
 Usage:
     python cad/tx101_b6_battery_dock.py --out /tmp/tx101_b6_out

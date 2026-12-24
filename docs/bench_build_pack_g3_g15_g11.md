@@ -51,6 +51,8 @@
 
 ## 3. Parallel Rig B — `G11` Tactile Silicone Waffle Jaw & Piezo/Baro Bench
 
+> **IP / FTO PATENT WATCH (`G0-IP`):** Vacuum-potted MEMS barometric tactile pads (`LPS28DFW` encapsulated inside cured `Dragon Skin 10 NV`) overlap known academic/commercial patent clusters — including **`US9625333B2`** (Harvard; verify live maintenance-fee status on USPTO Patent Center), **`US10488284B2`** (Harvard; manufacturing method), and **`US11137311B2`** (Georgia Tech). Keep potted barometer testing strictly **`EXPERIMENTAL_RESEARCH_ONLY_PENDING_FTO_COUNSEL`**. For commercial kits or derivative hardware, evaluate the **FTO-clean `G11-FTO` alternative** (public-domain 1938 foil strain-gauge flexure **or** polymer thick-film FSR + **passive unpotted** Dragon Skin waffle grip pad + piezo contact trigger). See [`ip_legal_and_fto_screening.md`](ip_legal_and_fto_screening.md).
+
 ### 3.1 Casting the `Dragon Skin 10 NV` 4-Corner Waffle Pads
 1. Print `g11_waffle_pad_mold_fdm` (`cad/tx101_rc2_g6_proto.py`, `68 × 38 × 10 mm`, leak-proof `≥ 2.43 mm` min wall, `±30 mm` M3 alignment pins) in PLA with `0.2 mm` layers, `0` supports.
 2. Mount `5× LPS28DFW` barometric MEMS sensors per finger (`SA0` `0x5C`/`0x5D` via `TCA9548A`, DigiKey `$15.01`) and `1× LDT0-028K` piezo film (`Newark #27AC7261`, `$6.78 ea`) buffered locally **distal to `J5`**.
