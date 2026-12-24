@@ -38,7 +38,8 @@ python software/verify_tx101_branch.py --with-pytest
 | `verify_tx101_branch.py` | One-command zero-friction guest verifier (`--with-pytest`, `--json`): zero-CDN tools, relative links, Apache-2.0 SPDX headers, zero binary CAD blobs, public-hygiene scan, `10/10` commissioning self-test, & optional `pytest` (`7/7 PASS` in `~1.8 s`) |
 | `tx101_tolerance_stackup.py` | `G6`/`G10` zero-CNC worst-case & RSS tolerance stack-up (`turret` mortises, `j4_bridge` bend drift, `f2_cover` `M3×10`/`M3×12` clamp, `HTD-3M-324` `dL/dC` & `11.62T` mesh, `witness` pin angular error, & `6808`/`F688` laser-bore advisory) |
 | `tx101_lerobot_adapter.py` | LeRobot v3 `TX101Robot` interface wiring two-tier `G9` speed envelope, `SoftCloseStateMachine`, `StallAndThermalGuard`, default-on `enforce_g12_keepout=True`, `retract_safely()`, `S3`/`G15` quarantine, `MockTX101Transport`, and lazy `MuJoCoTX101Transport` (with in-memory `xml_string`) |
-| `test_*.py` | `108`-test `pytest` verification suite covering all modules above (`~1.57 s`) |
+| `test_tx101_e2e_episode.py` | End-to-end integration test (`MuJoCo 4.2.0` → `capture_post_s0_baseline()` → dynamic seating → `≥ 0.30 s` EQG verdict → segment chunk mask → `CC BY 4.0` `EpisodeBenchMeta` + `0 W` dark park + 1-tooth `72T` `S3` slip quarantine) |
+| `test_*.py` | `110`-test `pytest` verification suite across `24` test files (`~1.58 s`) |
 
 ## LeRobot v3 Contract & Safety Modes
 
