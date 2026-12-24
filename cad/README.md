@@ -316,3 +316,24 @@ python cad/tx101_base_deflector_skirt.py --out /tmp/tx101_skirt_out
 | **`+120°`** | `(270.3, 48.0)` | **`242.6`** | **`176.2`** |
 
 - **v1 defects caught & fixed before push:** (1) `BuildPart` implicit origin addition produced `500.97 mm³` floating socket boxes (fixed via pure solid algebra outside `BuildPart` + `full & tongue_raw` full-height flush lap), (2) rear slot `Rot()` sliced a wide `Y` band (fixed via `Plane.YZ` extrude along `+X` with self-supporting `45°` gable `20 × 17 mm` arch leaving a `5.0 mm` crest bridge).
+
+---
+
+## 13. ADR-08 Optional Drop-In 2.5D CNC Endurance Bearing Hubs (`tx101_cnc_bearing_hubs.py`)
+
+> **Status: `PRE_G6_CAD_SCREENING_ADR08_OPTIONAL_2P5D_CNC` — Optional endurance upgrade (`v1-Pro-Hubs`) over the 100% zero-CNC default (`v1-Core`).** Zero invented SKUs/prices; export to `/tmp` only (zero binary CAD blobs committed to git).
+
+All `9` primary frame plates remain 100% zero-CNC (`v1-Core`). These **2 single-setup flat `6061-T6` 2.5D CNC hubs** share exact datums with `tx101_rc2_g6_proto.py` and are promoted to mandatory for multi-week continuous duty **only** if `G3`/`G6` bench testing shows raw laser bores + retaining compound exceed **`0.10 mm` radial runout** or cause `48 h` belt-tension ripple.
+
+```sh
+python cad/tx101_cnc_bearing_hubs.py --out /tmp/tx101_cnc_hubs_out
+```
+
+| Part / Assembly | Material / Tolerance | BBox (`mm`) | Volume (`mm³`) | Mass (`g`) | Verified Result (`gemcad_check_step`) |
+|---|---|---|---:|---:|---|
+| `j1_hollow_turret_hub_cnc` | `12.0 mm` `6061-T6`; `Ø52.00 (+0.030/-0.000)` ISO H7 `6808-2RS` pocket + `Ø44.00` hollow-shaft bore + `6× M4` (`PCD 68.0`) | `82.0 × 81.21 × 12.0` | `38,280.63` | `103.36` | **`PASS`** (`valid=True`, `findings=[]`, `p01=3.624 mm` wall) |
+| `j2j3_coaxial_bearing_hub_cnc` | `10.0 mm` `6061-T6`; `Ø16.00 (+0.018/-0.000)` ISO H7 `F688-2RS` pocket + `Ø12.00` bore + `3× M3` (`R=20.0`) + `R=23.0` witness ear | `46.14 × 48.39 × 10.0` | `9,401.01` | `25.38` | **`PASS`** (`valid=True`, `findings=[]`, `min=2.886 mm` wall) |
+| **`tx101_cnc_bearing_hubs_assembly.step`** (`4` solids) | `base_turret_plate` + `j1_hub` + `turret_side_plate` + `j2_hub` | `130.0 × 129.72 × 134.75` | **`145,492.36`** | — | **`PASS`** (**`4/4` valid, `0.0 mm³` overlap, `6/6` pairs, `1` component**) |
+
+- **Analytical mating clearances (all positive):** `J1` hub vs. desk-clamp slots **`11.25 mm`**, vs. `HS25` holes **`4.27 mm`**, `M4` cbore wall to `Ø52` H7 **`4.25 mm`**; `J2/J3` core vs. `D3` idler slot **`2.28 mm`**, witness wall to `Ø16` H7 **`13.40 mm`**, `0°` ear to cheek right edge **`6.00 mm`**, `+Y` witness ear to cheek top **`0.75 mm`**.
+- **Visual inspection:** 3-panel `XZ` / `XY` / `YZ` cross-section render verified clean bearing seating shoulders (`4.0 mm` radial outer-race lip on `J1`, `2.0 mm` on `J2/J3`), unobstructed `Ø44.0 mm` hollow-shaft cable bore, and dead-on `R = 23.0 mm` `q2 = 0` witness-pin alignment.
