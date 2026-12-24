@@ -1,0 +1,13 @@
+# TX-101 Offline Browser Engineering Tools
+
+All tools in this directory are **100% self-contained single-file HTML5 utilities** (`Apache-2.0`, `zk0.bot`):
+- **Zero external URLs / CDNs** — open directly via `file://` with no internet connection and no build step.
+- **Zero telemetry** — all math, audio FFT processing, and CSV/JSON exports stay inside your browser.
+
+| Tool | Purpose | Key Output |
+|---|---|---|
+| [`belt-tuner/index.html`](belt-tuner/index.html) | WebAudio FFT acoustic pluck tuner for `HTD-3M-324` (`116 mm` centers, `T = 4 L² λ f₁²`) | Live `f₁` (Hz), belt tension (N), `0 / 24 / 48 h` run-in CSV log |
+| [`reach-inspector/index.html`](reach-inspector/index.html) | Interactive 3-DOF planar IK (`RC2 +95°` vs. `G6 +120°`), `G12` keep-out overlay, `E2` `3 A` parallelogram & `DRV8873HPWPR` `Tj` / `G8` `RθJA` headroom | Live reachability, torque-clamp margins, thermal pass/warn |
+| [`tactile-cal/index.html`](tactile-cal/index.html) | Dead-weight calibration curve-fitter (`G11-FTO` foil strain-gauge default, thick-film FSR power-law, `EXP` potted-baro w/ `G0-IP` watch), pad stiffness `k`, clean/dusty friction `μ` & squeeze check | `SoftCloseStateMachine`-compatible `calibration.json` & `bench_log.csv` |
+
+> **Screening Disclaimer:** Sample/preset numbers inside these tools are synthetic preview values for verifying UI formulas. Replace them with real bench measurements before closing **`G8`**, **`G9`**, **`G11`**, or **`G12`**.

@@ -1,0 +1,72 @@
+# TX-101 — 60-Second Guest Contributor Quickstart & Hub
+
+> **Status:** `PRE_G3_PROTOTYPE_BRANCH` — Everything below runs locally on **permissive open-source tooling only** (`Apache-2.0` / `MIT` / `BSD`), with **zero binary CAD blobs committed to git**, **zero external CDN requests**, and **zero physical hardware required**. Physical validation gates **`G2`–`G15`** remain **`OPEN`**.
+
+---
+
+## 1. Run the Full Software & Safety Suite (`< 10 s`)
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install pytest "mujoco==4.2.0"
+pytest -v software/
+```
+
+Expected: **`44 passed`** (covers `G7` LeRobot v3 adapter, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard, `G10` `AMT21` homing/brownout recovery, 72-hour endurance Monte Carlo, and MuJoCo `4.2.0` closed-loop pick-place benchmark).
+
+---
+
+## 2. Regenerate Any Zero-CNC CAD Package (`.STEP`, `.STL`, `.DXF`, JSON)
+
+```sh
+pip install "build123d==0.12.0" "ezdxf==1.4.4" "trimesh==5.1.1" "manifold3d==3.5.4"
+python cad/tx101_rc2_g6_proto.py --out /tmp/tx101_g6_out
+python cad/tx101_b6_battery_dock.py --out /tmp/tx101_b6_out
+python cad/tx101_epdm_bumpers.py --out /tmp/tx101_epdm_out
+python cad/tx101_g3_bench_rig.py --out /tmp/tx101_g3_rig_out
+python cad/tx101_g11_fto_strain_finger.py --out /tmp/tx101_fto_finger_out
+```
+
+All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `6061-T6`)** SendCutSend-compatible stock thicknesses and require zero CNC billet milling. See [`../cad/README.md`](../cad/README.md) for full metrology tables, DFM audits, and `DIN 985` through-bolt guidance.
+
+| Script | Purpose | Gate / Status |
+|---|---|---|
+| [`../cad/tx101_rc2_g6_proto.py`](../cad/tx101_rc2_g6_proto.py) | Core `6061-T6`/`5052-H32` arm frame, `J4` `+120°` clevis, `12°` front-cam bracket, `4.3 g` PETG wrist-cam cradle, `G11` waffle mold | `PRE_G3_PARAMETRIC_DRAFT` |
+| [`../cad/tx101_b6_battery_dock.py`](../cad/tx101_b6_battery_dock.py) | Optional generic blank `XT60` `18–20 V` UPS dock (`0` OEM latch/contour geometry) | `PRE_G15_MODULAR_DRAFT` |
+| [`../cad/tx101_epdm_bumpers.py`](../cad/tx101_epdm_bumpers.py) | `5` clip-on hollow-bulb EPDM guard profiles (`17/17` valid assembly, `0.0 mm³` overlap, `A_eff ≥ 1.20 cm²`) | `PRE_G9_CAD_SCREENING` |
+| [`../cad/tx101_g3_bench_rig.py`](../cad/tx101_g3_bench_rig.py) | Single-axis `G3`+`G15` bench stand (`116 mm` `HTD-3M-324` centers, `HS25` heatsink, coaxial `AMT21` bracket) | `PRE_G3_BENCH_FIXTURE_DRAFT` |
+| [`../cad/tx101_g11_fto_strain_finger.py`](../cad/tx101_g11_fto_strain_finger.py) | Patent-clean `G11-FTO` foil strain-gauge flexure finger + passive unpotted waffle pad (`26.58 g`/finger) | `PRE_G11_FTO_CAD_SCREENING` |
+
+---
+
+## 3. Open Zero-CDN Offline Browser Tools
+
+Double-click any HTML file directly in a local browser — **zero build step, zero server, zero internet required**:
+
+| Tool | Purpose |
+|---|---|
+| [`../tools/belt-tuner/index.html`](../tools/belt-tuner/index.html) | WebAudio FFT acoustic pluck tuner for `HTD-3M-324` tensioning + `0/24/48 h` CSV run-in log |
+| [`../tools/reach-inspector/index.html`](../tools/reach-inspector/index.html) | Click/drag 3-DOF reachability (`RC2 +95°` vs. `G6 +120°` + live `G12` keep-out), `E2` `3 A` parallelogram & `DRV8873` `Tj` calculator |
+| [`../tools/tactile-cal/index.html`](../tools/tactile-cal/index.html) | `G11`/`G11-FTO` dead-weight curve-fitter (`strain`, `FSR`, `EXP` barometer w/ patent banner), `k`/`μ` estimator & `SoftCloseStateMachine` JSON/CSV export |
+
+See [`../tools/README.md`](../tools/README.md) for usage notes.
+
+---
+
+## 4. Engineering, Bench & Legal Reference Docs
+
+- [`bench_build_pack_g3_g15_g11.md`](bench_build_pack_g3_g15_g11.md) — First-dollar parallel `G3`+`G15` and `G11` bench bring-up & pass/fail tables before cutting full `G6` metal.
+- [`sourcing_audit_draft.md`](sourcing_audit_draft.md) — Verified US sourcing matrix, zero-CNC alloy table, `G2–G15` closure checklists, and verbatim `DO-NOT-BUY` cross-check.
+- [`ip_legal_and_fto_screening.md`](ip_legal_and_fto_screening.md) — Prior-art & IP/FTO screening (**not legal advice**), `G11` potted-barometer patent watch, `B6` OEM trademark boundary, and `CERN-OHL-P v2` evaluation note.
+- [`../software/README.md`](../software/README.md) — Module index, LeRobot v3 telemetry contract, and safety supervisor docs.
+
+---
+
+## 5. Before Opening a PR (`G0-IP` & Quality Checklist)
+
+1. **No active-patent mechanisms without FTO review** (keep potted `LPS28DFW` barometers labeled `EXPERIMENTAL_RESEARCH_ONLY_PENDING_FTO_COUNSEL`; default to `G11-FTO`).
+2. **No proprietary OEM geometry or trade dress** (generic `XT60` carriers only; zero third-party autonomy trademarks).
+3. **Permissive licenses & clean SPDX headers** (`Apache-2.0` / `MIT` / `BSD` / `CC BY 4.0`; zero `GPL`/`AGPL` runtime deps; zero binary CAD blobs or PDF datasheets in git).
+4. **Honest labeling** (`sim-validated screening only` vs. `real-validated`; zero invented SKUs or prices; never imply ISO/FCC/CE/UL certification).
+5. **Reproducible checks pass** (`pytest -v software/` green; CAD changes validated via OpenCASCADE B-Rep/DFM + rendered inspection).
+6. **Clean diff** (zero personal paths, internal hostnames, or secrets).

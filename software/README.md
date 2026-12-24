@@ -17,15 +17,20 @@ pytest -v software/
 |---|---|
 | `tx101_kinematics.py` | Coaxial coupling (`c = 2/3`), `S3` belt-slip residuals (`r2`/`r3`), `E2` parallelogram `3 A` current clamp, `D1–D3` belt differential tension, acoustic pluck tension (`T = 4 L² λ f₁²`), and closed-form 3-DOF planar IK (`j4_max = +95°` RC2 / `+120°` `G6` clevis) |
 | `tx101_safety_sim.py` | `G15` `100 kHz` regen-bus & `HS25` active brake-chopper ODE, `B6` ideal-diode hot-swap droop model, and `G9` MuJoCo `4.2.0` compliant EPDM bumper impact sweep |
-| `tx101_lerobot_adapter.py` | LeRobot v3 `TX101Robot` interface with two-tier `G9` speed envelope, contact-gated piezo/baro soft-close classifier, `S3`/`G15` auto episode quarantine, `MockTX101Transport`, and lazy `MuJoCoTX101Transport` |
-| `test_tx101_*.py` | `pytest` verification suite covering kinematics, safety ODEs, adapter contracts, soft-close classification, and closed-loop MuJoCo `4.2.0` control |
+| `tx101_thermal_guard.py` | `StallAndThermalGuard`: dynamic `G8` `RθJA`/`Ta` current derating (`3.00 A` @ `27.8 °C/W`, `2.95 A` @ `35.0 °C/W, 55 °C`) & `3.0 s` default stall-timeout latching `quarantine_reason="stall_timeout"` |
+| `tx101_collision_audit.py` | `G12` MuJoCo `4.2.0` `cab_*` + `wrist_cam_col` sweep (`1,500` poses) and pure-Python `is_pose_collision_safe()` keep-out guard (`58.6×` collision reduction) |
+| `tx101_homing_recovery.py` | `G10` `AMT21HomingRecovery`: zero-drift boot/brownout counter re-seed (`16.5 V` / `19.0 V`), rejects incremental-only `AMT102-V`, fails safe on CRC/stale frames, latches `fault_requires_witness_home` on `>5°` sag or `>2.5°` slip |
+| `tx101_endurance_sim.py` | 72-hour continuous-duty thermal/brush-wear/chopper Monte Carlo (`25/45/55 °C` ambient) |
+| `tx101_grasp_benchmark.py` | Pure sensor-feedback soft-close chaos benchmark (`±20%` `α`) + 16-trial MuJoCo `4.2.0` pick-place tracking benchmark |
+| `tx101_lerobot_adapter.py` | LeRobot v3 `TX101Robot` interface wiring two-tier `G9` speed envelope, `SoftCloseStateMachine`, `StallAndThermalGuard`, default-on `enforce_g12_keepout=True`, `S3`/`G15` quarantine, `MockTX101Transport`, and lazy `MuJoCoTX101Transport` |
+| `test_tx101_*.py` | `44`-test `pytest` verification suite covering all modules above (`~0.7 s`) |
 
 ## LeRobot v3 Contract & Safety Modes
 
 - **Canonical joints (matches `simulation/model_A_mu1p2_tilt12.xml`):**
   `shoulder_pan` (`j1`), `shoulder_lift` (`j2`), `elbow_flex` (`j3`), `wrist_flex` (`j4`), `wrist_roll` (`j5`), `gripper` (`j6a`, `+0.30` open → `-0.10` closed).
 - **Additive observation telemetry:**
-  `tx101.r2_slip_rad`, `tx101.r3_slip_rad`, `tx101.slip_fault`, `tx101.bus_v`, `tx101.bus_fault`, `tx101.i_m2_a`, `tx101.i_m3_a`, `tx101.piezo_v`, `tx101.baro_force_n`, `tx101.gripper_state`, `tx101.grasp_class`, `tx101.episode_quarantined`, `tx101.quarantine_reason`.
+  `tx101.r2_slip_rad`, `tx101.r3_slip_rad`, `tx101.slip_fault`, `tx101.bus_v`, `tx101.bus_fault`, `tx101.stall_fault`, `tx101.i_limit_derated_a`, `tx101.i_m2_a`, `tx101.i_m3_a`, `tx101.piezo_v`, `tx101.baro_force_n`, `tx101.gripper_state`, `tx101.grasp_class`, `tx101.keepout_blocked`, `tx101.keepout_reason`, `tx101.episode_quarantined`, `tx101.quarantine_reason`.
 - **Two-tier speed envelope (`SafetyMode`):**
   - `COLLABORATIVE` (default): `≤ 1.4 rad/s` for unattended desktop use with push-on EPDM bulb trim.
   - `SUPERVISED_FAST`: `≤ 5.4 rad/s` — constructor raises `ValueError` unless `acknowledge_g9_bench_passed=True`.
