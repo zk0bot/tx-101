@@ -56,7 +56,7 @@ DENSITY_G_PER_MM3: dict[str, float] = {
 
 # Reference OpenCASCADE B-Rep volumes (mm^3) from cad/README.md for cross-check
 REF_OCCT_VOLUMES_MM3: dict[str, float] = {
-    "flat_6061_base_turret_plate.dxf": 50099.0,
+    "flat_6061_base_turret_plate.dxf": 50063.1,
     "flat_6061_turret_side_plate.dxf": 47747.6,
     "flat_6061_b6_base_plate.dxf": 68089.2,
     "flat_6061_g3_bench_base_plate.dxf": 122333.0,

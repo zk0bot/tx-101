@@ -24,7 +24,7 @@ Strictly aligned with `DESIGN.md` §1 (`F1`) and `analysis/supply-chain.md` (zer
 
 | Part | Alloy / Process | Gauge (mm) | Valid B-Rep | Volume (`mm³`) | Est. Mass (`g`) | BBox (`mm`) |
 |---|---|---:|---|---:|---:|---|
-| `base_turret_plate_6061` | `6061-T6` flat laser-cut (no bends, `HS25` dump-resistor holes) | `4.75` (`0.187"`) | PASS | `50,099.0` | `135.3` | `130.0 × 129.7 × 4.75` |
+| `base_turret_plate_6061` | `6061-T6` flat laser-cut (no bends, `HS25` dump-resistor holes, `70°/110°/250°/290°` clamp slots) | `4.75` (`0.187"`) | PASS | `50,063.1` | `135.2` | `130.0 × 129.72 × 4.75` |
 | `turret_side_plate_6061` (×2) | `6061-T6` flat laser-cut (no bends) | `4.75` (`0.187"`) | PASS | `47,747.6` | `128.9` ea | `92.0 × 122.8 × 4.75` |
 | `upper_arm_u_channel_5052` | `5052-H32` press-brake bent (`r_in = 2.54 mm = 1.0t`) | `2.54` (`0.100"`) | PASS | `36,647.3` | `98.2` | `152.0 × 48.0 × 32.0` |
 | `forearm_u_channel_5052` | `5052-H32` press-brake bent (`r_in = 2.54 mm = 1.0t`) | `2.54` (`0.100"`) | PASS | `31,624.7` | `84.8` | `171.0 × 37.0 × 28.0` |
@@ -35,7 +35,7 @@ Strictly aligned with `DESIGN.md` §1 (`F1`) and `analysis/supply-chain.md` (zer
 | `g11_waffle_pad_mold_fdm` | FDM PLA cavity mold (`Dragon Skin 10 NV`, `3.4 mm` pin wall) | — | PASS | `18,679.2` | `23.2` | `68.0 × 38.0 × 10.0` |
 
 ### Assembly & DFM Audit Notes
-- **Assembly STEP (`tx101_g6_proto_assembly.step`, 8 solids, `231,702.6 mm³`):** `interference_free = true`, **`0` colliding pairs (`0.0 mm³` overlap)** across all 8 valid solids (4 disconnected components correspond to intentional unmodeled bearing/fastener air-gaps). Three-tier telescoping nest: turret cheeks (`±29.25 mm` inner) → `upper_arm` (`48 mm` outer) → `forearm` (`37 mm` outer) → `j4_wrist_clevis_120deg` (`48 mm` outer) → inner `j4_dorsal_bridge_cap_5052` (`42.62 mm` outer, flush top at `Z = 103.8 mm`) → `wrist_cam_cradle_fdm` (`4.3 g` PETG, coaxial vertical M3 holes at `Y = ±12.0 mm`; minor `~1.27 mm` edge overhang past top bend tangent).
+- **Assembly STEP (`tx101_g6_proto_assembly.step`, 8 solids, `231,666.7 mm³`):** `interference_free = true`, **`0` colliding pairs (`0.0 mm³` overlap)** across all 8 valid solids (4 disconnected components correspond to intentional unmodeled bearing/fastener air-gaps). Three-tier telescoping nest: turret cheeks (`±29.25 mm` inner) → `upper_arm` (`48 mm` outer) → `forearm` (`37 mm` outer) → `j4_wrist_clevis_120deg` (`48 mm` outer) → inner `j4_dorsal_bridge_cap_5052` (`42.62 mm` outer, flush top at `Z = 103.8 mm`) → `wrist_cam_cradle_fdm` (`4.3 g` PETG, coaxial vertical M3 holes at `Y = ±12.0 mm`; minor `~1.27 mm` edge overhang past top bend tangent).
 - **DFM & `pending_faces` fix:** Switched all U-channel builders to implicit `extrude(...)` immediately after each `BuildSketch` (with `assert len(bp.pending_faces) == 0` regression guards). Previously, explicit `extrude(sk.sketch, ...)` left 2 pending faces behind that subsequent bare `extrude(..., mode=Mode.SUBTRACT)` calls re-extruded through the part — fixing it restored `4,364 mm³` to `upper_arm_u_channel_5052`, `2,766 mm³` to `forearm_u_channel_5052`, and `3,871 mm³` to `j4_wrist_clevis_120deg_5052`. Full **`9/9` `G6` + `3/3` `B6` = `12/12`** part audit clean (`g11_waffle_pad_mold_fdm` widened `62 → 68 mm` with M3 alignment pins moved `±27 → ±30 mm` after catching a `0.485 mm` silicone-leak wall!). All audited bent/FDM parts pass with **`findings = []`** and `0` sharp/knife edges.
 - **Insertion-path & fastener audit (`gemcad_check_step`):** **`5/5` linear insertion/extraction paths PASSED (`0.0 mm³` overlap, `blocked_count = 0`)**: `turret_side_plate` L/R (`+z`), `j4_dorsal_bridge_cap_5052` (`+z` and `+x`), and `wrist_cam_cradle_fdm` (`+z`). All **`4/4` M3 driver-access cones** (`Ø6.0 mm`) clear with `blocked_by = []`. Because `2.54 mm` `5052-H32` sheet cannot supply `≥ 1.2×D` (`3.6 mm`) direct tapped engagement, **use `M3 × 10 mm` SHCS + `DIN 985` nylon-insert locknuts (through-bolted)** on all `J4` bridge-cap and cradle joints.
 - **Accompanying `G7`/`G9`/`G15` software & test suite:** See [`../software/tx101_kinematics.py`](../software/tx101_kinematics.py) and [`../software/tx101_safety_sim.py`](../software/tx101_safety_sim.py) (`pytest software/` → **`19/19` PASS**), including closed-form 3-DOF planar IK (`j4_max = +120°`), `G15` active brake-chopper ODE & hot-swap droop screening, and `G9` MuJoCo `4.2.0` compliant EPDM bumper impact sweep.
@@ -95,7 +95,7 @@ python cad/tx101_epdm_bumpers.py --out /tmp/tx101_epdm_out
 - **Geometric `A_eff` screening vs. `287.60 N` / `240 N/cm²` ISO/TS 15066 chest ceiling (`PRE_G9_CAD_SCREENING`):**
   - `25%` bulb compression (`2.5 mm`, chord `8.66 mm`) over a `15 mm` patch → **`A_eff = 1.30 cm² ≥ 1.20 cm²`** (**`221.4 N/cm² ≤ 240 N/cm²`**) on all 5 guard profiles.
   - `30%` bulb compression (`3.0 mm`, chord `9.17 mm`) over a `20 mm` patch → **`A_eff = 1.83 cm² ≥ 1.20 cm²`** (**`156.9 N/cm² ≤ 240 N/cm²`**) on all 5 guard profiles.
-- **Assembly (`tx101_g6_with_epdm_bumpers_assembly.step`, `17` solids, `282,102.3 mm³`, `378.15 × 129.72 × 132.90 mm`):** **`valid_solid_count = 17/17`**, **`open_shell_count = 0`**, **`interference_free = true` (`0.0 mm³` overlap across all `136/136` pairs)**. First pass caught a `0.3275 mm³` (`0.0684 mm`) overlap between `epdm_j4_clevis_cheek_guard` and the telescoping `forearm_u_channel_5052` wall; resolved by shifting the J4 cheek bulb `1.2 mm` outward (`0.43 mm` radial clearance). `epdm_forearm_top_guard` includes two `R = 3.6 mm` scallops keeping `F2` split-window M3 screws accessible without guard removal.
+- **Assembly (`tx101_g6_with_epdm_bumpers_assembly.step`, `17` solids, `282,066.4 mm³`, `378.15 × 129.72 × 132.90 mm`):** **`valid_solid_count = 17/17`**, **`open_shell_count = 0`**, **`interference_free = true` (`0.0 mm³` overlap across all `136/136` pairs)**. First pass caught a `0.3275 mm³` (`0.0684 mm`) overlap between `epdm_j4_clevis_cheek_guard` and the telescoping `forearm_u_channel_5052` wall; resolved by shifting the J4 cheek bulb `1.2 mm` outward (`0.43 mm` radial clearance). `epdm_forearm_top_guard` includes two `R = 3.6 mm` scallops keeping `F2` split-window M3 screws accessible without guard removal.
 - **DFM (`gemcad_check_step`, `process="extrusion"`):** All 5 audited profiles passed with **`findings = []`**, `ray_coverage = 1.0`, `p01 = 1.48–1.50 mm`, `p50 = 2.00 mm`, and `0` sharp slivers. Visually inspected via 4-view contact sheet and `yz` cross-section render.
 
 ---
@@ -162,8 +162,8 @@ python cad/tx101_sheet_nesting.py --out /tmp/tx101_nesting_out
 
 | DXF | Alloy / Gauge | Qty | BBox (`mm`) | Net Area (`mm²`) | Est. Vol (`mm³`) | OCCT Ref (`mm³`) | Diff | Mass ea (`g`) |
 |---|---|---:|---|---:|---:|---:|---:|---:|
-| `flat_6061_base_turret_plate.dxf` | `6061-T6` `0.187"` | `1` | `130.0 × 130.0` | `10,607.9` | `50,387.3` | `50,099.0` | `+0.58%` | `136.0` |
-| `flat_6061_turret_side_plate.dxf` | `6061-T6` `0.187"` | `2` | `92.0 × 118.0` | `9,923.1` | `47,134.8` | `47,747.6` | `-1.28%` | `127.3` |
+| `flat_6061_base_turret_plate.dxf` | `6061-T6` `0.187"` | `1` | `130.0 × 129.72` | `10,541.9` | `50,073.9` | `50,063.1` | `+0.02%` | `135.2` |
+| `flat_6061_turret_side_plate.dxf` | `6061-T6` `0.187"` | `2` | `92.0 × 122.75` | `10,056.1` | `47,766.5` | `47,747.6` | `+0.04%` | `129.0` |
 | `flat_6061_b6_base_plate.dxf` | `6061-T6` `0.187"` | `1` | `136.0 × 108.0` | `14,341.5` | `68,122.4` | `68,089.2` | `+0.05%` | `183.9` |
 | `flat_6061_g3_bench_base_plate.dxf` | `6061-T6` `0.187"` | `1` | `220.0 × 120.0` | `25,756.0` | `122,341.1` | `122,333.0` | `+0.01%` | `330.3` |
 | `flat_6061_g3_bench_cheek.dxf` | `6061-T6` `0.187"` | `1` | `196.0 × 108.75` | `19,535.9` | `92,795.7` | `92,777.8` | `+0.02%` | `250.5` |
@@ -174,16 +174,16 @@ python cad/tx101_sheet_nesting.py --out /tmp/tx101_nesting_out
 
 | Stock Group | Recommended Blank | Min Envelope (`mm`) | Sheet Net Util | Min-Blank Net Util | Net Mass (`g`) | Parts |
 |---|---|---|---:|---:|---:|---:|
-| **`0.187"` `6061-T6` (strict)** | **`12 × 24 in`** (`304.8 × 609.6 mm`) | `253.9 × 479.0` | `48.48%` | **`74.09%`** | `1,155.4` | `6` |
+| **`0.187"` `6061-T6` (strict)** | **`12 × 24 in`** (`304.8 × 609.6 mm`) | `261.4 × 479.0` | `48.59%` | **`72.12%`** | `1,157.9` | `6` |
 | `0.100"` `6061-T6` (strict) | `12 × 12 in` (`304.8 × 304.8 mm`) | `136.7 × 59.9` | `4.21%` | `47.79%` | `26.8` | `2` |
 | `0.100"` `5052-H32` (strict) | `12 × 12 in` (`304.8 × 304.8 mm`) | `179.7 × 44.7` | `5.19%` | `60.02%` | `32.8` | `1` |
 | *`0.100"` `6061-T6` consolidated (optional)* | `12 × 12 in` (`304.8 × 304.8 mm`) | `179.7 × 95.1` | `9.40%` | `51.13%` | `59.6`\* | `3` |
 
 \* `g3_bench_inertia_arm_5052` is flat/unbent and may optionally move onto `0.100"` `6061-T6` (`~+0.24 g` mass delta) to drop one sheet SKU. **DO NOT downgrade `g11_fto_flexure_beam_6061` to `5052-H32`** without recalculating Euler-Bernoulli yield and fatigue margins.
 
-### Real Pre-`G3` Geometry Catches Surfaced by Visual & Cross-Kernel Inspection
-1. **`base_turret_plate_6061` clamp-slot / mortise overlap (in both 3D and DXF):** The 4× M5 diagonal desk-clamp slots (`r = 50.0 mm`, `45°/135°/225°/315°`, `±35.36 mm`) intersect the 4× turret-tab mortises (`x ∈ [±18.85, ±33.15]`, `y = -36.38 mm` and `+31.62 mm`), merging into boomerang cutouts. Move clamp slots radially outward or rotate away from `±Y` tabs before `G6` release.
-2. **`flat_6061_base_turret_plate.dxf` omits the `+Y` poka-yoke notch** present in 3D (`12.0 × 6.0 mm` at `y = r_base - 2.0`), explaining the `+0.58%` (`+288 mm³`) DXF-vs-OCCT difference.
-3. **`flat_6061_turret_side_plate.dxf` omits the 2 bottom mounting tabs** present in 3D (`h = 118.0 mm` DXF vs. `122.8 mm` 3D), explaining the `-1.28%` (`-613 mm³`) DXF-vs-OCCT difference.
+### Pre-`G3` Geometry Catches — **RESOLVED (1:1 DXF/3D Parity)**
+1. **`base_turret_plate_6061` clamp-slot / mortise overlap (resolved):** Moved the 4× M5 desk-clamp slots to rounded tangential `SlotOverall(12.0, 5.5)` at `r = 55.0 mm`, `70°/110°/250°/290°` (`≥ 6.94 mm` edge ligament, `≥ 6.05 mm` M5 washer/head clearance from cheeks, `HS25`, bearing bore, witness hole, and `+Y` notch; `12` distinct interior contours verified).
+2. **`flat_6061_base_turret_plate.dxf` `+Y` poka-yoke notch (resolved):** Added `12.0 × 6.0 mm` notch matching 3D (`+0.58% → +0.02%` DXF-vs-OCCT volume parity).
+3. **`flat_6061_turret_side_plate.dxf` bottom mounting tabs (resolved):** Added both `14.0 × 4.75 mm` tabs matching 3D (`-1.28% → +0.04%` DXF-vs-OCCT volume parity).
 
-*(Tracked as follow-up `G6` DXF/3D parity remediation before cutting metal.)*
+*(All **7/7** flat DXFs now match OpenCASCADE 3D B-Rep volumes within **`+0.01% to +0.11%`**.)*

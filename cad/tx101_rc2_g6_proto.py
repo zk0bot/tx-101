@@ -73,6 +73,11 @@ PARAMS = {
     "base_od_mm": 130.0,
     "brg_6808_od_mm": 52.0,
     "brg_f688_od_mm": 16.0,       # F688-2RS shaft/idler bore placeholder
+    # 4x M5 desk-clamp tangential slots (>= 6.0 mm washer clearance from cheeks, HS25 & +Y notch)
+    "base_clamp_bolt_r_mm": 55.0,
+    "base_clamp_angles_deg": [70.0, 110.0, 250.0, 290.0],
+    "base_clamp_slot_len_mm": 12.0,
+    "base_clamp_slot_w_mm": 5.5,
     # Bend radius (SendCutSend 5052-H32 0.100" >= 0.8t = 2.03 mm; use 1.0t = 2.54 mm)
     "bend_r_inner_mm": 2.54,
     # Turret cheek plate placement (Y = +/-34.0 mm, bottom at z = 4.75 mm flush on base)
@@ -125,12 +130,15 @@ def build_base_turret_plate():
         Cylinder(radius=r_base, height=t, align=(Align.CENTER, Align.CENTER, Align.MIN))
         # Center 6808-2RS bearing housing bore
         Cylinder(radius=r_brg, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        # 4x M5 desk-clamp slots at 45 deg intervals
-        for ang in (45, 135, 225, 315):
+        # 4x M5 tangential desk-clamp slots outside turret cheeks (zero mortise overlap!)
+        rc = PARAMS["base_clamp_bolt_r_mm"]
+        for ang in PARAMS["base_clamp_angles_deg"]:
             rad = math.radians(ang)
-            x, y = 50.0 * math.cos(rad), 50.0 * math.sin(rad)
-            with Locations(Pos(x, y, -0.5) * Rot(0, 0, ang)):
-                Box(12.0, 5.5, t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            x, y = rc * math.cos(rad), rc * math.sin(rad)
+            with Locations(Pos(x, y, -0.5) * Rot(0, 0, ang + 90.0)):
+                with BuildSketch(Plane.XY):
+                    SlotOverall(PARAMS["base_clamp_slot_len_mm"], PARAMS["base_clamp_slot_w_mm"])
+                extrude(amount=t + 2, mode=Mode.SUBTRACT)
         # M3 hex-key witness hole at q1 = 0 (+X datum)
         with Locations(Pos(42.0, 0.0, -0.5)):
             Cylinder(radius=PARAMS["witness_m3_d_mm"] / 2.0, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -402,14 +410,18 @@ def build_flat_dxf_profiles(out_dir: Path) -> list[str]:
     """Export clean 2D laser-cut DXF outlines for flat 6061-T6 plates (SendCutSend G6 prep)."""
     dxfs = []
     t = PARAMS["t_6061_plate_mm"]
-    # Base turret plate 2D outline
+    # Base turret plate 2D outline (1:1 parity with build_base_turret_plate)
+    r_base = PARAMS["base_od_mm"] / 2.0
+    rc = PARAMS["base_clamp_bolt_r_mm"]
     with BuildSketch(Plane.XY) as sk_base:
-        Circle(PARAMS["base_od_mm"] / 2.0)
+        Circle(r_base)
         Circle(PARAMS["brg_6808_od_mm"] / 2.0, mode=Mode.SUBTRACT)
-        for ang in (45, 135, 225, 315):
+        for ang in PARAMS["base_clamp_angles_deg"]:
             rad = math.radians(ang)
-            with Locations(Pos(50.0 * math.cos(rad), 50.0 * math.sin(rad)) * Rot(0, 0, ang)):
-                Rectangle(12.0, 5.5, mode=Mode.SUBTRACT)
+            with Locations(Pos(rc * math.cos(rad), rc * math.sin(rad)) * Rot(0, 0, ang + 90.0)):
+                SlotOverall(PARAMS["base_clamp_slot_len_mm"], PARAMS["base_clamp_slot_w_mm"], mode=Mode.SUBTRACT)
+        with Locations(Pos(0.0, r_base - 2.0)):
+            Rectangle(12.0, 6.0, mode=Mode.SUBTRACT)
         for side_y in (-PARAMS["turret_side_y_mm"] - t / 2.0, PARAMS["turret_side_y_mm"] - t / 2.0):
             for tx in (-26.0, 26.0):
                 with Locations(Pos(tx, side_y)):
@@ -427,9 +439,13 @@ def build_flat_dxf_profiles(out_dir: Path) -> list[str]:
     dxf_b.write(str(p_base))
     dxfs.append(p_base.name)
 
-    # Turret side plate 2D outline
+    # Turret side plate 2D outline (1:1 parity with build_turret_side_plate incl. bottom tabs)
+    w_s, h_s = 92.0, 118.0
     with BuildSketch(Plane.XY) as sk_side:
-        Rectangle(92.0, 118.0)
+        Rectangle(w_s, h_s)
+        for tx in (-26.0, 26.0):
+            with Locations(Pos(tx, -h_s / 2.0 - t / 2.0)):
+                Rectangle(PARAMS["tab_w_mm"], t, mode=Mode.ADD)
         with Locations(Pos(14.0, 30.0)):
             Circle(PARAMS["brg_f688_od_mm"] / 2.0, mode=Mode.SUBTRACT)
         with Locations(Pos(-16.0, -24.0)):
