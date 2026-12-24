@@ -12,7 +12,7 @@ pip install pytest "mujoco==4.2.0"
 pytest -v software/
 ```
 
-Expected: **`44 passed`** (covers `G7` LeRobot v3 adapter, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard, `G10` `AMT21` homing/brownout recovery, 72-hour endurance Monte Carlo, and MuJoCo `4.2.0` closed-loop pick-place benchmark).
+Expected: **`54 passed`** (covers `G7` LeRobot v3 adapter, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner, `G10` `AMT21` homing/brownout recovery, `G14` backlash deadband audit, integrated `70`-event multi-fault soak, 72-hour endurance Monte Carlo, and MuJoCo `4.2.0` closed-loop pick-place benchmark).
 
 ---
 
@@ -25,9 +25,10 @@ python cad/tx101_b6_battery_dock.py --out /tmp/tx101_b6_out
 python cad/tx101_epdm_bumpers.py --out /tmp/tx101_epdm_out
 python cad/tx101_g3_bench_rig.py --out /tmp/tx101_g3_rig_out
 python cad/tx101_g11_fto_strain_finger.py --out /tmp/tx101_fto_finger_out
+python cad/tx101_sheet_nesting.py --out /tmp/tx101_nest_out
 ```
 
-All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `6061-T6`)** SendCutSend-compatible stock thicknesses and require zero CNC billet milling. See [`../cad/README.md`](../cad/README.md) for full metrology tables, DFM audits, and `DIN 985` through-bolt guidance.
+All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `6061-T6`)** SendCutSend-compatible stock thicknesses and require zero CNC billet milling. `tx101_sheet_nesting.py` cross-checks all **`7` unique flat DXFs (`9` instances)** against OpenCASCADE 3D volume (`+0.01% to +0.11%`) and packs the `0.187"` set onto a single **`12×24 in`** blank (`72.12%` min-blank net utilization). See [`../cad/README.md`](../cad/README.md) for full metrology tables, DFM audits, nesting SVGs, and `DIN 985` through-bolt guidance.
 
 | Script | Purpose | Gate / Status |
 |---|---|---|
@@ -36,6 +37,7 @@ All scripts share **`0.187"` (`6061-T6`)** and **`0.100"` (`5052-H32` / flat `60
 | [`../cad/tx101_epdm_bumpers.py`](../cad/tx101_epdm_bumpers.py) | `5` clip-on hollow-bulb EPDM guard profiles (`17/17` valid assembly, `0.0 mm³` overlap, `A_eff ≥ 1.20 cm²`) | `PRE_G9_CAD_SCREENING` |
 | [`../cad/tx101_g3_bench_rig.py`](../cad/tx101_g3_bench_rig.py) | Single-axis `G3`+`G15` bench stand (`116 mm` `HTD-3M-324` centers, `HS25` heatsink, coaxial `AMT21` bracket) | `PRE_G3_BENCH_FIXTURE_DRAFT` |
 | [`../cad/tx101_g11_fto_strain_finger.py`](../cad/tx101_g11_fto_strain_finger.py) | Patent-clean `G11-FTO` foil strain-gauge flexure finger + passive unpotted waffle pad (`26.58 g`/finger) | `PRE_G11_FTO_CAD_SCREENING` |
+| [`../cad/tx101_sheet_nesting.py`](../cad/tx101_sheet_nesting.py) | Zero-overlap MaxRects laser-cut nesting & DXF-vs-OCCT parity check (`7/7` DXFs, `+0.01%–+0.11%`, `12×24 in` blank) | `PRE_G6_NESTING_SCREENING` |
 
 ---
 
@@ -48,6 +50,7 @@ Double-click any HTML file directly in a local browser — **zero build step, ze
 | [`../tools/belt-tuner/index.html`](../tools/belt-tuner/index.html) | WebAudio FFT acoustic pluck tuner for `HTD-3M-324` tensioning + `0/24/48 h` CSV run-in log |
 | [`../tools/reach-inspector/index.html`](../tools/reach-inspector/index.html) | Click/drag 3-DOF reachability (`RC2 +95°` vs. `G6 +120°` + live `G12` keep-out), `E2` `3 A` parallelogram & `DRV8873` `Tj` calculator |
 | [`../tools/tactile-cal/index.html`](../tools/tactile-cal/index.html) | `G11`/`G11-FTO` dead-weight curve-fitter (`strain`, `FSR`, `EXP` barometer w/ patent banner), `k`/`μ` estimator & `SoftCloseStateMachine` JSON/CSV export |
+| [`../tools/chopper-calc/index.html`](../tools/chopper-calc/index.html) | `G15` active brake-chopper & `E96` tolerance calculator (`SMCJ26A` knee margin, `0–80 ms` `dt=10 µs` ODE canvas, hot-swap droop & JSON copy) |
 
 See [`../tools/README.md`](../tools/README.md) for usage notes.
 
@@ -56,6 +59,8 @@ See [`../tools/README.md`](../tools/README.md) for usage notes.
 ## 4. Engineering, Bench & Legal Reference Docs
 
 - [`bench_build_pack_g3_g15_g11.md`](bench_build_pack_g3_g15_g11.md) — First-dollar parallel `G3`+`G15` and `G11` bench bring-up & pass/fail tables before cutting full `G6` metal.
+- [`g15_chopper_electrical_notes.md`](g15_chopper_electrical_notes.md) — `G15` active brake-chopper `E96` divider tolerance (`±0.5% ref / ±0.1% R`), `HS25` pulse rating, `SMCJ26A` margin & downstream `G4`/`P-2` E-stop topology.
+- [`g11_fto_signal_chain_notes.md`](g11_fto_signal_chain_notes.md) — `G11-FTO` distal-to-`J5` (`320.0°`) `P-4` daughter-PCB signal chain (`1,000 Ω` foil gauges, ratiometric 24-bit Σ-Δ ADC, `LDT0-028K` high-Z buffer & guard ring).
 - [`sourcing_audit_draft.md`](sourcing_audit_draft.md) — Verified US sourcing matrix, zero-CNC alloy table, `G2–G15` closure checklists, and verbatim `DO-NOT-BUY` cross-check.
 - [`ip_legal_and_fto_screening.md`](ip_legal_and_fto_screening.md) — Prior-art & IP/FTO screening (**not legal advice**), `G11` potted-barometer patent watch, `B6` OEM trademark boundary, and `CERN-OHL-P v2` evaluation note.
 - [`../software/README.md`](../software/README.md) — Module index, LeRobot v3 telemetry contract, and safety supervisor docs.

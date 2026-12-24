@@ -18,12 +18,14 @@ pytest -v software/
 | `tx101_kinematics.py` | Coaxial coupling (`c = 2/3`), `S3` belt-slip residuals (`r2`/`r3`), `E2` parallelogram `3 A` current clamp, `D1–D3` belt differential tension, acoustic pluck tension (`T = 4 L² λ f₁²`), and closed-form 3-DOF planar IK (`j4_max = +95°` RC2 / `+120°` `G6` clevis) |
 | `tx101_safety_sim.py` | `G15` `100 kHz` regen-bus & `HS25` active brake-chopper ODE, `B6` ideal-diode hot-swap droop model, and `G9` MuJoCo `4.2.0` compliant EPDM bumper impact sweep |
 | `tx101_thermal_guard.py` | `StallAndThermalGuard`: dynamic `G8` `RθJA`/`Ta` current derating (`3.00 A` @ `27.8 °C/W`, `2.95 A` @ `35.0 °C/W, 55 °C`) & `3.0 s` default stall-timeout latching `quarantine_reason="stall_timeout"` |
-| `tx101_collision_audit.py` | `G12` MuJoCo `4.2.0` `cab_*` + `wrist_cam_col` sweep (`1,500` poses) and pure-Python `is_pose_collision_safe()` keep-out guard (`58.6×` collision reduction) |
+| `tx101_collision_audit.py` | `G12` MuJoCo `4.2.0` `cab_*` + `wrist_cam_col` sweep (`1,500` poses), pure-Python `is_pose_collision_safe()` keep-out guard (`58.6×` collision reduction), and `plan_safe_retract()` escape planner (`direct`, `retract_via_transit`, monotonic `escape_lift_then_*`) |
 | `tx101_homing_recovery.py` | `G10` `AMT21HomingRecovery`: zero-drift boot/brownout counter re-seed (`16.5 V` / `19.0 V`), rejects incremental-only `AMT102-V`, fails safe on CRC/stale frames, latches `fault_requires_witness_home` on `>5°` sag or `>2.5°` slip |
+| `tx101_backlash_audit.py` | `G14` / `P-5` 2-inertia Branch A backlash deadband sweep (`0.1°–2.0°`, un-preloaded zero-gravity) comparing naive joint PID vs. deadband-aware outer-loop `AMT21` feedback |
+| `tx101_fault_soak.py` | Integrated `G7`/`G8`/`G10`/`G12`/`G15` multi-fault soak harness exercising `7` injected fault scenarios × `10` cycles (`70/70` events passing) |
 | `tx101_endurance_sim.py` | 72-hour continuous-duty thermal/brush-wear/chopper Monte Carlo (`25/45/55 °C` ambient) |
 | `tx101_grasp_benchmark.py` | Pure sensor-feedback soft-close chaos benchmark (`±20%` `α`) + 16-trial MuJoCo `4.2.0` pick-place tracking benchmark |
 | `tx101_lerobot_adapter.py` | LeRobot v3 `TX101Robot` interface wiring two-tier `G9` speed envelope, `SoftCloseStateMachine`, `StallAndThermalGuard`, default-on `enforce_g12_keepout=True`, `S3`/`G15` quarantine, `MockTX101Transport`, and lazy `MuJoCoTX101Transport` |
-| `test_tx101_*.py` | `44`-test `pytest` verification suite covering all modules above (`~0.7 s`) |
+| `test_tx101_*.py` | `54`-test `pytest` verification suite covering all modules above (`~0.76 s`) |
 
 ## LeRobot v3 Contract & Safety Modes
 
