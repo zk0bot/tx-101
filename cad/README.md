@@ -152,7 +152,7 @@ python cad/tx101_g11_fto_strain_finger.py --out /tmp/tx101_fto_finger_out
 
 > **Status: `PRE_G3_NESTING_ESTIMATE` — DO NOT send DXFs for production cutting.** All binary DXF/SVG artifacts remain uncommitted and are regenerated into a temporary directory on demand.
 
-Generates all **7 unique flat DXFs (9 instances total)** directly from `tx101_rc2_g6_proto.py`, `tx101_b6_battery_dock.py`, `tx101_g3_bench_rig.py`, and `tx101_g11_fto_strain_finger.py`, parses real `ezdxf` bounds (`$INSUNITS = 4`, mm), stitches closed `LINE`/`ARC`/`CIRCLE` contours to cross-check `net_area × gauge` against OpenCASCADE 3D B-Rep volumes (`≤ 2.0%`), packs parts deterministically onto standard US garage/laser-shop blanks (`0°/90°` MaxRects `bssf` + `min_blank`, `margin = 6.35 mm` / `0.25"`, `spacing = 3.175 mm` / `0.125"`), asserts zero overlap/kerf violations, and exports self-contained SVG previews (`zk0.bot`):
+Generates all **8 unique flat DXFs (11 instances total)** directly from `tx101_rc2_g6_proto.py`, `tx101_b6_battery_dock.py`, `tx101_g3_bench_rig.py`, `tx101_g11_fto_strain_finger.py`, and `tx101_belt_tensioner_audit.py`, parses real `ezdxf` bounds (`$INSUNITS = 4`, mm), stitches closed `LINE`/`ARC`/`CIRCLE` contours to cross-check `net_area × gauge` against OpenCASCADE 3D B-Rep volumes (`≤ 2.0%`), packs parts deterministically onto standard US garage/laser-shop blanks (`0°/90°` MaxRects `bssf` + `min_blank`, `margin = 6.35 mm` / `0.25"`, `spacing = 3.175 mm` / `0.125"`), asserts zero overlap/kerf violations, and exports self-contained SVG previews (`zk0.bot`):
 
 ```sh
 python cad/tx101_sheet_nesting.py --out /tmp/tx101_nesting_out
@@ -167,6 +167,7 @@ python cad/tx101_sheet_nesting.py --out /tmp/tx101_nesting_out
 | `flat_6061_b6_base_plate.dxf` | `6061-T6` `0.187"` | `1` | `136.0 × 108.0` | `14,341.5` | `68,122.4` | `68,089.2` | `+0.05%` | `183.9` |
 | `flat_6061_g3_bench_base_plate.dxf` | `6061-T6` `0.187"` | `1` | `220.0 × 120.0` | `25,756.0` | `122,341.1` | `122,333.0` | `+0.01%` | `330.3` |
 | `flat_6061_g3_bench_cheek.dxf` | `6061-T6` `0.187"` | `1` | `196.0 × 108.75` | `19,535.9` | `92,795.7` | `92,777.8` | `+0.02%` | `250.5` |
+| `flat_6061_tensioner_base_plate.dxf` | `6061-T6` `0.187"` | `2` | `76.0 × 38.0` | `2,613.3` | `12,413.3` | `12,403.2` | `+0.08%` | `33.5` |
 | `flat_6061_g11_fto_flexure_beam.dxf` | `6061-T6` `0.100"` | `2` | `124.0 × 22.0` | `1,955.7` | `4,967.4` | `4,962.2` | `+0.11%` | `13.4` |
 | `flat_5052_g3_inertia_arm.dxf` | `5052-H32` `0.100"` | `1` | `167.0 × 32.0` | `4,821.4` | `12,246.4` | `12,240.9` | `+0.04%` | `32.8` |
 
@@ -174,7 +175,7 @@ python cad/tx101_sheet_nesting.py --out /tmp/tx101_nesting_out
 
 | Stock Group | Recommended Blank | Min Envelope (`mm`) | Sheet Net Util | Min-Blank Net Util | Net Mass (`g`) | Parts |
 |---|---|---|---:|---:|---:|---:|
-| **`0.187"` `6061-T6` (strict)** | **`12 × 24 in`** (`304.8 × 609.6 mm`) | `261.4 × 479.0` | `48.59%` | **`72.12%`** | `1,157.9` | `6` |
+| **`0.187"` `6061-T6` (strict)** | **`12 × 24 in`** (`304.8 × 609.6 mm`) | `273.9 × 479.0` | `51.41%` | **`72.81%`** | `1,225.0` | `8` |
 | `0.100"` `6061-T6` (strict) | `12 × 12 in` (`304.8 × 304.8 mm`) | `136.7 × 59.9` | `4.21%` | `47.79%` | `26.8` | `2` |
 | `0.100"` `5052-H32` (strict) | `12 × 12 in` (`304.8 × 304.8 mm`) | `179.7 × 44.7` | `5.19%` | `60.02%` | `32.8` | `1` |
 | *`0.100"` `6061-T6` consolidated (optional)* | `12 × 12 in` (`304.8 × 304.8 mm`) | `179.7 × 95.1` | `9.40%` | `51.13%` | `59.6`\* | `3` |
@@ -186,7 +187,7 @@ python cad/tx101_sheet_nesting.py --out /tmp/tx101_nesting_out
 2. **`flat_6061_base_turret_plate.dxf` `+Y` poka-yoke notch (resolved):** Added `12.0 × 6.0 mm` notch matching 3D (`+0.58% → +0.02%` DXF-vs-OCCT volume parity).
 3. **`flat_6061_turret_side_plate.dxf` bottom mounting tabs (resolved):** Added both `14.0 × 4.75 mm` tabs matching 3D (`-1.28% → +0.04%` DXF-vs-OCCT volume parity).
 
-*(All **7/7** flat DXFs now match OpenCASCADE 3D B-Rep volumes within **`+0.01% to +0.11%`**.)*
+*(All **8/8** flat DXFs now match OpenCASCADE 3D B-Rep volumes within **`+0.01% to +0.11%`**; both `tensioner_base_plate_6061` copies slot into the existing `12 × 24 in` blank with zero extra height.)*
 
 ---
 
