@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from tx101_grasp_benchmark import (
+    compare_baseline_vs_g11_fto,
     run_mujoco_pick_place_benchmark,
     run_soft_close_chaos_benchmark,
 )
@@ -28,3 +29,19 @@ def test_mujoco_pick_place_chaos_benchmark():
     assert res.max_abs_motor_current_a <= 3.05
     assert res.slip_detect_rate == 1.0
     assert res.slip_max_detect_ticks <= 1
+
+
+def test_mujoco_g11_fto_full_dress_comparison():
+    pytest.importorskip("mujoco")
+    comp = compare_baseline_vs_g11_fto(n_trials=16, seed=101)
+    base = comp["baseline"]
+    fto = comp["g11_fto_full_dress"]
+    assert fto["nan_count"] == 0
+    assert fto["tracking_pass_rate"] == 1.0
+    assert fto["slip_detect_rate"] == 1.0
+    assert fto["max_abs_motor_current_a"] <= 3.05
+    assert fto["ik_success_rate"] >= base["ik_success_rate"]
+    assert fto["peak_j2_torque_nm"] > base["peak_j2_torque_nm"]
+    assert fto["peak_j2_torque_nm"] < 17.0
+    assert fto["peak_j3_torque_nm"] < 17.0
+    assert fto["peak_j4_torque_nm"] < 2.4

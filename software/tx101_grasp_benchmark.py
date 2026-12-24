@@ -15,7 +15,9 @@ from __future__ import annotations
 import json
 import math
 import random
+import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
 try:
     from tx101_kinematics import BRANCH_A, planar_ik_3dof
@@ -26,6 +28,12 @@ try:
         TX101Config,
         TX101Robot,
     )
+    from tx101_wrist_screening import (
+        FINGER_G11_FTO_MASS_KG,
+        FINGER_XML_MASS_KG,
+        WRIST_CAM_CRADLE_MASS_KG,
+        WRIST_CAM_MASS_KG,
+    )
 except ImportError:  # pragma: no cover
     from software.tx101_kinematics import BRANCH_A, planar_ik_3dof
     from software.tx101_lerobot_adapter import (
@@ -34,6 +42,12 @@ except ImportError:  # pragma: no cover
         SoftCloseStateMachine,
         TX101Config,
         TX101Robot,
+    )
+    from software.tx101_wrist_screening import (
+        FINGER_G11_FTO_MASS_KG,
+        FINGER_XML_MASS_KG,
+        WRIST_CAM_CRADLE_MASS_KG,
+        WRIST_CAM_MASS_KG,
     )
 
 
@@ -51,16 +65,51 @@ class SoftCloseBenchSummary:
 
 @dataclass(frozen=True)
 class TrajectoryBenchSummary:
+    variant: str
     n_trials: int
     ik_success_rate: float
     tracking_pass_rate: float
     max_tracking_err_rad: float
     max_abs_motor_current_a: float
+    peak_j2_torque_nm: float
+    peak_j3_torque_nm: float
+    peak_j4_torque_nm: float
     slip_inject_trials: int
     slip_detect_rate: float
     slip_max_detect_ticks: int
     nan_count: int
     note: str = "SIM_SCREENING_ONLY (MuJoCo 4.2.0 model_A_mu1p2_tilt12.xml)"
+
+
+def _scale_body_mass_and_inertia(root: ET.Element, body_name: str, new_mass_kg: float) -> None:
+    body = root.find(f".//body[@name='{body_name}']")
+    if body is None:
+        raise ValueError(f"Body {body_name!r} not found in MJCF XML")
+    inert = body.find("inertial")
+    if inert is None:
+        raise ValueError(f"Body {body_name!r} missing <inertial>")
+    old_mass = float(inert.attrib["mass"])
+    ratio = new_mass_kg / old_mass
+    inert.attrib["mass"] = f"{new_mass_kg:.6f}"
+    diag = [float(x) * ratio for x in inert.attrib["diaginertia"].split()]
+    inert.attrib["diaginertia"] = " ".join(f"{x:.8g}" for x in diag)
+
+
+def build_g11_fto_full_dress_xml(xml_path: str | Path | None = None) -> str:
+    """Return in-memory MJCF XML upgraded to G11-FTO fingers, PETG wrist-cam cradle, and J4 +120 deg."""
+    if xml_path is None:
+        xml_path = Path(__file__).resolve().parent.parent / "simulation" / "model_A_mu1p2_tilt12.xml"
+    tree = ET.parse(str(xml_path))
+    root = tree.getroot()
+    _scale_body_mass_and_inertia(root, "finger_r", FINGER_G11_FTO_MASS_KG)
+    _scale_body_mass_and_inertia(root, "finger_l", FINGER_G11_FTO_MASS_KG)
+    _scale_body_mass_and_inertia(root, "wrist_cam_body", WRIST_CAM_MASS_KG + WRIST_CAM_CRADLE_MASS_KG)
+    j4 = root.find(".//joint[@name='j4']")
+    if j4 is None:
+        raise ValueError("Joint 'j4' not found in MJCF XML")
+    j4.attrib["range"] = f"-1.658 {math.radians(120.0):.4f}"
+    assert FINGER_G11_FTO_MASS_KG > FINGER_XML_MASS_KG
+    return ET.tostring(root, encoding="unicode")
 
 
 def run_soft_close_chaos_benchmark(
@@ -178,34 +227,43 @@ def run_soft_close_chaos_benchmark(
 def run_mujoco_pick_place_benchmark(
     n_trials: int = 16,
     seed: int = 101,
+    *,
+    g11_fto_full_dress: bool = False,
 ) -> TrajectoryBenchSummary:
     """Run closed-loop TX101Robot + MuJoCoTX101Transport trials with randomized targets & belt slips."""
     import mujoco  # noqa: F401 - lazy check
+
+    xml_str = build_g11_fto_full_dress_xml() if g11_fto_full_dress else None
+    j4_max_deg = 120.0 if g11_fto_full_dress else 95.0
+    variant = "g11_fto_full_dress_j4_120deg" if g11_fto_full_dress else "xml_baseline_j4_95deg"
 
     rng = random.Random(seed)
     ik_ok = 0
     track_ok = 0
     max_err = 0.0
     max_i = 0.0
+    peak_j2 = 0.0
+    peak_j3 = 0.0
+    peak_j4 = 0.0
     slip_trials = 0
     slip_detected = 0
     max_detect_ticks = 0
     nan_count = 0
 
-    for idx in range(n_trials):
+    for _ in range(n_trials):
         r_m = rng.uniform(0.17, 0.25)
         z_m = rng.uniform(0.04, 0.11)
         pitch_deg = rng.uniform(-15.0, 0.0)
         j1_tgt = rng.uniform(-0.8, 0.8)
-        sol = planar_ik_3dof(r_m, z_m, pitch_deg, j4_max_deg=95.0, elbow_up=False)
+        sol = planar_ik_3dof(r_m, z_m, pitch_deg, j4_max_deg=j4_max_deg, elbow_up=False)
         if sol is None:
             continue
         ik_ok += 1
         q2_tgt, q3_tgt, q4_tgt = sol
 
-        transport = MuJoCoTX101Transport(branch=BRANCH_A, n_substeps=20)
+        transport = MuJoCoTX101Transport(branch=BRANCH_A, n_substeps=20, xml_string=xml_str)
         robot = TX101Robot(
-            config=TX101Config(allow_g6_j4_120deg=False, control_dt_s=0.02),
+            config=TX101Config(allow_g6_j4_120deg=g11_fto_full_dress, control_dt_s=0.02),
             transport=transport,
         )
         robot.connect()
@@ -230,6 +288,10 @@ def run_mujoco_pick_place_benchmark(
                 robot.send_action(target)
                 obs = robot.get_observation()
                 max_i = max(max_i, abs(float(obs["tx101.i_m2_a"])), abs(float(obs["tx101.i_m3_a"])))
+                if transport._data is not None:
+                    peak_j2 = max(peak_j2, abs(float(transport._data.ctrl[transport._aidx["j2"]])))
+                    peak_j3 = max(peak_j3, abs(float(transport._data.ctrl[transport._aidx["j3"]])))
+                    peak_j4 = max(peak_j4, abs(float(transport._data.ctrl[transport._aidx["j4"]])))
                 if any(not math.isfinite(float(obs[f"{n}.pos"])) for n in LEROBOT_JOINTS):
                     nan_count += 1
                 if inject_slip and tick >= slip_tick and detected_tick is None and obs["tx101.episode_quarantined"]:
@@ -252,11 +314,15 @@ def run_mujoco_pick_place_benchmark(
             robot.disconnect()
 
     return TrajectoryBenchSummary(
+        variant=variant,
         n_trials=n_trials,
         ik_success_rate=round(ik_ok / max(1, n_trials), 4),
         tracking_pass_rate=round(track_ok / max(1, ik_ok), 4),
         max_tracking_err_rad=round(max_err, 4),
         max_abs_motor_current_a=round(max_i, 3),
+        peak_j2_torque_nm=round(peak_j2, 4),
+        peak_j3_torque_nm=round(peak_j3, 4),
+        peak_j4_torque_nm=round(peak_j4, 4),
         slip_inject_trials=slip_trials,
         slip_detect_rate=round(slip_detected / max(1, slip_trials), 4),
         slip_max_detect_ticks=max_detect_ticks,
@@ -264,9 +330,25 @@ def run_mujoco_pick_place_benchmark(
     )
 
 
+def compare_baseline_vs_g11_fto(n_trials: int = 16, seed: int = 101) -> dict:
+    base = run_mujoco_pick_place_benchmark(n_trials=n_trials, seed=seed, g11_fto_full_dress=False)
+    fto = run_mujoco_pick_place_benchmark(n_trials=n_trials, seed=seed, g11_fto_full_dress=True)
+    return {
+        "baseline": asdict(base),
+        "g11_fto_full_dress": asdict(fto),
+        "delta": {
+            "peak_j2_torque_nm": round(fto.peak_j2_torque_nm - base.peak_j2_torque_nm, 4),
+            "peak_j3_torque_nm": round(fto.peak_j3_torque_nm - base.peak_j3_torque_nm, 4),
+            "peak_j4_torque_nm": round(fto.peak_j4_torque_nm - base.peak_j4_torque_nm, 4),
+            "max_tracking_err_rad": round(fto.max_tracking_err_rad - base.max_tracking_err_rad, 4),
+        },
+        "note": "SIM_SCREENING_ONLY (G14 full-dress MuJoCo 4.2.0 comparison; physical G3/G11/G13 gates remain OPEN)",
+    }
+
+
 if __name__ == "__main__":
     out = {
         "soft_close_chaos": asdict(run_soft_close_chaos_benchmark()),
-        "mujoco_pick_place": asdict(run_mujoco_pick_place_benchmark()),
+        "mujoco_baseline_vs_g11_fto": compare_baseline_vs_g11_fto(),
     }
     print(json.dumps(out, indent=2))

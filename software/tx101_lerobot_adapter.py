@@ -300,9 +300,11 @@ class MuJoCoTX101Transport:
         xml_path: str | Path | None = None,
         branch: BranchParams = BRANCH_A,
         n_substeps: int = 20,  # 20 x 0.001 s XML timestep = 0.02 s control_dt_s
+        xml_string: str | None = None,
     ) -> None:
         self.branch = branch
         self.n_substeps = n_substeps
+        self.xml_string = xml_string
         if xml_path is None:
             xml_path = Path(__file__).resolve().parent.parent / "simulation" / "model_A_mu1p2_tilt12.xml"
         self.xml_path = Path(xml_path)
@@ -323,7 +325,10 @@ class MuJoCoTX101Transport:
         import mujoco  # lazy import keeps module pure-Python by default
 
         self._mj = mujoco
-        self._model = mujoco.MjModel.from_xml_path(str(self.xml_path))
+        if self.xml_string is not None:
+            self._model = mujoco.MjModel.from_xml_string(self.xml_string)
+        else:
+            self._model = mujoco.MjModel.from_xml_path(str(self.xml_path))
         self._data = mujoco.MjData(self._model)
         for j in LEROBOT_TO_TX101_JOINT.values():
             jid = mujoco.mj_name2id(self._model, mujoco.mjtObj.mjOBJ_JOINT, j)
