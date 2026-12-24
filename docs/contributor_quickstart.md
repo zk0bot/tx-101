@@ -12,7 +12,7 @@ pip install pytest "mujoco==4.2.0"
 pytest -v software/
 ```
 
-Expected: **`54 passed`** (covers `G7` LeRobot v3 adapter, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner, `G10` `AMT21` homing/brownout recovery, `G14` backlash deadband audit, integrated `70`-event multi-fault soak, 72-hour endurance Monte Carlo, and MuJoCo `4.2.0` closed-loop pick-place benchmark).
+Expected: **`66 passed`** (covers `G7` LeRobot v3 adapter + `retract_safely()`, `E2` current clamping, `S3` coaxial belt-slip detection, `G15` regen-bus, `E96` comparator tolerance & hot-swap ODEs, `G8` thermal derating + `3.0 s` stall-timeout, `G12` default-on self-collision keep-out guard + `plan_safe_retract()` escape planner, `G10` `AMT21` homing/brownout recovery, `G13` wrist/gripper `J4–J6` torque/thermal screening, `G14` backlash deadband audit & full-dress `G11-FTO` MuJoCo `4.2.0` pick-place comparison, `B6` station battery runtime & brake-economizer power budget, integrated `80`-event multi-fault soak, and 72-hour endurance Monte Carlo).
 
 ---
 
@@ -59,6 +59,7 @@ See [`../tools/README.md`](../tools/README.md) for usage notes.
 ## 4. Engineering, Bench & Legal Reference Docs
 
 - [`bench_build_pack_g3_g15_g11.md`](bench_build_pack_g3_g15_g11.md) — First-dollar parallel `G3`+`G15` and `G11` bench bring-up & pass/fail tables before cutting full `G6` metal.
+- [`g4_estop_brake_notes.md`](g4_estop_brake_notes.md) — `G4`/`B3` + `G2` dual-pole `P-2` E-stop topology, `SB115-105-G` exclusion, and exact `RL` spring-brake fast-decay flyback curves (`5.25×–7.08×` faster vs. bare diode).
 - [`g15_chopper_electrical_notes.md`](g15_chopper_electrical_notes.md) — `G15` active brake-chopper `E96` divider tolerance (`±0.5% ref / ±0.1% R`), `HS25` pulse rating, `SMCJ26A` margin & downstream `G4`/`P-2` E-stop topology.
 - [`g11_fto_signal_chain_notes.md`](g11_fto_signal_chain_notes.md) — `G11-FTO` distal-to-`J5` (`320.0°`) `P-4` daughter-PCB signal chain (`1,000 Ω` foil gauges, ratiometric 24-bit Σ-Δ ADC, `LDT0-028K` high-Z buffer & guard ring).
 - [`sourcing_audit_draft.md`](sourcing_audit_draft.md) — Verified US sourcing matrix, zero-CNC alloy table, `G2–G15` closure checklists, and verbatim `DO-NOT-BUY` cross-check.
