@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TX-101 G11 / G11-FTO Tactile Calibration &amp; α/k/μ Curve-Fitter</title>
+  <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1318;
+      --panel: #171d25;
+      --border: #2a3441;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.89rem; margin: 2px 0 0; }
+    .badge { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); background: #12202c; }
+    .banner {
+      border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; margin-bottom: 14px;
+      border: 1px solid rgba(56,189,248,0.35); background: rgba(56,189,248,0.08);
+    }
+    .banner.warn { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.1); color: #fde68a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 8px; font-size: 1.02rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); }
+    select, input[type="number"], textarea {
+      width: 100%; background: #0c1015; color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem;
+    }
+    textarea { min-height: 128px; resize: vertical; }
+    canvas { width: 100%; height: auto; display: block; background: #0c1015; border: 1px solid var(--border); border-radius: 8px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 12px; }
+    .stat { background: #11161d; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .stat .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .v { font-size: 0.98rem; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    button {
+      background: #1d2733; color: var(--text); border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 11px; font-size: 0.82rem; cursor: pointer;
+    }
+    button.primary { background: #0284c7; border-color: #0369a1; color: #fff; font-weight: 600; }
+    button:hover { filter: brightness(1.1); }
+    pre {
+      margin: 10px 0 0; padding: 10px; background: #0c1015; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.76rem; overflow-x: auto; max-height: 290px; color: #cbd5e1;
+    }
+    .note { font-size: 0.78rem; color: var(--muted); margin: 6px 0 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    footer { margin-top: 22px; color: var(--muted); font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    code { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TX-101 G11 / G11-FTO Tactile Calibration &amp; α/k/μ Curve-Fitter</h1>
+        <p class="sub">100% offline dead-weight fitter exporting <code>SoftCloseStateMachine</code> parameters matching <code>software/tx101_lerobot_adapter.py</code></p>
+      </div>
+      <span class="badge">OFFLINE BENCH TOOL · APACHE-2.0</span>
+    </header>
+
+    <div id="ipBanner" class="banner">
+      <strong>FTO-CLEAN DEFAULT (<code>G11-FTO</code>):</strong> Foil strain-gauge flexure (1938 public-domain prior art) or polymer thick-film FSR + passive unpotted <code>Dragon Skin 10 NV</code> waffle grip pad. Zero barometer potting, zero vacuum pump.
+    </div>
+
+    <div class="grid">
+      <!-- Card 1: Dead-Weight Calibration Fit -->
+      <section class="card">
+        <h2>1. Dead-Weight Normal-Force Calibration</h2>
+        <div class="controls" style="margin-top:0; margin-bottom:10px;">
+          <label>Sensor Mode
+            <select id="modeSelect">
+              <option value="strain_fto">G11-FTO: Foil Strain Gauge (mV/V)</option>
+              <option value="fsr_fto">G11-FTO: Thick-Film FSR (kΩ)</option>
+              <option value="baro_exp">EXP: Potted LPS28DFW (ΔPa — FTO Watch)</option>
+            </select>
+          </label>
+          <label id="aeffLabel" style="display:none;">A<sub>eff</sub> (mm²)
+            <input id="aeffInput" type="number" step="0.5" min="1" value="25.0" />
+          </label>
+          <label>Unit Label
+            <select id="unitPreset">
+              <option value="mV/V">mV/V (Wheatstone)</option>
+              <option value="counts">ADC counts</option>
+              <option value="kOhm">kΩ (FSR)</option>
+              <option value="Pa">ΔPa (Baro)</option>
+            </select>
+          </label>
+        </div>
+
+        <canvas id="fitCanvas" width="520" height="270"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#38bdf8"></span>Measured dead-weight pts</span>
+          <span><span class="dot" style="background:#22c55e"></span>Fitted curve</span>
+          <span><span class="dot" style="background:#f59e0b"></span>0.5 N / 2.0 N gates</span>
+          <span><span class="dot" style="background:#ef4444"></span>Residuals</span>
+        </div>
+
+        <div class="row" style="margin-top:10px; margin-bottom:6px; justify-content:space-between;">
+          <label style="margin:0;">Pairs: <code>mass_g, reading</code> (one per line; replace synthetic preview!)</label>
+          <button type="button" id="loadSampleBtn">Reset Example</button>
+        </div>
+        <textarea id="forceInput"></textarea>
+        <p class="note">Example preset rows are <strong>SYNTHETIC PREVIEW DATA</strong> — replace with real dead-weight bench readings before closing <code>G11</code>.</p>
+
+        <div class="stats">
+          <div class="stat"><div class="k" id="slopeLabel">Slope (sig/N)</div><div class="v" id="fitSlope">—</div></div>
+          <div class="stat"><div class="k" id="offsetLabel">Offset / α</div><div class="v" id="fitOffset">—</div></div>
+          <div class="stat"><div class="k">R²</div><div class="v" id="fitR2">—</div></div>
+          <div class="stat"><div class="k">Max Resid (N)</div><div class="v" id="fitMaxRes">—</div></div>
+          <div class="stat"><div class="k">Sig @ 0.5 N</div><div class="v" id="sig05">—</div></div>
+          <div class="stat"><div class="k">Sig @ 2.0 N</div><div class="v" id="sig20">—</div></div>
+        </div>
+      </section>
+
+      <!-- Card 2: Stiffness k & Friction mu -->
+      <section class="card">
+        <h2>2. Pad Stiffness <code>k</code> &amp; Friction <code>μ</code></h2>
+        <p class="note" style="margin-top:0;">Pairs: <code>deflection_mm, force_n</code> (measures <code>Dragon Skin 10 NV</code> waffle pad compliance).</p>
+        <textarea id="stiffInput" style="min-height:92px;">0.0, 0.0
+1.0, 0.8
+2.0, 1.7
+3.5, 3.1
+5.0, 4.6</textarea>
+        <div class="stats">
+          <div class="stat"><div class="k">Stiffness k</div><div class="v" id="stiffK">—</div></div>
+          <div class="stat"><div class="k">R² (k fit)</div><div class="v" id="stiffR2">—</div></div>
+          <div class="stat"><div class="k">F @ 12 mm</div><div class="v" id="stiffF12">—</div></div>
+          <div class="stat"><div class="k">Soft Gate</div><div class="v" id="stiffClass">—</div></div>
+        </div>
+
+        <h2 style="margin-top:16px;">Static Friction <code>μ</code> &amp; Required Squeeze Force</h2>
+        <div class="controls">
+          <label>Clean Slip Angle (°)
+            <input id="thetaClean" type="number" min="1" max="85" step="0.5" value="50.0" />
+          </label>
+          <label>Dusty Slip Angle (°)
+            <input id="thetaDusty" type="number" min="1" max="85" step="0.5" value="27.0" />
+          </label>
+          <label>Payload Mass (kg)
+            <input id="payloadKg" type="number" min="0.05" max="2.0" step="0.05" value="0.50" />
+          </label>
+          <label>Grip Safety Factor
+            <input id="gripFos" type="number" min="1.0" max="5.0" step="0.1" value="2.0" />
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="k">μ Clean (tan θ)</div><div class="v" id="muClean">—</div></div>
+          <div class="stat"><div class="k">μ Dusty (tan θ)</div><div class="v" id="muDusty">—</div></div>
+          <div class="stat"><div class="k">F<sub>req</sub> Clean /pad</div><div class="v" id="freqClean">—</div></div>
+          <div class="stat"><div class="k">F<sub>req</sub> Dusty /pad</div><div class="v" id="freqDusty">—</div></div>
+        </div>
+        <p class="note">Reference benchmark: <code>analysis/materials.md</code> cites <code>≥ 11.04 N/pad</code> design squeeze check pending physical <code>G11</code> measurement.</p>
+      </section>
+
+      <!-- Card 3: SoftCloseStateMachine Exporter -->
+      <section class="card" style="grid-column: 1 / -1;">
+        <h2>3. Export <code>SoftCloseStateMachine</code> Calibration JSON</h2>
+        <div class="controls">
+          <label>piezo_contact_v (V)
+            <input id="pPiezo" type="number" step="0.05" value="0.35" />
+          </label>
+          <label>baro_contact_n (N)
+            <input id="pBaroN" type="number" step="0.1" value="0.5" />
+          </label>
+          <label>soft_travel_threshold_mm
+            <input id="pSoftMm" type="number" step="0.5" value="12.0" />
+          </label>
+          <label>jaw_lever_mm
+            <input id="pLeverMm" type="number" step="1.0" value="55.0" />
+          </label>
+          <label>soft_hold_force_n (N)
+            <input id="pSoftF" type="number" step="0.1" value="2.5" />
+          </label>
+          <label>rigid_hold_force_n (N)
+            <input id="pRigidF" type="number" step="0.5" value="6.0" />
+          </label>
+          <label>max_grasp_force_n (N)
+            <input id="pMaxF" type="number" step="0.5" value="15.0" />
+          </label>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="primary" id="copyBtn">Copy JSON</button>
+          <button type="button" id="dlJsonBtn">Download calibration.json</button>
+          <button type="button" id="dlCsvBtn">Download bench_log.csv</button>
+          <span id="copyMsg" class="note" style="margin:0;"></span>
+        </div>
+        <pre id="jsonOut"></pre>
+      </section>
+    </div>
+
+    <footer>
+      <span>TX-101 Open-Source Personal Autonomous Robot · <code>zk0.bot</code> · Apache-2.0</span>
+      <span>Experimental screening tool only — zero external requests, zero telemetry.</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const G = 9.80665;
+      const SAMPLES = {
+        strain_fto: "50, 0.14\n100, 0.27\n200, 0.52\n300, 0.77\n500, 1.28\n750, 1.91\n1000, 2.53",
+        fsr_fto: "50, 28.5\n100, 16.4\n200, 9.2\n300, 6.7\n500, 4.4\n750, 3.2\n1000, 2.5",
+        baro_exp: "50, 14800\n100, 29300\n200, 58900\n300, 88100\n500, 147200\n750, 220500\n1000, 294100"
+      };
+      const MODE_UNITS = {
+        strain_fto: "mV/V",
+        fsr_fto: "kOhm",
+        baro_exp: "Pa"
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function parsePairs(text) {
+        const rows = [];
+        for (const raw of text.split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line || line.startsWith("#")) continue;
+          const parts = line.split(/[,\s;]+/).map(Number);
+          if (parts.length >= 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+            rows.push([parts[0], parts[1]]);
+          }
+        }
+        return rows;
+      }
+
+      function olsLinear(pts) {
+        const n = pts.length;
+        if (n < 2) return null;
+        let sx = 0, sy = 0, sxx = 0, sxy = 0;
+        for (const [x, y] of pts) {
+          sx += x; sy += y; sxx += x * x; sxy += x * y;
+        }
+        const denom = n * sxx - sx * sx;
+        if (Math.abs(denom) < 1e-12) return null;
+        const slope = (n * sxy - sx * sy) / denom;
+        const intercept = (sy - slope * sx) / n;
+        const yMean = sy / n;
+        let ssRes = 0, ssTot = 0;
+        for (const [x, y] of pts) {
+          const yh = intercept + slope * x;
+          ssRes += (y - yh) * (y - yh);
+          ssTot += (y - yMean) * (y - yMean);
+        }
+        const r2 = ssTot > 1e-12 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+        return { slope, intercept, r2, n };
+      }
+
+      function fitForce(mode, rawRows, aEffMm2) {
+        const forcePts = rawRows.map(([mg, sig]) => [(mg / 1000) * G, sig]);
+        if (forcePts.length < 2) return null;
+        if (mode === "fsr_fto") {
+          const logPts = forcePts
+            .filter(([f, r]) => f > 0 && r > 0)
+            .map(([f, r]) => [Math.log(f), Math.log(1 / r)]);
+          const reg = olsLinear(logPts);
+          if (!reg) return null;
+          const c = Math.exp(reg.intercept);
+          const nPow = reg.slope;
+          const predictSig = (f) => 1 / (c * Math.pow(Math.max(f, 1e-6), nPow));
+          const predictForce = (r) => Math.pow((1 / Math.max(r, 1e-9)) / c, 1 / nPow);
+          let maxResN = 0;
+          for (const [f, r] of forcePts) {
+            if (r > 0) maxResN = Math.max(maxResN, Math.abs(predictForce(r) - f));
+          }
+          return {
+            kind: "power_law",
+            c, exponent: nPow, slope: nPow, intercept: c,
+            r2: reg.r2, maxResN, pts: forcePts,
+            predictSig, predictForce, alpha: null
+          };
+        }
+        const reg = olsLinear(forcePts);
+        if (!reg) return null;
+        const predictSig = (f) => reg.intercept + reg.slope * f;
+        const predictForce = (s) => (s - reg.intercept) / reg.slope;
+        let maxResN = 0;
+        for (const [f, s] of forcePts) {
+          maxResN = Math.max(maxResN, Math.abs(predictForce(s) - f));
+        }
+        // For barometer: dP [Pa] = (alpha / A_eff [m^2]) * F [N] -> alpha = slope * A_eff_m2
+        const alpha = mode === "baro_exp" ? reg.slope * (aEffMm2 * 1e-6) : null;
+        return {
+          kind: "linear",
+          slope: reg.slope, intercept: reg.intercept,
+          r2: reg.r2, maxResN, pts: forcePts,
+          predictSig, predictForce, alpha
+        };
+      }
+
+      function drawPlot(fit, unitLabel) {
+        const cv = el("fitCanvas");
+        const ctx = cv.getContext("2d");
+        const W = cv.width, H = cv.height;
+        const padL = 52, padR = 16, padT = 18, padB = 34;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#0c1015";
+        ctx.fillRect(0, 0, W, H);
+        if (!fit || fit.pts.length < 2) {
+          ctx.fillStyle = "#93a1b3";
+          ctx.font = "13px ui-monospace, monospace";
+          ctx.fillText("Need >= 2 valid mass_g, reading rows", 110, H / 2);
+          return;
+        }
+        const xs = fit.pts.map((p) => p[0]);
+        const ys = fit.pts.map((p) => p[1]);
+        const xMax = Math.max(2.5, Math.max(...xs) * 1.08);
+        const yMinRaw = Math.min(0, ...ys);
+        const yMaxRaw = Math.max(...ys);
+        const ySpan = Math.max(1e-6, yMaxRaw - yMinRaw);
+        const yMin = yMinRaw - ySpan * 0.05;
+        const yMax = yMaxRaw + ySpan * 0.1;
+
+        const mapX = (x) => padL + (x / xMax) * (W - padL - padR);
+        const mapY = (y) => H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+        // Grid
+        ctx.strokeStyle = "#1e2733";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+          const gx = padL + (i / 5) * (W - padL - padR);
+          ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, H - padB); ctx.stroke();
+          ctx.fillStyle = "#7a8899"; ctx.font = "10px ui-monospace, monospace";
+          ctx.fillText(((xMax * i) / 5).toFixed(1), gx - 8, H - 18);
+          const gy = padT + (i / 5) * (H - padT - padB);
+          ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+          const yVal = yMax - (i / 5) * (yMax - yMin);
+          ctx.fillText(yVal >= 100 ? yVal.toFixed(0) : yVal.toFixed(2), 4, gy + 3);
+        }
+
+        // 0.5 N & 2.0 N gates
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#f59e0b";
+        for (const gxVal of [0.5, 2.0]) {
+          const px = mapX(gxVal);
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, H - padB); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Fitted curve
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const xStart = fit.kind === "power_law" ? Math.max(0.15, Math.min(...xs) * 0.7) : 0;
+        for (let k = 0; k <= 80; k++) {
+          const fx = xStart + (k / 80) * (xMax - xStart);
+          const fy = fit.predictSig(fx);
+          const clampedY = Math.max(yMin, Math.min(yMax, fy));
+          if (k === 0) ctx.moveTo(mapX(fx), mapY(clampedY));
+          else ctx.lineTo(mapX(fx), mapY(clampedY));
+        }
+        ctx.stroke();
+
+        // Residual stems + points
+        for (const [fx, fy] of fit.pts) {
+          const yh = fit.predictSig(fx);
+          ctx.strokeStyle = "#ef4444";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(mapX(fx), mapY(fy)); ctx.lineTo(mapX(fx), mapY(Math.max(yMin, Math.min(yMax, yh)))); ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath(); ctx.arc(mapX(fx), mapY(fy), 4.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = "#93a1b3";
+        ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText("Normal Force (N)", W / 2 - 42, H - 4);
+        ctx.fillText(unitLabel, padL + 4, padT + 10);
+      }
+
+      function updateAll() {
+        const mode = el("modeSelect").value;
+        const isBaro = mode === "baro_exp";
+        el("aeffLabel").style.display = isBaro ? "block" : "none";
+        const banner = el("ipBanner");
+        if (isBaro) {
+          banner.className = "banner warn";
+          banner.innerHTML = "<strong>IP / FTO PATENT WATCH (<code>G0-IP</code>):</strong> Vacuum-potted MEMS barometers (<code>LPS28DFW</code> + cured elastomer) overlap known patents (<code>US9625333B2</code>, <code>US10488284B2</code> Harvard; <code>US11137311B2</code> Georgia Tech). Use strictly as <strong>EXPERIMENTAL_RESEARCH_ONLY_PENDING_FTO_COUNSEL</strong>.";
+        } else {
+          banner.className = "banner";
+          banner.innerHTML = "<strong>FTO-CLEAN DEFAULT (<code>G11-FTO</code>):</strong> Foil strain-gauge flexure (1938 public-domain prior art) or polymer thick-film FSR + passive unpotted <code>Dragon Skin 10 NV</code> waffle grip pad. Zero barometer potting, zero vacuum pump.";
+        }
+
+        const unitLabel = el("unitPreset").value;
+        const aEffMm2 = Math.max(1, Number(el("aeffInput").value) || 25.0);
+        const rawForce = parsePairs(el("forceInput").value);
+        const fit = fitForce(mode, rawForce, aEffMm2);
+        drawPlot(fit, unitLabel);
+
+        const pBaroN = Number(el("pBaroN").value) || 0.5;
+        if (fit) {
+          if (fit.kind === "power_law") {
+            el("slopeLabel").textContent = "Exponent n";
+            el("offsetLabel").textContent = "Coeff c (1/kΩ·Nⁿ)";
+            el("fitSlope").textContent = fit.exponent.toFixed(3);
+            el("fitOffset").textContent = fit.c.toFixed(4);
+          } else if (isBaro) {
+            el("slopeLabel").textContent = "Slope (Pa/N)";
+            el("offsetLabel").textContent = "Transfer α";
+            el("fitSlope").textContent = fit.slope.toFixed(1);
+            el("fitOffset").textContent = fit.alpha.toFixed(3);
+            el("fitOffset").className = "v " + (fit.alpha >= 0.5 && fit.alpha <= 1.05 ? "ok" : "warn");
+          } else {
+            el("slopeLabel").textContent = "Slope (sig/N)";
+            el("offsetLabel").textContent = "Tare Offset";
+            el("fitSlope").textContent = fit.slope.toFixed(4);
+            el("fitOffset").textContent = fit.intercept.toFixed(4);
+            el("fitOffset").className = "v";
+          }
+          el("fitR2").textContent = fit.r2.toFixed(5);
+          el("fitR2").className = "v " + (fit.r2 >= 0.98 ? "ok" : fit.r2 >= 0.94 ? "warn" : "bad");
+          el("fitMaxRes").textContent = fit.maxResN.toFixed(3);
+          el("sig05").textContent = fit.predictSig(pBaroN).toFixed(isBaro ? 1 : 3) + " " + unitLabel;
+          el("sig20").textContent = fit.predictSig(2.0).toFixed(isBaro ? 1 : 3) + " " + unitLabel;
+        } else {
+          for (const id of ["fitSlope", "fitOffset", "fitR2", "fitMaxRes", "sig05", "sig20"]) el(id).textContent = "—";
+        }
+
+        // Stiffness k
+        const stiffPts = parsePairs(el("stiffInput").value);
+        const sReg = olsLinear(stiffPts);
+        const softMm = Number(el("pSoftMm").value) || 12.0;
+        if (sReg) {
+          el("stiffK").textContent = sReg.slope.toFixed(3) + " N/mm";
+          el("stiffR2").textContent = sReg.r2.toFixed(4);
+          const f12 = sReg.intercept + sReg.slope * softMm;
+          el("stiffF12").textContent = f12.toFixed(2) + " N";
+          const cls = sReg.slope < 0.25 ? "soft_pad" : "firm_pad";
+          el("stiffClass").textContent = cls;
+          el("stiffClass").className = "v " + (sReg.slope >= 0.25 ? "ok" : "warn");
+        }
+
+        // Friction mu
+        const thC = Math.min(85, Math.max(1, Number(el("thetaClean").value) || 50));
+        const thD = Math.min(85, Math.max(1, Number(el("thetaDusty").value) || 27));
+        const mKg = Math.max(0.01, Number(el("payloadKg").value) || 0.5);
+        const fos = Math.max(1.0, Number(el("gripFos").value) || 2.0);
+        const muC = Math.tan((thC * Math.PI) / 180);
+        const muD = Math.tan((thD * Math.PI) / 180);
+        const fReqC = (mKg * G * fos) / (2 * muC);
+        const fReqD = (mKg * G * fos) / (2 * muD);
+        el("muClean").textContent = muC.toFixed(3);
+        el("muDusty").textContent = muD.toFixed(3);
+        el("freqClean").textContent = fReqC.toFixed(2) + " N";
+        el("freqDusty").textContent = fReqD.toFixed(2) + " N";
+        el("freqDusty").className = "v " + (fReqD <= 11.04 ? "ok" : "warn");
+
+        const payload = {
+          schema: "tx101_g11_tactile_calibration_v1",
+          data_status: "BENCH_ENTRY_VERIFY_REAL_VS_SYNTHETIC",
+          sensor_mode: mode,
+          ip_status: isBaro ? "EXPERIMENTAL_RESEARCH_ONLY_PENDING_FTO_COUNSEL" : "FTO_CLEAN_PUBLIC_DOMAIN_PRIOR_ART",
+          unit: unitLabel,
+          force_fit: fit ? {
+            kind: fit.kind,
+            slope_or_exponent: Number(fit.slope.toFixed(6)),
+            intercept_or_coeff: Number(fit.intercept.toFixed(6)),
+            elastomer_alpha: fit.alpha !== null ? Number(fit.alpha.toFixed(5)) : null,
+            a_eff_mm2: isBaro ? aEffMm2 : null,
+            r2: Number(fit.r2.toFixed(6)),
+            max_residual_n: Number(fit.maxResN.toFixed(4)),
+            signal_at_contact_n: Number(fit.predictSig(pBaroN).toFixed(4)),
+            signal_at_2p0_n: Number(fit.predictSig(2.0).toFixed(4))
+          } : null,
+          pad_mechanics: {
+            stiffness_k_n_per_mm: sReg ? Number(sReg.slope.toFixed(4)) : null,
+            stiffness_r2: sReg ? Number(sReg.r2.toFixed(5)) : null,
+            mu_clean: Number(muC.toFixed(4)),
+            mu_dusty: Number(muD.toFixed(4)),
+            payload_kg: mKg,
+            grip_fos: fos,
+            required_squeeze_clean_n_per_pad: Number(fReqC.toFixed(2)),
+            required_squeeze_dusty_n_per_pad: Number(fReqD.toFixed(2))
+          },
+          soft_close_state_machine: {
+            piezo_contact_v: Number(el("pPiezo").value) || 0.35,
+            baro_contact_n: pBaroN,
+            soft_travel_threshold_mm: softMm,
+            jaw_lever_mm: Number(el("pLeverMm").value) || 55.0,
+            soft_hold_force_n: Number(el("pSoftF").value) || 2.5,
+            rigid_hold_force_n: Number(el("pRigidF").value) || 6.0,
+            max_grasp_force_n: Number(el("pMaxF").value) || 15.0
+          }
+        };
+        el("jsonOut").textContent = JSON.stringify(payload, null, 2);
+      }
+
+      function applySample() {
+        const m = el("modeSelect").value;
+        el("forceInput").value = SAMPLES[m];
+        el("unitPreset").value = MODE_UNITS[m];
+        updateAll();
+      }
+
+      el("modeSelect").addEventListener("change", applySample);
+      el("loadSampleBtn").addEventListener("click", applySample);
+      for (const id of [
+        "forceInput", "stiffInput", "aeffInput", "unitPreset",
+        "thetaClean", "thetaDusty", "payloadKg", "gripFos",
+        "pPiezo", "pBaroN", "pSoftMm", "pLeverMm", "pSoftF", "pRigidF", "pMaxF"
+      ]) {
+        el(id).addEventListener("input", updateAll);
+        el(id).addEventListener("change", updateAll);
+      }
+
+      function triggerDownload(filename, text, mime) {
+        const blob = new Blob([text], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      el("copyBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(el("jsonOut").textContent);
+          el("copyMsg").textContent = "Copied JSON!";
+        } catch {
+          el("copyMsg").textContent = "Copy blocked by browser — select text below.";
+        }
+        setTimeout(() => { el("copyMsg").textContent = ""; }, 2000);
+      });
+      el("dlJsonBtn").addEventListener("click", () => {
+        triggerDownload("tx101_g11_calibration.json", el("jsonOut").textContent, "application/json");
+      });
+      el("dlCsvBtn").addEventListener("click", () => {
+        const rows = parsePairs(el("forceInput").value);
+        const csv = ["mass_g,force_n,reading"].concat(
+          rows.map(([mg, sig]) => `${mg},${((mg / 1000) * G).toFixed(4)},${sig}`)
+        ).join("\n") + "\n";
+        triggerDownload("tx101_g11_bench_log.csv", csv, "text/csv");
+      });
+
+      applySample();
+    })();
+  </script>
+</body>
+</html>

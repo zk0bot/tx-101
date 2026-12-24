@@ -81,6 +81,9 @@ pytest -v software/
 
 # 3. Measure HTD-3M-324 acoustic pluck frequency & export CSV run-in log
 # Open tools/belt-tuner/index.html in any local browser (zero internet required)
+
+# 4. Fit G11 / G11-FTO dead-weight tactile curve, stiffness k, friction mu & export JSON
+# Open tools/tactile-cal/index.html in any local browser (zero internet required)
 ```
 
 ---
