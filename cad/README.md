@@ -145,3 +145,45 @@ python cad/tx101_g11_fto_strain_finger.py --out /tmp/tx101_fto_finger_out
 - **DXF exported (`Unit.MM`):** `flat_6061_g11_fto_flexure_beam.dxf`.
 - **Assembly (`tx101_g11_fto_finger_assembly.step`, `3` solids, `16,443.9 mm³`, `26.58 g` total/finger, `125.0 × 30.0 × 11.44 mm`):** **`passed = true` (`findings = []`)**, **`3/3` valid solids**, `open_shell_count = 0`, **`interference_free = true` (`0.0 mm³` overlap)**, **`mechanically_connected = true` (`1` component)**. Carrier sits `2.54 mm` distal to flexure slot end (`X = 68.46 → 71.0 mm`) for clean strain isolation.
 - **DFM (`gemcad_check_step`):** **`3/3` PASS (`findings = []`, `ray_coverage = 1.0`)**, including `g11_fto_pad_backing_fdm` (`fdm`, `unsupported_fraction = 0.0`, `knife_edge_count = 0`). Visually inspected via 4-view contact sheet and `xz` cross-section render.
+
+---
+
+## 8. Single-Sheet Laser-Cut Nesting & Stock Utilization (`tx101_sheet_nesting.py`)
+
+> **Status: `PRE_G3_NESTING_ESTIMATE` — DO NOT send DXFs for production cutting.** All binary DXF/SVG artifacts remain uncommitted and are regenerated into a temporary directory on demand.
+
+Generates all **7 unique flat DXFs (9 instances total)** directly from `tx101_rc2_g6_proto.py`, `tx101_b6_battery_dock.py`, `tx101_g3_bench_rig.py`, and `tx101_g11_fto_strain_finger.py`, parses real `ezdxf` bounds (`$INSUNITS = 4`, mm), stitches closed `LINE`/`ARC`/`CIRCLE` contours to cross-check `net_area × gauge` against OpenCASCADE 3D B-Rep volumes (`≤ 2.0%`), packs parts deterministically onto standard US garage/laser-shop blanks (`0°/90°` MaxRects `bssf` + `min_blank`, `margin = 6.35 mm` / `0.25"`, `spacing = 3.175 mm` / `0.125"`), asserts zero overlap/kerf violations, and exports self-contained SVG previews (`zk0.bot`):
+
+```sh
+python cad/tx101_sheet_nesting.py --out /tmp/tx101_nesting_out
+```
+
+### Flat Part Metrology & DXF-vs-OCCT Cross-Check (`±2.0%` Gate)
+
+| DXF | Alloy / Gauge | Qty | BBox (`mm`) | Net Area (`mm²`) | Est. Vol (`mm³`) | OCCT Ref (`mm³`) | Diff | Mass ea (`g`) |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+| `flat_6061_base_turret_plate.dxf` | `6061-T6` `0.187"` | `1` | `130.0 × 130.0` | `10,607.9` | `50,387.3` | `50,099.0` | `+0.58%` | `136.0` |
+| `flat_6061_turret_side_plate.dxf` | `6061-T6` `0.187"` | `2` | `92.0 × 118.0` | `9,923.1` | `47,134.8` | `47,747.6` | `-1.28%` | `127.3` |
+| `flat_6061_b6_base_plate.dxf` | `6061-T6` `0.187"` | `1` | `136.0 × 108.0` | `14,341.5` | `68,122.4` | `68,089.2` | `+0.05%` | `183.9` |
+| `flat_6061_g3_bench_base_plate.dxf` | `6061-T6` `0.187"` | `1` | `220.0 × 120.0` | `25,756.0` | `122,341.1` | `122,333.0` | `+0.01%` | `330.3` |
+| `flat_6061_g3_bench_cheek.dxf` | `6061-T6` `0.187"` | `1` | `196.0 × 108.75` | `19,535.9` | `92,795.7` | `92,777.8` | `+0.02%` | `250.5` |
+| `flat_6061_g11_fto_flexure_beam.dxf` | `6061-T6` `0.100"` | `2` | `124.0 × 22.0` | `1,955.7` | `4,967.4` | `4,962.2` | `+0.11%` | `13.4` |
+| `flat_5052_g3_inertia_arm.dxf` | `5052-H32` `0.100"` | `1` | `167.0 × 32.0` | `4,821.4` | `12,246.4` | `12,240.9` | `+0.04%` | `32.8` |
+
+### Recommended Stock Sheets (`zero_overlap_verified = true` on all layouts)
+
+| Stock Group | Recommended Blank | Min Envelope (`mm`) | Sheet Net Util | Min-Blank Net Util | Net Mass (`g`) | Parts |
+|---|---|---|---:|---:|---:|---:|
+| **`0.187"` `6061-T6` (strict)** | **`12 × 24 in`** (`304.8 × 609.6 mm`) | `253.9 × 479.0` | `48.48%` | **`74.09%`** | `1,155.4` | `6` |
+| `0.100"` `6061-T6` (strict) | `12 × 12 in` (`304.8 × 304.8 mm`) | `136.7 × 59.9` | `4.21%` | `47.79%` | `26.8` | `2` |
+| `0.100"` `5052-H32` (strict) | `12 × 12 in` (`304.8 × 304.8 mm`) | `179.7 × 44.7` | `5.19%` | `60.02%` | `32.8` | `1` |
+| *`0.100"` `6061-T6` consolidated (optional)* | `12 × 12 in` (`304.8 × 304.8 mm`) | `179.7 × 95.1` | `9.40%` | `51.13%` | `59.6`\* | `3` |
+
+\* `g3_bench_inertia_arm_5052` is flat/unbent and may optionally move onto `0.100"` `6061-T6` (`~+0.24 g` mass delta) to drop one sheet SKU. **DO NOT downgrade `g11_fto_flexure_beam_6061` to `5052-H32`** without recalculating Euler-Bernoulli yield and fatigue margins.
+
+### Real Pre-`G3` Geometry Catches Surfaced by Visual & Cross-Kernel Inspection
+1. **`base_turret_plate_6061` clamp-slot / mortise overlap (in both 3D and DXF):** The 4× M5 diagonal desk-clamp slots (`r = 50.0 mm`, `45°/135°/225°/315°`, `±35.36 mm`) intersect the 4× turret-tab mortises (`x ∈ [±18.85, ±33.15]`, `y = -36.38 mm` and `+31.62 mm`), merging into boomerang cutouts. Move clamp slots radially outward or rotate away from `±Y` tabs before `G6` release.
+2. **`flat_6061_base_turret_plate.dxf` omits the `+Y` poka-yoke notch** present in 3D (`12.0 × 6.0 mm` at `y = r_base - 2.0`), explaining the `+0.58%` (`+288 mm³`) DXF-vs-OCCT difference.
+3. **`flat_6061_turret_side_plate.dxf` omits the 2 bottom mounting tabs** present in 3D (`h = 118.0 mm` DXF vs. `122.8 mm` 3D), explaining the `-1.28%` (`-613 mm³`) DXF-vs-OCCT difference.
+
+*(Tracked as follow-up `G6` DXF/3D parity remediation before cutting metal.)*
