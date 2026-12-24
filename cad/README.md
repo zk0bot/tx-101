@@ -252,3 +252,33 @@ Directly imports `PARAMS` from `cad/tx101_rc2_g6_proto.py` and `HomingConfig` fr
 
 - **Total printable kit mass:** **`35.93 g` PETG** (flat `z = 0` bed contact, zero supports required).
 - **Visual inspection polish (v2 6-panel + `XZ` section renders):** Enlarged flag boss `14.0 → 16.0 mm` to sit flush with the paddle width, and rotated assembled safety flag `35° → -50°` into the open lower-right quadrant so the `±5.0°` sag arc slot and `±1.0°` ticks stay 100% unobstructed; `XZ` cross-section confirms dead-flush `M3` SHCS head seating at `z = 7.0 mm` with clean shank slip clearance.
+
+---
+
+## 11. `F2` / `G12` Split Side-Access Belt-Service Cover & Dust Gasket (`tx101_belt_access_cover.py`)
+
+> **Status: `PRE_G6_CAD_SCREENING` — Zero-CNC removable belt-inspection & replacement cover + dust gasket (`G0-IP` clean; zero invented SKUs/prices).** Regenerate locally into `/tmp`; zero binary CAD blobs are committed to git. Do NOT send DXFs for production cutting until `G2`/`G3`/`G6`/`G12` freeze final forearm & Viton V-ring seal datums.
+
+```sh
+python cad/tx101_belt_access_cover.py --out /tmp/tx101_belt_cover_out
+```
+
+### Derived Exact `G6` Mating Dimensions (`forearm_u_channel_5052`, `-Y` Wall)
+
+- **Belt-access window:** `56.70 × 11.76 mm` (`R = 2.5 mm`), centered at `X = 67.50 mm`, `Z = 15.68 mm` (`Y = -18.50 mm` outer wall).
+- **`4× M3` screw pattern:** `64.80 × 14.56 mm` pitch (`X = 35.10 / 99.90 mm`, `Z = 8.40 / 22.96 mm`, `Ø3.40 mm` clearance holes).
+- **Cover & gasket outer envelope:** **`71.40 × 21.16 mm`** (`R = 2.5 mm`, symmetric `3.30 mm` margin on all 4 sides around M3 centers; `Z = [5.10, 26.26 mm]` clears the lower `r_out = 5.08 mm` bend tangent and stays `1.74 mm` below the top flange edge).
+- **Clamp-stack fastener catch:** `2.54 mm` (wall) + `1.60 mm` (TPU gasket) + `2.54 mm` (cover) = **`6.68 mm` clamped stack** → mandates **`4× ISO 4762 M3 × 12 mm` SHCS + `DIN 985` nyloc nuts** (`M3 × 10 mm` leaves only `3.32 mm < 4.0 mm` nut height).
+
+### Verified OpenCASCADE `gemcad_check_step`, DXF Parity & Visual Inspection
+
+| Part / Assembly | Material / Process | Dimensions (`mm`) | Volume (`mm³`) | Mass (`g`) | Verified Result |
+|---|---|---|---:|---:|---|
+| `f2_belt_access_cover_5052` | `0.100"` `5052-H32` flat laser-cut | `71.40 × 21.16 × 2.54` | `3,731.62` | `10.00` | **`sheet_metal` DFM PASS (`findings = []`, `spread = 0.0`, min wall `1.610 mm`)** |
+| `f2_belt_dust_gasket_fdm` | `1.60 mm` TPU 95A FDM (or cut EPDM/neoprene) | `71.40 × 21.16 × 1.60` | `1,181.21` | `1.43` | **`fdm` DFM PASS (`findings = []`, `0.0 mm²` overhang, `0` knife edges)** |
+| `forearm_u_channel_ref` | `0.100"` `5052-H32` (`tx101_rc2_g6_proto.py`) | `171.0 × 37.0 × 28.0` | `31,624.70` | `84.75` | Reference mating channel |
+| **`tx101_belt_access_cover_assembly.step`** | Forearm + gasket + cover seated on `-Y` | `171.0 × 41.14 × 28.0` | **`36,537.53`** | — | **PASS (`3/3` valid, `0.0 mm³` overlap, `1` component)** |
+
+- **Added mass on forearm:** **`+11.43 g`** (`10.00 g` cover + `1.43 g` gasket).
+- **DXF-vs-OCCT parity (`flat_5052_f2_belt_access_cover.dxf`):** `$INSUNITS = 4` (mm), `12` entities, `4` interior hole rings, `1,469.339 mm²` net area → **`3,732.12 mm³` vs `3,731.62 mm³` OCCT (`+0.0134%`)**.
+- **Real CAD defect caught on v1 visual inspection (resolved):** At the initial `76.0 mm` width, the cover left edge (`X = 29.50 mm`) overlapped the forearm `Ø3.2 mm` `q = 0` witness hole (`X = 29.70 mm`, rim `31.30 mm`, `Z = 9.52 mm`), blocking commissioning pin insertion. Narrowing symmetrically to **`71.40 mm`** moved the left edge to **`X = 31.80 mm`** (**`+0.50 mm` clear gap** to the witness-hole rim); confirmed visually on v2 `XZ` overlay and `YZ` alignment/window sections.
