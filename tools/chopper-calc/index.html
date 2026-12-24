@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TX-101 G15 Brake-Chopper &amp; E96 Tolerance Calculator</title>
+  <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1318;
+      --panel: #171d25;
+      --border: #2a3441;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.89rem; margin: 2px 0 0; }
+    .badge { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); background: #12202c; }
+    .badge.ok { color: #86efac; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
+    .badge.warn { color: #fde68a; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+    .badge.bad { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+    .banner {
+      border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; margin-bottom: 14px;
+      border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.09); color: #fde68a;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.02rem; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); }
+    select, input[type="number"] {
+      width: 100%; margin-top: 4px; background: #0c1015; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 0.88rem;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button {
+      background: #1d2633; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: #bae6fd; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { background: #0c1015; border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+    .kpi .k { font-size: 0.74rem; color: var(--muted); }
+    .kpi .v { font-size: 1.06rem; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    canvas { width: 100%; height: 290px; display: block; background: #0b0f14; border: 1px solid var(--border); border-radius: 10px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+    .row-chk { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; margin-top: 10px; color: var(--text); }
+    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+    code { color: #bae6fd; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>TX-101 <code>G15</code> Active Brake-Chopper &amp; <code>E96</code> Tolerance Calculator</h1>
+      <p class="sub">100% offline Euler transient ODE matching <code>software/tx101_safety_sim.py</code> (<code>dt = 10 µs</code>) &amp; hysteretic divider corner math.</p>
+    </div>
+    <span class="badge">Apache-2.0 · Offline</span>
+  </header>
+
+  <div class="banner">
+    <strong>SIM_SCREENING_ONLY — OPEN GATE G15 (Safety Critical):</strong> Not UL/CE/FCC/ISO 13849 certified and not real-validated. Verify knee separation (<code>0.4–0.9 V</code>), <code>V_bus &lt; 33.0 V</code>, and downstream <code>P-2</code> E-stop behavior on an oscilloscope before powered motion above <code>1.4 rad/s</code>.
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. <code>E96</code> Hysteretic Comparator Divider</h2>
+      <div class="fields">
+        <label>V_ref (V)
+          <input id="vref" type="number" step="0.005" value="2.500" />
+        </label>
+        <label>V_pull (V)
+          <input id="vpull" type="number" step="0.1" value="5.0" />
+        </label>
+        <label>R_top (kΩ)
+          <input id="rtop" type="number" step="0.5" value="102.0" />
+        </label>
+        <label>R_bot (kΩ)
+          <input id="rbot" type="number" step="0.1" value="10.0" />
+        </label>
+        <label>R_hyst (MΩ)
+          <input id="rhyst" type="number" step="0.02" value="1.02" />
+        </label>
+        <label>Tolerance Grade
+          <select id="tolGrade">
+            <option value="0.005,0.001,0.02" selected>±0.5% ref + ±0.1% R (Recommended)</option>
+            <option value="0.0025,0.001,0.02">±0.25% ref + ±0.1% R (High margin)</option>
+            <option value="0.005,0.01,0.02">±0.5% ref + ±1.0% R (Marginal)</option>
+            <option value="0.01,0.01,0.02">±1.0% ref + ±1.0% R (Fails TVS knee)</option>
+          </select>
+        </label>
+      </div>
+      <div class="kpis" id="tolKpis"></div>
+      <div class="btns" id="tolBadges"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Regen Bus &amp; Hot-Swap Parameters</h2>
+      <div class="fields">
+        <label>C_bus (µF)
+          <input id="cbus" type="number" step="100" value="4700" />
+        </label>
+        <label>R_dump HS25 (Ω)
+          <input id="rdump" type="number" step="0.1" value="3.3" />
+        </label>
+        <label>E_regen (J)
+          <input id="eregen" type="number" step="0.05" value="1.45" />
+        </label>
+        <label>Pulse Width (ms)
+          <input id="pulsems" type="number" step="1" value="15.0" />
+        </label>
+        <label>Hot-Swap t_gap (ms)
+          <input id="tgap" type="number" step="0.5" value="2.0" />
+        </label>
+        <label>Base Load P_load (W)
+          <input id="pload" type="number" step="1" value="23.0" />
+        </label>
+      </div>
+      <label class="row-chk">
+        <input id="enableChop" type="checkbox" checked /> Enable active chopper (compare vs. passive + <code>SMCJ26A</code>)
+      </label>
+      <div class="btns">
+        <button type="button" data-e="1.45">1.45 J Nominal</button>
+        <button type="button" data-e="3.0">3.0 J Heavy Stop</button>
+        <button type="button" data-e="5.0">5.0 J Extreme Fault</button>
+        <button type="button" id="copyJson">Copy JSON</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>3. Simulated Bus Transient — <code>0–80 ms</code> (<code>C_bus · dV/dt = I_regen − I_chop − I_TVS</code>)</h2>
+    <canvas id="plot" width="1120" height="290"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:#38bdf8"></i>V_bus (V)</span>
+      <span><i class="dot" style="background:#f59e0b"></i>I_chop HS25 (A)</span>
+      <span><i class="dot" style="background:#ef4444"></i>I_TVS SMCJ26A (A)</span>
+      <span><i class="dot" style="background:#94a3b8"></i>28.9 V TVS VBR_min</span>
+      <span><i class="dot" style="background:#fb7185"></i>33.0 V G15 Ceiling</span>
+    </div>
+    <div class="kpis" id="simKpis"></div>
+  </section>
+
+  <footer>zk0.bot · TX-101 Open-Source Personal Autonomous Robot · Zero external requests · Experimental hardware (not certified)</footer>
+</div>
+
+<script>
+const V_NOM = 24.0;
+const V_PSU_MAX = 25.2;
+const V_G15_CEILING = 33.0;
+const V_ABS_MAX = 40.0;
+const TVS_VBR_MIN = 28.9;
+const TVS_VC_MAX = 42.1;
+
+function computeDividerCorner(vref, vpull, rtopK, rbotK, rhystM, refTol, rTol, vpTol) {
+  const rtop = rtopK * 1e3;
+  const rbot = rbotK * 1e3;
+  const rhyst = rhystM * 1e6;
+  const vonNom = vref * (1.0 + rtop / rbot + rtop / rhyst);
+  const voffNom = vonNom - vpull * (rtop / rhyst);
+  const vonMin = vref * (1 - refTol) * (1.0 + (rtop * (1 - rTol)) / (rbot * (1 + rTol)) + (rtop * (1 - rTol)) / (rhyst * (1 + rTol)));
+  const vonMax = vref * (1 + refTol) * (1.0 + (rtop * (1 + rTol)) / (rbot * (1 - rTol)) + (rtop * (1 + rTol)) / (rhyst * (1 - rTol)));
+  const voffMin = vonMin - (vpull * (1 + vpTol)) * ((rtop * (1 + rTol)) / (rhyst * (1 - rTol)));
+  const voffMax = vonMax - (vpull * (1 - vpTol)) * ((rtop * (1 - rTol)) / (rhyst * (1 + rTol)));
+  return {
+    vonNom, voffNom, hyst: vonNom - voffNom,
+    vonMin, vonMax, voffMin, voffMax,
+    marginTvs: TVS_VBR_MIN - vonMax,
+    marginPsu: voffMin - V_PSU_MAX,
+  };
+}
+
+function simulateRegenBus(opts) {
+  const cF = opts.cUf * 1e-6;
+  const tPulse = opts.pulseMs * 1e-3;
+  const pPeak = (opts.eRegenJ * Math.PI) / (2.0 * tPulse);
+  const rTvsDyn = (TVS_VC_MAX - TVS_VBR_MIN) / 35.7;
+  const dt = 1e-5;
+  const totalS = 0.080;
+  const nSteps = Math.floor(totalS / dt);
+  const stride = Math.max(1, Math.floor(nSteps / 400));
+
+  let v = V_NOM;
+  let vPeak = V_NOM;
+  let iTvsPeak = 0.0;
+  let iChopPeak = 0.0;
+  let pChopPeak = 0.0;
+  let eChopJ = 0.0;
+  let eTvsJ = 0.0;
+  let chopOn = false;
+  const ts = [], vs = [], ic = [], it = [];
+
+  for (let k = 0; k < nSteps; k++) {
+    const t = k * dt;
+    const pReg = t <= tPulse ? pPeak * Math.sin((Math.PI * t) / tPulse) : 0.0;
+    const iReg = pReg / Math.max(v, 1.0);
+    if (opts.enableChop) {
+      if (!chopOn && v >= opts.chopOnV) chopOn = true;
+      else if (chopOn && v <= opts.chopOffV) chopOn = false;
+    }
+    const iChop = opts.enableChop && chopOn ? v / opts.rDumpOhm : 0.0;
+    const iTvs = v > TVS_VBR_MIN ? (v - TVS_VBR_MIN) / rTvsDyn : 0.0;
+
+    if (k % stride === 0) {
+      ts.push(t * 1000.0);
+      vs.push(v);
+      ic.push(iChop);
+      it.push(iTvs);
+    }
+
+    const dv = ((iReg - iChop - iTvs) / cF) * dt;
+    v = Math.max(0.0, v + dv);
+    if (v > vPeak) vPeak = v;
+    if (iTvs > iTvsPeak) iTvsPeak = iTvs;
+    if (iChop > iChopPeak) iChopPeak = iChop;
+    const pChop = iChop * v;
+    if (pChop > pChopPeak) pChopPeak = pChop;
+    eChopJ += pChop * dt;
+    eTvsJ += iTvs * v * dt;
+  }
+  return {
+    vPeak, vFinal: v, iTvsPeak, iChopPeak, pChopPeak, eChopJ, eTvsJ,
+    pAvg5s: eChopJ / 5.0,
+    pAvg60s: eChopJ / 60.0,
+    below33v: vPeak < V_G15_CEILING,
+    below40v: vPeak < V_ABS_MAX,
+    ts, vs, ic, it,
+  };
+}
+
+function simulateHotswapDroop(cUf, pLoadW, tGapMs) {
+  const cF = cUf * 1e-6;
+  const eNeed = pLoadW * (tGapMs * 1e-3);
+  const vEnd = Math.sqrt(Math.max(0.0, V_NOM * V_NOM - (2.0 * eNeed) / cF));
+  const droopPct = ((V_NOM - vEnd) / V_NOM) * 100.0;
+  return { vEnd, droopPct, pass: droopPct < 5.0 };
+}
+
+function drawPlot(res) {
+  const canvas = document.getElementById("plot");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const padL = 50, padR = 50, padT = 18, padB = 28;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#0b0f14";
+  ctx.fillRect(0, 0, W, H);
+
+  const vMin = 22.0, vMax = Math.max(36.0, Math.ceil(res.vPeak + 2.0));
+  const iMax = Math.max(12.0, Math.ceil(Math.max(res.iChopPeak, res.iTvsPeak) + 2.0));
+  const sx = t => padL + (t / 80.0) * pw;
+  const syV = v => padT + ((vMax - v) / (vMax - vMin)) * ph;
+  const syI = i => padT + ((iMax - i) / iMax) * ph;
+
+  ctx.strokeStyle = "#1f2937";
+  ctx.lineWidth = 1;
+  ctx.font = "11px monospace";
+  ctx.fillStyle = "#94a3b8";
+  for (let v = 24; v <= vMax; v += 2) {
+    const y = syV(v);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(v + "V", 10, y + 4);
+  }
+  for (let t = 0; t <= 80; t += 10) {
+    const x = sx(t);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+    ctx.fillText(t + "ms", x - 12, H - 8);
+  }
+  for (let i = 0; i <= iMax; i += Math.ceil(iMax / 5)) {
+    ctx.fillText(i + "A", W - padR + 6, syI(i) + 4);
+  }
+
+  function hline(v, color) {
+    if (v < vMin || v > vMax) return;
+    ctx.save(); ctx.strokeStyle = color; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.2;
+    const y = syV(v); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.restore();
+  }
+  hline(TVS_VBR_MIN, "#94a3b8");
+  hline(V_G15_CEILING, "#fb7185");
+  if (vMax >= V_ABS_MAX) hline(V_ABS_MAX, "#ef4444");
+
+  function trace(arr, yFn, color, lw) {
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+    for (let k = 0; k < arr.length; k++) {
+      const x = sx(res.ts[k]), y = yFn(arr[k]);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  trace(res.ic, syI, "#f59e0b", 1.7);
+  trace(res.it, syI, "#ef4444", 1.7);
+  trace(res.vs, syV, "#38bdf8", 2.3);
+}
+
+let lastSnapshot = {};
+function update() {
+  const vref = parseFloat(document.getElementById("vref").value) || 2.5;
+  const vpull = parseFloat(document.getElementById("vpull").value) || 5.0;
+  const rtopK = parseFloat(document.getElementById("rtop").value) || 102.0;
+  const rbotK = parseFloat(document.getElementById("rbot").value) || 10.0;
+  const rhystM = parseFloat(document.getElementById("rhyst").value) || 1.02;
+  const [refTol, rTol, vpTol] = document.getElementById("tolGrade").value.split(",").map(Number);
+  const tol = computeDividerCorner(vref, vpull, rtopK, rbotK, rhystM, refTol, rTol, vpTol);
+
+  document.getElementById("tolKpis").innerHTML = [
+    ["V_on (nom)", tol.vonNom.toFixed(3) + " V"],
+    ["V_off (nom)", tol.voffNom.toFixed(3) + " V"],
+    ["V_on corner", tol.vonMin.toFixed(3) + "–" + tol.vonMax.toFixed(3) + " V"],
+    ["TVS Margin (<28.9 V)", (tol.marginTvs >= 0 ? "+" : "") + tol.marginTvs.toFixed(3) + " V"],
+  ].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  const tvsCls = tol.marginTvs >= 0.4 ? "ok" : (tol.marginTvs >= 0 ? "warn" : "bad");
+  const tvsTxt = tol.marginTvs >= 0.4 ? "TVS Knee Margin PASS" : (tol.marginTvs >= 0 ? "TVS Margin Tight" : "FAIL: Collides w/ SMCJ26A");
+  const psuCls = tol.marginPsu >= 1.0 ? "ok" : (tol.marginPsu >= 0 ? "warn" : "bad");
+  const psuTxt = tol.marginPsu >= 1.0 ? "PSU Clear (>25.2 V) PASS" : "Check V_off vs 25.2 V";
+  document.getElementById("tolBadges").innerHTML = `<span class="badge ${tvsCls}">${tvsTxt}</span><span class="badge ${psuCls}">${psuTxt}</span>`;
+
+  const cUf = Math.max(100, parseFloat(document.getElementById("cbus").value) || 4700);
+  const rDumpOhm = Math.max(0.5, parseFloat(document.getElementById("rdump").value) || 3.3);
+  const eRegenJ = Math.max(0.1, parseFloat(document.getElementById("eregen").value) || 1.45);
+  const pulseMs = Math.max(1, parseFloat(document.getElementById("pulsems").value) || 15.0);
+  const tGapMs = Math.max(0.1, parseFloat(document.getElementById("tgap").value) || 2.0);
+  const pLoadW = Math.max(1, parseFloat(document.getElementById("pload").value) || 23.0);
+  const enableChop = document.getElementById("enableChop").checked;
+
+  const res = simulateRegenBus({ cUf, rDumpOhm, eRegenJ, pulseMs, enableChop, chopOnV: tol.vonNom, chopOffV: tol.voffNom });
+  const hs = simulateHotswapDroop(cUf, pLoadW, tGapMs);
+  drawPlot(res);
+
+  document.getElementById("simKpis").innerHTML = [
+    ["V_peak (<33 V G15)", res.vPeak.toFixed(2) + " V"],
+    ["I_TVS,pk (<15 A)", res.iTvsPeak.toFixed(3) + " A"],
+    ["I_chop,pk (HS25)", res.iChopPeak.toFixed(2) + " A"],
+    ["P_chop,pk (pulse)", res.pChopPeak.toFixed(1) + " W"],
+    ["P_avg (1 stop / 5 s)", res.pAvg5s.toFixed(3) + " W"],
+    ["Hot-Swap Droop (<5%)", hs.droopPct.toFixed(2) + "% (" + (hs.pass ? "PASS" : "FAIL") + ")"],
+  ].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  lastSnapshot = {
+    status: "SIM_SCREENING_ONLY_OPEN_G15",
+    divider: { vref, vpull, rtopK, rbotK, rhystM, von_nom: +tol.vonNom.toFixed(3), voff_nom: +tol.voffNom.toFixed(3), von_min: +tol.vonMin.toFixed(3), von_max: +tol.vonMax.toFixed(3), margin_below_tvs_v: +tol.marginTvs.toFixed(3) },
+    regen: { cUf, rDumpOhm, eRegenJ, pulseMs, enableChop, v_peak_v: +res.vPeak.toFixed(2), i_tvs_peak_a: +res.iTvsPeak.toFixed(3), i_chop_peak_a: +res.iChopPeak.toFixed(2), p_chop_peak_w: +res.pChopPeak.toFixed(1), p_avg_1stop_per_5s_w: +res.pAvg5s.toFixed(3), below_33v: res.below33v },
+    hotswap: { tGapMs, pLoadW, v_end_v: +hs.vEnd.toFixed(3), droop_pct: +hs.droopPct.toFixed(2), pass_lt_5pct: hs.pass },
+  };
+}
+
+document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", update));
+document.querySelectorAll("button[data-e]").forEach(btn => btn.addEventListener("click", () => {
+  document.getElementById("eregen").value = btn.getAttribute("data-e");
+  update();
+}));
+document.getElementById("copyJson").addEventListener("click", () => {
+  if (navigator.clipboard) navigator.clipboard.writeText(JSON.stringify(lastSnapshot, null, 2));
+});
+update();
+</script>
+</body>
+</html>
