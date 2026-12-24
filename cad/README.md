@@ -283,3 +283,36 @@ python cad/tx101_belt_access_cover.py --out /tmp/tx101_belt_cover_out
 - **Added mass on forearm:** **`+11.43 g`** (`10.00 g` cover + `1.43 g` gasket).
 - **DXF-vs-OCCT parity (`flat_5052_f2_belt_access_cover.dxf`):** `$INSUNITS = 4` (mm), `12` entities, `4` interior hole rings, `1,469.339 mm²` net area → **`3,732.12 mm³` vs `3,731.62 mm³` OCCT (`+0.0134%`)**.
 - **Real CAD defect caught on v1 visual inspection (resolved):** At the initial `76.0 mm` width, the cover left edge (`X = 29.50 mm`) overlapped the forearm `Ø3.2 mm` `q = 0` witness hole (`X = 29.70 mm`, rim `31.30 mm`, `Z = 9.52 mm`), blocking commissioning pin insertion. Narrowing symmetrically to **`71.40 mm`** moved the left edge to **`X = 31.80 mm`** (**`+0.50 mm` clear gap** to the witness-hole rim); confirmed visually on v2 `XZ` overlay and `YZ` alignment/window sections.
+
+---
+
+## 12. Anti-Trap Base Deflector Skirt & Wrist-Cam FOV Audit (`tx101_base_deflector_skirt.py`)
+
+> **Status:** `PRE_G6_CAD_SCREENING` — Real-bench-motivated zero-CNC FDM PETG/PLA accessory (zero overhangs, zero invented SKUs or prices). Stationary base mass adds **`0.0 g`** to moving arm links (`J2–J6`).
+
+Wraps the **`Ø130.0 mm`** `base_turret_plate_6061` with a smooth **`35.06°`** sloped collar (`r_in = 65.25 mm`, `r_crest = 67.50 mm`, `r_out = 96.00 mm`, `h = 22.00 mm`, blunt `2.00 mm` toe) so small tabletop objects deflect radially outward instead of wedging in the inner base-flange notch (`r ≈ 8–10 cm`). Two halves lock along `X = 0` via full-height flush tongue-and-groove joints (`0.25 mm` clearance, zero downward overhang).
+
+```sh
+python cad/tx101_base_deflector_skirt.py --out /tmp/tx101_skirt_out
+```
+
+| Part | Volume (`mm³`) | Solid PETG Mass (`g`) | `bbox` (`mm`) | `fdm` DFM (`gemcad_check_step`) |
+|---|---:|---:|---|---|
+| `base_deflector_front_fdm` (`+X` smooth) | `93,841.06` | `119.18` | `100.0 × 192.0 × 22.0` | **`PASS`** (`findings=[]`, `0.0 mm²` overhang, `0` knife edges, min wedge `52.62°`, `p01=2.211 mm`) |
+| `base_deflector_rear_fdm` (`-X` `45°` gable `20×17 mm`) | `87,990.85` | `111.75` | `99.48 × 192.0 × 22.0` | **`PASS`** (`findings=[]`, `0.0 mm²` overhang, `0` knife edges, min wedge `49.34°`, `min=1.358 mm`) |
+| **`tx101_base_deflector_assembly.step`** (`5` solids) | `327,390.24` | `230.93` *(skirt only, solid)* | `191.48 × 192.0 × 122.75` | **`5/5` valid, `0.0 mm³` overlap** (`10/10` pairs; `2` components = base/cheeks + `0.25 mm` slip-fit skirt) |
+
+*Real-world print weight at `15%` gyroid infill is substantially lower than the `100%` solid B-Rep estimate above; tune `fit_clear_mm` to your printer.*
+
+### `wrist_cam_cradle_fdm` FOV & `J4 +120°` Clearance Audit (`70° × 50°` Nominal USB UVC Placeholder)
+
+- **Half-diagonal FOV:** `40.07°` vs. `Ø15.0 mm` baffle max half-angle **`61.93°`** (**`+21.85°` clear margin, `bezel_clip_detected = false`**).
+
+| `J4` Pitch | Lens `(X, Z)` (`mm`) | Tabletop Axis Hit `X` (`mm`) | Clearance to Skirt Rim (`mm`) |
+|---|---:|---:|---:|
+| `0°` | `(300.0, 117.8)` | *(horizontal)* | `225.4` |
+| `+45°` | `(308.4, 85.3)` | `393.7` | `221.6` |
+| `+95°` | `(288.2, 54.3)` | `283.4` | `194.9` |
+| **`+120°`** | `(270.3, 48.0)` | **`242.6`** | **`176.2`** |
+
+- **v1 defects caught & fixed before push:** (1) `BuildPart` implicit origin addition produced `500.97 mm³` floating socket boxes (fixed via pure solid algebra outside `BuildPart` + `full & tongue_raw` full-height flush lap), (2) rear slot `Rot()` sliced a wide `Y` band (fixed via `Plane.YZ` extrude along `+X` with self-supporting `45°` gable `20 × 17 mm` arch leaving a `5.0 mm` crest bridge).
