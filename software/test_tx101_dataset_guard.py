@@ -5,17 +5,20 @@ from __future__ import annotations
 import math
 
 from tx101_dataset_guard import (
+    DEFAULT_TX101_UNITS,
     LowLightBrakeParkStateMachine,
     LowLightParkConfig,
     audit_camera_staleness,
     build_groot_modality_draft,
     clamp_segment_chunk_pad_mask,
     detect_silent_clamp_wall,
+    export_outcome_blind_bundle,
     filter_dataset_episodes,
     validate_episode_bench_meta,
     validate_episode_frames,
     validate_modality_draft,
     validate_segment_chunk_boundaries,
+    validate_units_manifest,
 )
 from tx101_kinematics import BRANCH_A
 from tx101_lerobot_adapter import MockTX101Transport, TX101Config, TX101Robot
@@ -255,3 +258,74 @@ def test_staleness_and_silent_clamp_helpers():
     assert wall.pinned_frac == 0.5
     wall_doc = detect_silent_clamp_wall([-90.0, -90.0, -50.0, -40.0], -90.0, clamp_documented=True)
     assert wall_doc.flagged is False
+
+
+def test_units_manifest_catches_non_si_drift():
+    assert validate_units_manifest(DEFAULT_TX101_UNITS) == []
+    drifted = dict(DEFAULT_TX101_UNITS)
+    drifted["joint_pos"] = "deg"
+    drifted["gripper_pos"] = "%"
+    drifted.pop("motor_current")
+    errs = validate_units_manifest(drifted)
+    assert "unit_mismatch:joint_pos=deg!=expected:rad" in errs
+    assert "unit_mismatch:gripper_pos=%!=expected:rad" in errs
+    assert "missing_unit:motor_current" in errs
+
+    meta = {
+        "success": True,
+        "success_basis": "mechanical_predicate",
+        "task_family": "zone_place",
+        "family_metrics": {"final_distance_m": 0.005},
+        "zone_map": {"Z0": {"x_min": 0.0, "x_max": 0.1, "y_min": 0.0, "y_max": 0.1}},
+        "camera_staleness_ms": {"top_cam": [5.0, 6.0]},
+        "split": "eval",
+        "dataset_license": "CC BY 4.0",
+        "code_license": "Apache-2.0",
+        "wrist_present": True,
+    }
+    assert "missing_or_invalid:units" in validate_episode_bench_meta(meta, require_units=True)
+    meta["units"] = dict(DEFAULT_TX101_UNITS)
+    assert validate_episode_bench_meta(meta, require_units=True) == []
+
+
+def test_export_outcome_blind_bundle_strips_leaks_and_pins_sha256():
+    import pytest
+
+    meta = {
+        "task_family": "zone_place",
+        "split": "eval",
+        "success": True,
+        "success_basis": "mechanical_predicate",
+        "family_metrics": {"final_distance_m": 0.004},
+        "target_error_m": 0.004,
+        "cube_after_xy": [0.18, 0.11],
+        "builder_notes": "looks great",
+        "nested": {"verdict_label": "PASS", "zone_id": "Z1"},
+    }
+    frames = [
+        {"timestamp_s": 0.0, "shoulder_pan.pos": 0.1, "outcome": "pass", "target_error_mm": 4.0},
+        {"timestamp_s": 0.02, "shoulder_pan.pos": 0.12},
+    ]
+    b1 = export_outcome_blind_bundle(meta, frames)
+    b2 = export_outcome_blind_bundle(meta, frames)
+
+    assert b1["blind_mode"] is True
+    assert b1["bundle_sha256"] == b2["bundle_sha256"]
+    assert len(b1["bundle_sha256"]) == 64
+    assert b1["units"] == DEFAULT_TX101_UNITS
+    assert "success" not in b1["meta"]
+    assert "family_metrics" not in b1["meta"]
+    assert "target_error_m" not in b1["meta"]
+    assert "cube_after_xy" not in b1["meta"]
+    assert "verdict_label" not in b1["meta"]["nested"]
+    assert b1["meta"]["nested"]["zone_id"] == "Z1"
+    assert "outcome" not in b1["frames"][0]
+    assert "target_error_mm" not in b1["frames"][0]
+    assert "meta.target_error_m" in b1["stripped_keys"]
+    assert "frame.outcome" in b1["stripped_keys"]
+
+    # Rejects non-SI unit manifests loudly before export
+    bad_units = dict(DEFAULT_TX101_UNITS)
+    bad_units["motor_current"] = "mA"
+    with pytest.raises(ValueError, match="unit_mismatch:motor_current"):
+        export_outcome_blind_bundle(meta, frames, units=bad_units)

@@ -12,6 +12,7 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from dataclasses import asdict, dataclass
@@ -563,14 +564,16 @@ def validate_episode_bench_meta(
     meta: Mapping[str, object],
     *,
     require_wrist_cam: bool = False,
+    require_units: bool = False,
 ) -> list[str]:
-    """Validate born-compliant LeRobot v3 episode bench metadata (8 checks).
+    """Validate born-compliant LeRobot v3 episode bench metadata (8+ checks).
 
     Checks: (1) explicit `success` + `success_basis`, (2) declared `zone_map`
     covering referenced zones, (3) `task_family` matched to its metric key,
     (4) per-frame per-camera staleness summary, (5) `documented_clamps` rule,
     (6) pre-designated `split` (`train`/`eval`), (7) `dataset_license` ==
-    `CC BY 4.0` & `code_license` == `Apache-2.0`, (8) explicit `wrist_present`.
+    `CC BY 4.0` & `code_license` == `Apache-2.0`, (8) explicit `wrist_present`,
+    and (9, when present or `require_units=True`) explicit SI `units` manifest.
     """
     errors: list[str] = []
 
@@ -646,7 +649,122 @@ def validate_episode_bench_meta(
             if res.flagged:
                 errors.append(f"undocumented_clamp_wall:{jname}:{res.limit_value}")
 
+    if require_units or "units" in meta:
+        units = meta.get("units")
+        if not isinstance(units, Mapping):
+            errors.append("missing_or_invalid:units")
+        else:
+            errors.extend(validate_units_manifest(units))
+
     return errors
+
+
+# --- Explicit SI Units Manifest & Outcome-Blind Audit Exporter (G7) ---
+DEFAULT_TX101_UNITS: dict[str, str] = {
+    "joint_pos": "rad",
+    "joint_vel": "rad/s",
+    "gripper_pos": "rad",
+    "slip_residual": "rad",
+    "bus_voltage": "V",
+    "motor_current": "A",
+    "piezo_voltage": "V",
+    "tactile_force": "N",
+    "position": "m",
+    "camera_staleness": "ms",
+    "timestamp": "s",
+}
+
+BUILDER_OUTCOME_KEYS: frozenset[str] = frozenset(
+    {
+        "success",
+        "success_basis",
+        "family_metrics",
+        "target_error_m",
+        "cube_after_xy",
+        "builder_verdict",
+        "builder_notes",
+        "score",
+        "passed",
+        "pass_fail",
+        "audit_summary",
+        "outcome",
+    }
+)
+
+
+def _is_outcome_leak_key(key: str) -> bool:
+    lk = key.lower()
+    return (
+        key in BUILDER_OUTCOME_KEYS
+        or lk.startswith("target_error")
+        or lk.endswith("_after_xy")
+        or lk.startswith("verdict")
+    )
+
+
+def validate_units_manifest(units: Mapping[str, object]) -> list[str]:
+    """Verify explicit SI unit labels so deg/%/mA mismatches cannot slip in."""
+    errors: list[str] = []
+    for key, expected in DEFAULT_TX101_UNITS.items():
+        if key not in units:
+            errors.append(f"missing_unit:{key}")
+        elif units[key] != expected:
+            errors.append(f"unit_mismatch:{key}={units[key]}!=expected:{expected}")
+    return errors
+
+
+def _strip_outcome_keys(obj: object, stripped: set[str], prefix: str = "") -> object:
+    if isinstance(obj, Mapping):
+        clean: dict[str, object] = {}
+        for k, v in obj.items():
+            ks = str(k)
+            path = f"{prefix}.{ks}" if prefix else ks
+            if _is_outcome_leak_key(ks):
+                stripped.add(path)
+                continue
+            clean[ks] = _strip_outcome_keys(v, stripped, path)
+        return clean
+    if isinstance(obj, list):
+        return [_strip_outcome_keys(item, stripped, prefix) for item in obj]
+    if isinstance(obj, tuple):
+        return [_strip_outcome_keys(item, stripped, prefix) for item in obj]
+    return obj
+
+
+def export_outcome_blind_bundle(
+    meta: Mapping[str, object],
+    frames: Sequence[Mapping[str, object]],
+    *,
+    units: Mapping[str, str] | None = None,
+) -> dict[str, object]:
+    """Export an outcome-blind audit bundle with deterministic SHA-256 hash.
+
+    Strips builder verdicts, `success`, `family_metrics`, `target_error*`, and
+    `*_after_xy` from both metadata and per-frame records so an independent
+    reviewer can score raw telemetry and video without confirmation bias.
+    """
+    eff_units = dict(DEFAULT_TX101_UNITS if units is None else units)
+    unit_errs = validate_units_manifest(eff_units)
+    if unit_errs:
+        raise ValueError(f"Invalid SI units manifest: {unit_errs}")
+
+    stripped: set[str] = set()
+    blind_meta = _strip_outcome_keys(dict(meta), stripped, "meta")
+    blind_frames = [_strip_outcome_keys(dict(f), stripped, "frame") for f in frames]
+
+    core_payload = {
+        "blind_mode": True,
+        "units": eff_units,
+        "meta": blind_meta,
+        "frames": blind_frames,
+    }
+    canonical = json.dumps(core_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    digest = hashlib.sha256(canonical).hexdigest()
+    return {
+        **core_payload,
+        "stripped_keys": sorted(stripped),
+        "bundle_sha256": digest,
+    }
 
 
 def main() -> int:
