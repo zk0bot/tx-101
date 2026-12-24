@@ -69,3 +69,31 @@ python cad/tx101_b6_battery_dock.py --out /tmp/tx101_b6_out
 
 - **Assembly (`tx101_b6_dock_assembly.step`, 3 solids, `131,981.7 mm³`):** `interference_free = true` (`0.0 mm³` overlap), `mechanically_connected = true` (`1` component), visually inspected across 2×2 + `xz` cross-section renders.
 - **DFM:** `b6_dock_riser_5052` (`sheet_metal`, `spread = 0.0`) and `b6_tool_battery_shoe_fdm` (`fdm`, `unsupported_fraction = 0.0`, `0` knife edges) PASSED with `findings = []`; flat `b6_base_plate_6061` has zero bends and `r = 2.0 mm` rounded `XT60` cable-exit notch.
+
+---
+
+## 5. Parametric `G12`/`G9` EPDM Bulb-Trim Edge Guards (`tx101_epdm_bumpers.py`)
+
+> **Status: `PRE_G9_CAD_SCREENING` — NOT real-validated.** Geometric compressed-chord contact area screening does **not** substitute for `≥ 1 kHz` biofidelic impact testing. Exact EPDM durometer, retention under repeated impact, and attenuation remain **OPEN GATE `G9`**.
+
+Clip-on hollow-bulb EPDM edge guards (`10.0 mm` OD, `2.0 mm` bulb wall, `1.5 mm` U-clip wall, `0.15 mm`/side slip-fit) consume structural dimensions directly from `tx101_rc2_g6_proto.PARAMS` to cover exposed `0.100"` (`2.54 mm`) `5052-H32` flanges and `0.187"` (`4.75 mm`) `6061-T6` turret cheek top edges:
+
+```sh
+python cad/tx101_epdm_bumpers.py --out /tmp/tx101_epdm_out
+```
+
+| Part | Qty | Grip Gauge | Length (`mm`) | Valid B-Rep | Vol (`mm³`) | Est. Mass (`g` ea / total) | BBox (`mm`) |
+|---|---:|---|---:|---|---:|---:|---|
+| `epdm_upper_arm_top_guard` | `2` | `0.100"` | `134.0` | PASS | `9,230.7` | `10.6` / `21.2` | `134.0 × 10.0 × 15.65` |
+| `epdm_forearm_top_guard` | `2` | `0.100"` | `99.0` | PASS | `6,611.6` | `7.6` / `15.2` | `99.0 × 10.0 × 15.15` |
+| `epdm_j4_clevis_cheek_guard` | `2` | `0.100"` | `24.0` | PASS | `1,638.9` | `1.9` / `3.8` | `24.0 × 10.0 × 15.15` |
+| `epdm_j4_distal_nose_guard` | `1` | `0.100"` | `37.6` | PASS | `2,533.7` | `2.9` / `2.9` | `37.6 × 10.0 × 15.15` |
+| `epdm_turret_cheek_top_guard` | `2` | `0.187"` | `88.0` | PASS | `6,451.8` | `7.4` / `14.8` | `88.0 × 10.0 × 16.15` |
+
+### Trim Totals, Contact-Area Screening & Verification
+- **Bulk trim length (net installed, add `≥ 20%` spare cut margin):** **`551.6 mm` (`1.81 ft`)** of `0.100"` bulb-trim + **`176.0 mm` (`0.58 ft`)** of `0.187"` bulb-trim (**`58.0 g`** total installed mass at `1,150 kg/m³` typical EPDM).
+- **Geometric `A_eff` screening vs. `287.60 N` / `240 N/cm²` ISO/TS 15066 chest ceiling (`PRE_G9_CAD_SCREENING`):**
+  - `25%` bulb compression (`2.5 mm`, chord `8.66 mm`) over a `15 mm` patch → **`A_eff = 1.30 cm² ≥ 1.20 cm²`** (**`221.4 N/cm² ≤ 240 N/cm²`**) on all 5 guard profiles.
+  - `30%` bulb compression (`3.0 mm`, chord `9.17 mm`) over a `20 mm` patch → **`A_eff = 1.83 cm² ≥ 1.20 cm²`** (**`156.9 N/cm² ≤ 240 N/cm²`**) on all 5 guard profiles.
+- **Assembly (`tx101_g6_with_epdm_bumpers_assembly.step`, `17` solids, `282,102.3 mm³`, `378.15 × 129.72 × 132.90 mm`):** **`valid_solid_count = 17/17`**, **`open_shell_count = 0`**, **`interference_free = true` (`0.0 mm³` overlap across all `136/136` pairs)**. First pass caught a `0.3275 mm³` (`0.0684 mm`) overlap between `epdm_j4_clevis_cheek_guard` and the telescoping `forearm_u_channel_5052` wall; resolved by shifting the J4 cheek bulb `1.2 mm` outward (`0.43 mm` radial clearance). `epdm_forearm_top_guard` includes two `R = 3.6 mm` scallops keeping `F2` split-window M3 screws accessible without guard removal.
+- **DFM (`gemcad_check_step`, `process="extrusion"`):** All 5 audited profiles passed with **`findings = []`**, `ray_coverage = 1.0`, `p01 = 1.48–1.50 mm`, `p50 = 2.00 mm`, and `0` sharp slivers. Visually inspected via 4-view contact sheet and `yz` cross-section render.
