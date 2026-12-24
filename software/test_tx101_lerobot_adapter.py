@@ -65,7 +65,10 @@ def test_collaborative_slew_limit_and_supervised_fast_gate():
 def test_g6_j4_120deg_limit_toggle():
     transport_std = MockTX101Transport()
     transport_std.set_joint_position("j4", math.radians(95.0))
-    robot_std = TX101Robot(config=TX101Config(allow_g6_j4_120deg=False, control_dt_s=0.5), transport=transport_std)
+    robot_std = TX101Robot(
+        config=TX101Config(allow_g6_j4_120deg=False, enforce_g12_keepout=False, control_dt_s=0.5),
+        transport=transport_std,
+    )
     robot_std.connect()
     sent_std = robot_std.send_action({"wrist_flex.pos": math.radians(120.0)})
     assert math.isclose(sent_std["wrist_flex.pos"], 1.658, abs_tol=1e-6)
@@ -73,11 +76,50 @@ def test_g6_j4_120deg_limit_toggle():
 
     transport_g6 = MockTX101Transport()
     transport_g6.set_joint_position("j4", math.radians(95.0))
-    robot_g6 = TX101Robot(config=TX101Config(allow_g6_j4_120deg=True, control_dt_s=0.5), transport=transport_g6)
+    # Raw joint-limit toggle test disables the tabletop G12 keep-out (tested separately below).
+    robot_g6 = TX101Robot(
+        config=TX101Config(allow_g6_j4_120deg=True, enforce_g12_keepout=False, control_dt_s=0.5),
+        transport=transport_g6,
+    )
     robot_g6.connect()
     sent_g6 = robot_g6.send_action({"wrist_flex.pos": math.radians(120.0)})
     assert math.isclose(sent_g6["wrist_flex.pos"], math.radians(120.0), abs_tol=1e-6)
     robot_g6.disconnect()
+
+
+def test_g12_keepout_guard_in_tx101_robot():
+    transport = MockTX101Transport()
+    robot = TX101Robot(config=TX101Config(allow_g6_j4_120deg=True, control_dt_s=0.5), transport=transport)
+    assert robot.config.enforce_g12_keepout is True
+    robot.connect()
+    try:
+        # J2 harness pinch (>62 deg) is blocked and holds the previous safe pose without quarantining.
+        transport.set_joint_position("j2", 1.0)
+        robot.reset_episode()
+        sent_pinch = robot.send_action({"shoulder_lift.pos": 1.2, "elbow_flex.pos": -0.6, "wrist_flex.pos": 0.0})
+        obs_pinch = robot.get_observation()
+        assert math.isclose(sent_pinch["shoulder_lift.pos"], 1.0, abs_tol=1e-9)
+        assert obs_pinch["tx101.keepout_blocked"] is True
+        assert obs_pinch["tx101.keepout_reason"] == "j2_harness_base_pinch"
+        assert obs_pinch["tx101.episode_quarantined"] is False
+
+        # Base/deck collision at flat shoulder + j4=+120 deg is blocked cleanly.
+        transport.set_joint_position("j2", 0.0)
+        transport.set_joint_position("j3", 0.0)
+        robot.reset_episode()
+        robot.send_action({"shoulder_lift.pos": 0.0, "elbow_flex.pos": 0.0, "wrist_flex.pos": math.radians(120.0)})
+        obs_deck = robot.get_observation()
+        assert obs_deck["tx101.keepout_blocked"] is True
+        assert "deck_clearance" in str(obs_deck["tx101.keepout_reason"])
+
+        # Moving to a safe elevated tabletop pose clears the keep-out block smoothly.
+        sent_ok = robot.send_action({"shoulder_lift.pos": -0.2, "elbow_flex.pos": -0.2, "wrist_flex.pos": 0.2})
+        obs_ok = robot.get_observation()
+        assert obs_ok["tx101.keepout_blocked"] is False
+        assert obs_ok["tx101.keepout_reason"] == ""
+        assert math.isclose(sent_ok["shoulder_lift.pos"], -0.2, abs_tol=1e-6)
+    finally:
+        robot.disconnect()
 
 
 def test_s3_single_tooth_belt_slip_triggers_quarantine():

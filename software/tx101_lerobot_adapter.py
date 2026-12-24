@@ -29,8 +29,10 @@ try:
         parallelogram_clamp,
         slip_residuals_rad,
     )
+    from tx101_collision_audit import is_pose_collision_safe
     from tx101_thermal_guard import StallAndThermalGuard
 except ImportError:  # pragma: no cover - package-qualified import fallback
+    from software.tx101_collision_audit import is_pose_collision_safe
     from software.tx101_kinematics import (
         BRANCH_A,
         BranchParams,
@@ -102,6 +104,7 @@ class TX101Config:
     ambient_c: float = 45.0
     pcb_r_theta_ja_c_w: float = 27.8
     stall_timeout_s: float = 3.0
+    enforce_g12_keepout: bool = True
 
     def __post_init__(self) -> None:
         if self.safety_mode is SafetyMode.SUPERVISED_FAST and not self.acknowledge_g9_bench_passed:
@@ -133,6 +136,7 @@ class SoftCloseStateMachine:
     ambient_c: float = 45.0
     pcb_r_theta_ja_c_w: float = 27.8
     stall_timeout_s: float = 3.0
+    enforce_g12_keepout: bool = True
 
     state: str = "open"
     grasp_class: str = "none"
@@ -391,6 +395,8 @@ class TX101Robot:
     _connected: bool = False
     _episode_quarantined: bool = False
     _quarantine_reason: str = ""
+    _keepout_blocked: bool = False
+    _keepout_reason: str = ""
     _q_ref: dict[str, float] = field(default_factory=dict)
     _soft_close: SoftCloseStateMachine = field(init=False)
     _thermal_guard: StallAndThermalGuard = field(init=False)
@@ -429,6 +435,8 @@ class TX101Robot:
                 "tx101.baro_force_n": float,
                 "tx101.gripper_state": str,
                 "tx101.grasp_class": str,
+                "tx101.keepout_blocked": bool,
+                "tx101.keepout_reason": str,
                 "tx101.episode_quarantined": bool,
                 "tx101.quarantine_reason": str,
             }
@@ -457,6 +465,8 @@ class TX101Robot:
         self._thermal_guard.reset()
         self._episode_quarantined = False
         self._quarantine_reason = ""
+        self._keepout_blocked = False
+        self._keepout_reason = ""
         if self._connected:
             self._q_ref = dict(self.transport.read_state().q_rad)
 
@@ -508,6 +518,8 @@ class TX101Robot:
                 "tx101.baro_force_n": st.baro_force_n,
                 "tx101.gripper_state": self._soft_close.state,
                 "tx101.grasp_class": self._soft_close.grasp_class,
+                "tx101.keepout_blocked": self._keepout_blocked,
+                "tx101.keepout_reason": self._keepout_reason,
                 "tx101.episode_quarantined": self._episode_quarantined,
                 "tx101.quarantine_reason": self._quarantine_reason,
             }
@@ -546,6 +558,22 @@ class TX101Robot:
                 next_ref = ref + max(-max_step, min(max_step, clamped - ref))
                 self._q_ref[tx_j] = next_ref
                 q_cmd[tx_j] = next_ref
+
+        if self.config.enforce_g12_keepout:
+            safe_pose, reason = is_pose_collision_safe(q_cmd["j2"], q_cmd["j3"], q_cmd["j4"])
+            if not safe_pose:
+                # Hold last safe (j2, j3, j4) without permanently quarantining the episode so policy can recover.
+                for j_keep in ("j2", "j3", "j4"):
+                    q_cmd[j_keep] = float(st.q_rad[j_keep])
+                    self._q_ref[j_keep] = q_cmd[j_keep]
+                self._keepout_blocked = True
+                self._keepout_reason = reason
+            else:
+                self._keepout_blocked = False
+                self._keepout_reason = ""
+        else:
+            self._keepout_blocked = False
+            self._keepout_reason = ""
 
         safe_grip, grip_force_limit, _, _ = self._soft_close.update(
             cmd_gripper_rad=q_cmd["j6a"],
