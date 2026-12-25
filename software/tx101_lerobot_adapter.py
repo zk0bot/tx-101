@@ -365,10 +365,8 @@ class MuJoCoTX101Transport:
         q = {j: float(self._data.qpos[self._qadr[j]]) for j in LEROBOT_TO_TX101_JOINT.values()}
         dq = {j: float(self._data.qvel[self._vadr[j]]) for j in LEROBOT_TO_TX101_JOINT.values()}
         tm2, tm3 = joint_to_motor_rad(q["j2"], q["j3"], self.branch.n_total)
-        ext_dist_nm = max(
-            abs(float(self._data.qfrc_applied[self._vadr[j]]) + float(self._data.qfrc_constraint[self._vadr[j]]))
-            for j in ("j1", "j2", "j3")
-        )
+        # Disturbance torque from external applied forces only (excludes internal frictionloss/normal contacts in qfrc_constraint).
+        ext_dist_nm = max(abs(float(self._data.qfrc_applied[self._vadr[j]])) for j in ("j1", "j2", "j3"))
         return TX101HardwareState(
             q_rad=q,
             dq_rad_s=dq,
@@ -531,7 +529,7 @@ class TX101Robot:
             (abs(self._q_ref.get(j, float(st.q_rad[j])) - float(st.q_rad[j])) for j in ("j1", "j2", "j3")),
             default=0.0,
         )
-        backdrive_detected = (not slip_fault) and (
+        backdrive_detected = (not slip_fault) and (not self._thermal_guard.stall_fault) and (
             (abs(st.external_disturbance_nm) > self.config.backdrive_torque_nm)
             or (lag_max > self.config.backdrive_lag_rad)
         )

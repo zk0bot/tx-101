@@ -523,9 +523,18 @@ def summarize_camera_staleness_percentiles(
     per_frame_staleness_ms: Mapping[str, Sequence[float]],
     *,
     per_frame_seq_ids: Mapping[str, Sequence[int]] | None = None,
+    loop_hz: float = 20.0,
 ) -> dict[str, CameraCadenceStats]:
     """Compute per-camera `p50`/`p95`/`max` staleness, threshold counts, & duplicates."""
+    if loop_hz <= 0.0:
+        raise ValueError("loop_hz must be positive")
+    if per_frame_seq_ids is not None:
+        extra = set(per_frame_seq_ids.keys()) - set(per_frame_staleness_ms.keys())
+        if extra:
+            raise ValueError(f"Unexpected cameras in per_frame_seq_ids: {sorted(extra)}")
     stats: dict[str, CameraCadenceStats] = {}
+    t_50 = 1000.0 / loop_hz          # 50 ms at 20 Hz
+    t_75 = 1.5 * 1000.0 / loop_hz    # 75 ms at 20 Hz
     for cam, ages in per_frame_staleness_ms.items():
         if not ages:
             raise ValueError(f"empty staleness series for camera '{cam}'")
@@ -536,17 +545,24 @@ def summarize_camera_staleness_percentiles(
         dup_count = 0
         if per_frame_seq_ids is not None and cam in per_frame_seq_ids:
             seqs = per_frame_seq_ids[cam]
-            for i in range(1, len(seqs)):
-                if seqs[i] == seqs[i - 1]:
+            if len(seqs) != len(vals):
+                raise ValueError(
+                    f"seq_ids length mismatch for camera '{cam}': {len(seqs)} != {len(vals)}"
+                )
+            seen: set[int] = set()
+            for sid in seqs:
+                if sid in seen:
                     dup_count += 1
+                else:
+                    seen.add(sid)
         stats[cam] = CameraCadenceStats(
             camera=cam,
             n_frames=len(vals),
             p50_ms=round(_percentile(svals, 0.50), 3),
             p95_ms=round(_percentile(svals, 0.95), 3),
             max_ms=round(svals[-1], 3),
-            stale_gt_50ms_count=sum(1 for v in vals if v > 50.0),
-            stale_gt_75ms_count=sum(1 for v in vals if v > 75.0),
+            stale_gt_50ms_count=sum(1 for v in vals if v > t_50),
+            stale_gt_75ms_count=sum(1 for v in vals if v > t_75),
             duplicate_frame_count=dup_count,
         )
     return stats

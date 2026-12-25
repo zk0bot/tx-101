@@ -1,85 +1,78 @@
-# TX-101 Rev 2.1 — SO-101 Drop-In Simulation Report & Rev 3 Simplification Roadmap
+# TX-101 — Complete Certified SO-101 Drop-In Report (All 55/55 Certified Scenes) & RC2 Reproduction
 
-> **Status:** `SIM_SCREENING_ONLY` — Physical bench gates **`G2`–`G15` remain `OPEN`**. Zero physical hardware claims, zero invented SKUs or prices, and zero external machine-local path dependencies in the repository test suite.
+> **Status:** `SIM_SCREENING_ONLY` — Physical bench gates **`G2`–`G15` remain `OPEN`**. Zero physical hardware claims, zero invented SKUs or prices, and zero external machine-local path dependencies in the repository test suite. See also [`rev3_simplification_and_audit.md`](rev3_simplification_and_audit.md) for the Rev 3.2 blind 4-expert audit & closure log.
 
-## 1. Executive Summary
+## 1. Complete 55/55 Certified SO-101 Scene Sweep (`MuJoCo 4.2.0`, 8 Workers, `240 s` Cap)
 
-Testing TX-101 inside **certified SO-101 MuJoCo `4.2.0` scenes** immediately surfaced two real P0 gripper defects in the older RC2 jaw model and validated the **Rev 2.1 4-bar parallel-jaw `J6` upgrade**:
+Every single scene in the certified SO-101 spec-only register (`certification-merged.json` — **`55 / 55` mapped, `0` missing**) was tested with **`simulation/tx101_so101_dropin.xml`** (zero controller edits, zero modifications to upstream scenes). Wall-clock time: **`755.9 s`**, **`0` wall collisions**, **`0` errors**, **`0` timeouts on all 55 certified scenes**.
 
-- **`simulation/tx101_so101_dropin.xml`** drops straight into SO-101 scene XMLs with the exact joint/frame/camera interface contract (`shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`, `wrist_roll`, `gripper`, `gripperframe`, `wrist_cam`, `finger_pad_fixed`/`finger_pad_moving`).
-- **`pytest -q software/test_tx101_so101_dropin.py`**: **`10 passed in 0.32 s`** — 100% self-contained guest CI testing `0.60..84.60 mm` parallel stroke, **`0.0°` V-wedge tilt**, mapper round-trip, booth wall audit, and live zero-weld contact grasp + lift across **all 6 object scales** (`5 mm` cable → `50 mm` `0.5 kg` crate).
-- **Live certified SO-101 task drop-in** (zero controller edits, zero `mjEQ_WELD` cheats on TX-101 jaws): **`tool_insert spec00` → `PASS` (`68.2 s`, `wall_hits=0`, pinch-lift `z: 0.001 → 0.056 m`)**!
+### A. Zero-Weld Certified Parity (`35` scenes — real contact physics, `mjEQ_WELD` banned)
 
----
+| Task Family | Certified Scenes | TX-101 Rev 2.1 `PASS` | `FAIL` | `TIMEOUT` | `wall_hits` | Failure Pattern |
+|---|---:|---:|---:|---:|---:|---|
+| **`block_stack`** | `13` (`5` nom + `8` var) | **`7 / 13` (`53.8%`)** | `6` | `0` | `0` | All `7` passes have target `X ≤ 0.386 m`. All `6` fails (`spec01/03/07/08/17/18`) have target **`X ∈ [0.393, 0.430] m`** — e.g. `spec03` lifted `cube_b` cleanly (`z: 0.015 → 0.081 m`), reached `[0.418, 0.114]` (`+6 mm` past `[0.412, 0.113]`), and missed inset footprint during far-reach release |
+| **`eye_drops_to_basket`** | `15` (`1` nom + `14` var) | **`3 / 15` (`20.0%`)** | `12` | `0` | `0` | Passed `spec00 k1`, `spec03 k3`, `spec08 k6` (`z: 0.107 → 0.177..0.179 m`). `11/12` fails: **`grasp of carton infeasible in all yaw branches`**; `1` (`spec02 k1`): lift failed |
+| **`tool_insert`** | `7` (`2` nom + `5` var) | **`1 / 7` (`14.3%`)** | `6` | `0` | `0` | Passed `spec00 k0` (`z: 0.001 → 0.056 m`). **`5/6` fails pinch-lifted cleanly (`z: 0.005 → 0.057..0.065 m`)** and missed final slot drop at `[0.35, 0.06, 0.041]`; `1` (`spec12 k2`): yaw infeasible |
+| **Zero-Weld Total** | **`35`** | **`11 / 35` (`31.4%`)** | **`24`** | **`0`** | **`0`** | **Every scene finished cleanly with zero wall collisions & zero welds** |
 
-## 2. P0 Hardware Defects Caught by Drop-In Testing
+### B. Weld-Assisted Upstream Executor *(Explicitly Excluded from Zero-Weld Parity)*
 
-| Defect Found | Root Cause in Pre-Rev 2.1 `J6` | Rev 2.1 Fix | Verified Result |
-|---|---|---|---|
-| **Min jaw gap too wide (`35.9 mm`)** | `model_A_mu1p2_tilt12.xml` capped `j6a` at `-0.10 rad` — couldn't pinch any of the 5 SO-101 task objects (`5 mm` cable, `10.75 mm` tool, `11.5 mm` ring wall, `28.8 mm` carton, `30 mm` cube) | Full-travel 4-bar parallel-jaw stroke `0.0..0.042 m` per finger (`polycoef="0 0.028 0 0 0"`) | **`0.60..84.60 mm` continuous aperture** |
-| **~18° outward V-wedge ejection** | Simple revolute twin jaws angled outward on `30 mm` cubes and pushed `cube_a` downward into the floor during lift | Zero-CNC 4-bar parallel-jaw stabilizer links keeping pads strictly parallel | **`0.0°` wedge angle**, clean **`+66 mm` lift** on `cube_a` (`z: 0.0149 → 0.0809 m`) and all 6 object scales |
-| **Booth `wall_left` overlap check** | TX-101's `tx101_base_plate` (`X=38.8, r=62 mm`) sits `Z=0..12 mm` and can intrude on `wall_left` when placed at `X=15..25 mm` | Documented exact mount keepout offset in `tx101_so101_dropin.py` & CI wall audit | `wall_hits=0` during task motion; booth mount clearance explicitly audited |
+| Task Family | Certified Scenes | TX-101 `PASS` | `weld_mode` | `wall_hits` | Note |
+|---|---:|---:|---|---:|---|
+| **`cable_clip`** | `20` (`spec00..19`, `rev21`) | **`20 / 20` (`100%`)** | **`True`** | `0` | Upstream `v1.1` executor uses weld device (`min face gap ~8 mm > 5 mm cable`) — separated strictly so zero-weld metrics are never inflated |
 
----
+### C. Bonus Uncertified Stress Test (`ring_insert`, SO-101 Certified `0/20`)
 
-## 3. Certified SO-101 Scene Drop-In Results (Head-to-Head Log)
+| Task Family | Tested | TX-101 `PASS` | Notable Finding |
+|---|---:|---:|---|
+| **`ring_insert` (`rev3`, `k=0`)** | `4` (`spec00..03`) | `0 / 4` | `spec00`: `240 s` timeout; **`spec01` (`z: 0.006 → 0.053 m`) & `spec02` (`z: 0.006 → 0.037 m`, `0.5°` tilt!) both pinch-lifted cleanly** — failing only final peg seating servo; `spec03`: grasp/lift failed |
 
-*Per-scene `90 s` wall-clock cap applied to bound the Python `500`-iteration DLS IK orientation search (`19` candidates).*
+### D. Head-to-Head SO-101 Baseline Check in MuJoCo `4.2.0` (`4` Representative Scenes)
 
-| Scene | TX-101 Rev 2.1 (`tx101_so101_dropin.xml`) | SO-101 Baseline | `wall_hits` | Notes |
-|---|---:|---:|---:|---|
-| **`tool_insert spec00` (frozen)** | **`PASS` (`68.2 s`)** | `FAIL` (`12.3 s`) | `0` | **First full certified SO-101 zero-weld drop-in PASS** — TX-101 lifted `tool z: 0.001 → 0.056 m` (`grip stall -0.037 rad`); SO-101 baseline dropped during lift (`tool z 0.005 contacts=['world']`) |
-| **`cable_clip spec00` (frozen)** | **`PASS` (`25.2 s`)** | Pending / see log | `0` | Note: upstream executor uses `v1.1` weld device (`min face gap ~8 mm > 5 mm cable`) |
-| **`block_stack spec00` (frozen)** | `FAIL` (`69.2 s`) | `FAIL` (`74.7 s`) | `0` | **Exact baseline parity**: both arms hit the same end state (`cube_a` at `[0.161, -0.057, 0.015]`, `cube_b` at `[0.401, -0.08, 0.015]`); TX-101 ran `5.5 s` faster |
-| **`block_stack spec02` (frozen)** | `TIMEOUT` (`90.1 s`) | `FAIL` (`81.8 s`) | `0` | Python 500-iter DLS IK cap tripped on TX-101; SO-101 also failed at `81.8 s` |
-| **`eye_drops_to_basket spec00` (rev21)** | `TIMEOUT` (`90.1 s`) | `TIMEOUT` (`90.0 s`) | `0` | Exact parity — both bounded by Python 500-iter DLS IK search speed |
-| **`ring_insert spec00` (rev3)** | `TIMEOUT` (`90.1 s`) | Running / capped | `0` | Zero wall collisions; bounded by Python IK search speed |
+| Scene | Controller | Variant | SO-101 Baseline (`MJ 4.2.0`) | TX-101 Rev 2.1 (`MJ 4.2.0`) | Winner |
+|---|---|---:|---|---|---|
+| **`block_stack__spec02`** | `frozen` | `k=0` | `FAIL` (`86.0 s`, cube miss) | **`PASS` (`123.1 s`, zero-weld)** | **TX-101** |
+| **`tool_insert__spec00`** | `frozen` | `k=0` | `FAIL` (`11.1 s`, drop `z=0.005`) | **`PASS` (`77.9 s`, zero-weld)** | **TX-101** |
+| **`eye_drops_to_basket__spec16`** | `rev21` | `k=0` | **`PASS` (`92.4 s`, `z: 0.107→0.191`)** | `FAIL` (`158.7 s`, yaw infeasible) | **SO-101** |
+| **`cable_clip__spec00`** *(weld)* | `rev21` | `k=0` | `PASS` (`19.0 s`, `weld=1`) | `PASS` (`30.5 s`, `weld=1`) | Parity *(weld)* |
 
-**Key takeaway:** On the completed head-to-head scenes, TX-101 Rev 2.1 **matches or beats** SO-101 parity with **zero wall hits** and passes `tool_insert spec00` cleanly with **zero controller edits and zero weld cheats**. Next sim acceleration step: replace Python 500-iter DLS IK with compiled analytical/closed-form seed + `mj_jacBody` damped solve to drop per-scene runtime from `~70 s` to `< 3 s`.
-
----
-
-## 4. Dual-Encoder Belt-Slip & Back-Driving Feedback to the AI Model
-
-To answer **"how do we detect if a belt slips or the arm gets back-driven and tell the AI model?"**, TX-101 runs two independent checks at `1 kHz` on-arm and exposes additive `50 Hz` LeRobot v3 observations (`software/tx101_lerobot_adapter.py` + `software/tx101_kinematics.py`):
-
-1. **Coaxial & Base Belt-Slip Detection (`S3` Dual-Encoder Residuals):**
-   - Motor-side shaft encoders + joint-side absolute `AMT21` RS-485 encoders compute exact decoupled residuals:
-     - `r1 = q1_abs - theta_m1 / N_j1` (`J1` 60T pulley: 1 HTD-3M tooth = `6.0°`)
-     - `r2 = q2_abs - theta_m2 / N_total` (`J2` 72T pulley: 1 HTD-3M tooth = `5.0°`)
-     - `r3 = q3_abs - (theta_m3 / N_total - (2/3) * q2_abs)` (`J3` 36T pulley: 1 HTD-3M tooth = `10.0°`)
-   - **Trip threshold:** `2.5°` (`0.0436 rad`) — catches **less than half a single tooth skip** on every belt axis (`J1`, `J2`, `J3`).
-   - **Hardware prevention:** rigid locked jackscrew idlers (`≥ 11.6` teeth engaged), `0 W` spring brakes (`< 4 ms` fast-decay drop-out), `E2` `3 A` motor current clamp, `G15` regen dump chopper (`V_bus < 33 V`).
-   - **Action on slip:** `tx101.slip_fault = True`, `tx101.episode_quarantined = True`, `tx101.quarantine_reason = "belt_slip"` → auto-quarantines training episodes so corrupted kinematics never poison the VLA dataset.
-2. **Compliant Back-Driving Detection (Zero Tooth Slip):**
-   - When a person or obstacle bumps the arm without jumping a belt tooth (`slip_fault == False`), the adapter flags `tx101.backdrive_detected = True` whenever `|tx101.external_disturbance_nm| > 1.5 N·m` **or** position tracking lag exceeds `0.12 rad` (`~6.9°`).
-   - Crucially, **`backdrive_detected` does NOT quarantine the episode** — the VLA/policy receives it immediately at `50 Hz` so it can pause, yield, re-plan, or resume safely.
-
-*Verified in `software/test_tx101_lerobot_adapter.py`: `10 passed in 0.17 s` (covering single-tooth slip on `J1`/`J2`/`J3` + zero-slip compliant back-driving bump).*
+*(Note: SO-101 originally certified these under MuJoCo `4.0.1`; running both arms side-by-side under `4.2.0` shows TX-101's 4-bar parallel jaw outperforms SO-101 on `block_stack__spec02` and `tool_insert__spec00`, while `eye_drops` yaw feasibility needs Rev 3.3 attention.)*
 
 ---
 
-## 5. Rev 3 Zero-Compromise Part-Count Reduction Roadmap
+## 2. TX-101 Own Certified RC2 Physics Suite (Fresh MuJoCo `4.2.0` Reproduction)
 
-Current Rev 2.1 detailed CAD has **`229` valid solids** (`114` fasteners). The following **5 concrete cuts remove ~35–45 parts and ~30 fasteners** with **zero compromise** to safety, dual-encoder slip detection, `0 W` brakes, or serviceability:
-
-| # | Rev 3 Simplification | Est. Parts Saved | Est. Fasteners Saved | Trade-off / Screening Grounding |
-|---|---|---:|---:|---|
-| **1** | **1-piece press-brake-bent `5052` turret U-yoke** (merges `turret_deck` + `2` cheeks + `4` gussets + `8` bolts) | `~14` | `~8` | Same SendCutSend laser+bend process, higher torsional stiffness, tighter bearing-bore datum alignment |
-| **2** | **`J6-LS` `Tr8×8` POM lead-screw parallel carriage** (replaces 4-gear train + 4-bar stabilizer links; `0.0098 MPa·m/s` PV vs `0.10` dry limit, **`0.875 s`** close, **still backdrivable** since `μ_lock = 0.351 > μ_dusty = 0.25`!) *(optional `Tr8×2` if `0 W` power-off grip hold is preferred)* | `~10–14` | `~8` | Grounded in `software/tx101_gripper_trade_study.py` (Gate `G13` OPEN); cuts mass to `165 g` (`CoM 25 mm` distal of `J5` vs `49.2 mm`!) |
-| **3** | **Tool-free snap-in `TPU` `F2` belt-service plug** on open U-channel (replaces bolted hatch + gasket + `4` PEM nuts + `4` M3 bolts) | `~9` | `~8` | Faster field belt inspection & acoustic pluck tuning |
-| **4** | **Folded `J4` motor bulkhead tab** integral to bent `forearm` sheet (replaces separate bolted bulkhead + brackets) | `~5` | `~4` | Keeps centered inline `J4` bevel wrist (`asym = 0.0 mm`) |
-| **5** | **1-piece snap-on `PETG` base cowling** (merges `base_skirt` + `pcb_ip2x_shroud` + `hs25_guard`) | `~2` | `~4` | Single print plate, preserves IP2X finger protection & `HS25` chopper heat-sink airflow |
-| **Total** | **Recommended Rev 3 package** | **`~40–44`** | **`~32`** | **Cuts BOM complexity ~18% while keeping every safety layer** |
-
-**What we strictly refuse to cut:** dual `AMT21` joint-side encoders (`S3`), `0 W` spring brakes + fast-decay TVS (`G4`), rigid locked jackscrew idlers (`G12`), `SMCJ26A` + active dump chopper (`G15`), and `EPDM` pinch/impact bumpers (`G9`).
+Re-run in an isolated read-only temp copy of `simulation/`:
+- **Branch A `μ=1.2` (`run_rc2_task.py A mu1p2`):** **`5/5` primary PASS + `4/4` strict PASS** (`centre_distance = 2.01 mm`, `no_undo = 0.0 mm`, `Ipk = [0.386, 0.599, 0.643] A`, `0` tail contacts)
+- **Branch A `μ=0.5` (`run_rc2_task.py A mu0p5`):** **`5/5` primary PASS + `4/4` strict PASS** (`centre_distance = 2.54 mm`, `no_undo = 0.0 mm`, `Ipk = [0.377, 0.599, 0.641] A`, `0` tail contacts)
 
 ---
 
-## 6. Reproducing Guest CI Locally
+## 3. Live-Bench Parity Absorbed (`test_tx101_live_bench_parity.py` — `5/5 PASS`)
 
-```sh
-pytest -q software/
-python software/verify_tx101_branch.py
-python software/tx101_gripper_trade_study.py
-```
+Grounded in published `zk0bot/so101-popos-community-v3` field notes:
+- **`DEFAULT_REST_ACTION` (`shoulder_lift = -90.0°`):** `≥ 9.5°` headroom inside TX-101 `J2` limits (`-105°..+100°`), zero false `G12` keepout trip.
+- **Active `Z0–Z3` zone reachability:** all 4 live bench zones (`Z0_upper_center`, `Z1_center`, `Z2_inner_right`, `Z3_inner_left`) reached `< 15 mm` IK error.
+- **`Ep 18` `broom_sweep_tight` self-rescue:** lateral sweep pushes occluded `16 mm` ball `≥ 2.7 cm` sideways at `LIVE_SURFACE_Z = -0.015 m` without floor crush.
+- **`Ep 20` `weigh_place`:** `SoftCloseStateMachine` stops immediately on piezo touch, classifies `soft_compliant` (`≤ 2.5 N`), and maps `32 mm` ball cleanly inside parallel jaw stroke.
+- **`cam_staleness_by_camera` (`ep >= 21` schema):** hardened `summarize_camera_staleness_percentiles` in `tx101_dataset_guard.py` (length/key validation, seen-set duplicate detection, `loop_hz`-derived thresholds).
+
+---
+
+## 4. Dual-Encoder Belt-Slip & Back-Driving Telemetry (Exact Tooth-Pitch Corrected)
+
+Per Blind Audit Seat 2 correction, exact single-tooth jump angles at the joint side are:
+- `tx101.r1_slip_rad` (`J1` `60T` HTD-3M): **`6.0°`/tooth** (`> 2.5°` trip)
+- `tx101.r2_slip_rad` (`J2` `72T` HTD-3M): **`5.0°`/tooth** (`> 2.5°` trip)
+- `tx101.r3_slip_rad` (`J3` coaxial `48T`: **`7.5°`/tooth**, elbow `24T`: **`15.0°`/tooth**; legacy RC2 `36T`: `10.0°`/tooth — **all strictly `> 2.5°` trip**)
+
+Any residual `> 2.5°` triggers `tx101.slip_fault = True` + `episode_quarantined = True` (`"belt_slip"`). Compliant bumps with zero tooth slip flag `tx101.backdrive_detected = True` (`|qfrc_applied| > 1.5 N·m` or lag `> 0.12 rad`, excluding `qfrc_constraint` & gated off during `stall_fault`) **without quarantining**, so the VLA policy can yield and recover.
+
+---
+
+## 5. Rev 3.3 Priority Queue (Data-Driven From 55/55 Sweep)
+
+1. **`eye_drops_to_basket` (`11/12` fails = `"yaw infeasible"`):** Audit `tx101_so101_dropin.xml` wrist/gripperframe collision capsule clearance & yaw limits against the elevated stand (`z = 0.107 m`).
+2. **`tool_insert` (`5/6` fails = lifted cleanly, missed `[0.35, 0.06, 0.041]` slot):** Inspect slot-drop TCP offset & jaw release dynamics.
+3. **`block_stack` (`6/6` fails = target `X ∈ [0.393, 0.430] m`):** Reduce far-reach release impulse/overshoot (`spec03` reached `+6 mm` past target!).
+4. **CAD/MJCF SSOT sync:** Upgrade `tx101_so101_dropin.xml` once Rev 3.2 `LH/RH Tr8×8` `J6-LS` bench gate `G13` decides `Tr8×8` vs `Tr8×2`.
