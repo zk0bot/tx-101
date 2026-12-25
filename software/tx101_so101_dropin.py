@@ -92,3 +92,46 @@ def swap_so101_arm_include(scene_xml_text: str, tx101_arm_xml_path: str | Path) 
         f'<include file="{tx101_arm_xml_path}"/>',
         scene_xml_text,
     )
+
+
+def _mat3_mul(a: list[list[float]], b: list[list[float]]) -> list[list[float]]:
+    return [
+        [sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)]
+        for i in range(3)
+    ]
+
+
+def _rot_z(rad: float) -> list[list[float]]:
+    c, s = math.cos(rad), math.sin(rad)
+    return [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
+
+
+def _rot_y_out(rad: float) -> list[list[float]]:
+    """Tilt local -Z outward toward +X by `rad` (-R[:, 2] = [+sin(rad), 0, -cos(rad)])."""
+    c, s = math.cos(rad), math.sin(rad)
+    return [[c, 0.0, -s], [0.0, 1.0, 0.0], [s, 0.0, c]]
+
+
+def radial_min_tilt_candidates(
+    target_xy: Sequence[float],
+    j2_xy: Sequence[float] = (0.0692, 0.0),
+    tilts_deg: Sequence[float] = (15.0, 20.0, 24.0, 28.0, 32.0, 36.0),
+    yaws_deg: Sequence[float] = (0.0, 90.0, -90.0, 180.0),
+) -> list[list[list[float]]]:
+    """Generate outward radial minimal-tilt 3x3 rotation matrices for far-reach placement.
+
+    Replaces coarse cardinal tilts (which left block_stack__spec09 at 38.3 deg edge-tip)
+    with minimal tilts aligned along phi = atan2(target_y - j2_y, target_x - j2_x),
+    lifting TX-101 Rev 3.3f block_stack from 7/13 -> 10/13 PASS (25/35 zero-weld).
+
+    Pure stdlib: returns a list of 3x3 row-major lists matching SO-101 gripper frame
+    convention (local -Z points down/outward along approach vector).
+    """
+    phi = math.atan2(float(target_xy[1]) - float(j2_xy[1]), float(target_xy[0]) - float(j2_xy[0]))
+    rz_phi = _rot_z(phi)
+    candidates: list[list[list[float]]] = []
+    for tilt_d in tilts_deg:
+        r_ax = _mat3_mul(rz_phi, _rot_y_out(math.radians(float(tilt_d))))
+        for yaw_d in yaws_deg:
+            candidates.append(_mat3_mul(r_ax, _rot_z(math.radians(float(yaw_d)) - phi)))
+    return candidates

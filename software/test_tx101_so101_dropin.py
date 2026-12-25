@@ -42,6 +42,7 @@ from tx101_so101_dropin import (
     gripper_rad_to_aperture_mm,
     so101_q_to_tx101_q,
     swap_so101_arm_include,
+    radial_min_tilt_candidates,
     tx101_q_to_so101_q,
 )
 
@@ -400,3 +401,24 @@ def test_rev33_reach_balanced_dropin_contract_sweep_and_cube_lift():
         mujoco.mj_step(gm, gd)
     oid = mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_BODY, "obj")
     assert float(gd.xpos[oid, 2]) >= half_z + 0.030, f"Rev 3.3 cube dropped: z={gd.xpos[oid, 2]:.4f}"
+
+
+def test_radial_min_tilt_candidates_orthonormal_and_aligned():
+    tx, ty = 0.386, -0.118
+    phi = math.atan2(ty, tx - 0.0692)
+    cands = radial_min_tilt_candidates((tx, ty), tilts_deg=(0.0, 20.0, 32.0), yaws_deg=(0.0, 90.0, -90.0, 180.0))
+    assert len(cands) == 12
+    # First entry (0 deg tilt, 0 deg yaw) must equal identity
+    assert np.allclose(cands[0], np.eye(3), atol=1e-9)
+    for idx, R_list in enumerate(cands):
+        R = np.asarray(R_list, dtype=float)
+        assert np.allclose(R.T @ R, np.eye(3), atol=1e-9)
+        assert np.linalg.det(R) == pytest.approx(1.0, abs=1e-9)
+        tilt_deg = (0.0, 20.0, 32.0)[idx // 4]
+        a = math.radians(tilt_deg)
+        mz = -R[:, 2]
+        assert np.allclose(
+            mz,
+            [math.sin(a) * math.cos(phi), math.sin(a) * math.sin(phi), -math.cos(a)],
+            atol=1e-9,
+        )
