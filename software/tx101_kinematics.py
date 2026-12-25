@@ -79,6 +79,15 @@ def motor_to_joint_rad(theta_m2: float, theta_m3: float, n_total: float = BRANCH
     return q2, q3
 
 
+def j1_slip_residual_rad(
+    q1_abs: float,
+    theta_m1: float,
+    n_j1: float = BRANCH_A.n_j1,
+) -> float:
+    """Decoupled J1 base-belt slip residual (r1 = q1_abs - theta_m1 / N_j1)."""
+    return q1_abs - theta_m1 / n_j1
+
+
 def slip_residuals_rad(
     q2_abs: float,
     q3_abs: float,

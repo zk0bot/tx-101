@@ -24,6 +24,7 @@ try:
     from tx101_kinematics import (
         BRANCH_A,
         BranchParams,
+        j1_slip_residual_rad,
         joint_to_motor_rad,
         motor_currents_a,
         parallelogram_clamp,
@@ -36,6 +37,7 @@ except ImportError:  # pragma: no cover - package-qualified import fallback
     from software.tx101_kinematics import (
         BRANCH_A,
         BranchParams,
+        j1_slip_residual_rad,
         joint_to_motor_rad,
         motor_currents_a,
         parallelogram_clamp,
@@ -93,6 +95,8 @@ class TX101Config:
     allow_g6_j4_120deg: bool = False
     control_dt_s: float = 0.02
     slip_threshold_rad: float = math.radians(2.5)
+    backdrive_torque_nm: float = 1.5
+    backdrive_lag_rad: float = 0.12
     bus_overvoltage_v: float = 33.0
     piezo_contact_v: float = 0.35
     baro_contact_n: float = 0.5
@@ -204,6 +208,8 @@ class TX101HardwareState:
     baro_force_n: float = 0.0
     i_m2_a: float = 0.0
     i_m3_a: float = 0.0
+    theta_m1_rad: float | None = None
+    external_disturbance_nm: float = 0.0
 
 
 class TX101Transport(Protocol):
@@ -231,8 +237,10 @@ class MockTX101Transport:
         self._q = _zero_joints()
         self._q["j6a"] = 0.25
         self._dq = _zero_joints()
+        self._slip_m1 = 0.0
         self._slip_m2 = 0.0
         self._slip_m3 = 0.0
+        self._external_disturbance_nm = 0.0
         self._bus_v = 24.0
         self._piezo_v = 0.0
         self._baro_force_n = 0.0
@@ -247,9 +255,15 @@ class MockTX101Transport:
     def disconnect(self) -> None:
         self.connected = False
 
+    def inject_j1_slip(self, d_m1_rad: float) -> None:
+        self._slip_m1 += d_m1_rad
+
     def inject_slip(self, d_m2_rad: float, d_m3_rad: float) -> None:
         self._slip_m2 += d_m2_rad
         self._slip_m3 += d_m3_rad
+
+    def set_external_disturbance(self, torque_nm: float) -> None:
+        self._external_disturbance_nm = float(torque_nm)
 
     def set_bus_voltage(self, v: float) -> None:
         self._bus_v = v
@@ -273,6 +287,8 @@ class MockTX101Transport:
             baro_force_n=self._baro_force_n,
             i_m2_a=self._i_m2_a,
             i_m3_a=self._i_m3_a,
+            theta_m1_rad=self._q["j1"] * self.branch.n_j1 + self._slip_m1,
+            external_disturbance_nm=self._external_disturbance_nm,
         )
 
     def write_command(
@@ -314,6 +330,7 @@ class MuJoCoTX101Transport:
         self._qadr: dict[str, int] = {}
         self._vadr: dict[str, int] = {}
         self._aidx: dict[str, int] = {}
+        self._slip_m1 = 0.0
         self._slip_m2 = 0.0
         self._slip_m3 = 0.0
         self._bus_v = 24.0
@@ -348,6 +365,10 @@ class MuJoCoTX101Transport:
         q = {j: float(self._data.qpos[self._qadr[j]]) for j in LEROBOT_TO_TX101_JOINT.values()}
         dq = {j: float(self._data.qvel[self._vadr[j]]) for j in LEROBOT_TO_TX101_JOINT.values()}
         tm2, tm3 = joint_to_motor_rad(q["j2"], q["j3"], self.branch.n_total)
+        ext_dist_nm = max(
+            abs(float(self._data.qfrc_applied[self._vadr[j]]) + float(self._data.qfrc_constraint[self._vadr[j]]))
+            for j in ("j1", "j2", "j3")
+        )
         return TX101HardwareState(
             q_rad=q,
             dq_rad_s=dq,
@@ -358,6 +379,8 @@ class MuJoCoTX101Transport:
             baro_force_n=0.0,
             i_m2_a=self._i_m2_a,
             i_m3_a=self._i_m3_a,
+            theta_m1_rad=q["j1"] * self.branch.n_j1 + self._slip_m1,
+            external_disturbance_nm=ext_dist_nm,
         )
 
     def write_command(
@@ -436,9 +459,12 @@ class TX101Robot:
         feats: dict[str, type] = {f"{name}.pos": float for name in LEROBOT_JOINTS}
         feats.update(
             {
+                "tx101.r1_slip_rad": float,
                 "tx101.r2_slip_rad": float,
                 "tx101.r3_slip_rad": float,
                 "tx101.slip_fault": bool,
+                "tx101.external_disturbance_nm": float,
+                "tx101.backdrive_detected": bool,
                 "tx101.bus_v": float,
                 "tx101.bus_fault": bool,
                 "tx101.stall_fault": bool,
@@ -484,7 +510,11 @@ class TX101Robot:
         if self._connected:
             self._q_ref = dict(self.transport.read_state().q_rad)
 
-    def _evaluate_faults(self, st: TX101HardwareState) -> tuple[float, float, bool, bool]:
+    def _evaluate_faults(self, st: TX101HardwareState) -> tuple[float, float, float, bool, bool, bool]:
+        if st.theta_m1_rad is None:
+            r1 = 0.0
+        else:
+            r1 = j1_slip_residual_rad(st.q_rad["j1"], st.theta_m1_rad, self.config.branch.n_j1)
         r2, r3 = slip_residuals_rad(
             st.q_rad["j2"],
             st.q_rad["j3"],
@@ -492,8 +522,18 @@ class TX101Robot:
             st.theta_m3_rad,
             self.config.branch.n_total,
         )
-        slip_fault = (abs(r2) > self.config.slip_threshold_rad) or (
-            abs(r3) > self.config.slip_threshold_rad
+        slip_fault = (
+            (abs(r1) > self.config.slip_threshold_rad)
+            or (abs(r2) > self.config.slip_threshold_rad)
+            or (abs(r3) > self.config.slip_threshold_rad)
+        )
+        lag_max = max(
+            (abs(self._q_ref.get(j, float(st.q_rad[j])) - float(st.q_rad[j])) for j in ("j1", "j2", "j3")),
+            default=0.0,
+        )
+        backdrive_detected = (not slip_fault) and (
+            (abs(st.external_disturbance_nm) > self.config.backdrive_torque_nm)
+            or (lag_max > self.config.backdrive_lag_rad)
         )
         bus_fault = st.bus_v > self.config.bus_overvoltage_v
         if slip_fault and not self._episode_quarantined:
@@ -505,21 +545,24 @@ class TX101Robot:
         elif self._thermal_guard.stall_fault and not self._episode_quarantined:
             self._episode_quarantined = True
             self._quarantine_reason = "stall_timeout"
-        return r2, r3, slip_fault, bus_fault
+        return r1, r2, r3, slip_fault, backdrive_detected, bus_fault
 
     def get_observation(self) -> dict[str, float | bool | str]:
         if not self._connected:
             raise RuntimeError("TX101Robot is not connected")
         st = self.transport.read_state()
-        r2, r3, slip_fault, bus_fault = self._evaluate_faults(st)
+        r1, r2, r3, slip_fault, backdrive_detected, bus_fault = self._evaluate_faults(st)
         obs: dict[str, float | bool | str] = {
             f"{name}.pos": float(st.q_rad[tx_j]) for name, tx_j in LEROBOT_TO_TX101_JOINT.items()
         }
         obs.update(
             {
+                "tx101.r1_slip_rad": r1,
                 "tx101.r2_slip_rad": r2,
                 "tx101.r3_slip_rad": r3,
                 "tx101.slip_fault": slip_fault,
+                "tx101.external_disturbance_nm": float(st.external_disturbance_nm),
+                "tx101.backdrive_detected": backdrive_detected,
                 "tx101.bus_v": st.bus_v,
                 "tx101.bus_fault": bus_fault,
                 "tx101.stall_fault": self._thermal_guard.stall_fault,

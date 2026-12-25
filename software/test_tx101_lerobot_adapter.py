@@ -136,6 +136,56 @@ def test_s3_single_tooth_belt_slip_triggers_quarantine():
     robot.disconnect()
 
 
+def test_j1_single_tooth_slip_and_j3_slip_trigger_quarantine():
+    # J1 60T pulley: 1 tooth = 6.0 deg > 2.5 deg trip threshold
+    t1 = MockTX101Transport()
+    r1 = TX101Robot(transport=t1)
+    r1.connect()
+    t1.inject_j1_slip(math.radians(6.0) * r1.config.branch.n_j1)
+    obs1 = r1.get_observation()
+    assert math.isclose(abs(float(obs1["tx101.r1_slip_rad"])), math.radians(6.0), abs_tol=1e-6)
+    assert obs1["tx101.slip_fault"] is True
+    assert obs1["tx101.backdrive_detected"] is False
+    assert obs1["tx101.episode_quarantined"] is True
+    assert obs1["tx101.quarantine_reason"] == "belt_slip"
+    r1.disconnect()
+
+    # J3 36T pulley: 1 tooth = 10.0 deg > 2.5 deg trip threshold
+    t3 = MockTX101Transport()
+    r3 = TX101Robot(transport=t3)
+    r3.connect()
+    t3.inject_slip(0.0, math.radians(10.0) * r3.config.branch.n_total)
+    obs3 = r3.get_observation()
+    assert math.isclose(abs(float(obs3["tx101.r3_slip_rad"])), math.radians(10.0), abs_tol=1e-6)
+    assert obs3["tx101.slip_fault"] is True
+    assert obs3["tx101.episode_quarantined"] is True
+    assert obs3["tx101.quarantine_reason"] == "belt_slip"
+    r3.disconnect()
+
+
+def test_compliant_backdrive_bump_flags_without_quarantine():
+    transport = MockTX101Transport()
+    robot = TX101Robot(transport=transport)
+    robot.connect()
+    # External bump torque > 1.5 N*m with zero belt-tooth slip -> alert VLA, do NOT quarantine
+    transport.set_external_disturbance(2.2)
+    obs_bump = robot.get_observation()
+    assert obs_bump["tx101.slip_fault"] is False
+    assert obs_bump["tx101.backdrive_detected"] is True
+    assert math.isclose(float(obs_bump["tx101.external_disturbance_nm"]), 2.2, abs_tol=1e-9)
+    assert obs_bump["tx101.episode_quarantined"] is False
+
+    # Position lag > 0.12 rad with zero torque disturbance and zero belt slip also flags backdrive
+    transport.set_external_disturbance(0.0)
+    robot.send_action({"shoulder_pan.pos": 0.0})
+    transport.set_joint_position("j1", 0.20)
+    obs_lag = robot.get_observation()
+    assert obs_lag["tx101.slip_fault"] is False
+    assert obs_lag["tx101.backdrive_detected"] is True
+    assert obs_lag["tx101.episode_quarantined"] is False
+    robot.disconnect()
+
+
 def test_g15_bus_overvoltage_triggers_quarantine():
     transport = MockTX101Transport()
     robot = TX101Robot(transport=transport)

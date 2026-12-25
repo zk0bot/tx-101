@@ -3,9 +3,9 @@
 > **Status:** `SIM_SCREENING_ONLY` — **`G2–G15` OPEN before cutting metal or running unsupervised hardware.**
 > All geometry, mounting forces, power/E-stop dynamics, and **4 new adversarial CI audit guards** below are verified in digital simulation (**OpenCASCADE `build123d`**, **Blender 4.2.23 Cycles OptiX**, **MuJoCo 4.2.0**, and **`pytest`** — **`137 passed in 2.48 s`**).
 
-[![Watch TX-101 Rev 2 Audited Soup-to-Nuts Deep-Dive, Centered Wrist & Bench Deployment Explainer (7:19)](https://img.youtube.com/vi/w1o_Zr0UoN4/maxresdefault.jpg)](https://youtu.be/WiyRt708w2c)
+[![Watch zk0.bot · TX-101 Rev 2 Branded Deep-Dive, Mission & Bench Deployment Explainer (8:28)](https://img.youtube.com/vi/w1o_Zr0UoN4/maxresdefault.jpg)](https://youtu.be/mNg6NmWPHKw)
 
-*(Watch the **[7:19 Rev 2 Audited Deep-Dive, Centered Wrist & Bench Deployment Explainer](https://youtu.be/WiyRt708w2c)** or the **[20 s Rev 2 Photorealistic Animated Powertrain & MuJoCo-in-Blender Physics Reel](https://youtu.be/w1o_Zr0UoN4)**.)*
+*(Watch the **[8:28 zk0.bot Branded Deep-Dive, Mission & Bench Deployment Explainer](https://youtu.be/mNg6NmWPHKw)** or the **[20 s Rev 2 Photorealistic Animated Powertrain & MuJoCo-in-Blender Physics Reel](https://youtu.be/w1o_Zr0UoN4)**.)*
 
 ---
 

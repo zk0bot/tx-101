@@ -78,6 +78,7 @@ See [`../tools/README.md`](../tools/README.md) for usage notes.
 
 ## 4. Engineering, Bench & Legal Reference Docs
 
+- [`so101_dropin_sim_report.md`](so101_dropin_sim_report.md) — Rev 2.1 4-bar parallel-jaw `J6` drop-in verification against certified SO-101 scenes (`tool_insert spec00` zero-weld `PASS`, `10/10` guest CI tests), dual-encoder belt-slip/back-drive AI telemetry, and the **Rev 3 zero-compromise part-count reduction roadmap**.
 - [`production_bench_deployment.md`](production_bench_deployment.md) — Rev 2 audited soup-to-nuts bench deployment guide: `4` mounting modes (dual C-clamps default + live MuJoCo proof), `3` power modes, single-cable PC/Jetson control, `tx101-doctor`, and full `114`-fastener / `11`-cable manifest ([`tx101_soup_to_nuts_manifest.json`](tx101_soup_to_nuts_manifest.json)).
 - [`g3_readiness_packet.md`](g3_readiness_packet.md) — Executive summary of Draft PR #5, top verified engineering catches, `G0-IP` boundaries, and `G2–G15` physical exit criteria.
 - [`bench_build_pack_g3_g15_g11.md`](bench_build_pack_g3_g15_g11.md) — First-dollar parallel `G3`+`G15` and `G11` bench bring-up & pass/fail tables before cutting full `G6` metal.
