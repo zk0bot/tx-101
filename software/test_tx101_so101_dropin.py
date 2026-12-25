@@ -46,6 +46,7 @@ from tx101_so101_dropin import (
 )
 
 DROPIN_XML = REPO / "simulation" / "tx101_so101_dropin.xml"
+REV33_DROPIN_XML = REPO / "simulation" / "tx101_rev33_dropin.xml"
 
 
 def test_dropin_mapper_round_trip_and_aperture():
@@ -262,3 +263,139 @@ def test_parallel_jaw_contact_grasp_and_lift_all_object_scales(label, width_m, m
     oid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "obj")
     z_final = float(data.xpos[oid, 2])
     assert z_final >= half_z + 0.030, f"{label} dropped during lift: z={z_final:.4f} (start={half_z:.4f})"
+
+
+@pytest.mark.skipif(mujoco is None, reason="mujoco not installed")
+def test_rev33_reach_balanced_dropin_contract_sweep_and_cube_lift():
+    """Smoke test for Rev 3.3 reach-balanced kinematic candidate (L1=126, L2=140, Lw=46, Z_pad=-60 mm)."""
+    model = mujoco.MjModel.from_xml_path(str(REV33_DROPIN_XML))
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+
+    # 1. Exact SO-101 interface contract & TX-101 torque limits
+    for jn in SO101_JOINT_NAMES:
+        assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, jn) >= 0
+        aid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, jn)
+        assert aid >= 0
+        assert model.actuator_forcerange[aid, 1] == pytest.approx(TX101_TORQUE_LIMITS_NM[jn], abs=1e-3)
+    assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "gripperframe") >= 0
+    assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_CAMERA, "wrist_cam") >= 0
+    pf = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "finger_pad_fixed")
+    pm = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "finger_pad_moving")
+    assert pf >= 0 and pm >= 0
+
+    # 2. Verify Rev 3.3 balanced link lengths & gripperframe offset
+    la_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "lower_arm")
+    wr_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "wrist")
+    gr_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "gripper")
+    gf_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "gripperframe")
+    assert np.linalg.norm(model.body_pos[la_id]) == pytest.approx(0.126, abs=1e-3)
+    assert np.linalg.norm(model.body_pos[wr_id]) == pytest.approx(0.140, abs=1e-3)
+    assert np.linalg.norm(model.body_pos[gr_id]) == pytest.approx(0.046, abs=1e-3)
+    assert model.site_pos[gf_id, 2] == pytest.approx(-0.078, abs=1e-3)
+
+    # 3. Full-stroke 0.6..84.6 mm strictly parallel sweep (0.0 deg wedge, zero self-collision)
+    q_g = int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "gripper")])
+    q_l = int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j6_l")])
+    q_r = int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j6_r")])
+    for g in (0.00, 0.05, 0.30, 0.70, 1.20, 1.50):
+        mujoco.mj_resetData(model, data)
+        data.qpos[q_g] = g
+        data.qpos[q_l] = J6_SLIDE_M_PER_RAD * g
+        data.qpos[q_r] = J6_SLIDE_M_PER_RAD * g
+        mujoco.mj_forward(model, data)
+        sep_mm = float(np.linalg.norm(data.geom_xpos[pm] - data.geom_xpos[pf])) * 1000.0 - 4.0
+        assert sep_mm == pytest.approx(gripper_rad_to_aperture_mm(g), abs=0.05)
+        assert data.ncon == 0, f"Rev 3.3 self-collision at grip={g:.2f}: ncon={data.ncon}"
+        n_f = data.geom_xmat[pf].reshape(3, 3)[:, 0]
+        n_m = data.geom_xmat[pm].reshape(3, 3)[:, 0]
+        assert math.degrees(math.acos(float(np.clip(np.dot(n_f, n_m), -1.0, 1.0)))) < 0.05
+
+    # 4. Zero-weld contact grasp & +55 mm lift on 30 mm cube
+    width_m, mass_kg, half_z = 0.0300, 0.020, 0.015
+    xml = f"""
+    <mujoco model="rev33_grasp_cube_30mm">
+      <option timestep="0.0005" gravity="0 0 -9.81" noslip_iterations="5"/>
+      <include file="{REV33_DROPIN_XML}"/>
+      <worldbody>
+        <geom name="floor" type="plane" size="1 1 0.1" friction="0.8 0.02 0.01"/>
+        <body name="obj" pos="0.24 0.0 {half_z:.4f}">
+          <freejoint name="obj_free"/>
+          <geom name="obj_g" type="box" size="{width_m/2:.4f} 0.018 {half_z:.4f}" mass="{mass_kg:.4f}"
+                friction="0.8 0.02 0.01" solref="0.004 1" solimp="0.9 0.95 0.001"/>
+        </body>
+      </worldbody>
+    </mujoco>
+    """
+    gm = mujoco.MjModel.from_xml_string(xml)
+    gd = mujoco.MjData(gm)
+    pf_g = mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_GEOM, "finger_pad_fixed")
+    pm_g = mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_GEOM, "finger_pad_moving")
+    gb_g = mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_BODY, "gripper")
+    jnames = ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll")
+    qadr = [int(gm.jnt_qposadr[mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_JOINT, j)]) for j in jnames]
+    vadr = [int(gm.jnt_dofadr[mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_JOINT, j)]) for j in jnames]
+    aids = [mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_ACTUATOR, j) for j in jnames]
+    ag = mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_ACTUATOR, "gripper")
+
+    g_open = min(1.50, aperture_mm_to_gripper_rad(width_m * 1000.0 + 26.0))
+    q_home = np.array([0.0, -0.45, 0.72, 1.30, 0.0])
+    gd.qpos[int(gm.jnt_qposadr[mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_JOINT, "gripper")])] = g_open
+    gd.qpos[int(gm.jnt_qposadr[mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_JOINT, "j6_l")])] = J6_SLIDE_M_PER_RAD * g_open
+    gd.qpos[int(gm.jnt_qposadr[mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_JOINT, "j6_r")])] = J6_SLIDE_M_PER_RAD * g_open
+
+    def solve_ik(tgt_xyz, seed_q):
+        q = seed_q.copy()
+        Rt = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, -1.0]])
+        for _ in range(180):
+            for k, qv in enumerate(q):
+                gd.qpos[qadr[k]] = qv
+            mujoco.mj_forward(gm, gd)
+            pc = 0.5 * (gd.geom_xpos[pf_g] + gd.geom_xpos[pm_g])
+            ep = tgt_xyz - pc
+            R = gd.xmat[gb_g].reshape(3, 3)
+            eo = 0.5 * (np.cross(R[:, 0], Rt[:, 0]) + np.cross(R[:, 1], Rt[:, 1]) + np.cross(R[:, 2], Rt[:, 2]))
+            if np.linalg.norm(ep) < 1e-3 and np.linalg.norm(eo) < 1e-2:
+                break
+            jp = np.zeros((3, gm.nv)); jr = np.zeros((3, gm.nv))
+            mujoco.mj_jacBody(gm, gd, jp, jr, gb_g)
+            J = np.zeros((6, 5))
+            J[3:, :] = jr[:, vadr] * 0.5
+            eps = 1e-4
+            for col in range(5):
+                qp = q.copy(); qp[col] += eps
+                gd.qpos[qadr[col]] = qp[col]; mujoco.mj_forward(gm, gd)
+                pcp = 0.5 * (gd.geom_xpos[pf_g] + gd.geom_xpos[pm_g])
+                J[:3, col] = (pcp - pc) / eps
+                gd.qpos[qadr[col]] = q[col]
+            err = np.concatenate([ep, 0.5 * eo])
+            dq = J.T @ np.linalg.solve(J @ J.T + 1e-3 * np.eye(6), err)
+            q = q + np.clip(dq, -0.15, 0.15)
+        return q
+
+    tgt_grasp = np.array([0.24, 0.0, half_z])
+    q_grasp = solve_ik(tgt_grasp, q_home)
+    q_lift = solve_ik(tgt_grasp + np.array([0.0, 0.0, 0.055]), q_grasp)
+    for k, aid in enumerate(aids):
+        gd.qpos[qadr[k]] = q_grasp[k]
+        gd.ctrl[aid] = q_grasp[k]
+    gd.ctrl[ag] = g_open
+    mujoco.mj_forward(gm, gd)
+    for _ in range(300):
+        mujoco.mj_step(gm, gd)
+    g_close = max(-0.08, aperture_mm_to_gripper_rad(width_m * 1000.0) - 0.12)
+    for s in range(600):
+        gd.ctrl[ag] = g_open * (1 - s / 599) + g_close * (s / 599)
+        mujoco.mj_step(gm, gd)
+    for _ in range(300):
+        mujoco.mj_step(gm, gd)
+    assert all(gm.eq_type[i] == mujoco.mjtEq.mjEQ_JOINT for i in range(gm.neq) if gd.eq_active[i])
+    for s in range(800):
+        f = s / 799
+        for k, aid in enumerate(aids):
+            gd.ctrl[aid] = q_grasp[k] * (1 - f) + q_lift[k] * f
+        mujoco.mj_step(gm, gd)
+    for _ in range(400):
+        mujoco.mj_step(gm, gd)
+    oid = mujoco.mj_name2id(gm, mujoco.mjtObj.mjOBJ_BODY, "obj")
+    assert float(gd.xpos[oid, 2]) >= half_z + 0.030, f"Rev 3.3 cube dropped: z={gd.xpos[oid, 2]:.4f}"

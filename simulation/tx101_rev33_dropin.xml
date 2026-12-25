@@ -1,0 +1,121 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- TX-101 Rev 3.3 Reach-Balanced Drop-In MuJoCo 4.2.0 Model (SIM_SCREENING_ONLY; G2-G15 OPEN) -->
+<!-- Zero external mesh dependencies; pure parametric primitives matching SO-101 joint/actuator/site/pad contract -->
+<!-- Kinematics: L1=126.0 mm, L2=140.0 mm, L_wrist=46.0 mm, gripperframe=-78.0 mm, J4=+120 deg (G6 clevis), Z_pad=-60 mm -->
+<!-- Rev 2 mechanical polish: dead-symmetric Y=0.0 links, centered inline forearm J4 motor, 44 mm wrist clevis, -->
+<!-- compact twin-jaw G11-FTO parallel-feel gripper (0.6 mm -> 84.6 mm gap) with Dragon Skin 20 pads (mu=1.2). -->
+<mujoco model="tx101_rev33_so101_dropin">
+  <compiler angle="radian" autolimits="true" />
+  <default>
+    <default class="tx101">
+      <joint damping="0.85" frictionloss="0.12" armature="0.018" />
+      <geom condim="3" friction="0.8 0.02 0.01" solref="0.005 1" solimp="0.9 0.95 0.001" group="0" />
+    </default>
+    <default class="tx101_vis">
+      <geom contype="0" conaffinity="0" group="2" />
+    </default>
+  </default>
+
+  <contact>
+    <!-- Direct structural joint neighbors only (never disable arm-to-world or arm-to-object contacts) -->
+    <exclude body1="base" body2="shoulder" />
+    <exclude body1="shoulder" body2="upper_arm" />
+    <exclude body1="upper_arm" body2="lower_arm" />
+    <exclude body1="lower_arm" body2="wrist" />
+    <exclude body1="wrist" body2="gripper" />
+    <exclude body1="gripper" body2="jaw_l" />
+    <exclude body1="gripper" body2="jaw_r" />
+  </contact>
+
+  <worldbody>
+    <body name="base" pos="0 0 0" quat="1 0 0 0" childclass="tx101">
+      <inertial pos="0.015 0 0.025" mass="1.60" diaginertia="0.0045 0.0045 0.0068" />
+      <geom name="tx101_base_plate" type="cylinder" pos="0.0388 0 0.006" size="0.062 0.006" rgba="0.62 0.66 0.72 1" />
+      <geom name="tx101_base_skirt" class="tx101_vis" type="cylinder" pos="0.0388 0 0.010" size="0.082 0.008" rgba="0.12 0.42 0.82 0.95" />
+      <geom name="tx101_rear_pcb_box" type="box" pos="-0.065 0 0.018" size="0.032 0.030 0.014" rgba="0.16 0.19 0.24 1" />
+      <site group="3" name="baseframe" pos="0 0 0" quat="1 0 0 0" />
+
+      <body name="shoulder" pos="0.0388 0 0.0624" quat="1 0 0 0">
+        <joint name="shoulder_pan" type="hinge" axis="0 0 -1" range="-1.91986 1.91986" armature="0.024" damping="1.2" frictionloss="0.18" />
+        <inertial pos="0.008 0 0.028" mass="0.65" diaginertia="0.0012 0.0013 0.0014" />
+        <geom name="tx101_turret_deck" type="cylinder" pos="0 0 0.004" size="0.056 0.004" rgba="0.68 0.72 0.76 1" />
+        <geom name="tx101_cheek_l" type="box" pos="0.010 -0.036 0.036" size="0.028 0.004 0.032" rgba="0.68 0.72 0.76 1" />
+        <geom name="tx101_cheek_r" type="box" pos="0.010  0.036 0.036" size="0.028 0.004 0.032" rgba="0.68 0.72 0.76 1" />
+        <geom name="tx101_m2_vis" class="tx101_vis" type="cylinder" pos="-0.014 -0.058 0.026" quat="0.7071068 0.7071068 0 0" size="0.018 0.022" rgba="0.16 0.18 0.22 1" />
+        <geom name="tx101_m3_vis" class="tx101_vis" type="cylinder" pos="-0.014  0.058 0.026" quat="0.7071068 0.7071068 0 0" size="0.018 0.022" rgba="0.16 0.18 0.22 1" />
+
+        <body name="upper_arm" pos="0.0304 0 0.0542" quat="1 0 0 0">
+          <joint name="shoulder_lift" type="hinge" axis="0 1 0" range="-1.83260 1.74533" armature="0.022" damping="1.1" frictionloss="0.16" />
+          <inertial pos="0.014 0 0.056" mass="0.145" diaginertia="0.00018 0.00017 0.00004" />
+          <geom name="tx101_upper_col" type="capsule" fromto="0 0 0 0.0304 0 0.1223" size="0.018" rgba="0.72 0.76 0.82 1" />
+          <geom name="tx101_f2_hatch_vis" class="tx101_vis" type="box" pos="0.014 -0.021 0.056" euler="0 -0.244 0" size="0.010 0.002 0.032" rgba="0.92 0.42 0.08 1" />
+
+          <body name="lower_arm" pos="0.0304 0 0.1223" quat="1 0 0 0">
+            <joint name="elbow_flex" type="hinge" axis="0 1 0" range="-1.69000 1.91986" armature="0.020" damping="1.0" frictionloss="0.14" />
+            <!-- Rev 2 centered inline J4 motor mass (0.13 kg) shifted proximal inside forearm -->
+            <inertial pos="0.072 0 0.003" mass="0.24" diaginertia="0.00006 0.00042 0.00043" />
+            <geom name="tx101_fore_col" type="capsule" fromto="0 0 0 0.1399 0 0.0054" size="0.016" rgba="0.72 0.76 0.82 1" />
+            <geom name="tx101_j4_inline_vis" class="tx101_vis" type="cylinder" pos="0.095 0 0.003" quat="0.7071068 0 0.7071068 0" size="0.013 0.018" rgba="0.15 0.17 0.21 1" />
+
+            <body name="wrist" pos="0.1399 0 0.0054" quat="1 0 0 0">
+              <!-- G6 +120 deg clevis -->
+              <joint name="wrist_flex" type="hinge" axis="0 1 0" range="-1.65806 2.09440" armature="0.008" damping="0.45" frictionloss="0.06" />
+              <inertial pos="0.030 0 0" mass="0.11" diaginertia="0.000025 0.000055 0.000055" />
+              <geom name="tx101_wrist_clevis" type="box" pos="0.022 0 0" size="0.024 0.022 0.014" rgba="0.66 0.70 0.76 1" />
+              <geom name="tx101_j5_motor_vis" class="tx101_vis" type="cylinder" pos="0.038 0 0" quat="0.7071068 0 0.7071068 0" size="0.012 0.015" rgba="0.15 0.17 0.21 1" />
+
+              <!-- Orient gripper frame IDENTICALLY to SO-101: local -Z -> world +X, local +X -> world +Z, local +Z -> world -X -->
+              <body name="gripper" pos="0.0460 0 0" quat="0.7071068 0 -0.7071068 0">
+                <joint name="wrist_roll" type="hinge" axis="0 0 1" range="-2.74385 2.84121" armature="0.006" damping="0.35" frictionloss="0.05" />
+                <inertial pos="0 0 -0.028" mass="0.095" diaginertia="0.00003 0.00004 0.000035" />
+                <geom name="tx101_j6_yoke" type="box" pos="0 0 -0.020" size="0.032 0.012 0.014" rgba="0.64 0.68 0.74 1" />
+                <geom name="tx101_j6_shroud_vis" class="tx101_vis" type="box" pos="0 0 -0.020" size="0.034 0.0135 0.010" rgba="0.10 0.12 0.16 1" />
+                <geom name="tx101_xt30_vis" class="tx101_vis" type="box" pos="0.020 0 -0.010" size="0.006 0.008 0.005" rgba="0.94 0.72 0.08 1" />
+                <camera name="wrist_cam" pos="0.036 0 -0.028" xyaxes="0 -1 0 0.973 0 0.230" fovy="67.0" />
+                <site group="3" name="gripperframe" pos="0 0 -0.0780" quat="0.7071068 0 0.7071068 0" />
+
+                <!-- Virtual gripper drive shaft (does NOT rotate gripper body!) coupled 1:0.60 symmetrically to jaw_l & jaw_r -->
+                <body name="gripper_drive_shaft" pos="0 0 -0.020">
+                  <joint name="gripper" type="hinge" axis="0 1 0" range="-0.17453 1.74533" armature="0.003" damping="0.20" frictionloss="0.02" />
+                  <inertial pos="0 0 0" mass="0.002" diaginertia="1e-6 1e-6 1e-6" />
+                </body>
+
+                <!-- Rev 2.1 4-bar parallel-jaw G11-FTO gripper: strictly parallel (0.0 deg wedge) across 0.6..84.6 mm stroke! -->
+                <!-- jaw_l (negative X side) — carries finger_pad_fixed for SO-101 refcore.py compatibility -->
+                <body name="jaw_l" pos="-0.0023 0 -0.028">
+                  <joint name="j6_l" type="slide" axis="-1 0 0" range="0.0 0.042" armature="0.005" damping="1.5" frictionloss="0.05" />
+                  <inertial pos="-0.003 0 -0.042" mass="0.024" diaginertia="0.000008 0.000010 0.000003" />
+                  <geom name="jaw_l_beam" type="box" pos="-0.0045 0 -0.026" size="0.0020 0.0070 0.024" rgba="0.78 0.82 0.86 1" />
+                  <geom name="finger_pad_fixed" type="box" pos="0 0 -0.032" size="0.0020 0.0110 0.018" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.9 0.95 0.001" rgba="0.08 0.62 0.68 1" />
+                </body>
+
+                <!-- jaw_r (positive X side) — carries finger_pad_moving for SO-101 refcore.py compatibility -->
+                <body name="jaw_r" pos="0.0023 0 -0.028">
+                  <joint name="j6_r" type="slide" axis="1 0 0" range="0.0 0.042" armature="0.005" damping="1.5" frictionloss="0.05" />
+                  <inertial pos="0.003 0 -0.042" mass="0.024" diaginertia="0.000008 0.000010 0.000003" />
+                  <geom name="jaw_r_beam" type="box" pos="0.0045 0 -0.026" size="0.0020 0.0070 0.024" rgba="0.78 0.82 0.86 1" />
+                  <geom name="finger_pad_moving" type="box" pos="0 0 -0.032" size="0.0020 0.0110 0.018" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.9 0.95 0.001" rgba="0.08 0.62 0.68 1" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <equality>
+    <!-- Symmetric parallel-jaw coupling: gripper=0 -> 0.6 mm, 0.05 -> 3.4 mm, 0.70 -> 39.8 mm, 1.20 -> 67.8 mm, 1.50 -> 84.6 mm -->
+    <joint joint1="j6_l" joint2="gripper" polycoef="0 0.028 0 0 0" solref="0.004 1" solimp="0.95 0.99 0.001" />
+    <joint joint1="j6_r" joint2="gripper" polycoef="0 0.028 0 0 0" solref="0.004 1" solimp="0.95 0.99 0.001" />
+  </equality>
+
+  <actuator>
+    <position name="shoulder_pan"  joint="shoulder_pan"  kp="85"  kv="8.5"  forcerange="-10.0 10.0" ctrlrange="-1.91986 1.91986" />
+    <position name="shoulder_lift" joint="shoulder_lift" kp="110" kv="11.0" forcerange="-17.0 17.0" ctrlrange="-1.83260 1.74533" />
+    <position name="elbow_flex"    joint="elbow_flex"    kp="110" kv="11.0" forcerange="-17.0 17.0" ctrlrange="-1.69000 1.91986" />
+    <position name="wrist_flex"    joint="wrist_flex"    kp="35"  kv="3.5"  forcerange="-2.4 2.4"   ctrlrange="-1.65806 2.09440" />
+    <position name="wrist_roll"    joint="wrist_roll"    kp="28"  kv="2.8"  forcerange="-2.0 2.0"   ctrlrange="-2.74385 2.84121" />
+    <position name="gripper"       joint="gripper"       kp="24"  kv="2.8"  forcerange="-2.2 2.2"   ctrlrange="-0.17453 1.74533" />
+  </actuator>
+</mujoco>
