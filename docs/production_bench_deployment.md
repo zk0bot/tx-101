@@ -58,7 +58,7 @@
 - **One Isolated Data Cable (`W-10`):** Galvanically isolated `USB-C 2.0` (`240 kbps` used at `50 Hz` stream, `< 25%` of `2 Mbps` CDC budget) from Linux Mini-PC or Jetson Orin Nano to the `1 kHz` on-arm MCU (`STM32G474RE` / `F280049C`).
 - **Watchdog Safety:** Missing host heartbeat for **`> 100 ms`** triggers on-arm `SAFE_HOLD` + `0 W` spring brake lock.
 - **3-Camera Hub (`W-11`):** One powered `USB-3.0` hub carries `top_cam`, `front_cam`, and `wrist_cam` (`640×480 @ 30` MJPEG, `< 120 Mbps` total), pinned persistently by `/dev/v4l/by-path/` symlinks.
-- **Software Compatibility:** Drop-in `TX101Robot` LeRobot v3 subclass boots strictly in **`SafetyMode.COLLABORATIVE` (`≤ 1.4 rad/s`)**; preserves SO-101 `L1 = 116 / L2 = 135 mm` dataset reuse and uninterrupted VLA/frontier-model loops.
+- **Software Compatibility:** Drop-in `TX101Robot` LeRobot v3 subclass boots strictly in **`SafetyMode.COLLABORATIVE` (`≤ 1.4 rad/s`)**; preserves SO-101 dataset reuse (`Rev 2.1` baseline `L1 = 116 / L2 = 135 mm`; **`Rev 3.3f`** reach-balanced candidate `L1 = 140 / L2 = 155 / L_wrist = 63.7 mm` in [`cad/tx101_rev33f_ssot.json`](../cad/tx101_rev33f_ssot.json)) and uninterrupted VLA/frontier-model loops.
 - **`tx101-doctor` Automated Pre-Flight (`tx101_preflight_check`):** Blocks arming on any of: `ESTOP_ACTIVE`, `V_bus` outside `22.8–25.2 V`, `AMT21` fault, coaxial belt slip `|r2|` or `|r3| ≥ 2.5°`, stale camera `> 200 ms`, or host heartbeat `> 100 ms`.
 
 ---

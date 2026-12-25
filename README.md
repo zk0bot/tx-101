@@ -32,6 +32,12 @@ RC2 is a **design release candidate**, **not a build release**. Every physics-ve
 - **ISO/TS 15066 crash screening (`H3`, rigid-deck 280 N blunt transient ceiling):** Branch A (`50.4:1`) **PASSES** (`244.33 N` coast / `258.63 N` driven with rate taper; `287.60 N` legacy no-taper figure carried conservatively for bumper sizing `A_eff ≥ 1.20 cm²`). Branch B (`86.4:1`) fails driven (`317.37 N`); Branch C (`176.4:1`) fails both (`389.05 N` coast / `352.11 N` driven).
 - **Physical bench gates remain open (`G2`–`G15`):** Simulation results are never presented as bench results. Cutting metal remains gated on physical bench closure, starting with **G3** (motor bench freeze).
 
+### Draft PR #5 — Rev 3.3f Screening Candidate (`SIM_SCREENING_ONLY`)
+
+- **Single Source of Truth (`< 0.5 mm` CI parity):** [`cad/tx101_rev33f_ssot.json`](cad/tx101_rev33f_ssot.json) (`L1=140.0`, `L2=155.0`, `L_wrist=63.7`, `Z_pad=-60.0 mm`, `354-3M-6` belt, `10.7 N/jaw` pinch, `μ=1.2`, `condim=3`), checked by `pytest -q software/` (`software/test_tx101_ssot_parity.py`) and `python software/verify_tx101_branch.py`.
+- **Certified SO-101 Drop-In Report:** [`docs/so101_dropin_sim_report.md`](docs/so101_dropin_sim_report.md) — [`simulation/tx101_rev33_dropin.xml`](simulation/tx101_rev33_dropin.xml) scores **`22 / 35` (`62.9%`)** zero-weld vanilla (`eye_drops_to_basket 15/15`), **`26 / 35` (`74.3%`)** with pure-stdlib drop-in helpers (`block_stack 10/13`, `tool_insert 1/7`; weld-assisted `cable_clip 20/20` separated strictly).
+- **Rev 3.3f Simplification, Audit & Bench Cards (`G13`/`G15`):** [`docs/rev3_simplification_and_audit.md`](docs/rev3_simplification_and_audit.md) — blind 4-expert audit closure, `221` CAD solids (`56` modeled fasteners), and executable physical pass/fail cards for `G13` & `G15`.
+
 ---
 
 ## Repository Map (Clean Final-Design Tree)
