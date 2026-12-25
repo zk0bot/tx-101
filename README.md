@@ -10,9 +10,9 @@ The goal of this hardware programme is a **durable, inexpensive, universally use
 
 ## Explainer Video & Photorealistic CAD Preview
 
-[![Watch zk0.bot · TX-101 Rev 3.3f Deep-Dive, Blind Audit & 55/55 Certified SO-101 Drop-In Explainer (10:48)](https://img.youtube.com/vi/w1o_Zr0UoN4/maxresdefault.jpg)](https://youtu.be/KiK51Ev0C8E)
+[![Watch zk0.bot · Autonomous Personal Robots — TX-101 Rev 3.3f Deep-Dive & 55/55 Drop-In Explainer (10:49)](https://img.youtube.com/vi/KiK51Ev0C8E/maxresdefault.jpg)](https://youtu.be/Wjdth5Ee42A)
 
-Click the preview above to watch the **[10:48 zk0.bot TX-101 Rev 3.3f Deep-Dive, Blind Audit & 55/55 Certified SO-101 Drop-In Explainer](https://youtu.be/KiK51Ev0C8E)** — featuring bespoke motion-graphics bookends, Apache-2.0 Kokoro-82M neural voiceover, original ambient studio score, real OpenCASCADE/Cycles CAD (`221` solids, `56` fasteners, SSOT `<0.5 mm` CI parity), blind 4-expert P0 audit closure, and MuJoCo `4.2.0` contact physics (`26/35` zero-weld w/ helpers + `20/20` separated weld `cable_clip`, `6/6` RC2 A/B/C PASS) — or jump straight to the **[20 s Rev 2 Photorealistic Animated Powertrain & MuJoCo-in-Blender Physics Reel](https://youtu.be/w1o_Zr0UoN4)**. *(`SIM_SCREENING_ONLY` — physical bench gates `G2`–`G15` remain `OPEN`.)*
+Click the preview above to watch the **[10:49 zk0.bot Autonomous Personal Robots — TX-101 Rev 3.3f Deep-Dive & 55/55 Certified SO-101 Drop-In Explainer](https://youtu.be/Wjdth5Ee42A)** — *"Open source for everyone to build the next robotics startup in their garage."* Features bespoke motion-graphics bookends, Apache-2.0 Kokoro-82M neural voiceover, original ambient studio score, real OpenCASCADE/Cycles CAD (`221` solids, `56` fasteners, SSOT `<0.5 mm` CI parity), blind 4-expert P0 audit closure, and MuJoCo `4.2.0` contact physics (`26/35` zero-weld w/ helpers + `20/20` separated weld `cable_clip`, `6/6` RC2 A/B/C PASS) — or jump straight to the **[20 s Rev 2 Photorealistic Animated Powertrain & MuJoCo-in-Blender Physics Reel](https://youtu.be/w1o_Zr0UoN4)**. *(`SIM_SCREENING_ONLY` — physical bench gates `G2`–`G15` remain `OPEN`.)*
 
 ---
 
