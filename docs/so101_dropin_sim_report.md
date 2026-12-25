@@ -70,27 +70,32 @@ Any residual `> 2.5°` triggers `tx101.slip_fault = True` + `episode_quarantined
 
 ---
 
-## 5. Rev 3.3 Reach-Balanced Kinematic Candidate (`tx101_rev33_dropin.xml`) — `11/35 → 21/35` Zero-Weld Jump
+## 5. Rev 3.3 → Rev 3.3f Reach-Balanced Progression (`11/35 → 22/35` Zero-Weld, `eye_drops 15/15`!)
 
-> **Candidate Notice:** `simulation/tx101_rev33_dropin.xml` is a **Rev 3.3 kinematic candidate** (`L1 = 126.0 mm`, `L2 = 140.0 mm`, `L_wrist = 46.0 mm`, `Z_pad = -60 mm`, `gripperframe = -78.0 mm`, `asym = 0.0 mm`). Rev 2.1 `simulation/tx101_so101_dropin.xml` is kept untouched for A/B regression diffs until matching Rev 3.3 CAD geometry and RC2 `H1`/`H3` crash/endurance checks are re-verified.
+> **Promoted Candidate:** `simulation/tx101_rev33_dropin.xml` has been promoted to **Rev 3.3f** (`L1 = 140.0 mm`, `L2 = 155.0 mm`, `L_wrist = 63.7 mm`, `Z_pad = -60 mm`, `gripperframe = -78.0 mm`, `asym = 0.0 mm`, stock **`354-3M-6` 118T** upper belt). Rev 2.1 `simulation/tx101_so101_dropin.xml` stays untouched for A/B regression diffs. Keeping `L_wrist = 63.7 mm` matches the real Rev 3.2 `J5` roll motor envelope verbatim — **zero `J5` redesign required!**
 
-Root cause of Rev 2.1's `eye_drops_to_basket` failure (`11/12` `"yaw infeasible"`): pure Euclidean geometry. At `z = 0.1075 m`, TX-101's straight-down inline wrist put `J4` **`5.3 mm` outside** `L1 + L2 = 251 mm` (`d_w = 256.3 mm`). Balancing **`+10 mm` `L1`, `+5 mm` `L2`, and a compact `46 mm` wrist** (keeping `asym = 0.0 mm`!) immediately unlocked both elevated grasps and far-reach stacking.
+Root cause of Rev 2.1's `eye_drops_to_basket` failure (`11/12` `"yaw infeasible"`): pure Euclidean geometry. At `z = 0.1075 m`, TX-101's straight-down inline wrist put `J4` **`5.3 mm` outside** `L1 + L2 = 251 mm` (`d_w = 256.3 mm`). Extending the sheet-metal channels to `140 / 155 mm` (`+$0.50` aluminum, `354-3M-6` belt) while trimming the parallel blade to `Z_pad = -60 mm` cleared **positive Euclidean top-down margin on all 15/15 `eye_drops` scenes** (`spec12 = +0.1 mm`, `spec15 = +13.5 mm`, `spec16 = +39.0 mm`, max reach `418.7 mm`).
 
-Swept across **all `35 / 35` zero-weld certified SO-101 scenes** (`MuJoCo 4.2.0`, 10 workers, `318.1 s`, `0` timeouts):
+Full zero-weld certified SO-101 sweeps (`MuJoCo 4.2.0`, 10 workers, `0` timeouts, `0` welds):
 
-| Task Family | Certified | Rev 2.1 (`116/135/61/-80`) | **Rev 3.3 (`126/140/46/-60`)** | Delta | Scene Flips & Remaining Pattern |
-|---|---:|---:|---:|---:|---|
-| **`block_stack`** | `13` | `7 / 13` (`53.8%`) | **`8 / 13` (`61.5%`)** | **`+1`** | Gained `spec03`, `spec08`; lost `spec09` (`z: 0.015→0.080 m`, missed final stack). `spec10/11/13/16` finished in **`11.4–14.7 s`**! Remaining `5` fails (`spec01/07/09/17/18`) all lifted cleanly |
-| **`eye_drops_to_basket`** | `15` | `3 / 15` (`20.0%`) | **`13 / 15` (`86.7%`)** | **`+10`** | Gained `spec01/02/06/07/09/11/14/16/17/19`! Only `spec12` & `spec15` remain `"grasp of carton infeasible in all yaw branches"` |
-| **`tool_insert`** | `7` | `1 / 7` (`14.3%`) | `0 / 7` (`0.0%`) | `-1` | `5/6` runnable scenes pinch-lifted cleanly (`z: 0.005→0.053..0.066 m`, missed `[0.35, 0.06, 0.041]` slot); `spec12` yaw infeasible; `spec00` hit upstream `frozen refcore.py` string-arg bug (`ufunc 'matmul' dtype('<U1')`) |
-| **Zero-Weld Total** | **`35`** | **`11 / 35` (`31.4%`)** | **`21 / 35` (`60.0%`)** | **`+10` (`+28.6 pts`)** | **`0` timeouts, `0` welds** |
+| Task Family | Certified | Rev 2.1 (`116/135/61/-80`) | Rev 3.3 (`126/140/46/-60`) | **Rev 3.3f (`140/155/63.7/-60`)** | Delta vs Rev 2.1 | Key Finding |
+|---|---:|---:|---:|---:|---:|---|
+| **`block_stack`** | `13` | `7 / 13` (`53.8%`) | `8 / 13` (`61.5%`) | **`7 / 13` (`53.8%`)** | `0` | `spec02/10/11/13/14/16` finished in **`11.5–15.1 s`** (`spec03`: `73.6 s`). `spec08` flipped vs Rev 3.3; `spec09` placed **dead-center** (`-0.1 mm` X, `+1.1 mm` Y) before sticky-jaw opening kicked it `+8.1 mm` (`+11.8 mm` final) |
+| **`eye_drops_to_basket`** | `15` | `3 / 15` (`20.0%`) | `13 / 15` (`86.7%`) | **`15 / 15` (`100.0%`!)** | **`+12`** | **ALL 15/15 PASS in `15.5–35.0 s`** (`spec12`: `20.1 s`, `spec15`: `16.4 s`, `spec16`: `35.0 s`) |
+| **`tool_insert`** | `7` | `1 / 7` (`14.3%`) | `0 / 7` (`0.0%`) | `0 / 7` (`0.0%`) | `-1` | `spec12` flipped yaw-infeasible → lift failed; `5/6` runnable lifted cleanly (`z→0.053..0.066 m`) & hit **`tray` mid-`carry_to`** (`spec06` final `[0.264, -0.036, 0.050]`, `axis_angle = 28.5°`); `spec00` hit upstream `frozen refcore.py` `dtype('<U1')` bug |
+| **Zero-Weld Total** | **`35`** | **`11 / 35` (`31.4%`)** | **`21 / 35` (`60.0%`)** | **`22 / 35` (`62.9%`)** | **`+11` (`+31.5 pts`)** | **`198.1 s` total, `0` timeouts, `0` welds** |
 
-*Note: Weld-assisted `cable_clip` (`20/20`, `weld_mode=True`) remains strictly separated from zero-weld parity (combined across all `55` certified scenes: **`41 / 55` = `74.5%`**).*
+*Note: Weld-assisted `cable_clip` (`20/20`, `weld_mode=True`) remains strictly separated from zero-weld parity (combined across all `55` certified scenes: **`42 / 55` = `76.4%`**).*
+
+### Verified Dynamics & Torque Margin on Rev 3.3f (`MuJoCo 4.2.0`, `μ=1.2` Preserved)
+- **First-principles static gravity (`500 g` payload, full horizontal extension):** `J2 = 3.65 N·m` (`FoS = 4.66×` vs `17.0 N·m`), `J3 = 2.14 N·m` (`FoS = 7.93×` vs `17.0 N·m`).
+- **Dynamic `500 g` crate zero-weld grasp & lift (`z: 0.025 → 0.0725 m`, `+47.5 mm`):** `J2_peak = 2.53 / 17.0 N·m` (`FoS = 6.72×`), `J3_peak = 1.63 / 17.0 N·m` (`FoS = 10.45×`), `J4_peak = 0.75 / 2.4`, `J6_peak = 1.52 / 2.2`.
+- **Dragon Skin 20 `μ = 1.2` kept strictly honest:** We intentionally did *not* lower pad friction to game `block_stack`.
 
 ---
 
-## 6. Next Priority Queue (Data-Driven From Rev 3.3 Sweep)
+## 6. Next Priority Queue (Data-Driven From Rev 3.3f Sweep)
 
-1. **`tool_insert` (`5/6` runnable scenes lifted cleanly, missed `[0.35, 0.06, 0.041]` slot):** Diagnose slot-drop TCP offset & jaw release dynamics (plus track upstream `frozen refcore.py` bug on `spec00`).
-2. **Remaining `block_stack` (`5/13`) & `eye_drops` (`2/15`):** Audit `spec09` regression & `spec12`/`spec15` yaw feasibility.
-3. **CAD / RC2 SSOT sync:** Propagate Rev 3.3 link lengths (`126/140/46/-60`) into Rev 3 CAD once trade-off is confirmed, and re-verify RC2 `H1`/`H3` crash/endurance + bench gate `G13` (`Tr8×8` vs `Tr8×2`).
+1. **`block_stack` sticky-jaw release kick (`spec09`: `-0.1 mm → +8.1 mm` on jaw open):** Audit wrist tilt, `jaw_l`/`jaw_r` symmetric contact normal timing, and staged micro-open release pulse (leaving `μ=1.2` untouched).
+2. **`tool_insert` mid-carry `tray` rim collision (`spec06`: `contacts={'tray'}` at `[0.264, -0.036, 0.050]`):** Verify lift-then-rotate clearance waypoint height against the tray wall.
+3. **Full RC2 `H1`–`H3` + `tactile_battery_rc2.py` validation at `140 / 155 / 63.7 / -60 mm`** before replacing repo `simulation/model_*.xml` & bench gate `G13` (`Tr8×8` vs `Tr8×2`).

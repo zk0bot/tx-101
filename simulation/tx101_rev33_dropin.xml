@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- TX-101 Rev 3.3 Reach-Balanced Drop-In MuJoCo 4.2.0 Model (SIM_SCREENING_ONLY; G2-G15 OPEN) -->
+<!-- TX-101 Rev 3.3f Reach-Balanced Drop-In MuJoCo 4.2.0 Model (SIM_SCREENING_ONLY; G2-G15 OPEN) -->
 <!-- Zero external mesh dependencies; pure parametric primitives matching SO-101 joint/actuator/site/pad contract -->
-<!-- Kinematics: L1=126.0 mm, L2=140.0 mm, L_wrist=46.0 mm, gripperframe=-78.0 mm, J4=+120 deg (G6 clevis), Z_pad=-60 mm -->
-<!-- Rev 2 mechanical polish: dead-symmetric Y=0.0 links, centered inline forearm J4 motor, 44 mm wrist clevis, -->
+<!-- Kinematics: L1=140.0 mm, L2=155.0 mm, L_wrist=63.7 mm (exact Rev 3.2 CAD J5), gripperframe=-78.0 mm, J4=+120 deg (G6 clevis), Z_pad=-60 mm -->
+<!-- Upper belt: standard 354-3M-6 (118T, 2*140+72=352 mm + 2 mm idler take-up). -->
+<!-- Rev 2/3 mechanical polish: dead-symmetric Y=0.0 links, centered inline forearm J4 motor, 44 mm wrist clevis, -->
 <!-- compact twin-jaw G11-FTO parallel-feel gripper (0.6 mm -> 84.6 mm gap) with Dragon Skin 20 pads (mu=1.2). -->
 <mujoco model="tx101_rev33_so101_dropin">
   <compiler angle="radian" autolimits="true" />
@@ -46,26 +47,26 @@
 
         <body name="upper_arm" pos="0.0304 0 0.0542" quat="1 0 0 0">
           <joint name="shoulder_lift" type="hinge" axis="0 1 0" range="-1.83260 1.74533" armature="0.022" damping="1.1" frictionloss="0.16" />
-          <inertial pos="0.014 0 0.056" mass="0.145" diaginertia="0.00018 0.00017 0.00004" />
-          <geom name="tx101_upper_col" type="capsule" fromto="0 0 0 0.0304 0 0.1223" size="0.018" rgba="0.72 0.76 0.82 1" />
-          <geom name="tx101_f2_hatch_vis" class="tx101_vis" type="box" pos="0.014 -0.021 0.056" euler="0 -0.244 0" size="0.010 0.002 0.032" rgba="0.92 0.42 0.08 1" />
+          <inertial pos="0.017 0 0.068" mass="0.175" diaginertia="0.00028 0.00027 0.00005" />
+          <geom name="tx101_upper_col" type="capsule" fromto="0 0 0 0.0338 0 0.1359" size="0.018" rgba="0.72 0.76 0.82 1" />
+          <geom name="tx101_f2_hatch_vis" class="tx101_vis" type="box" pos="0.017 -0.021 0.068" euler="0 -0.244 0" size="0.010 0.002 0.032" rgba="0.92 0.42 0.08 1" />
 
-          <body name="lower_arm" pos="0.0304 0 0.1223" quat="1 0 0 0">
+          <body name="lower_arm" pos="0.0338 0 0.1359" quat="1 0 0 0">
             <joint name="elbow_flex" type="hinge" axis="0 1 0" range="-1.69000 1.91986" armature="0.020" damping="1.0" frictionloss="0.14" />
-            <!-- Rev 2 centered inline J4 motor mass (0.13 kg) shifted proximal inside forearm -->
-            <inertial pos="0.072 0 0.003" mass="0.24" diaginertia="0.00006 0.00042 0.00043" />
-            <geom name="tx101_fore_col" type="capsule" fromto="0 0 0 0.1399 0 0.0054" size="0.016" rgba="0.72 0.76 0.82 1" />
-            <geom name="tx101_j4_inline_vis" class="tx101_vis" type="cylinder" pos="0.095 0 0.003" quat="0.7071068 0 0.7071068 0" size="0.013 0.018" rgba="0.15 0.17 0.21 1" />
+            <!-- Rev 2/3.3f centered inline J4 motor mass (0.13 kg) shifted proximal inside forearm -->
+            <inertial pos="0.082 0 0.003" mass="0.256" diaginertia="0.00007 0.00055 0.00056" />
+            <geom name="tx101_fore_col" type="capsule" fromto="0 0 0 0.1549 0 0.0060" size="0.016" rgba="0.72 0.76 0.82 1" />
+            <geom name="tx101_j4_inline_vis" class="tx101_vis" type="cylinder" pos="0.115 0 0.004" quat="0.7071068 0 0.7071068 0" size="0.013 0.018" rgba="0.15 0.17 0.21 1" />
 
-            <body name="wrist" pos="0.1399 0 0.0054" quat="1 0 0 0">
+            <body name="wrist" pos="0.1549 0 0.0060" quat="1 0 0 0">
               <!-- G6 +120 deg clevis -->
               <joint name="wrist_flex" type="hinge" axis="0 1 0" range="-1.65806 2.09440" armature="0.008" damping="0.45" frictionloss="0.06" />
-              <inertial pos="0.030 0 0" mass="0.11" diaginertia="0.000025 0.000055 0.000055" />
+              <inertial pos="0.032 0 0" mass="0.11" diaginertia="0.000025 0.000055 0.000055" />
               <geom name="tx101_wrist_clevis" type="box" pos="0.022 0 0" size="0.024 0.022 0.014" rgba="0.66 0.70 0.76 1" />
               <geom name="tx101_j5_motor_vis" class="tx101_vis" type="cylinder" pos="0.038 0 0" quat="0.7071068 0 0.7071068 0" size="0.012 0.015" rgba="0.15 0.17 0.21 1" />
 
               <!-- Orient gripper frame IDENTICALLY to SO-101: local -Z -> world +X, local +X -> world +Z, local +Z -> world -X -->
-              <body name="gripper" pos="0.0460 0 0" quat="0.7071068 0 -0.7071068 0">
+              <body name="gripper" pos="0.0637 0 0" quat="0.7071068 0 -0.7071068 0">
                 <joint name="wrist_roll" type="hinge" axis="0 0 1" range="-2.74385 2.84121" armature="0.006" damping="0.35" frictionloss="0.05" />
                 <inertial pos="0 0 -0.028" mass="0.095" diaginertia="0.00003 0.00004 0.000035" />
                 <geom name="tx101_j6_yoke" type="box" pos="0 0 -0.020" size="0.032 0.012 0.014" rgba="0.64 0.68 0.74 1" />

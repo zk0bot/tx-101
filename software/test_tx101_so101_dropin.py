@@ -267,7 +267,7 @@ def test_parallel_jaw_contact_grasp_and_lift_all_object_scales(label, width_m, m
 
 @pytest.mark.skipif(mujoco is None, reason="mujoco not installed")
 def test_rev33_reach_balanced_dropin_contract_sweep_and_cube_lift():
-    """Smoke test for Rev 3.3 reach-balanced kinematic candidate (L1=126, L2=140, Lw=46, Z_pad=-60 mm)."""
+    """Smoke test for Rev 3.3f reach-balanced kinematic candidate (L1=140, L2=155, Lw=63.7, Z_pad=-60 mm)."""
     model = mujoco.MjModel.from_xml_path(str(REV33_DROPIN_XML))
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
@@ -289,9 +289,9 @@ def test_rev33_reach_balanced_dropin_contract_sweep_and_cube_lift():
     wr_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "wrist")
     gr_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "gripper")
     gf_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "gripperframe")
-    assert np.linalg.norm(model.body_pos[la_id]) == pytest.approx(0.126, abs=1e-3)
-    assert np.linalg.norm(model.body_pos[wr_id]) == pytest.approx(0.140, abs=1e-3)
-    assert np.linalg.norm(model.body_pos[gr_id]) == pytest.approx(0.046, abs=1e-3)
+    assert np.linalg.norm(model.body_pos[la_id]) == pytest.approx(0.140, abs=1e-3)
+    assert np.linalg.norm(model.body_pos[wr_id]) == pytest.approx(0.155, abs=1e-3)
+    assert np.linalg.norm(model.body_pos[gr_id]) == pytest.approx(0.0637, abs=1e-3)
     assert model.site_pos[gf_id, 2] == pytest.approx(-0.078, abs=1e-3)
 
     # 3. Full-stroke 0.6..84.6 mm strictly parallel sweep (0.0 deg wedge, zero self-collision)
