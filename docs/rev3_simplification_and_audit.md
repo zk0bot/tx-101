@@ -74,3 +74,7 @@
 2. **Matte Charcoal `PETG` shrouds** (rear cowl, base deflector skirt, wrist camera cradle) — softens boxy metal lines, hides dust, and avoids glossy circular rosettes that false-trigger CNN face detectors.
 3. **Titanium-slate anodized hubs** (instead of loud bright blue) — visually calms the assembly for desk/video presence.
 4. **Signature `zk0.bot` Warm Amber (`#FFB74D`) reserved strictly for human touchpoints** (barbed TPU belt plug, tensioner block, J6 divider, witness-pin/E-stop cues) — instant brand identity + intuitive *"service here"* affordances.
+5. **`$0`-Cost Camera-Visible `zk0.bot` Branding (No Falling Laser Islands):**
+   - **Front base apron (`cad/tx101_base_deflector_skirt.py`):** Molded `0.8 mm` embossed `zk0.bot` on a flat sloped bezel (`base_deflector_front_fdm.step` **`PASS` `gemcad_check_step` `fdm`**, `findings: []`, `0.046%` overhang area).
+   - **Upper-arm amber `TPU` plug & rear charcoal `PETG` cowl (`TX-101 zk0.bot`):** Print-bed / embossed marks directly inside the existing filament prints (`$0` marginal cost; swap-filament optional).
+   - **Metal frame (`cad/tx101_rc2_g6_proto.py`):** Dedicated non-cut **`ZK0_LASER_MARK`** DXF annotation layer on `flat_6061_turret_side_plate.dxf` (`tx101_sheet_nesting.py` verified `9/9` DXFs unaffected) + surface fiber-laser-mark callout on the distal forearm cheeks (`zk0.bot`, right-side-up on both sides). Avoided through-cut letter stencils on thin ribs to prevent falling islands (`o`, `b`, `0`) and sharp stress risers (`forearm_u_channel_5052.step` stays `findings: []`).

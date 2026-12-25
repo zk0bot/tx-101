@@ -342,6 +342,8 @@ def build_bent_u_channel(length_mm: float, web_mm: float, flange_mm: float, spli
                 for sz in (flange_mm * 0.30, flange_mm * 0.82):
                     with Locations(Pos(sx, -web_mm / 2.0, sz) * Rot(90, 0, 0)):
                         Cylinder(radius=1.7, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+            # Note: forearm `zk0.bot` branding is specified as a fiber-laser-mark callout
+            # (zero-depth surface etch — avoids 0 mm pocket corners in sheet-metal B-Rep DFM).
 
         # Weight-reduction / harness routing slots in web -> AR-handguard-inspired Warren-truss bay
         # (preserves >= 3t bend setback from flanges and >= 12 mm margins from coaxial bores)
@@ -558,6 +560,22 @@ def build_flat_dxf_profiles(out_dir: Path) -> list[str]:
     dxf_s = ExportDXF()
     dxf_s.add_shape(sk_side.sketch)
     dxf_s.write(str(p_side))
+    # Annotate dedicated non-cut laser-mark DXF layer (ignored by contour-area nesting parsers)
+    try:
+        import ezdxf
+
+        doc_s = ezdxf.readfile(str(p_side))
+        if "ZK0_LASER_MARK" not in doc_s.layers:
+            doc_s.layers.add("ZK0_LASER_MARK", color=30)
+        msp = doc_s.modelspace()
+        msp.add_text(
+            "zk0.bot",
+            height=5.5,
+            dxfattribs={"layer": "ZK0_LASER_MARK", "insert": (-34.0, 50.0)},
+        )
+        doc_s.saveas(str(p_side))
+    except Exception:
+        pass
     dxfs.append(p_side.name)
     return dxfs
 

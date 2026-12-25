@@ -41,12 +41,14 @@ from build123d import (
     BuildSketch,
     Compound,
     Cylinder,
+    FontStyle,
     Line,
     Locations,
     Mode,
     Plane,
     Pos,
     Rot,
+    Text,
     export_step,
     export_stl,
     extrude,
@@ -148,7 +150,22 @@ def build_base_deflector_front():
     tongue_raw = Box(dx_half, tab_w, h_full, align=(Align.CENTER, Align.CENTER, Align.MIN))
     tongue_raw = tongue_raw.moved(Pos(-dx_half / 2.0, +y_mid, 0.0))
     tongue = full & tongue_raw
-    return (half - sock) + tongue
+    front = (half - sock) + tongue
+    # $0-cost molded FDM brand mark on +X workspace apron (right-side-up, zero overhangs/supports)
+    r_mid = 0.5 * (SKIRT_PARAMS["r_crest_mm"] + SKIRT_PARAMS["r_out_mm"])
+    z_mid = 0.5 * (SKIRT_PARAMS["toe_flat_h_mm"] + SKIRT_PARAMS["height_mm"])
+    slope_ang = math.degrees(
+        math.atan2(SKIRT_PARAMS["r_out_mm"] - SKIRT_PARAMS["r_crest_mm"], SKIRT_PARAMS["height_mm"] - SKIRT_PARAMS["toe_flat_h_mm"])
+    )
+    badge_tf = Pos(r_mid - 0.1, 0.0, z_mid - 0.1) * Rot(0.0, slope_ang, 0.0) * Rot(0.0, 0.0, 90.0)
+    text_tf = Pos(r_mid + 0.45, 0.0, z_mid + 0.35) * Rot(0.0, slope_ang, 0.0) * Rot(0.0, 0.0, 90.0)
+    pad = Box(38.0, 10.5, 2.2, align=(Align.CENTER, Align.CENTER, Align.CENTER)).moved(badge_tf)
+    with BuildPart() as bp_txt:
+        with BuildSketch(Plane.XY):
+            Text("zk0.bot", font_size=7.6, font="DejaVu Sans", font_style=FontStyle.BOLD)
+        extrude(amount=0.8)
+    mark = bp_txt.part.moved(text_tf)
+    return front + pad + mark
 
 
 def build_base_deflector_rear():
