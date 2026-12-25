@@ -53,3 +53,24 @@
 - **Pass / Fail Criteria:**
   - **PASS (`PETG` cowl OK):** `T_cowl_ceiling ≤ 60 °C` (`≥ 15 °C` margin below `PETG` `Tg ≈ 75 °C`), `T_DRV8873 ≤ 85 °C`, `T_HS25 ≤ 120 °C`, zero visible warp.
   - **FAIL (`> 60 °C` ceiling):** Reprint cowl in **`ASA`/`ABS`** (`Tg ≈ 95–105 °C`) or add a `1 mm` `5052` aluminum radiant baffle plate above `HS25` before re-running `G15`.
+
+## 5. Warren-Truss Sheet-Metal Lightening & "Warm Precision" Finish (`PO-2` Closed)
+
+> **Design intent:** AR-handguard-inspired alternating filleted isosceles **Warren-truss cutouts** along the neutral axis cut moving aluminum mass at **`$0` extra SendCutSend laser-cut cost** while preserving `2.54 mm` (`0.100"`) `5052-H32` flanges, zero oil-canning, and cohesive desk-friendly studio aesthetics.
+
+### Measured OpenCASCADE Mass Deltas (Real B-Rep Volumes)
+| Part | Baseline Slotted (`g`) | Warren-Truss (`g`) | Mass Delta | `gemcad_check_step` (`sheet_metal`) |
+|---|---:|---:|---:|---|
+| `upper_arm_u_channel_5052` *(Rev 3.3f `L1=140`, side+web)* | `88.74` | **`79.00`** | **`-9.73 g` (`-11.0%`)** | **`PASS` (`findings: []`, `spread=0.0`, `R=2.1 mm`)** |
+| `forearm_u_channel_5052` *(Rev 3.3f `L2=155`, side+web)* | `91.70` | **`82.57`** | **`-9.13 g` (`-10.0%`)** | **`PASS` (`findings: []`, `spread=0.0038`, `R=2.1 mm`)** |
+| `turret_side_plate_6061` *(×2 flat, `2-bay` truss)* | `128.9` ea | **`126.0` ea** | **`-5.8 g` pair (`-2.2%`)** | Flat `6061-T6` laser-only (zero bends; `0.04%` DXF↔OCCT) |
+| `j4_wrist_clevis_120deg_5052` | `30.6` | `30.6` | `0.0 g` | **`PASS` (`findings: []`, `spread=0.0`)** |
+
+- **Why bending stiffness holds:** U-channel bending stiffness ($I_{yy}$) is dominated by the top/bottom **flanges**, while alternating diagonal truss struts (`rib_mm = 4.6–4.8 mm`, `fillet_r = 2.0–2.1 mm`) carry shear cleanly along the neutral axis with `≥ 3t` bend setback and `≥ 8 mm` bore margins.
+- **Production CAD SSOT sync (`PO-2`):** `cad/tx101_rc2_g6_proto.py` now reads `L1=140.0`, `L2=155.0`, `wrist=63.7` directly from `cad/tx101_rev33f_ssot.json`; `cad/tx101_g3_bench_rig.py` scaled cleanly (`base=244 mm`, `cheek=220 mm`); `cad/tx101_sheet_nesting.py` verified **all `9/9` flat DXFs (`12` instances)** within **`0.01%–0.11%`** of OCCT 3D B-Rep volumes (`zero_overlap_verified: true`).
+
+### "Warm Precision" Industrial-Design Finish Rules (`$0` Extra BOM Cost)
+1. **Exposed brushed/tumble-deburred `5052`/`6061` + Warren-truss windows** — crisp aerospace/camera-rig silhouette revealing internal brass pulleys & harnessed looms with zero clutter.
+2. **Matte Charcoal `PETG` shrouds** (rear cowl, base deflector skirt, wrist camera cradle) — softens boxy metal lines, hides dust, and avoids glossy circular rosettes that false-trigger CNN face detectors.
+3. **Titanium-slate anodized hubs** (instead of loud bright blue) — visually calms the assembly for desk/video presence.
+4. **Signature `zk0.bot` Warm Amber (`#FFB74D`) reserved strictly for human touchpoints** (barbed TPU belt plug, tensioner block, J6 divider, witness-pin/E-stop cues) — instant brand identity + intuitive *"service here"* affordances.

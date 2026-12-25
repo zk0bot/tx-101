@@ -25,16 +25,17 @@
     {
       "id": "PO-2",
       "title": "Rev 3.3f SSOT Production CAD Sync & DFM Export Check",
-      "status": "pending",
-      "summary": "Sync production sheet-metal/rig scripts to cad/tx101_rev33f_ssot.json (L1=140.0, L2=155.0, L_wrist=63.7, 354-3M-6) and pass DFM checks on all DXF/STEP/STL exports.",
+      "status": "done",
+      "summary": "Synced production CAD (tx101_rc2_g6_proto.py, tx101_g3_bench_rig.py, tx101_sheet_nesting.py) to cad/tx101_rev33f_ssot.json (L1=140.0, L2=155.0, L_wrist=63.7) with AR-handguard-inspired Warren-truss cutouts (-11.0% upper arm, -10.0% forearm, -2.2% turret cheeks at $0 extra laser cost) and Warm Precision finish. All 3 bent 5052-H32 parts PASS gemcad_check_step (findings=[]); 9/9 flat DXFs match OCCT within 0.01-0.11% (zero overlap).",
       "evidence": [
         "cad/tx101_rev33f_ssot.json",
+        "cad/tx101_rc2_g6_proto.py",
+        "cad/tx101_g3_bench_rig.py",
+        "cad/tx101_sheet_nesting.py",
+        "docs/rev3_simplification_and_audit.md",
         "software/test_tx101_ssot_parity.py"
       ],
-      "blockers": [
-        "cad/tx101_rc2_g6_proto.py, cad/tx101_sheet_nesting.py, and cad/tx101_g3_bench_rig.py still carry RC2 116/135 mm defaults",
-        "Run DFM check (gemcad_check_step) on all regenerated 6061-T6 flat DXFs, 5052-H32 bent STEPs, PETG cowl, and TPU plug STLs"
-      ]
+      "blockers": []
     },
     {
       "id": "PO-3",

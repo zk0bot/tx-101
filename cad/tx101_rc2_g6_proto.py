@@ -46,6 +46,7 @@ from build123d import (
     Locations,
     Mode,
     Plane,
+    Polygon,
     Pos,
     Rectangle,
     Rot,
@@ -58,17 +59,24 @@ from build123d import (
 )
 
 # ---------------------------------------------------------------------------
-# Parametric Dimensions (Single Source of Truth — regenerate when G3 freezes)
+# Parametric Dimensions (Single Source of Truth — synced to Rev 3.3f SSOT)
 # ---------------------------------------------------------------------------
+_SSOT_PATH = Path(__file__).resolve().parent / "tx101_rev33f_ssot.json"
+_SSOT_KIN = (
+    json.loads(_SSOT_PATH.read_text(encoding="utf-8"))["kinematics_mm"]
+    if _SSOT_PATH.exists()
+    else {"L1_upper_arm": 140.0, "L2_forearm": 155.0, "L_wrist": 63.7}
+)
+
 PARAMS = {
-    "status": "PRE_G3_PARAMETRIC_DRAFT",
+    "status": "PRE_G3_REV33F_WARREN_DRAFT",
     # Stock thicknesses (DESIGN.md §1, F1)
     "t_6061_plate_mm": 4.75,      # 0.187" flat 6061-T6 turret/base plates
     "t_5052_sheet_mm": 2.54,      # 0.100" press-brake bent 5052-H32 channels
-    # Kinematics (DESIGN.md §1, SO-101 URDF class)
-    "L1_upper_mm": 116.0,         # J2 -> J3 coaxial belt center distance (HTD-3M-324)
-    "L2_forearm_mm": 135.0,       # J3 -> J4 center distance
-    "wrist_mm": 63.7,             # J4 -> J5
+    # Kinematics (cad/tx101_rev33f_ssot.json)
+    "L1_upper_mm": float(_SSOT_KIN["L1_upper_arm"]),  # 140.0 mm (354-3M-6 118T belt)
+    "L2_forearm_mm": float(_SSOT_KIN["L2_forearm"]),  # 155.0 mm
+    "wrist_mm": float(_SSOT_KIN["L_wrist"]),          # 63.7 mm (J4 -> J5)
     # Turret bearings & base (BOM.md: 2x 6808-2RS 40x52x7 mm)
     "base_od_mm": 130.0,
     "brg_6808_od_mm": 52.0,
@@ -120,6 +128,82 @@ PARAMS = {
 # Material helper
 MM3_TO_KG_6061 = PARAMS["rho_6061_kg_m3"] * 1e-9
 MM3_TO_KG_5052 = PARAMS["rho_5052_kg_m3"] * 1e-9
+
+
+def _triangle_inset_pts(p0, p1, p2, inset: float) -> list[tuple[float, float]] | None:
+    """Inward-offset a 2D triangle by uniform perpendicular distance `inset`."""
+    pts = [p0, p1, p2]
+    area2 = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1])
+    if area2 < 0:
+        pts = [p0, p2, p1]
+    elif abs(area2) < 1e-6:
+        return None
+    lines = []
+    for i in range(3):
+        ax, ay = pts[i]
+        bx, by = pts[(i + 1) % 3]
+        dx, dy = bx - ax, by - ay
+        ln = math.hypot(dx, dy)
+        if ln < 1e-6:
+            return None
+        nx, ny = -dy / ln, dx / ln
+        lines.append((ax + nx * inset, ay + ny * inset, dx / ln, dy / ln))
+    out = []
+    for i in range(3):
+        x1, y1, ux1, uy1 = lines[(i - 1) % 3]
+        x2, y2, ux2, uy2 = lines[i]
+        det = ux1 * uy2 - uy1 * ux2
+        if abs(det) < 1e-6:
+            return None
+        t = ((x2 - x1) * uy2 - (y2 - y1) * ux2) / det
+        out.append((x1 + t * ux1, y1 + t * uy1))
+    ia = (out[1][0] - out[0][0]) * (out[2][1] - out[0][1]) - (out[2][0] - out[0][0]) * (out[1][1] - out[0][1])
+    if ia <= 2.0:
+        return None
+    return out
+
+
+def subtract_warren_truss_2d(
+    x_start: float,
+    x_end: float,
+    y_lo: float,
+    y_hi: float,
+    n_bays: int = 5,
+    rib_mm: float = 4.8,
+    fillet_r: float = 1.8,
+    sketch_mode: Mode = Mode.SUBTRACT,
+) -> int:
+    """Add or subtract alternating filleted isosceles Warren-truss triangles inside current BuildSketch."""
+    span = x_end - x_start
+    half_pitch = span / (n_bays + 1)
+    h = y_hi - y_lo
+    cut = 0
+    for i in range(n_bays):
+        xa = x_start + i * half_pitch
+        xb = x_start + (i + 2) * half_pitch
+        xm = 0.5 * (xa + xb)
+        if i % 2 == 0:
+            p0, p1, p2 = (xa, y_lo), (xb, y_lo), (xm, y_hi)
+        else:
+            p0, p1, p2 = (xa, y_hi), (xb, y_hi), (xm, y_lo)
+        inset_pts = _triangle_inset_pts(p0, p1, p2, inset=rib_mm * 0.55)
+        if inset_pts is None:
+            continue
+        edges = [
+            math.hypot(inset_pts[(k + 1) % 3][0] - inset_pts[k][0], inset_pts[(k + 1) % 3][1] - inset_pts[k][1])
+            for k in range(3)
+        ]
+        r_safe = min(fillet_r, min(edges) * 0.24, h * 0.16)
+        if r_safe < 0.8:
+            continue
+        tri = Polygon(*inset_pts, align=None, mode=sketch_mode)
+        tri_verts = [
+            v for v in tri.vertices() if any(math.hypot(v.X - px, v.Y - py) < 0.05 for px, py in inset_pts)
+        ]
+        if tri_verts:
+            fillet(tri_verts, radius=r_safe)
+        cut += 1
+    return cut
 
 
 def build_base_turret_plate():
@@ -186,6 +270,11 @@ def build_turret_side_plate():
         # M3 hex-key witness hole at q2 = 0 (R = 23.0 mm -> WC angular error 0.947° < 1.0°)
         with Locations(Pos(14.0, PARAMS["j2_witness_y_mm"], -0.5)):
             Cylinder(radius=PARAMS["witness_m3_d_mm"] / 2.0, height=t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Handguard-inspired filleted triangular Warren-truss lightening bay (clear of J2/M/idler/tabs)
+        with Locations(Pos(0.0, 0.0, -0.5)):
+            with BuildSketch(Plane.XY):
+                subtract_warren_truss_2d(-38.0, -10.0, 14.0, 48.0, n_bays=2, rib_mm=4.8, fillet_r=2.0, sketch_mode=Mode.ADD)
+            extrude(amount=t + 2, mode=Mode.SUBTRACT)
         # Poka-yoke bottom tabs for square seating into base plate
         for tx in (-26.0, 26.0):
             with Locations(Pos(tx, -h / 2.0 - t / 2.0, t / 2.0)):
@@ -254,12 +343,16 @@ def build_bent_u_channel(length_mm: float, web_mm: float, flange_mm: float, spli
                     with Locations(Pos(sx, -web_mm / 2.0, sz) * Rot(90, 0, 0)):
                         Cylinder(radius=1.7, height=t + 4.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.CENTER))
 
-        # Weight-reduction / harness routing slots in web (rounded ends, preserves edge margins)
-        for wx in (length_mm * 0.30, length_mm * 0.70):
-            with Locations(Pos(wx, 0.0, -0.5)):
-                with BuildSketch(Plane.XY):
-                    SlotOverall(20.0, 10.0)
-                extrude(amount=t + 2.0, mode=Mode.SUBTRACT)
+        # Weight-reduction / harness routing slots in web -> AR-handguard-inspired Warren-truss bay
+        # (preserves >= 3t bend setback from flanges and >= 12 mm margins from coaxial bores)
+        web_half_clear = (web_mm - 2.0 * t) * 0.5 - 5.5
+        with Locations(Pos(0.0, 0.0, -0.5)):
+            with BuildSketch(Plane.XY):
+                subtract_warren_truss_2d(
+                    22.0, length_mm - 22.0, -web_half_clear, web_half_clear,
+                    n_bays=5, rib_mm=4.8, fillet_r=2.1, sketch_mode=Mode.ADD,
+                )
+            extrude(amount=t + 2.0, mode=Mode.SUBTRACT)
 
     return bp.part
 
@@ -459,6 +552,8 @@ def build_flat_dxf_profiles(out_dir: Path) -> list[str]:
             SlotOverall(PARAMS["idler_slot_len_mm"], PARAMS["idler_slot_w_mm"], mode=Mode.SUBTRACT)
         with Locations(Pos(14.0, PARAMS["j2_witness_y_mm"])):
             Circle(PARAMS["witness_m3_d_mm"] / 2.0, mode=Mode.SUBTRACT)
+        # 1:1 parity Warren-truss lightening bay matching build_turret_side_plate()
+        subtract_warren_truss_2d(-38.0, -10.0, 14.0, 48.0, n_bays=2, rib_mm=4.8, fillet_r=2.0)
     p_side = out_dir / "flat_6061_turret_side_plate.dxf"
     dxf_s = ExportDXF()
     dxf_s.add_shape(sk_side.sketch)

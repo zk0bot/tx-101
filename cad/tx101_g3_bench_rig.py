@@ -78,11 +78,11 @@ RIG_PARAMS = {
     "t_5052_sheet_mm": G6_PARAMS["t_5052_sheet_mm"],   # 2.54 mm (0.100")
     "bend_r_inner_mm": G6_PARAMS["bend_r_inner_mm"],   # 2.54 mm (1.0t)
     # Base plate footprint (doubles as HS25 heatsink + G15/DRV8873 PCB deck)
-    "base_len_mm": 220.0,
+    "base_len_mm": 244.0,
     "base_w_mm": 120.0,
     "base_corner_r_mm": 6.0,
     # Upright cheek plate positioning (back side = -Y, open pluck face = +Y)
-    "cheek_len_mm": 196.0,
+    "cheek_len_mm": 220.0,
     "cheek_h_mm": 104.0,
     "cheek_y_center_mm": -30.0,
     "tab_w_mm": 18.0,
