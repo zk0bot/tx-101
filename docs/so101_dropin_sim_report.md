@@ -109,10 +109,17 @@ Re-run in an isolated `/tmp` copy (updating `model_{A,B,C}_*.xml` + `run_rc2_tas
 
 All **`6 / 6`** passed both `overall` and `strict` with **`< 35%`** continuous thermal utilization (`I_rms / I_cont`) and tighter placement accuracy than Rev 2.1 baseline (`116/135`).
 
+### Verified Empirical Follow-Ups (Zero Hardware/Friction Hacks)
+
+- **Radial-aligned `20°` min-tilt (`block_stack`):** Rotating the wrist outward along `φ = atan2(y_tgt, x_tgt - 0.0692)` by `20.0°` (instead of the controller's coarse `38.3°` cardinal tilt) **flipped `block_stack__spec09` `FAIL → PASS` in `49.2 s`** (`face_gap = +0.2 mm`, `within_inset_footprint = True`, `no_other_support_contact = True`) — confirming **`+0 mm` hardware change** is needed for `spec09` (`spec08` landed cleanly on `cube_a` just outside inset; `spec18` clipped `jaw_l`).
+- **`tool_insert` `+0.11 m` high-carry waypoint:** Moved `spec06` **`82 mm` closer** to slot (`[0.264, -0.036] → [0.315, +0.028]`, `47 mm` short).
+- **`condim="4"` and `condim="6"` on pads:** **Both rejected empirically** — switching off `condim="3"` caused `tool_insert` `spec06/08/16` to fail earlier at lift (`8.9–13.4 s`). Keep **`condim="3"`** intact on `tx101_rev33_dropin.xml`.
+- **RC2 `140 / 155 / 63.7 mm` script audit & FOV check:** `tactile_battery_rc2.py` is **100% jaw-only** (invariant to `L1`/`L2`); only `gen_rc2_xml.py` and `run_rc2_task.py:98` depend on `L1`/`L2` (`spot_t3t5.py` requires external `run_exam`). **`step4_fov.py` (`EGL`) passed at `140/155 mm`** (`level_reproduces_verified_table: true`, `tilt12_fixes_all_poses: true`, `all_poses_centre_corners_tcp_zone_in: true`).
+
 ---
 
 ## 6. Next Priority Queue (Data-Driven From Rev 3.3f Traces)
 
-1. **`block_stack` `38°` wrist-tilt edge-tip (`spec09` correction!):** Step-by-step trace showed `μ=1.2` jaws released cleanly (`-0.37 mm`, zero kick!), and the cube rolled outward under gravity purely from the `38.3°` tilted placement branch (`g_minusZ=[0.587,-0.196,-0.785]`). Test a **level-release / pitch-compensation** or slightly taller `L1+L2` reach (`X ∈ [0.393, 0.430] m`) — or verify **why** `frozen` picked a `38°` tilt at `r_xy = 338 mm`!
-2. **`tool_insert` mid-carry `tray` rim collision (`spec06`: `contacts={'tray'}` at `[0.264, -0.036, 0.050]`):** Verify lift-then-rotate clearance waypoint height against the tray wall.
-3. **Promote `140/155/63.7` into repo RC2 `model_*.xml` & `gen_rc2_xml.py`** after running full `H1`–`H3` + `tactile_battery_rc2.py` parity + bench gate `G13` (`Tr8×8` vs `Tr8×2`).
+1. **Radial min-tilt helper & full `block_stack` check:** Check whether combining radial `20°–26°` tilt with clean vertical-retreat clears `spec08`, `spec18`, and `spec01/07/17`.
+2. **`tool_insert` mid-carry physics:** Inspect why `condim="4"`/`"6"` regressed `tool_insert` lift (likely `solref` / initial pinch seating on `10.75 mm` shaft) while keeping `condim="3"` + `μ=1.2` honest.
+3. **Promote `140/155/63.7` into repo RC2 `model_*.xml` & `gen_rc2_xml.py`** once `tactile_battery_rc2.py` / `G13` (`Tr8×8` vs `Tr8×2`) sign-off is ready.
