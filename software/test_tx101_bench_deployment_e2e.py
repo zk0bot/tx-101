@@ -326,8 +326,9 @@ def test_bench_geometry_power_and_comms_budgets():
     lo, hi = bp["bench_thickness_range_mm"]
     for t_mm in (18, 34, 38, 50, 62):
         assert lo <= t_mm <= hi
-    assert bp["workspace_mm"][0] >= 600 and bp["workspace_mm"][1] >= 600 and bp["workspace_mm"][2] >= 500
-    assert math.hypot(*bp["estop_pos_xy_mm"]) >= 240.0
+    assert bp["workspace_mm"][0] >= 760 and bp["workspace_mm"][1] >= 700 and bp["workspace_mm"][2] >= 550
+    assert math.hypot(*bp["estop_pos_xy_mm"]) >= 520.0
+    assert bp["ip2x_psu_enclosure"] is True
     assert 360.0 / (24.0 * 9.0 + 16.0 + 25.0) >= 1.35
     assert (600 * 50 * 8) < 0.25 * 2_000_000
     assert (3 * 30.0) < 120.0
@@ -336,14 +337,71 @@ def test_bench_geometry_power_and_comms_budgets():
 def test_soup_to_nuts_manifest_completeness():
     assert MANIFEST_PATH.exists(), f"Missing manifest: {MANIFEST_PATH}"
     man = json.loads(MANIFEST_PATH.read_text())
+    assert man["schema"] == "tx101-soup-to-nuts-manifest/v2-audited"
     assert len(man["mounting_modes"]) == 4
     assert sum(1 for m in man["mounting_modes"] if m["recommended"]) == 1
     assert len(man["power_modes"]) == 3
     assert sum(1 for p in man["power_modes"] if p["recommended"]) == 1
     assert len(man["fastener_groups"]) >= 16
-    assert man["total_fastener_count"] >= 90
+    assert man["total_fastener_count"] >= 100
     assert len(man["cable_harness"]) == 11
     for fg in man["fastener_groups"]:
         assert fg["qty"] > 0 and fg["spec"] and fg["location"]
     for ch in man["cable_harness"]:
         assert ch["length_m"] > 0 and ch["connector"] and ch["rating"]
+
+
+def test_distal_bilateral_symmetry_and_snag_envelope():
+    man = json.loads(MANIFEST_PATH.read_text())
+    m = man["rev2_audit_metrics"]
+    assert m["wrist_j4_width_mm"] <= 48.0, f"wrist_j4 too wide: {m['wrist_j4_width_mm']}"
+    assert m["wrist_j4_asym_mm"] <= 2.0, f"wrist_j4 asymmetric: {m['wrist_j4_asym_mm']}"
+    assert m["roll_j5_width_mm"] <= 78.0, f"roll_j5 too wide: {m['roll_j5_width_mm']}"
+    assert m["roll_j5_asym_mm"] <= 2.0, f"roll_j5 asymmetric: {m['roll_j5_asym_mm']}"
+    assert m["j5_motor_oriented_forward"] is True
+    assert m["j6_gear_shroud"] is True
+    assert m["piezo_buried_under_pad"] is True
+    assert m["f2_hatch_link"] == "upper_j2"
+    assert m["j6_gear_module_mm"] == pytest.approx(1.25, abs=0.01)
+
+
+def test_true_480mm_reach_and_peripheral_keepout():
+    man = json.loads(MANIFEST_PATH.read_text())
+    bp = man["bench_parameters"]
+    # True straight-line arm envelope: J2_X(28) + L1(116) + L2(135) + L_WRIST(63.7) + L_GRIP(49.2) + JAW(88)
+    true_reach_mm = 28.0 + 116.0 + 135.0 + 63.7 + 49.2 + 88.0
+    assert 475.0 <= true_reach_mm <= bp["arm_max_reach_mm"] + 5.0
+    estop_r = math.hypot(*bp["estop_pos_xy_mm"])
+    minipc_r = math.hypot(*bp["minipc_pos_xy_mm"])
+    assert estop_r >= 520.0, f"E-stop inside arm sweep: R={estop_r:.1f} mm"
+    assert minipc_r >= 500.0, f"Mini-PC inside arm sweep: R={minipc_r:.1f} mm"
+    j1_stop = float(bp["j1_hard_stop_deg"])
+    for key in ("psu_pos_xy_mm", "b6_pos_xy_mm"):
+        px, py = bp[key]
+        theta_deg = abs(math.degrees(math.atan2(py, px)))
+        assert theta_deg > j1_stop + 5.0, f"{key} at |theta|={theta_deg:.1f} deg infringes J1 +/-{j1_stop} deg"
+
+
+def test_c_clamp_cable_crush_clearance():
+    man = json.loads(MANIFEST_PATH.read_text())
+    bp = man["bench_parameters"]
+    pad_max_x = max(bp["c_clamp_pad_x_range_mm"])
+    cable_x = float(bp["power_cable_inboard_x_mm"])
+    clearance_mm = cable_x - pad_max_x
+    assert clearance_mm >= 15.0, f"24V cable too close to C-clamp pads: {clearance_mm:.1f} mm"
+
+
+def test_cad_mujoco_camera_ssot_parity():
+    man = json.loads(MANIFEST_PATH.read_text())
+    bp = man["bench_parameters"]
+    root = ET.parse(XML_PATH).getroot()
+    cams = {c.get("name"): c for c in root.iter("camera")}
+    assert "top_cam" in cams and "front_cam" in cams and "wrist_cam" in cams
+
+    top_mj_mm = [float(v) * 1000.0 for v in cams["top_cam"].get("pos", "0 0 0").split()]
+    front_mj_mm = [float(v) * 1000.0 for v in cams["front_cam"].get("pos", "0 0 0").split()]
+    top_err = math.sqrt(sum((a - b) ** 2 for a, b in zip(top_mj_mm, bp["top_cam_xyz_mm"])))
+    front_err = math.sqrt(sum((a - b) ** 2 for a, b in zip(front_mj_mm, bp["front_cam_xyz_mm"])))
+    assert top_err <= 25.0, f"top_cam CAD-vs-MuJoCo mismatch: {top_err:.1f} mm"
+    assert front_err <= 25.0, f"front_cam CAD-vs-MuJoCo mismatch: {front_err:.1f} mm"
+    assert man["rev2_audit_metrics"]["wrist_cam_parent"] == "roll_j5"

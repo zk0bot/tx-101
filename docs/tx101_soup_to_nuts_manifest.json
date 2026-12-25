@@ -1,11 +1,11 @@
 {
-  "schema": "tx101-soup-to-nuts-manifest/v1",
+  "schema": "tx101-soup-to-nuts-manifest/v2-audited",
   "status": "SIM_SCREENING_ONLY_G2_G15_OPEN",
   "bench_parameters": {
     "workspace_mm": [
+      760,
       700,
-      600,
-      500
+      550
     ],
     "bench_thickness_range_mm": [
       15,
@@ -13,13 +13,55 @@
     ],
     "nominal_bench_slab_mm": 38.0,
     "esd_mat_mm": 4.75,
-    "arm_max_reach_mm": 415.0,
+    "arm_max_reach_mm": 480.0,
+    "j1_hard_stop_deg": 110.0,
     "estop_pos_xy_mm": [
-      -75.0,
-      -245.0
+      495.0,
+      -295.0
     ],
-    "top_cam_height_mm": 580.0,
-    "front_cam_tilt_deg": 12.0
+    "psu_pos_xy_mm": [
+      -150.0,
+      268.0
+    ],
+    "b6_pos_xy_mm": [
+      -150.0,
+      -268.0
+    ],
+    "minipc_pos_xy_mm": [
+      455.0,
+      280.0
+    ],
+    "top_cam_xyz_mm": [
+      110.0,
+      100.0,
+      550.0
+    ],
+    "front_cam_xyz_mm": [
+      532.0,
+      0.0,
+      220.0
+    ],
+    "front_cam_tilt_deg": 12.0,
+    "c_clamp_pad_x_range_mm": [
+      -225.0,
+      -199.0
+    ],
+    "power_cable_inboard_x_mm": -170.0,
+    "ip2x_psu_enclosure": true
+  },
+  "rev2_audit_metrics": {
+    "wrist_j4_width_mm": 44.0,
+    "wrist_j4_asym_mm": 0.0,
+    "roll_j5_width_mm": 76.0,
+    "roll_j5_asym_mm": 0.0,
+    "j4_bevel_module_mm": 1.0,
+    "j6_gear_module_mm": 1.25,
+    "f2_hatch_link": "upper_j2",
+    "wrist_cam_parent": "roll_j5",
+    "j5_motor_oriented_forward": true,
+    "j6_gear_shroud": true,
+    "piezo_buried_under_pad": true,
+    "j1_hollow_bore_open_mm": 28.0
   },
   "mounting_modes": [
     {
@@ -58,7 +100,7 @@
     {
       "id": "mode_a_wall_psu",
       "recommended": true,
-      "label": "24 V / 15 A (360 W) Enclosed Wall PSU + G4/G15",
+      "label": "IP2X 24 V / 15 A (360 W) Enclosed PSU + IEC-C14 + G4/G15",
       "voltage_v": 24.0,
       "current_a": 15.0,
       "power_w": 360.0
@@ -84,10 +126,10 @@
   "fastener_groups": [
     {
       "group": "F-01",
-      "location": "TX-101 base <-> Universal sub-plate",
-      "spec": "ISO 4762 M6x16 SHCS (A2-70) + DIN 125 M6 washer + DIN 985 M6 nyloc nut",
+      "location": "TX-101 base <-> Universal sub-plate (tapped M6)",
+      "spec": "ISO 4762 M6x16 SHCS (A2-70) + DIN 125 M6 washer",
       "qty": 4,
-      "threadlocker": "Nyloc (none)",
+      "threadlocker": "Loctite 243",
       "torque_nm": 8.0
     },
     {
@@ -124,16 +166,16 @@
     },
     {
       "group": "F-06",
-      "location": "J1 hollow spindle -> rotating turret deck",
+      "location": "J1 flanged hollow spindle -> turret deck + gussets",
       "spec": "ISO 4762 M4x12 SHCS + DIN 125 M4 washer",
-      "qty": 6,
+      "qty": 14,
       "threadlocker": "Loctite 243",
       "torque_nm": 2.4
     },
     {
       "group": "F-07",
-      "location": "M1/M2/M3 primary motor flanges",
-      "spec": "ISO 4762 M3x10 / M4x12 SHCS (per G3 motor freeze)",
+      "location": "M1/M2/M3 primary motor flanges (M1 FHCS flush)",
+      "spec": "ISO 10642 M3 FHCS (M1) + ISO 4762 M3x10 (M2/M3)",
       "qty": 12,
       "threadlocker": "Loctite 243",
       "torque_nm": 1.8
@@ -156,15 +198,15 @@
     },
     {
       "group": "F-10",
-      "location": "F2 forearm belt access cover + TPU gasket",
-      "spec": "ISO 4762 M3x8 SHCS",
+      "location": "F2 upper_j2 belt hatch + TPU gasket (PEM nuts)",
+      "spec": "ISO 4762 M3x8 SHCS + 4x CLS-M3-2 PEM nuts",
       "qty": 4,
       "threadlocker": "None (field-serviceable)",
       "torque_nm": 0.9
     },
     {
       "group": "F-11",
-      "location": "J4/J5 planetary motor flanges & coupler",
+      "location": "Centered forearm J4 & forward J5 motor flanges",
       "spec": "ISO 4762 M2.5x8 / M3x8 SHCS",
       "qty": 12,
       "threadlocker": "Loctite 243",
@@ -172,16 +214,16 @@
     },
     {
       "group": "F-12",
-      "location": "J6 4-gear spur yoke & G11-FTO jaw root lugs",
-      "spec": "ISO 4762 M3x8 SHCS + 4x d5x22.6 mm dowel pins (ISO 8734)",
+      "location": "J6 ISO m=1.25 gear yoke, shrouds & jaw root bolts",
+      "spec": "ISO 4762 M3x8 SHCS + 4x d5x22.6 ISO 8734 pins w/ E-clips",
       "qty": 8,
       "threadlocker": "Loctite 243",
       "torque_nm": 0.9
     },
     {
       "group": "F-13",
-      "location": "DRV8873 PCB standoffs (base rear deck)",
-      "spec": "M3x6 brass M-F standoffs + ISO 7380 M3x6 BHCS",
+      "location": "DRV8873 PCB standoffs + IP2X shroud",
+      "spec": "M3x6 brass standoffs + ISO 7380 M3x6 BHCS",
       "qty": 8,
       "threadlocker": "None",
       "torque_nm": 0.6
@@ -189,15 +231,15 @@
     {
       "group": "F-14",
       "location": "G4 E-stop enclosure lid & bench mount",
-      "spec": "M4x12 SHCS (lid, 4x) + M5x16 wood/machine screw (bench, 2x)",
+      "spec": "M4x12 SHCS (lid, 4x) + M5x16 bench (2x)",
       "qty": 6,
       "threadlocker": "None",
       "torque_nm": 1.5
     },
     {
       "group": "F-15",
-      "location": "PSU LRS-350-24 barrier & chassis",
-      "spec": "M4 terminal barrier screws + 2x M4 bench tie-down",
+      "location": "IP2X PSU enclosure lid, IEC inlet & bench mount",
+      "spec": "M4x12 SHCS + 2x M4 bench tie-down",
       "qty": 6,
       "threadlocker": "None",
       "torque_nm": 1.2
@@ -212,19 +254,19 @@
     },
     {
       "group": "F-17",
-      "location": "Top_cam boom clamp & camera mount",
-      "spec": "Aluminum desk C-clamp + 1/4\"-20 stainless thumbscrew",
-      "qty": 2,
+      "location": "Top_cam 3030 mast C-clamp + front_cam edge clamp",
+      "spec": "Dual aluminum desk C-clamps + 2x 1/4\"-20 thumbscrews",
+      "qty": 4,
       "threadlocker": "N/A",
       "torque_nm": null
     }
   ],
-  "total_fastener_count": 104,
+  "total_fastener_count": 114,
   "cable_harness": [
     {
       "id": "W-01",
-      "route": "AC Mains Wall -> PSU LRS-350-24",
-      "spec": "18 AWG 3-conductor IEC-C14 cord, PE ground bonded",
+      "route": "AC Mains Wall -> IP2X PSU Fused IEC-C14 Inlet",
+      "spec": "18 AWG 3-cond IEC-C14 cord, PE bonded, enclosed mains",
       "shielded": false,
       "connector": "IEC-C14 / NEMA 5-15P",
       "length_m": 1.8,
@@ -232,11 +274,11 @@
     },
     {
       "id": "W-02",
-      "route": "PSU 24V -> G4 E-Stop Input (K1)",
-      "spec": "14 AWG silicone twin (+24V red / GND black), inline 15 A fuse",
+      "route": "IP2X PSU 24V -> G4 E-Stop Input (K1, inboard X=-170)",
+      "spec": "14 AWG silicone twin, inline 15 A fuse (>=29 mm clear of C-clamps)",
       "shielded": false,
       "connector": "Fork lugs + XT60",
-      "length_m": 0.55,
+      "length_m": 1.05,
       "rating": "24 VDC, 15 A"
     },
     {
@@ -245,7 +287,7 @@
       "spec": "14 AWG silicone twin (+24V red / GND black)",
       "shielded": false,
       "connector": "Keyed Amass XT60",
-      "length_m": 0.45,
+      "length_m": 0.9,
       "rating": "24 VDC, 15 A (360 W)"
     },
     {
@@ -254,7 +296,7 @@
       "spec": "18 AWG orange twin, coil-side 24V TVS+D fast-decay clamp",
       "shielded": false,
       "connector": "2-pin JST-SM / Molex",
-      "length_m": 0.65,
+      "length_m": 0.95,
       "rating": "24 VDC, 2 A (<4 ms drop)"
     },
     {
@@ -263,42 +305,42 @@
       "spec": "22 AWG twisted pair (green/white)",
       "shielded": true,
       "connector": "JST-XH 2-pin",
-      "length_m": 0.5,
+      "length_m": 0.9,
       "rating": "5 V / 3.3 V logic"
     },
     {
       "id": "W-06",
-      "route": "Optional B6 UPS Dock -> Auxiliary OR-ing Header",
+      "route": "Optional B6 UPS Dock -> Enclosed OR-ing Junction Box",
       "spec": "14 AWG silicone twin w/ ideal-diode OR-ing (<=2 ms switchover)",
       "shielded": false,
       "connector": "Keyed Amass XT60",
-      "length_m": 0.5,
+      "length_m": 0.65,
       "rating": "18-24 VDC, 15 A"
     },
     {
       "id": "W-07",
-      "route": "Base PCB -> J1..J6 Motors (24V PWM Trunk)",
+      "route": "Base PCB -> Open Hollow J1 Bore -> J1..J6 Motors",
       "spec": "20 AWG high-flex silicone pairs (5 harness segments)",
       "shielded": false,
       "connector": "Molex Micro-Fit 3.0",
-      "length_m": 0.9,
+      "length_m": 0.95,
       "rating": "24 VDC, 4 A/ch"
     },
     {
       "id": "W-08",
-      "route": "Base MCU -> AMT21 RS-485 & Home Switches",
+      "route": "Base MCU -> Off-Axis M1 AMT21 + J2..J6 RS-485",
       "spec": "26 AWG shielded twisted pair (5V/A/B/GND)",
       "shielded": true,
       "connector": "JST-GH / locking",
-      "length_m": 0.95,
+      "length_m": 1.0,
       "rating": "5 VDC logic"
     },
     {
       "id": "W-09",
       "route": "J5 Roll Crossing -> G11-FTO Tactile Daughter PCB",
-      "spec": "28 AWG shielded high-flex PTFE/silicone (I2C + buffered piezo)",
+      "spec": "28 AWG shielded high-flex PTFE/silicone (buried piezo + I2C)",
       "shielded": true,
-      "connector": "Keyed XT30 + JST-GH",
+      "connector": "Keyed dorsal XT30",
       "length_m": 0.25,
       "rating": "3.3/5 V, >=320 deg flex"
     },
@@ -308,16 +350,16 @@
       "spec": "Galvanically isolated USB-C 2.0 data cable (1 kHz MCU, 50 Hz stream)",
       "shielded": true,
       "connector": "USB-C (latch/strain-relief)",
-      "length_m": 1.0,
+      "length_m": 1.1,
       "rating": "5 V isolated, 2 Mbps CDC"
     },
     {
       "id": "W-11",
       "route": "3x UVC Cameras (top/front/wrist) -> Powered USB-3 Hub",
-      "spec": "3x shielded USB-A/C cables pinned by /dev/v4l/by-path/",
+      "spec": "3x shielded USB-A/C pinned by /dev/v4l/by-path/ (top routed up 3030 mast)",
       "shielded": true,
       "connector": "USB-A / USB-C",
-      "length_m": 1.2,
+      "length_m": 1.5,
       "rating": "USB 3.0, <120 Mbps MJPEG"
     }
   ]

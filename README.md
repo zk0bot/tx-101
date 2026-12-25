@@ -10,9 +10,9 @@ The goal of this hardware programme is a **durable, inexpensive, universally use
 
 ## Explainer Video & Photorealistic CAD Preview
 
-[![Watch TX-101 Soup-to-Nuts Deep-Dive, Physics & Bench Deployment Explainer (7:19)](https://img.youtube.com/vi/xAe3oawLNIA/maxresdefault.jpg)](https://youtu.be/xAe3oawLNIA)
+[![Watch TX-101 Rev 2 Audited Soup-to-Nuts Deep-Dive, Centered Wrist & Bench Deployment Explainer (7:19)](https://img.youtube.com/vi/w1o_Zr0UoN4/maxresdefault.jpg)](https://youtu.be/WiyRt708w2c)
 
-Click the preview above to watch the **[7:19 Soup-to-Nuts Deep-Dive, Physics & Bench Deployment Explainer](https://youtu.be/xAe3oawLNIA)** — or jump straight to the **[20 s Photorealistic Animated Powertrain & MuJoCo-in-Blender Physics Reel](https://youtu.be/oyezaABG8ug)**. *(`SIM_SCREENING_ONLY` — physical bench gates `G2`–`G15` remain `OPEN`.)*
+Click the preview above to watch the **[7:19 Rev 2 Audited Deep-Dive, Centered Wrist & Bench Deployment Explainer](https://youtu.be/WiyRt708w2c)** — or jump straight to the **[20 s Rev 2 Photorealistic Animated Powertrain & MuJoCo-in-Blender Physics Reel](https://youtu.be/w1o_Zr0UoN4)**. *(`SIM_SCREENING_ONLY` — physical bench gates `G2`–`G15` remain `OPEN`.)*
 
 ---
 
