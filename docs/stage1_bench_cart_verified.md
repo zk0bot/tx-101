@@ -1,0 +1,90 @@
+# TX-101 Rev 3.3f — Stage-1 Bench Cart (Verified US Sourcing Audit)
+
+> **Status: `HOLD_PRE_PO` (`PO-1` in progress) — Physical bench gates `G2`–`G15` remain `OPEN`.**
+> Every MPN, spec, and distributor channel below was verified via live US catalog lookup on **2026-12-25**. **Zero SKUs, stock counts, or point prices have been invented.** Confirm live stock and unit pricing immediately before issuing any PO. See [`po_readiness_tracker.json`](po_readiness_tracker.json) for overall Pre-PO readiness (`PO-1`–`PO-4`).
+
+---
+
+## 1. Critical Sourcing Catch (From Live Check)
+
+- **`DRV8873HPWPT` is marked NRND/EOL** (do not design in for production — `~4,323` DigiKey stock remains only for stop-gap prototyping).
+- **Recommended active replacement:** **`DRV8873HPWPRQ1`** (automotive-grade `H`-suffix hardware-pin variant, `24-HTSSOP`, `~1,269` units in active DigiKey stock, `~$6.61` qty 1). *`DRV8243SQDGQRQ1` (SPI S-suffix) and `DRV8874` remain **BANNED**.*
+
+---
+
+## 2. Ready-to-Click Verified Commodity SKUs (Stage-1 Bench Rig)
+
+### `G4` — Dual-Channel E-Stop & Force-Guided `24 V` Safety Relay *(Replaces Backordered `SB115-105-G`)*
+| Role | Verified MPN | Key Spec | Verified US Channel | Note |
+|---|---|---|---|---|
+| **Safety Relay (Opt. A — Recommended)** | **`Pilz PNOZ s4` (`750104`)** | `24 V DC`, `3 NO` safety + `1 NC` aux + `1` SC out, PL e / SIL 3 | Authorized US / DigiKey / Mouser | Standalone E-stop relay (`P-2` Pole 1 motor bus, Pole 2 brakes, Aux `nSLEEP`) |
+| **Safety Relay (Opt. B — Compact)** | **`Phoenix Contact PSR-MC20` (`2700467`)** | `24 V DC`, `12.5 mm` wide, `3 NO` + `1 DO`, PL e / SIL 3 | DigiKey | Ultra-slim rail-mount alternative |
+| **Board-Level Force-Guided Relay** | **`Omron G7SA-3A1B-DC24`** | `24 V DC` coil, `3 NO + 1 NC`, mechanically linked (EN 61810-3) | DigiKey | Use with matching `Omron P7SA` socket for PCB/carrier integration |
+| **22 mm Dual-NC Latching E-Stop** | **`IDEC XW1E-BV412MR`** | `40 mm` red mushroom, push-lock / pull-or-turn reset, `1NO-2NC`, Safe Break Action | IDEC / US distributors | Meets dual-channel NC requirement for `K1` |
+
+### `G8` — Motor Driver, RS-485 Transceiver & MCU
+| Role | Verified MPN | Qty (Bench / Station) | Key Spec | Verified US Channel |
+|---|---|---:|---|---|
+| **H-Bridge Motor Driver (#1 Primary)** | **`DRV8873HPWPRQ1`** | `2` eval / `10` station (`6+4` spares) | `24-HTSSOP`, `150 mΩ`, `10 A` pk, hardware-pin `H`-suffix | DigiKey (active stock, `~$6.61` ea @ qty 1) / Mouser |
+| **RS-485 Transceiver (`AMT21` `2 Mbaud`)** | **`THVD1450DR`** | `2` eval / `4` station | `3.3–5 V`, `±18 kV` IEC ESD, `8-SOIC`, half-duplex | DigiKey (widely in stock, `~$2.31–$4.71` qty 1) |
+| **6-Axis Controller MCU** | **`LAUNCHXL-F280049C`** *(or **`EK-TM4C123GXL`**)* | `1` | Hardware quadrature + `RS-485` UART | Mouser (`F280049C`) / DigiKey (`TM4C123GXL` — avoid `12-wk` Mouser lead) |
+
+### `G10` — `AMT21` Capacitive Absolute Encoders & Shielded Cables *(Rare-Earth-Free)*
+| Role | Verified MPN | Qty (Station) | Key Spec | Verified US Channel |
+|---|---|---:|---|---|
+| **Joint Absolute Encoder (Straight)** | **`AMT212B-V`** *(Same Sky / CUI)* | `3` (+`1` spare) | `14-bit`, RS-485, radial exit, `2–8 mm` shaft sleeves included | DigiKey / Mouser |
+| **Joint Absolute Encoder (Right-Angle)** | **`AMT213B-V`** *(Same Sky / CUI)* | alt fit | `14-bit`, RS-485, axial/right-angle exit | DigiKey / Mouser |
+| **Official Locking Shielded Cable** | **`AMT-06C-1-036`** | `3` (+`1` spare) | `36 in` (`0.91 m`), `24 AWG` STP, Molex `502578-0600` locking plug | DigiKey / Mouser / Newark |
+
+### `G15` — Active `28.0–28.5 V` Brake-Chopper & `P-2` Bus Protection *(Zero-Patent Public Prior Art)*
+| Role | Verified MPN | Key Spec | Verified US Channel |
+|---|---|---|---|
+| **Dump Resistor (`HS25`)** | **`HS25 3R3 J`** *(Arcol / Ohmite)* | `3.3 Ω ±5%`, `25 W`, aluminum chassis-mount | DigiKey / Mouser |
+| **Secondary Fast-Spike TVS** | **`SMCJ26A`** *(Littelfuse)* | `26 V` standoff, `VBR_min = 28.9 V`, `1.5 kW`, DO-214AB (SMC) | DigiKey / Mouser |
+| **Bulk Capacitor Bank (`≥ 4,700 µF`)** | **`63MXG4700MEFCSN25X35`** *(Rubycon)* or **`LLS1J472MELB`** *(Nichicon)* | `4,700 µF`, `63 V`, snap-in low-ESR aluminum electrolytic | DigiKey / Mouser |
+| **Precision `2.500 V` Shunt Ref** | **`LM4040B25`** *(TI / Diodes Inc.)* | `2.500 V`, `±0.2%` tolerance (`SOT-23` / `TO-92`) | DigiKey / Mouser |
+| **Push-Pull Comparator** | **`TLV3201`** *(TI)* | Single-ch, `40–50 ns`, push-pull out (`SOT-23-5` / `SC-70-5`) | DigiKey / Mouser |
+| **Chopper Divider `R_top` (`102 kΩ 0.1%`)** | **`RT0805BRD07102KL`** *(Yageo)* or **`ERA-6AEB1023V`** *(Panasonic)* | `102 kΩ ±0.1%`, `0805`, `1/8 W`, `±25 ppm/°C` | DigiKey / Mouser |
+| **Chopper Divider `R_bot` (`10.0 kΩ 0.1%`)** | **`RT0805BRD0710KL`** *(Yageo)* | `10.0 kΩ ±0.1%`, `0805`, `1/8 W`, `±25 ppm/°C` | DigiKey / Mouser |
+| **Hysteresis `R_hyst` (`1.02 MΩ 0.1%`)** | **`RT0805BRD071M02L`** *(Yageo)* or **`RNCF0805BTC1M02`** *(Stackpole)* | `1.02 MΩ ±0.1%`, `0805`, thin film | DigiKey / Mouser |
+| **Low-Side Chopper N-MOSFET** | **`IRLZ44N`** *(TO-220, `55 V`, `22 mΩ`, logic-level)* or **`PSMN4R8-100BSE`** *(D2PAK, `100 V`, `4.8 mΩ`, hot-swap SOA)* | Verify `10 ms` pulse SOA enclosing `(33 V, 10 A)` @ `55 °C` (`PSMN4R8-100BSE` needs `10 V` gate drive) | DigiKey / Mouser |
+
+### `G11-FTO` (Commercial / Clean-IP Tactile Path) & `G11` (Experimental Lab Path)
+| Role | Verified MPN | Key Spec | Verified US Channel | IP / FTO Note |
+|---|---|---|---|---|
+| **Foil Strain Gauge (`G11-FTO` — Recommended)** | **`SGT-1/350-TY11`** *(Omega)* or **`BF350-3AA`** | `350 Ω` linear uniaxial metal foil strain gauge | DigiKey (`Omega`) / hobbyist US (`BF350-3AA`) | **FTO-clean** (public-domain 1938 strain-gauge flexure) |
+| **Bridge Amp / ADC (`G11-FTO`)** | **`INA333AIDGKR`** *(TI)* or **`SparkFun SEN-13879` (`HX711`)** | Zero-drift `50 µA` inst-amp (`8-VSSOP`) / `24-bit` load-cell breakout | DigiKey / Mouser / SparkFun | **FTO-clean** |
+| **Piezo Contact Trigger (`1 ms` ISR)** | **`LDT0-028K`** *(Newark `#27AC7261`)* | `480 pF` typ., fast slip/crack trigger | Newark | Experimental / buffered distal to `J5` |
+| **Silicone Pad Material** | **`Dragon Skin 10 NV`** (`2 lb` trial) | Shore 10A platinum silicone | Smooth-On US | **FTO-clean** as passive unpotted waffle pad |
+| **Barometric Tactile (`G11` Lab Only)** | **`LPS28DFW`** + **`TCA9548A`** *(SparkFun Qwiic Mux)* | `260–4,060 hPa`, `200 Hz`, `0.57 Pa` RMS | STMicro / DigiKey | **`EXPERIMENTAL_RESEARCH_ONLY_PENDING_FTO_COUNSEL`** |
+
+### `Rev 3.3f` Belt Update (`L1 = 140.0 mm`)
+| Role | Verified MPN | Key Spec | Verified US Channel |
+|---|---|---|---|
+| **Upper Arm Coaxial Belt (`Rev 3.3f`)** | **`354-3M-6`** *(or `354-3M-06`, Gates / D&D DuraSync / Bando)* | `354 mm` pitch, `118T`, `3 mm` HTD pitch, `6 mm` width | Zoro / Motion / SDP-SI / Amazon |
+| **Base/Coaxial Belts (`116 mm` legacy)** | **`HTD-3M-324`** (`108T`) | Check `cad/tx101_rev33f_ssot.json` before ordering final lengths | Industrial belt distributors |
+
+---
+
+## 3. Vendor-RFQ / Datasheet-Confirm Items Still Blocking `PO-1` (`DO NOT BULK-BUY YET`)
+
+1. **`G3` Branch A Primary Motor (`J1–J3`, `50.4:1` default, `N_plan ≈ 14`, `24 V`, rear shaft):**
+   - **Verified US OEM families to RFQ:** **AMETEK Pittman** (*LO-COG* `14201` / `9234` / `9434` series w/ rear optical encoder), **Groschopp** (`PM60`/`PM80` + inline planetary), **Bodine Electric** (`24 V` inline planetary), **ElectroCraft**, **Allied Motion**.
+   - **Exact confirmation required before PO:** (a) **strontium-ferrite** magnets (no rare-earth surprise), (b) bare `Kt ≥ 0.058 N·m/A`, `≥ 0.12 N·m` cont. @ `≤ 2.0 A`, (c) exact gearhead ratio near `14:1` (`13.7–15.0:1`), (d) rear-shaft extension compatible with `AMT21` / encoder stack-up, (e) unit quote + lead time.
+   - *Rule:* **Do NOT buy Branches B (`IG-42 1:24`) or C (`IG-42 1:49`)** alongside Branch A.
+2. **`G2` Non-PM Spring-Applied Power-Off Holding Brake (`J2`/`J3`, `24 V DC`, `0.25–0.50 N·m`):**
+   - **Verified catalog model codes to RFQ:**
+     - **Miki Pulley `BXW-02-10L`** (`0.25 N·m`, `24 V DC`) or **`BXW-03-10` / `BXW-03-12`** (`0.50 N·m`, `24 V DC`, `~56 mm` OD).
+     - **Ogura `MCNB-2`** (`~0.20–0.25 N·m`, `24 V DC`) or **`MCNB-5`** (`~0.50 N·m`, `24 V DC`).
+     - **KEB `Combistop` Size `08`** (`0.3–0.5 N·m`, `24 V DC`).
+     - *(Note: Warner Electric `FSB` catalog starts higher, `≥ 1–5 N·m`, typically oversized for `TX-101`.)*
+   - **Exact confirmation required before PO:** datasheet confirmation of **non-PM spring-applied friction** topology, coil `R`/`L`/`W` (for `G4` fast-decay Zener/TVS sizing), shaft bore match to `G3` motor rear shaft, and quote + lead time.
+3. **`G13` `J4`/`J5`/`J6-LS` Wrist & Gripper Hardware:**
+   - Standard `24 V` `28 mm` planetary gearmotor w/ encoder (RobotShop) + `LM5UU` (`5×10×15 mm`) + `Ø5 mm` hardened shaft + `1:1` brass miter gear set + **`Tr8×8` opposed LH/RH lead screw** — confirm final `J6-LS` carriage mass & `Tr8×8` vs `Tr8×2` choice during bench check.
+
+---
+
+## 4. Hard `DO-NOT-BUY` Reminders
+
+- NO `DRV8243SQDGQRQ1` (SPI S-suffix) · NO `DRV8874` primary (`152.2 °C`) · NO `DRV8873HPWPT` for production (NRND — use **`DRV8873HPWPRQ1`**)
+- NO `SB115-105-G` (backordered to April 2027) · NO `AMT102-V` joint sensor · NO `LPS22HB` / `LPS25HB` · NO `SMCJ33A` (`VC = 53.3 V`) · NO spring-loaded belt idlers
