@@ -1,0 +1,73 @@
+{
+  "spdx_license_identifier": "Apache-2.0",
+  "status": "SIM_SCREENING_ONLY",
+  "open_physical_gates": "G2-G15",
+  "revision": "Rev 3.3f",
+  "kinematics_mm": {
+    "L1_upper_arm": 140.0,
+    "L2_forearm": 155.0,
+    "L_wrist": 63.7,
+    "Z_pad": -60.0,
+    "gripperframe_z": -78.0,
+    "wrist_asym_mm": 0.0,
+    "max_reach_mm": 418.7,
+    "tolerance_mm": 0.5
+  },
+  "upper_belt": {
+    "designation": "354-3M-6",
+    "teeth": 118,
+    "pitch_mm": 354.0,
+    "pulley_teeth": 24,
+    "theoretical_loop_mm": 352.0,
+    "idler_takeup_per_span_mm": 1.0
+  },
+  "gripper_j6_ls": {
+    "j6_slide_m_per_rad": 0.028,
+    "jaw_base_gap_mm": 0.60,
+    "jaw_max_slide_m": 0.042,
+    "aperture_range_mm": [0.60, 84.60],
+    "wedge_angle_deg": 0.0,
+    "kp": 10.0,
+    "kv": 1.4,
+    "pinch_torque_limit_nm": 0.60,
+    "pinch_force_total_n": 21.43,
+    "pinch_force_per_jaw_n": 10.71,
+    "pad_mu": 1.2,
+    "pad_condim": 3
+  },
+  "torque_limits_nm": {
+    "shoulder_pan": 10.0,
+    "shoulder_lift": 17.0,
+    "elbow_flex": 17.0,
+    "wrist_flex": 2.4,
+    "wrist_roll": 2.0,
+    "gripper_rev33f": 0.60,
+    "gripper_legacy_rev21": 2.2
+  },
+  "htd3m_tooth_pitch_deg": {
+    "J1_60T": 6.0,
+    "J2_72T": 5.0,
+    "J3_coax_48T": 7.5,
+    "J3_elbow_24T": 15.0,
+    "J3_legacy_rc2_36T": 10.0,
+    "slip_trip_deg": 2.5
+  },
+  "certified_dropin_screening": {
+    "mujoco_version": "4.2.0",
+    "zero_weld_vanilla_controller": {"pass": 22, "total": 35},
+    "zero_weld_with_tx101_helpers": {"pass": 26, "total": 35},
+    "by_task_with_helpers": {
+      "block_stack_radial_min_tilt": {"pass": 10, "total": 13},
+      "eye_drops_to_basket": {"pass": 15, "total": 15},
+      "tool_insert_pan_at_height": {"pass": 1, "total": 7}
+    },
+    "weld_assisted_separated": {
+      "cable_clip": {"pass": 20, "total": 20, "weld_mode": true}
+    }
+  },
+  "notes": [
+    "tx101_kinematics.py retains legacy RC2 R_J3_PULLEY_M = 0.01719 m (36T, 10.0 deg/tooth) until G13 hardware freeze.",
+    "simulation/tx101_so101_dropin.xml stays frozen at Rev 2.1 (116/135/61/-80 mm, 2.2 Nm gripper) for A/B regression diffs.",
+    "All zero-weld parity numbers strictly exclude weld-assisted cable_clip (weld_mode=True)."
+  ]
+}

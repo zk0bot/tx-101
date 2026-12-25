@@ -17,7 +17,7 @@
 | **P2** | S4 `G0-IP`/Supply | `ip_legal_and_fto_screening.md` omitted Rev 3 `J6-LS`, `TPU` plug, generic EU/US `K-factor`, and sole-source IC alternates | Added all 3 rows + dual-source alternates (`AS5048A`/`MT6701`, `DRV8874`/`TB67H450`, `27 mm` piezo disc) | Updated `docs/ip_legal_and_fto_screening.md` |
 
 ## 2. Open Follow-Up Items Before Metal Cut (`G6` / `G13` / `G15`)
-- **Single-source CAD/MJCF/Kinematics sync:** Update `tx101_so101_dropin.xml` & `tx101_kinematics.py` to match Rev 3.2 `J6-LS` (`LH/RH Tr8×8`) + exact `X_sh` / `L3` dimensions in one SSOT YAML/JSON header.
+- **Single-source CAD/MJCF/Kinematics sync:** **Closed for Rev 3.3f** via [`cad/tx101_rev33f_ssot.json`](../cad/tx101_rev33f_ssot.json) + `software/test_tx101_ssot_parity.py` (checks `L1/L2/L_WRIST/Z_pad`, `354-3M-6` belt, `10.7 N/jaw` pinch, `μ=1.2`, `condim=3`, tooth-pitch ratios, and docs to `< 0.5 mm`). Legacy `tx101_kinematics.py:31` retains RC2 `36T` (`10.0°`/tooth) pending `G13`.
 - **Complete fastener manifest for Rev 3.2:** Model the remaining `LM5UU` snap rings, `M3` cowl snap screws, and `J4` miter-gear set screws explicitly before issuing shop drawings (`tx101_rev3_stats.json` currently reports `40` modeled bolt solids out of `205` CAD solids).
 - **`Tr8×8` vs `Tr8×2` bench test (`G13`):** Weigh real `J6-LS` carriage mass (likely `>165 g` with steel rods & brass miters), measure `F_axial` efficiency under dust, and decide whether `Tr8×2` (`0 W` hold, `+0.225 h` B6 runtime) beats backdrivable `Tr8×8` for manual pinch-release safety.
 - **Thermal test (`G15`):** Measure `HS25` dump-resistor surface temp and `PETG` (`Tg≈75 °C`) cowl ceiling temp during worst-case repeated stops (upgrade cowl to `ASA`/`ABS` or aluminum top shield if `> 60 °C`).
