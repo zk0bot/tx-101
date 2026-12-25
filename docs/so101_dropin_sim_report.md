@@ -80,7 +80,7 @@ Full zero-weld certified SO-101 sweeps (`MuJoCo 4.2.0`, 10 workers, `0` timeouts
 
 | Task Family | Certified | Rev 2.1 (`116/135/61/-80`) | Rev 3.3 (`126/140/46/-60`) | **Rev 3.3f (`140/155/63.7/-60`)** | Delta vs Rev 2.1 | Key Finding |
 |---|---:|---:|---:|---:|---:|---|
-| **`block_stack`** | `13` | `7 / 13` (`53.8%`) | `8 / 13` (`61.5%`) | **`7 / 13` (`53.8%`)** | `0` | `spec02/10/11/13/14/16` finished in **`11.5–15.1 s`** (`spec03`: `73.6 s`). `spec08` flipped vs Rev 3.3; `spec09` placed **dead-center** (`-0.1 mm` X, `+1.1 mm` Y) before sticky-jaw opening kicked it `+8.1 mm` (`+11.8 mm` final) |
+| **`block_stack`** | `13` | `7 / 13` (`53.8%`) | `8 / 13` (`61.5%`) | **`7 / 13` (`53.8%`)** | `0` | `spec02/10/11/13/14/16` finished in **`11.5–15.1 s`** (`spec03`: `73.6 s`). `spec09` step-by-step release trace proved jaws released **cleanly** (`-0.37 mm`, zero kick!), then the **`38.3°` tilted wrist (`g_minusZ=[0.587,-0.196,-0.785]`)** left `cube_a` perched on an edge so gravity slowly tipped it `+9 mm` outward (`384.9 → 394.1 mm`, `z: 50.6 → 47.9 mm`) |
 | **`eye_drops_to_basket`** | `15` | `3 / 15` (`20.0%`) | `13 / 15` (`86.7%`) | **`15 / 15` (`100.0%`!)** | **`+12`** | **ALL 15/15 PASS in `15.5–35.0 s`** (`spec12`: `20.1 s`, `spec15`: `16.4 s`, `spec16`: `35.0 s`) |
 | **`tool_insert`** | `7` | `1 / 7` (`14.3%`) | `0 / 7` (`0.0%`) | `0 / 7` (`0.0%`) | `-1` | `spec12` flipped yaw-infeasible → lift failed; `5/6` runnable lifted cleanly (`z→0.053..0.066 m`) & hit **`tray` mid-`carry_to`** (`spec06` final `[0.264, -0.036, 0.050]`, `axis_angle = 28.5°`); `spec00` hit upstream `frozen refcore.py` `dtype('<U1')` bug |
 | **Zero-Weld Total** | **`35`** | **`11 / 35` (`31.4%`)** | **`21 / 35` (`60.0%`)** | **`22 / 35` (`62.9%`)** | **`+11` (`+31.5 pts`)** | **`198.1 s` total, `0` timeouts, `0` welds** |
@@ -94,8 +94,25 @@ Full zero-weld certified SO-101 sweeps (`MuJoCo 4.2.0`, 10 workers, `0` timeouts
 
 ---
 
-## 6. Next Priority Queue (Data-Driven From Rev 3.3f Sweep)
+### Verified RC2 `A/B/C × μ={1.2, 0.5}` Isolated Screening at `140 / 155 / 63.7 mm` (`MuJoCo 4.2.0`)
 
-1. **`block_stack` sticky-jaw release kick (`spec09`: `-0.1 mm → +8.1 mm` on jaw open):** Audit wrist tilt, `jaw_l`/`jaw_r` symmetric contact normal timing, and staged micro-open release pulse (leaving `μ=1.2` untouched).
+Re-run in an isolated `/tmp` copy (updating `model_{A,B,C}_*.xml` + `run_rc2_task.py` IK `L1, L2, LWR = 0.140, 0.155, 0.0637`; repo `simulation/model_*.xml` untouched until full `tactile_battery_rc2.py` parity):
+
+| Cell | `overall` | `strict` | `centre_dist` (`mm`) | `Ipk` (`M1, M2, M3`, `A`) | `Tpk` (`J1, J2, J3`, `N·m`) | `slip_end` (`mm`) |
+|---|---|---|---:|---|---|---:|
+| **`A μ=1.2`** | **`PASS`** | **`PASS`** | **`1.92`** *(vs `2.01`)* | `[0.386, 0.703, 0.738]` | `[0.82, 2.23, 1.89]` | `6.87` |
+| **`A μ=0.5`** | **`PASS`** | **`PASS`** | **`1.53`** *(vs `2.54`)* | `[0.377, 0.703, 0.735]` | `[0.80, 2.22, 1.88]` | `7.89` |
+| **`B μ=1.2`** | **`PASS`** | **`PASS`** | **`1.13`** | `[0.482, 0.837, 0.800]` | `[0.95, 2.23, 1.88]` | `7.11` |
+| **`B μ=0.5`** | **`PASS`** | **`PASS`** | **`2.13`** | `[0.482, 0.837, 0.798]` | `[0.95, 2.23, 1.88]` | `7.83` |
+| **`C μ=1.2`** | **`PASS`** | **`PASS`** | **`0.43`** | `[0.448, 0.645, 0.394]` | `[1.79, 2.85, 1.90]` | `7.68` |
+| **`C μ=0.5`** | **`PASS`** | **`PASS`** | **`1.55`** | `[0.446, 0.645, 0.393]` | `[1.79, 2.85, 1.89]` | `8.05` |
+
+All **`6 / 6`** passed both `overall` and `strict` with **`< 35%`** continuous thermal utilization (`I_rms / I_cont`) and tighter placement accuracy than Rev 2.1 baseline (`116/135`).
+
+---
+
+## 6. Next Priority Queue (Data-Driven From Rev 3.3f Traces)
+
+1. **`block_stack` `38°` wrist-tilt edge-tip (`spec09` correction!):** Step-by-step trace showed `μ=1.2` jaws released cleanly (`-0.37 mm`, zero kick!), and the cube rolled outward under gravity purely from the `38.3°` tilted placement branch (`g_minusZ=[0.587,-0.196,-0.785]`). Test a **level-release / pitch-compensation** or slightly taller `L1+L2` reach (`X ∈ [0.393, 0.430] m`) — or verify **why** `frozen` picked a `38°` tilt at `r_xy = 338 mm`!
 2. **`tool_insert` mid-carry `tray` rim collision (`spec06`: `contacts={'tray'}` at `[0.264, -0.036, 0.050]`):** Verify lift-then-rotate clearance waypoint height against the tray wall.
-3. **Full RC2 `H1`–`H3` + `tactile_battery_rc2.py` validation at `140 / 155 / 63.7 / -60 mm`** before replacing repo `simulation/model_*.xml` & bench gate `G13` (`Tr8×8` vs `Tr8×2`).
+3. **Promote `140/155/63.7` into repo RC2 `model_*.xml` & `gen_rc2_xml.py`** after running full `H1`–`H3` + `tactile_battery_rc2.py` parity + bench gate `G13` (`Tr8×8` vs `Tr8×2`).
