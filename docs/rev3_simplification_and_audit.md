@@ -28,4 +28,28 @@
 - **Shortened parallel blade (`Z_pad = -60.0 mm`):** `67.0 mm` `6061-T6` parallel blades with full `G11-FTO` tactile stack shifted `X: 60 → 40 mm` (`strain_gauge`: `24 → 18 mm`).
 - **Torque safety margin (`500 g` payload, `μ = 1.2` preserved):** static full-horizontal `J2 = 3.65 N·m` (`FoS = 4.66×` vs `17.0 N·m`), `J3 = 2.14 N·m` (`FoS = 7.93×`); dynamic MuJoCo `4.2.0` crate lift (`z: 0.025 → 0.0725 m`): `J2_peak = 2.53 N·m` (`FoS = 6.72×`), `J3_peak = 1.63 N·m` (`FoS = 10.45×`).
 - **CAD & Render Verification:** `tx101_rev3_assembly.py` rebuilt **`205` valid solids** (`9.12 MB`, `40` fastener solids, `14` nodes, `z_min_mm = 0.0`, `wrist_asym_mm = 0.0`, `wrist_y_span = [-58.25, +58.25] mm`), visually inspected in Blender 4.2 Cycles OptiX hero + 2×2 macro close-ups and refreshed in live `CAD Viewport` (`scene_cce1f0cb8abd4725`, `255` nodes).
-- **Full `35/35` Zero-Weld Drop-In Result:** **`22 / 35` (`62.9%`)** (`eye_drops_to_basket 15/15 = 100.0%` in `15.5–35.0 s`, `block_stack 7/13`, `tool_insert 0/7`, `0` timeouts in `198.1 s`). Combined with separated weld-assisted `cable_clip` (`20/20`, `weld_mode=True`): **`42 / 55` (`76.4%`)**. See [`so101_dropin_sim_report.md`](so101_dropin_sim_report.md).
+- **Full `35/35` Zero-Weld Drop-In Result:** **`22 / 35` (`62.9%`)** vanilla (`eye_drops_to_basket 15/15 = 100.0%` in `15.5–35.0 s`, `block_stack 7/13`, `tool_insert 0/7`, `0` timeouts), rising to **`26 / 35` (`74.3%`)** with `radial_min_tilt_candidates()` (`block_stack 10/13`) + pan-at-height carry (`tool_insert 1/7`). Combined with separated weld-assisted `cable_clip` (`20/20`, `weld_mode=True`): **`46 / 55` (`83.6%`)**. See [`so101_dropin_sim_report.md`](so101_dropin_sim_report.md).
+
+## 4. Physical Bench Test Cards (Mandatory Before Cutting Metal / Closing `G13` & `G15`)
+
+> **Note:** Both gates remain **`OPEN`** (`SIM_SCREENING_ONLY`). Thresholds below are concrete pass/fail criteria for the solo garage builder using commodity tools (kitchen scale, lug/luggage spring scale, multimeter, IR thermometer or K-type thermocouple).
+
+### Card `G13` — `J6-LS` Carriage Mass, `Tr8×8` vs `Tr8×2` Efficiency & Manual Release Safety
+- **Tools:** `0.1 g` kitchen scale, `0–50 N` luggage/spring scale, `24 V` bench PSU w/ current readout, dry flour/cornstarch dust cup (optional dirty test).
+- **Procedure:**
+  1. Weigh assembled `J6-LS` head (`housing + Tr8×8 screw + rods + LM5UU + POM nuts + blades + tactile stack`).
+  2. Measure `0 → 80 mm` full-stroke breakaway & running current (clean, then lightly dusted); repeat `20` pinch cycles onto a `30 mm` rigid block targeting `10.7 N/jaw` (`±10%`).
+  3. **Power-off release test:** Cut `24 V` while gripping a soft foam ball / egg proxy; attempt to slide both jaws open by hand.
+  4. **Decision Matrix (`Tr8×8` vs `Tr8×2`):**
+     - **Keep `Tr8×8` (backdrivable, preferred for human safety):** Pass if hand release succeeds effortlessly at `0 W` (`< 15 N`), total head mass `≤ 220 g`, clean/dusty axial force meets `≥ 10.7 N/jaw` without stalling, and `0` binding across `0.6–84.6 mm`.
+     - **Switch to `Tr8×2` (`0 W` static hold):** Only if `J6` continuous-hold current exceeds thermal/battery budget (`G15` / `B6`) *and* an alternate quick-release or soft-boot emergency override is verified.
+
+### Card `G15` — `HS25` Dump-Resistor & Cross-Flow `PETG` Rear Cowl Thermal Soak
+- **Tools:** IR thermometer or taped K-type thermocouple, `24 V` PSU, stopwatch, stock `PETG` cowl (4× `M3` corner SHCS installed).
+- **Procedure:**
+  1. Tape thermocouple to **cowl interior ceiling directly over `HS25`** and **exterior rear cowl surface**.
+  2. Log ambient `T_amb`. Run `30 min` continuous worst-case cycle (repeated `J2/J3` stop-start regen dumps every `2 s`, `500 g` payload).
+  3. Record peak `T_HS25`, `T_cowl_ceiling`, `T_DRV8873`, and `T_bulk_cap`. Inspect cowl for sag, creep, or louver warp after cool-down.
+- **Pass / Fail Criteria:**
+  - **PASS (`PETG` cowl OK):** `T_cowl_ceiling ≤ 60 °C` (`≥ 15 °C` margin below `PETG` `Tg ≈ 75 °C`), `T_DRV8873 ≤ 85 °C`, `T_HS25 ≤ 120 °C`, zero visible warp.
+  - **FAIL (`> 60 °C` ceiling):** Reprint cowl in **`ASA`/`ABS`** (`Tg ≈ 95–105 °C`) or add a `1 mm` `5052` aluminum radiant baffle plate above `HS25` before re-running `G15`.
