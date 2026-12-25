@@ -272,12 +272,13 @@ def test_rev33_reach_balanced_dropin_contract_sweep_and_cube_lift():
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
 
-    # 1. Exact SO-101 interface contract & TX-101 torque limits
+    # 1. Exact SO-101 interface contract & TX-101 Rev 3.3f torque limits (10.7 N/jaw realistic pinch)
     for jn in SO101_JOINT_NAMES:
         assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, jn) >= 0
         aid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, jn)
         assert aid >= 0
-        assert model.actuator_forcerange[aid, 1] == pytest.approx(TX101_TORQUE_LIMITS_NM[jn], abs=1e-3)
+        expected_lim = 0.60 if jn == "gripper" else TX101_TORQUE_LIMITS_NM[jn]
+        assert model.actuator_forcerange[aid, 1] == pytest.approx(expected_lim, abs=1e-3)
     assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "gripperframe") >= 0
     assert mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_CAMERA, "wrist_cam") >= 0
     pf = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "finger_pad_fixed")

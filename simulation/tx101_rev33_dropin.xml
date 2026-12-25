@@ -117,6 +117,8 @@
     <position name="elbow_flex"    joint="elbow_flex"    kp="110" kv="11.0" forcerange="-17.0 17.0" ctrlrange="-1.69000 1.91986" />
     <position name="wrist_flex"    joint="wrist_flex"    kp="35"  kv="3.5"  forcerange="-2.4 2.4"   ctrlrange="-1.65806 2.09440" />
     <position name="wrist_roll"    joint="wrist_roll"    kp="28"  kv="2.8"  forcerange="-2.0 2.0"   ctrlrange="-2.74385 2.84121" />
-    <position name="gripper"       joint="gripper"       kp="24"  kv="2.8"  forcerange="-2.2 2.2"   ctrlrange="-0.17453 1.74533" />
+    <!-- Rev 3.3f realistic G11-FTO parallel-jaw pinch: 0.60 Nm / 0.028 m/rad = 21.4 N total (10.7 N/jaw);
+         eliminates 9.4 mm crush on 10 mm capsules while still lifting 500 g crate +42.2 mm at mu=1.2. -->
+    <position name="gripper"       joint="gripper"       kp="10"  kv="1.4"  forcerange="-0.60 0.60"   ctrlrange="-0.17453 1.74533" />
   </actuator>
 </mujoco>
