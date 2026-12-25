@@ -1,0 +1,324 @@
+{
+  "schema": "tx101-soup-to-nuts-manifest/v1",
+  "status": "SIM_SCREENING_ONLY_G2_G15_OPEN",
+  "bench_parameters": {
+    "workspace_mm": [
+      700,
+      600,
+      500
+    ],
+    "bench_thickness_range_mm": [
+      15,
+      65
+    ],
+    "nominal_bench_slab_mm": 38.0,
+    "esd_mat_mm": 4.75,
+    "arm_max_reach_mm": 415.0,
+    "estop_pos_xy_mm": [
+      -75.0,
+      -245.0
+    ],
+    "top_cam_height_mm": 580.0,
+    "front_cam_tilt_deg": 12.0
+  },
+  "mounting_modes": [
+    {
+      "id": "mode_1_c_clamps",
+      "recommended": true,
+      "label": "Dual Forged Steel C-Clamps (SO-101 style)",
+      "min_preload_n_each": 400.0,
+      "target_sf": 3.0,
+      "collaborative_only": false
+    },
+    {
+      "id": "mode_2_m6_vesa",
+      "recommended": false,
+      "label": "4x M6 Bolts / 100x100 VESA / 25 mm Optical Breadboard",
+      "target_sf": 10.0,
+      "collaborative_only": false
+    },
+    {
+      "id": "mode_3_4040_tslot",
+      "recommended": false,
+      "label": "2020 / 4040 Extrusion M6 T-Slot Nuts",
+      "target_sf": 8.0,
+      "collaborative_only": false
+    },
+    {
+      "id": "mode_4_weighted_plate",
+      "recommended": false,
+      "label": "7 kg Weighted Sorbothane Plate (mu=0.70)",
+      "mass_kg": 7.0,
+      "mu": 0.7,
+      "target_sf": 1.8,
+      "collaborative_only": true
+    }
+  ],
+  "power_modes": [
+    {
+      "id": "mode_a_wall_psu",
+      "recommended": true,
+      "label": "24 V / 15 A (360 W) Enclosed Wall PSU + G4/G15",
+      "voltage_v": 24.0,
+      "current_a": 15.0,
+      "power_w": 360.0
+    },
+    {
+      "id": "mode_b_b6_ups",
+      "recommended": false,
+      "label": "Modular B6 18-20 V Tool-Battery / LiFePO4 UPS Dock",
+      "switchover_ms": 2.0,
+      "runtime_h_band": [
+        3.7,
+        5.2
+      ]
+    },
+    {
+      "id": "mode_c_lab_psu",
+      "recommended": false,
+      "label": "Current-Limited Bench Lab PSU (G3/G15 Commissioning)",
+      "voltage_v": 24.0,
+      "current_limit_a": 3.0
+    }
+  ],
+  "fastener_groups": [
+    {
+      "group": "F-01",
+      "location": "TX-101 base <-> Universal sub-plate",
+      "spec": "ISO 4762 M6x16 SHCS (A2-70) + DIN 125 M6 washer + DIN 985 M6 nyloc nut",
+      "qty": 4,
+      "threadlocker": "Nyloc (none)",
+      "torque_nm": 8.0
+    },
+    {
+      "group": "F-02",
+      "location": "Mode 2 optical/VESA 100x100 bench mount (alt)",
+      "spec": "ISO 4762 M6x55 SHCS + DIN 9021 M6 fender washer + DIN 985 M6 nyloc",
+      "qty": 4,
+      "threadlocker": "Loctite 243 optional",
+      "torque_nm": 8.5
+    },
+    {
+      "group": "F-03",
+      "location": "Mode 3 4040 T-slot rail mount (alt)",
+      "spec": "ISO 4762 M6x16 SHCS + DIN 125 M6 washer + M6 drop-in T-nut",
+      "qty": 4,
+      "threadlocker": "Loctite 243",
+      "torque_nm": 8.0
+    },
+    {
+      "group": "F-04",
+      "location": "Mode 1 Dual steel C-clamps (SO-101 default)",
+      "spec": "Forged steel C-clamp 65 mm opening, >=400 N preload ea., 3 mm EPDM pads",
+      "qty": 2,
+      "threadlocker": "N/A (hand-lock T-handle)",
+      "torque_nm": null
+    },
+    {
+      "group": "F-05",
+      "location": "Pedestal standoffs (fixed base -> stator ring)",
+      "spec": "ISO 4762 M4x45 SHCS + DIN 125 M4 washer",
+      "qty": 4,
+      "threadlocker": "Loctite 243",
+      "torque_nm": 2.4
+    },
+    {
+      "group": "F-06",
+      "location": "J1 hollow spindle -> rotating turret deck",
+      "spec": "ISO 4762 M4x12 SHCS + DIN 125 M4 washer",
+      "qty": 6,
+      "threadlocker": "Loctite 243",
+      "torque_nm": 2.4
+    },
+    {
+      "group": "F-07",
+      "location": "M1/M2/M3 primary motor flanges",
+      "spec": "ISO 4762 M3x10 / M4x12 SHCS (per G3 motor freeze)",
+      "qty": 12,
+      "threadlocker": "Loctite 243",
+      "torque_nm": 1.8
+    },
+    {
+      "group": "F-08",
+      "location": "M2/M3 0 W spring brake endbells",
+      "spec": "ISO 4762 M3x8 SHCS",
+      "qty": 6,
+      "threadlocker": "Loctite 243",
+      "torque_nm": 1.1
+    },
+    {
+      "group": "F-09",
+      "location": "ADR-08 J2 CNC hubs & J2 72T drive clamp",
+      "spec": "ISO 4762 M3x10 SHCS",
+      "qty": 10,
+      "threadlocker": "Loctite 243",
+      "torque_nm": 1.1
+    },
+    {
+      "group": "F-10",
+      "location": "F2 forearm belt access cover + TPU gasket",
+      "spec": "ISO 4762 M3x8 SHCS",
+      "qty": 4,
+      "threadlocker": "None (field-serviceable)",
+      "torque_nm": 0.9
+    },
+    {
+      "group": "F-11",
+      "location": "J4/J5 planetary motor flanges & coupler",
+      "spec": "ISO 4762 M2.5x8 / M3x8 SHCS",
+      "qty": 12,
+      "threadlocker": "Loctite 243",
+      "torque_nm": 0.8
+    },
+    {
+      "group": "F-12",
+      "location": "J6 4-gear spur yoke & G11-FTO jaw root lugs",
+      "spec": "ISO 4762 M3x8 SHCS + 4x d5x22.6 mm dowel pins (ISO 8734)",
+      "qty": 8,
+      "threadlocker": "Loctite 243",
+      "torque_nm": 0.9
+    },
+    {
+      "group": "F-13",
+      "location": "DRV8873 PCB standoffs (base rear deck)",
+      "spec": "M3x6 brass M-F standoffs + ISO 7380 M3x6 BHCS",
+      "qty": 8,
+      "threadlocker": "None",
+      "torque_nm": 0.6
+    },
+    {
+      "group": "F-14",
+      "location": "G4 E-stop enclosure lid & bench mount",
+      "spec": "M4x12 SHCS (lid, 4x) + M5x16 wood/machine screw (bench, 2x)",
+      "qty": 6,
+      "threadlocker": "None",
+      "torque_nm": 1.5
+    },
+    {
+      "group": "F-15",
+      "location": "PSU LRS-350-24 barrier & chassis",
+      "spec": "M4 terminal barrier screws + 2x M4 bench tie-down",
+      "qty": 6,
+      "threadlocker": "None",
+      "torque_nm": 1.2
+    },
+    {
+      "group": "F-16",
+      "location": "Cable routing P-clips (6x PETG)",
+      "spec": "ISO 7380 M4x12 BHCS + DIN 125 M4 washer",
+      "qty": 6,
+      "threadlocker": "None",
+      "torque_nm": 1.0
+    },
+    {
+      "group": "F-17",
+      "location": "Top_cam boom clamp & camera mount",
+      "spec": "Aluminum desk C-clamp + 1/4\"-20 stainless thumbscrew",
+      "qty": 2,
+      "threadlocker": "N/A",
+      "torque_nm": null
+    }
+  ],
+  "total_fastener_count": 104,
+  "cable_harness": [
+    {
+      "id": "W-01",
+      "route": "AC Mains Wall -> PSU LRS-350-24",
+      "spec": "18 AWG 3-conductor IEC-C14 cord, PE ground bonded",
+      "shielded": false,
+      "connector": "IEC-C14 / NEMA 5-15P",
+      "length_m": 1.8,
+      "rating": "125/250 VAC, 10 A"
+    },
+    {
+      "id": "W-02",
+      "route": "PSU 24V -> G4 E-Stop Input (K1)",
+      "spec": "14 AWG silicone twin (+24V red / GND black), inline 15 A fuse",
+      "shielded": false,
+      "connector": "Fork lugs + XT60",
+      "length_m": 0.55,
+      "rating": "24 VDC, 15 A"
+    },
+    {
+      "id": "W-03",
+      "route": "G4 E-Stop Pole 1 -> TX-101 Downstream P-2 Bus",
+      "spec": "14 AWG silicone twin (+24V red / GND black)",
+      "shielded": false,
+      "connector": "Keyed Amass XT60",
+      "length_m": 0.45,
+      "rating": "24 VDC, 15 A (360 W)"
+    },
+    {
+      "id": "W-04",
+      "route": "G4 E-Stop Pole 2 -> J2/J3 0W Brake Coils",
+      "spec": "18 AWG orange twin, coil-side 24V TVS+D fast-decay clamp",
+      "shielded": false,
+      "connector": "2-pin JST-SM / Molex",
+      "length_m": 0.65,
+      "rating": "24 VDC, 2 A (<4 ms drop)"
+    },
+    {
+      "id": "W-05",
+      "route": "G4 E-Stop Aux Contact -> MCU nSLEEP / E-Stop In",
+      "spec": "22 AWG twisted pair (green/white)",
+      "shielded": true,
+      "connector": "JST-XH 2-pin",
+      "length_m": 0.5,
+      "rating": "5 V / 3.3 V logic"
+    },
+    {
+      "id": "W-06",
+      "route": "Optional B6 UPS Dock -> Auxiliary OR-ing Header",
+      "spec": "14 AWG silicone twin w/ ideal-diode OR-ing (<=2 ms switchover)",
+      "shielded": false,
+      "connector": "Keyed Amass XT60",
+      "length_m": 0.5,
+      "rating": "18-24 VDC, 15 A"
+    },
+    {
+      "id": "W-07",
+      "route": "Base PCB -> J1..J6 Motors (24V PWM Trunk)",
+      "spec": "20 AWG high-flex silicone pairs (5 harness segments)",
+      "shielded": false,
+      "connector": "Molex Micro-Fit 3.0",
+      "length_m": 0.9,
+      "rating": "24 VDC, 4 A/ch"
+    },
+    {
+      "id": "W-08",
+      "route": "Base MCU -> AMT21 RS-485 & Home Switches",
+      "spec": "26 AWG shielded twisted pair (5V/A/B/GND)",
+      "shielded": true,
+      "connector": "JST-GH / locking",
+      "length_m": 0.95,
+      "rating": "5 VDC logic"
+    },
+    {
+      "id": "W-09",
+      "route": "J5 Roll Crossing -> G11-FTO Tactile Daughter PCB",
+      "spec": "28 AWG shielded high-flex PTFE/silicone (I2C + buffered piezo)",
+      "shielded": true,
+      "connector": "Keyed XT30 + JST-GH",
+      "length_m": 0.25,
+      "rating": "3.3/5 V, >=320 deg flex"
+    },
+    {
+      "id": "W-10",
+      "route": "Linux Host / Jetson -> TX-101 Controller MCU",
+      "spec": "Galvanically isolated USB-C 2.0 data cable (1 kHz MCU, 50 Hz stream)",
+      "shielded": true,
+      "connector": "USB-C (latch/strain-relief)",
+      "length_m": 1.0,
+      "rating": "5 V isolated, 2 Mbps CDC"
+    },
+    {
+      "id": "W-11",
+      "route": "3x UVC Cameras (top/front/wrist) -> Powered USB-3 Hub",
+      "spec": "3x shielded USB-A/C cables pinned by /dev/v4l/by-path/",
+      "shielded": true,
+      "connector": "USB-A / USB-C",
+      "length_m": 1.2,
+      "rating": "USB 3.0, <120 Mbps MJPEG"
+    }
+  ]
+}

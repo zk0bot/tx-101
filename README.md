@@ -8,6 +8,14 @@ The goal of this hardware programme is a **durable, inexpensive, universally use
 
 ---
 
+## Explainer Video & Photorealistic CAD Preview
+
+[![Watch TX-101 Soup-to-Nuts Deep-Dive, Physics & Bench Deployment Explainer (7:19)](https://img.youtube.com/vi/xAe3oawLNIA/maxresdefault.jpg)](https://youtu.be/xAe3oawLNIA)
+
+Click the preview above to watch the **[7:19 Soup-to-Nuts Deep-Dive, Physics & Bench Deployment Explainer](https://youtu.be/xAe3oawLNIA)** — or jump straight to the **[20 s Photorealistic Animated Powertrain & MuJoCo-in-Blender Physics Reel](https://youtu.be/oyezaABG8ug)**. *(`SIM_SCREENING_ONLY` — physical bench gates `G2`–`G15` remain `OPEN`.)*
+
+---
+
 ## Who TX-101 Is For
 
 - **Entrepreneurs, labs, and builders** who need a repairable, field-durable robot-arm station in the SO-101 kinematic class without proprietary gearbox lock-in.
