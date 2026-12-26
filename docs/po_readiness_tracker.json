@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "updated_at_utc": "2026-12-25T14:52:00Z",
+  "revision": "Rev 3.3f",
+  "overall_verdict": "HOLD_PRE_PO",
+  "stage1_bench_ready": false,
+  "stage2_full_metal_ready": false,
+  "simulation_status": "SIM_SCREENING_ONLY",
+  "physical_gates_status": "G2-G15 OPEN",
+  "gates": [
+    {
+      "id": "PO-1",
+      "title": "Live Verified US Distributor SKUs & Stage-1 Bench Cart",
+      "status": "in_progress",
+      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on DigiKey, Mouser, Same Sky, Pilz/Phoenix/Omron, IDEC, Newark, and Zoro (caught DRV8873HPWPT NRND; promoted DRV8873HPWPRQ1).",
+      "evidence": [
+        "docs/stage1_bench_cart_verified.md"
+      ],
+      "blockers": [
+        "G3 Branch A (50.4:1) ferrite PMDC motor requires vendor RFQ confirmation (strontium-ferrite, Kt >= 0.058 N*m/A, rear shaft) — Pittman / Groschopp / Bodine / ElectroCraft",
+        "G2 non-PM spring-applied 24 V brake (0.25-0.5 N*m) requires quote + shaft/bore stack-up confirmation — Miki Pulley BXW-02/03, Ogura MCNB-2/5, or KEB Combistop 08",
+        "Live cart stock/price snapshot immediately before PO issue (distributor stock fluctuates daily)"
+      ]
+    },
+    {
+      "id": "PO-2",
+      "title": "Rev 3.3f SSOT Production CAD Sync & DFM Export Check",
+      "status": "done",
+      "summary": "Synced production CAD (tx101_rc2_g6_proto.py, tx101_g3_bench_rig.py, tx101_sheet_nesting.py) to cad/tx101_rev33f_ssot.json (L1=140.0, L2=155.0, L_wrist=63.7) with AR-handguard-inspired Warren-truss cutouts (-11.0% upper arm, -10.0% forearm, -2.2% turret cheeks at $0 extra laser cost) and Warm Precision finish. All 3 bent 5052-H32 parts PASS gemcad_check_step (findings=[]); 9/9 flat DXFs match OCCT within 0.01-0.11% (zero overlap).",
+      "evidence": [
+        "cad/tx101_rev33f_ssot.json",
+        "cad/tx101_rc2_g6_proto.py",
+        "cad/tx101_g3_bench_rig.py",
+        "cad/tx101_sheet_nesting.py",
+        "docs/rev3_simplification_and_audit.md",
+        "software/test_tx101_ssot_parity.py"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "PO-3",
+      "title": "Certified SO-101 Sim Hardening & Full RC2 Suite Parity",
+      "status": "pending",
+      "summary": "Zero-weld parity currently 22/35 vanilla, 26/35 w/ pure-stdlib helpers (eye_drops 15/15, block_stack 10/13, tool_insert 1/7; separated weld cable_clip 20/20); 6/6 RC2 A/B/C PASS in isolated screening.",
+      "evidence": [
+        "docs/so101_dropin_sim_report.md",
+        "simulation/tx101_rev33_dropin.xml"
+      ],
+      "blockers": [
+        "Resolve remaining tool_insert pan/wrist_roll drop timing (spec06/08/09/12) and block_stack spec03/08/18 without friction/hardware hacks",
+        "Promote 140/155/63.7 mm into repo simulation/model_*.xml and simulation/gen_rc2_xml.py with full RC2 tactile_battery_rc2.py + step4_fov.py parity"
+      ]
+    },
+    {
+      "id": "PO-4",
+      "title": "Final Blind 4-Expert Pre-PO Hardware Freeze Audit",
+      "status": "pending",
+      "summary": "Independent adversarial review of frozen Rev 3.3f BOM, CAD exports, electrical/safety topology (G4/G15), and G0-IP FTO matrix before issuing GO email.",
+      "evidence": [
+        "docs/rev3_simplification_and_audit.md",
+        "docs/ip_legal_and_fto_screening.md"
+      ],
+      "blockers": [
+        "Requires PO-1, PO-2, and PO-3 complete",
+        "Must close with 0 open P0 defects across mechanical, controls/safety, electrical/BOM, and G0-IP/supply seats"
+      ]
+    }
+  ]
+}
