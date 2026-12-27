@@ -1,7 +1,7 @@
 # TX-101 Rev 3.3f — Stage-1 Bench Cart (Verified US Sourcing Audit)
 
 > **Status: `HOLD_PRE_PO` (`PO-1` in progress) — Physical bench gates `G2`–`G15` remain `OPEN`.**
-> Every MPN, spec, and distributor channel below was verified via live US catalog lookup on **2026-12-25**. **Zero SKUs, stock counts, or point prices have been invented.** Confirm live stock and unit pricing immediately before issuing any PO. See [`po_readiness_tracker.json`](po_readiness_tracker.json) for overall Pre-PO readiness (`PO-1`–`PO-4`).
+> Every MPN, spec, and distributor channel below was verified via live US catalog lookup on **2026-12-25**. **Zero SKUs, stock counts, or point prices have been invented.** Confirm live stock and unit pricing immediately before issuing any PO. See [`po_readiness_tracker.json`](po_readiness_tracker.json) for overall Pre-PO readiness (`PO-1`–`PO-4`) and [`g2_g3_vendor_rfq_pack.md`](g2_g3_vendor_rfq_pack.md) for copy-paste `G2`/`G3` vendor RFQ emails.
 
 ---
 

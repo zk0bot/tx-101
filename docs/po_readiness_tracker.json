@@ -14,7 +14,8 @@
       "status": "in_progress",
       "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on DigiKey, Mouser, Same Sky, Pilz/Phoenix/Omron, IDEC, Newark, and Zoro (caught DRV8873HPWPT NRND; promoted DRV8873HPWPRQ1).",
       "evidence": [
-        "docs/stage1_bench_cart_verified.md"
+        "docs/stage1_bench_cart_verified.md",
+        "docs/g2_g3_vendor_rfq_pack.md"
       ],
       "blockers": [
         "G3 Branch A (50.4:1) ferrite PMDC motor requires vendor RFQ confirmation (strontium-ferrite, Kt >= 0.058 N*m/A, rear shaft) — Pittman / Groschopp / Bodine / ElectroCraft",
