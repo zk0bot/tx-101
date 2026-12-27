@@ -141,3 +141,25 @@ def test_ssot_key_values_reflected_in_docs():
     assert "tx101_rev33f_ssot.json" in audit_md
     assert "26 / 35" in dropin_md and "22 / 35" in dropin_md
     assert "10.7 N/jaw" in dropin_md
+
+
+def test_rc2_models_match_rev33f_ssot():
+    """Assert all 12 promoted RC2 XML models match Rev 3.3f SSOT link lengths."""
+    import xml.etree.ElementTree as ET
+
+    s = _load_ssot()
+    km = s["kinematics_mm"]
+    l1_exp = km["L1_upper_arm"] * 1e-3
+    l2_exp = km["L2_forearm"] * 1e-3
+    lw_exp = km["L_wrist"] * 1e-3
+    xmls = sorted((REPO / "simulation").glob("model_*.xml"))
+    assert len(xmls) == 12
+    for fp in xmls:
+        root = ET.parse(fp).getroot()
+        pos_map = {
+            b.get("name"): [float(v) for v in b.get("pos", "0 0 0").split()]
+            for b in root.iter("body")
+        }
+        assert pos_map["forearm"][0] == pytest.approx(l1_exp, abs=1e-4), fp.name
+        assert pos_map["wrist"][0] == pytest.approx(l2_exp, abs=1e-4), fp.name
+        assert pos_map["gripper"][0] == pytest.approx(lw_exp, abs=1e-4), fp.name

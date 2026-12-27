@@ -57,9 +57,9 @@ except ImportError:  # pragma: no cover
         WRIST_MASS_KG,
     )
 
-# --- Kinematic lengths from model_A_mu1p2_tilt12.xml (m) ---
-L1_UPPER_M = 0.116
-L2_FOREARM_M = 0.135
+# --- Kinematic lengths from Rev 3.3f SSOT / model_A_mu1p2_tilt12.xml (m) ---
+L1_UPPER_M = 0.140
+L2_FOREARM_M = 0.155
 
 # --- Baseline XML link masses & local COM X (m) ---
 BASE_MASS_KG = 1.600
@@ -67,11 +67,11 @@ TURRET_MASS_KG = 1.350
 HARNESS_TURRET_MASS_KG = 0.01120
 
 UPPER_MASS_KG = 0.140
-UPPER_COM_X_M = 0.058
+UPPER_COM_X_M = 0.070
 HARNESS_UPPER_MASS_KG = 0.01408
 
 FOREARM_MASS_KG = 0.130
-FOREARM_COM_X_M = 0.0675
+FOREARM_COM_X_M = 0.0775
 HARNESS_FOREARM_MASS_KG = 0.01560
 
 # --- Branch A torque caps (DESIGN.md §§3-4, model_A_mu1p2_tilt12.xml) ---

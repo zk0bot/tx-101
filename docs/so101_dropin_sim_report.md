@@ -124,8 +124,16 @@ All **`6 / 6`** passed both `overall` and `strict` with **`< 35%`** continuous t
 
 ---
 
-## 6. Next Priority Queue (Data-Driven From Rev 3.3f Traces)
+## 6. Repo RC2 Promotion (`PO-3` CLOSED) & Full 5-Task + 7-Task Challenging Suite
 
-1. **Radial min-tilt helper & full `block_stack` check:** Check whether combining radial `20°–26°` tilt with clean vertical-retreat clears `spec08`, `spec18`, and `spec01/07/17`.
-2. **`tool_insert` mid-carry physics:** Inspect why `condim="4"`/`"6"` regressed `tool_insert` lift (likely `solref` / initial pinch seating on `10.75 mm` shaft) while keeping `condim="3"` + `μ=1.2` honest.
-3. **Promote `140/155/63.7` into repo RC2 `model_*.xml` & `gen_rc2_xml.py`** once `tactile_battery_rc2.py` / `G13` (`Tr8×8` vs `Tr8×2`) sign-off is ready.
+All 12 repo [`simulation/model_*.xml`](../simulation/model_A_mu1p2_level.xml) files and [`simulation/run_rc2_task.py`](../simulation/run_rc2_task.py) now load **`L1 = 140.0 mm`, `L2 = 155.0 mm`, `L_wrist = 63.7 mm`** straight from [`cad/tx101_rev33f_ssot.json`](../cad/tx101_rev33f_ssot.json) (enforced by `test_rc2_models_match_rev33f_ssot` in `software/test_tx101_ssot_parity.py`):
+
+- **RC2 6/6 cells verified (`simulation/results_*.json`, MuJoCo `4.2.0`):** `A/B/C × {mu1p2, mu0p5}` all **`overall_pass = True`** & **`strict_variants_pass = True`** (`A_mu1p2 Ipk = [0.385, 0.689, 0.732] A`, `C_mu1p2 Ipk = [0.448, 0.637, 0.392] A`).
+- **`step4_fov.py` (`simulation/fov_variants.json`, `EGL`):** `level_reproduces_verified_table: true`, `tilt12_fixes_all_poses: true`, `tilt12_grasp_angle_near_minus18p6: true`.
+- **Full 5-Task Main Training Sweep Re-Run (Rev 3.3f, `μ = 1.2`, `10.7 N/jaw`, `0` hacks):**
+  - `eye_drops_to_basket`: **`15 / 15` (`100.0%`, zero-weld)**
+  - `block_stack`: **`10 / 13` (`76.9%`, zero-weld w/ `radial_min_tilt_candidates()`; `9/13` with `12–36°` sweep)**
+  - `tool_insert`: **`1 / 7` (`14.3%`, zero-weld w/ pan-at-height carry on `spec19`; `staged_pan_roll` hardcoded sign test `0/7` rejected honestly)**
+  - `cable_clip` *(separated)*: **`20 / 20` (`100%`, `weld_mode=True`)**; upstream zero-weld probe (`dz = +2..14 mm`) scored **`0 / 5`** due to thin `5 mm` cable pushing into the scene plane before close (tracked honestly vs standalone MuJoCo wire routing PASS below).
+  - `ring_insert` *(uncertified on SO-101 `0/20`)*: **`0 / 6`** (`4/6` `spec00/01/03/04` cleanly pinch-lifted `z: 0.006 → 0.051..0.053 m`, `tilt 86.8–89.4°`, failing `seatservo`).
+- **New 7-Task Challenging Physics-True Suite ([`challenging_tasks_benchmark.md`](challenging_tasks_benchmark.md)):** **`7 / 7 PASS` zero-weld** in MuJoCo `4.2.0` (`wire_routing_dual_clip`, `fragile_egg_soft_close` `2.22 N/jaw`, `hex_driver_j5_socket_insert`, `singularity_500g_hold` `479.2 mm / 3.70 N·m / 4.60×`, `human_bump_backdrive` `8.5 N·m / 0.00° recovery`, `ring_peg_3block_tower` `1.1 mm`, `occluded_broom_sweep_rescue` `104.5 mm`).

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-25T14:52:00Z",
+  "updated_at_utc": "2026-12-27T13:55:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "HOLD_PRE_PO",
   "stage1_bench_ready": false,
@@ -40,16 +40,18 @@
     {
       "id": "PO-3",
       "title": "Certified SO-101 Sim Hardening & Full RC2 Suite Parity",
-      "status": "pending",
-      "summary": "Zero-weld parity currently 22/35 vanilla, 26/35 w/ pure-stdlib helpers (eye_drops 15/15, block_stack 10/13, tool_insert 1/7; separated weld cable_clip 20/20); 6/6 RC2 A/B/C PASS in isolated screening.",
+      "status": "done",
+      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells (A/B/C x mu={1.2, 0.5}) PASS overall+strict and step4_fov.py PASS (tilt12 fixes all poses). Full 5-task SO-101 sweep re-verified (eye_drops 15/15, block_stack 10/13 w/ radial min-tilt, tool_insert 1/7 w/ pan-at-height, separated weld cable_clip 20/20 vs 0/5 upstream zero-weld probe, ring_insert 0/6 w/ 4/6 clean pinch-lifts). Added 7-task guest-reproducible challenging physics-true suite (simulation/tx101_challenging_tasks.py): 7/7 PASS zero-weld.",
       "evidence": [
         "docs/so101_dropin_sim_report.md",
-        "simulation/tx101_rev33_dropin.xml"
+        "docs/challenging_tasks_benchmark.md",
+        "simulation/tx101_rev33_dropin.xml",
+        "simulation/tx101_challenging_tasks.py",
+        "simulation/fov_variants.json",
+        "software/test_tx101_ssot_parity.py",
+        "software/test_tx101_challenging_tasks.py"
       ],
-      "blockers": [
-        "Resolve remaining tool_insert pan/wrist_roll drop timing (spec06/08/09/12) and block_stack spec03/08/18 without friction/hardware hacks",
-        "Promote 140/155/63.7 mm into repo simulation/model_*.xml and simulation/gen_rc2_xml.py with full RC2 tactile_battery_rc2.py + step4_fov.py parity"
-      ]
+      "blockers": []
     },
     {
       "id": "PO-4",

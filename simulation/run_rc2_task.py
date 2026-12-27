@@ -95,7 +95,14 @@ GRIP_OPEN_Q, GRIP_CLOSED_Q = 0.016, -0.0045
 G_MID = 0.5 * (GRIP_OPEN_Q + GRIP_CLOSED_Q)
 DT = 1.0 / 1200.0
 REC_EVERY = 10
-L1, L2, LWR = 0.116, 0.135, 0.0637
+# Load kinematics from Rev 3.3f SSOT JSON (fallback = 140/155/63.7 mm)
+_SSOT_PATH = os.path.join(HERE, "..", "cad", "tx101_rev33f_ssot.json")
+if os.path.exists(_SSOT_PATH):
+    with open(_SSOT_PATH, encoding="utf-8") as _fh:
+        _k = json.load(_fh)["kinematics_mm"]
+    L1, L2, LWR = _k["L1_upper_arm"] / 1000.0, _k["L2_forearm"] / 1000.0, _k["L_wrist"] / 1000.0
+else:
+    L1, L2, LWR = 0.140, 0.155, 0.0637
 J2_R, J2_Z = 0.028, 0.1166
 PHI_DOWN = -math.pi / 2.0
 PICK_R = 0.22
