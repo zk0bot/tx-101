@@ -42,7 +42,7 @@
       "id": "PO-3",
       "title": "Certified SO-101 Sim Hardening & Full RC2 Suite Parity",
       "status": "done",
-      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells (A/B/C x mu={1.2, 0.5}) PASS overall+strict and step4_fov.py PASS (tilt12 fixes all poses). Full 5-task SO-101 sweep re-verified (eye_drops 15/15, block_stack 10/13 w/ radial min-tilt, tool_insert 1/7 w/ pan-at-height, separated weld cable_clip 20/20 vs 0/5 upstream zero-weld probe, ring_insert 0/6 w/ 4/6 clean pinch-lifts). Added 7-task guest-reproducible challenging physics-true suite (simulation/tx101_challenging_tasks.py): 7/7 PASS zero-weld.",
+      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells (A/B/C x mu={1.2, 0.5}) PASS overall+strict and step4_fov.py PASS (tilt12 fixes all poses). Full 5-task SO-101 sweep re-verified (eye_drops 15/15, block_stack 10/13 w/ radial min-tilt, tool_insert 1/7 w/ pan-at-height, separated weld cable_clip 20/20 vs 0/5 upstream zero-weld probe, ring_insert 0/6 w/ 4/6 clean pinch-lifts). Added 8-task guest-reproducible challenging physics-true suite (simulation/tx101_challenging_tasks.py): 8/8 PASS zero-weld (incl. 7.5-in crowded-rank chess move).",
       "evidence": [
         "docs/so101_dropin_sim_report.md",
         "docs/challenging_tasks_benchmark.md",
