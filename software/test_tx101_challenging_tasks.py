@@ -19,7 +19,7 @@ def test_challenging_tasks_zero_weld_suite():
     rep = CT.run_all()
     assert rep["all_zero_weld"] is True
     assert rep["status"] == "SIM_SCREENING_ONLY"
-    assert rep["total"] == 7
+    assert rep["total"] == 8
     failures = [r for r in rep["results"] if not r["pass"]]
     assert not failures, f"Challenging task failures: {failures}"
 

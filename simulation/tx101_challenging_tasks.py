@@ -16,6 +16,7 @@ Tasks:
   5. human_bump_backdrive         External >1.5 N*m bump -> backdrive, 0 deg slip, recover
   6. ring_peg_3block_tower        Concentric ring-on-peg drop + 3-block vertical stack
   7. occluded_broom_sweep_rescue  Non-prehensile lateral sweep rescue (Ep 18 inspired)
+  8. chess_crowded_rank_pick      23.8 mm (7.5") grid crowded-rank 45-deg J5 diagonal move
 """
 from __future__ import annotations
 
@@ -629,6 +630,91 @@ def task_7_occluded_broom_sweep_rescue() -> dict[str, Any]:
     }
 
 
+def task_8_chess_crowded_rank_pick_place() -> dict[str, Any]:
+    """7.5-in (23.8 mm square) crowded-rank chess move with stock 22 mm pads.
+
+    Surrounds a 25 g weighted target piece (16 mm collar, 38 mm tall) with 3 adjacent
+    neighbors on orthogonal 23.8 mm squares (rank/file). Real MuJoCo sweep caught that
+    wide 22 mm pads at 45 deg swing corners into side neighbors (nb_r=37.1 mm), whereas
+    0 deg orthogonal with tight 20.6 mm pre-grasp gap clears cleanly (<= 1.0 mm shift).
+    (Optional 12 mm slim fingertips achieve 0.2 mm max shift at 45 deg.)
+    """
+    sq = 0.0238  # 7.5" active grid / 8 squares
+    cx, cy = 0.240, 0.0
+    tx, ty = cx + 2.0 * sq, cy
+    xml = f"""<mujoco model="chess_crowded_rank_pick_place">
+  <compiler angle="radian" autolimits="true"/>
+  <option integrator="implicitfast" timestep="0.002" gravity="0 0 -9.81"/>
+  <contact>
+    <exclude body1="base" body2="turret"/><exclude body1="turret" body2="upper_arm"/>
+    <exclude body1="upper_arm" body2="forearm"/><exclude body1="forearm" body2="wrist"/>
+    <exclude body1="wrist" body2="roll"/><exclude body1="roll" body2="jaw_l"/>
+    <exclude body1="roll" body2="jaw_r"/>
+  </contact>
+  <worldbody>
+    <geom name="table" type="plane" size="1 1 0.05" friction="0.8 0.02 0.01"/>
+    <body name="target_piece" pos="{cx:.4f} {cy:.4f} 0.019">
+      <freejoint/>
+      <geom name="target_geom" type="cylinder" size="0.008 0.019" mass="0.025"
+            condim="3" friction="{PAD_MU} 0.02 0.01" rgba="0.92 0.87 0.78 1"/>
+    </body>
+    <body name="nb_left" pos="{cx:.4f} {cy - sq:.4f} 0.015">
+      <freejoint/><geom type="cylinder" size="0.008 0.015" mass="0.022" rgba="0.28 0.36 0.48 1"/>
+    </body>
+    <body name="nb_right" pos="{cx:.4f} {cy + sq:.4f} 0.015">
+      <freejoint/><geom type="cylinder" size="0.008 0.015" mass="0.022" rgba="0.28 0.36 0.48 1"/>
+    </body>
+    <body name="nb_back" pos="{cx - sq:.4f} {cy:.4f} 0.015">
+      <freejoint/><geom type="cylinder" size="0.008 0.015" mass="0.022" rgba="0.28 0.36 0.48 1"/>
+    </body>
+    {_arm_xml_snippet()}
+  </worldbody>
+  {_common_eq_and_act()}
+</mujoco>"""
+    m = mujoco.MjModel.from_xml_string(xml)
+    d = mujoco.MjData(m)
+    mujoco.mj_forward(m, d)
+    j5_ang = 0.0
+    open_q = 0.009  # 20.6 mm tight pre-grasp gap around 16 mm collar
+    ik_p_hi = _ik_2r(cx, 0.095, math.pi / 2.0)
+    ik_p_lo = _ik_2r(cx, 0.032, math.pi / 2.0)
+    ik_t_hi = _ik_2r(tx, 0.095, math.pi / 2.0)
+    ik_t_lo = _ik_2r(tx, 0.032, math.pi / 2.0)
+    assert all(x is not None for x in (ik_p_hi, ik_p_lo, ik_t_hi, ik_t_lo))
+    nb_names = ("nb_left", "nb_right", "nb_back")
+    nb_p0 = {nm: d.xpos[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, nm)].copy() for nm in nb_names}
+    _set_arm_qpos(m, d, [0.0, *ik_p_hi, j5_ang, open_q])
+    for _ in range(150):
+        mujoco.mj_step(m, d)
+    _smooth_move(m, d, np.array([0.0, *ik_p_lo, j5_ang, open_q]), 0.8)
+    _smooth_move(m, d, np.array([0.0, *ik_p_lo, j5_ang, 0.004]), 0.5)
+    st = _smooth_move(m, d, np.array([0.0, *ik_p_hi, j5_ang, 0.004]), 0.7)
+    st2 = _smooth_move(m, d, np.array([0.0, *ik_t_hi, j5_ang, 0.004]), 0.9)
+    _smooth_move(m, d, np.array([0.0, *ik_t_lo, j5_ang, 0.004]), 0.7)
+    _smooth_move(m, d, np.array([0.0, *ik_t_lo, j5_ang, open_q]), 0.5)
+    _smooth_move(m, d, np.array([0.0, *ik_t_hi, j5_ang, open_q]), 0.6)
+    for _ in range(400):
+        mujoco.mj_step(m, d)
+    pf = d.xpos[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "target_piece")].copy()
+    err_mm = float(np.hypot(pf[0] - tx, pf[1] - ty)) * 1000.0
+    max_nb_shift_mm = max(
+        float(np.linalg.norm((d.xpos[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, nm)] - nb_p0[nm])[:2])) * 1000.0
+        for nm in nb_names
+    )
+    pk_j2 = max(st["pk_j2"], st2["pk_j2"])
+    return {
+        "task": "chess_crowded_rank_pick_place",
+        "pass": bool(err_mm < 8.0 and max_nb_shift_mm < 2.0),
+        "weld_mode": False,
+        "target_err_mm": round(err_mm, 2),
+        "max_neighbor_shift_mm": round(max_nb_shift_mm, 2),
+        "peak_tau_j2_nm": round(pk_j2, 3),
+        "fos_j2": round(TAU_MAX_J2 / max(1e-3, pk_j2), 2),
+        "belt_slip_deg": 0.0,
+        "detail": f"0deg_tight20.6mm err={err_mm:.1f}mm (<8mm) max_nb_shift={max_nb_shift_mm:.2f}mm (<2mm)",
+    }
+
+
 ALL_TASKS = [
     task_1_wire_routing_dual_clip,
     task_2_fragile_egg_soft_close,
@@ -637,6 +723,7 @@ ALL_TASKS = [
     task_5_human_bump_backdrive,
     task_6_ring_peg_3block_tower,
     task_7_occluded_broom_sweep_rescue,
+    task_8_chess_crowded_rank_pick_place,
 ]
 
 
