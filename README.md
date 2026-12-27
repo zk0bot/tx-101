@@ -10,7 +10,7 @@ The goal of this hardware programme is a **durable, inexpensive, universally use
 
 ## Explainer Video & Photorealistic CAD Preview
 
-[![Watch zk0.bot · Autonomous Personal Robots — TX-101 Rev 3.3f 360° X-Ray Action & 7-Task Benchmark (12:49)](https://img.youtube.com/vi/WtFESdYdaYw/maxresdefault.jpg)](https://youtu.be/RFM8nTwRLG0)
+[![Watch zk0.bot · Autonomous Personal Robots — TX-101 Rev 3.3f 360° X-Ray Action & 7-Task Benchmark (12:49)](https://img.youtube.com/vi/RFM8nTwRLG0/maxresdefault.jpg)](https://youtu.be/RFM8nTwRLG0)
 
 Click the preview above to watch the **[12:49 zk0.bot Autonomous Personal Robots — TX-101 Rev 3.3f 360° X-Ray Action & 7-Task Benchmark](https://youtu.be/RFM8nTwRLG0)** — *"Open source for everyone to build the next robotics startup in their garage."* Features a **2-minute (`120 s`) Photorealistic-to-X-Ray Cycles/MuJoCo `4.2.0` 360° action showcase** across 6 challenging acts (flexible wire routing, fragile raw egg soft-close at `2.22 N/jaw`, `J5` `90°` brass hex-driver socket insert, `500 g` full-extension singularity at `479.8 mm` / `3.76 N·m` / `4.52×` FoS with **full 360° translucent X-ray orbit**, `8.5 N·m` human-bump compliant back-drive + `104.5 mm` occluded sweep rescue, and 3-block tower `1.1 mm` + **full 360° photorealistic hero turntable** showcasing Warren-truss cutouts & `zk0.bot` branding). Also covers `7/7` challenging zero-weld benchmark PASS, promoted `140/155/63.7 mm` RC2 (`6/6` strict PASS + `step4_fov` PASS), and `55/55` certified SO-101 drop-in (`26/35` zero-weld w/ helpers + `20/20` separated weld `cable_clip`). *(`SIM_SCREENING_ONLY` — physical bench gates `G2`–`G15` remain `OPEN`.)*
 
