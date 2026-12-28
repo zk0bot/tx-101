@@ -15,10 +15,19 @@ All **`108`** packages in `zk0bot/sim-scene-solutions/corpus-20261201/` were mir
 | :--- | :---: | :---: | :---: | :--- |
 | **`block`** | `20` (`6` traj gaps) | `0 / 14` (`0.0%`) | **`18 / 20` (`90.0%`)** | Both fails (`ep411`, `ep411-texvar2`) stacked cleanly on `cube_b` at `xy_err = 11.63 mm` (`0.38 mm` outside `11.25 mm` inset). |
 | **`tool`** | `20` (`2` traj gaps) | `0 / 18` (`0.0%`) | **`16 / 20` (`80.0%`)** | Adaptive `32 mm` jaw open clears `tray_rim_w` (vs blind `1.45 rad` spreading TX-101 to `84.6 mm`). |
-| **`ring`** | `25` (`0` gaps) | `0 / 25` (`0.0%`) | **`19 / 25` (`76.0%`)** | Centered `45 mm` OD grasp avoids hooking inside the `27.5 mm` ID hole onto the real `132 mm` peg (**beats SO-101 `0/20`**). |
+| **`ring`** | `25` (`0` gaps) | `0 / 25` (`0.0%`) | **`19 / 25` (`76.0%`)** | Centered `45 mm` OD grasp avoids hooking inside the `27.5 mm` ID hole onto the real `132 mm` peg (beats blind SO-101 replay `0/25`). |
 | **`eye`** | `18` (`2` scene gaps, `1` traj gap) | `1 / 17` (`5.9%`) | **`12 / 18` (`66.7%`)** | Picking `+2.6 mm` above `platform_top` avoids jaw jamming; lands settled inside `basket_floor`. |
 | **`cable`** | `23` (`1` traj gap) | `0 / 22` (`0.0%`) | **`0 / 23` (`0.0%`)** | **Real physical geometry finding:** `clip_jaw_a/b` inner slot = **`8.00 mm`** vs TX-101 `2 × 4.0 mm` pads + `5.0 mm` cable = **`13.0 mm`**. Pull-through brought `cable/spec/spec06` to **`4.5 mm`** (`spec21 = 8.4 mm`, `spec08 = 12.4 mm`); legacy SO-101 `gt` used `mjEQ_WELD`. |
 | **TOTAL** | **`106`** *(+2 HF gaps)* | **`1 / 96` (`1.0%`)** | **`65 / 106` (`61.3%`)** | **`65 / 83` (`78.3%`)** across the 4 rigid/articulated tasks! |
+
+## 2b. Optional Cable-Clip Slim-Tip Ablation (`cad/tx101_cable_slim_fingertips.py`)
+
+Keeping the standard-pad baseline (`65 / 106 = 61.3%`) strictly separate, we tested an optional bolt-on flat laser-cut `0.9 mm` `304 SS` + `0.3 mm` silicone grip tape blade (`1.2 mm × 6.4 mm`, `3.0 mm` closed press width `<< 8.0 mm` clip slot, `7.4 mm` side-pinch stack w/ `5.0 mm` cable) using two-stage pull-across (`+28 mm`) + top-down press (`press_dz = 12 mm`, `settle(1.0)`, `mjEQ_WELD = 0`, zero scene edits):
+
+| Gripper Variant | `cable` Zero-Weld (`23` HF Scenes) | `mjEQ_WELD` Active | Notes |
+| :--- | :---: | :---: | :--- |
+| Standard `G11-FTO` (`2 × 4.0 mm` pads, `22 mm` wide) | `0 / 23` (`0.0%`) | `0` | Physically jammed outside `8.00 mm` slot (`13.0 mm` stack); `spec06 = 4.5 mm` best |
+| Optional `1.2 × 6.4 mm` `304 SS` Slim Blade *(experimental)* | **`1 / 23` (`4.3%`)** | `0` | **`cable/spec/spec06` PASS (`4.6 mm`, `seated_in_clip=True`)** — first-ever zero-weld HF cable pass! `spec10 = 6.0 mm` near-miss; remaining scenes limited by narrow-blade floor-drag slip during open-loop pickup (`107–159 mm` untouched). |
 
 ## 3. Real Hardware & Retargeting Takeaways (Actionable)
 
@@ -31,5 +40,6 @@ All **`108`** packages in `zk0bot/sim-scene-solutions/corpus-20261201/` were mir
 
 ## 4. Reproducible Artifacts & Honest Caveats
 
+- Latest audited `v7` explainer video (unanimous `3/3 PASS` blind audit, `0 P0 / 0 P1`): [zk0.bot | TX-101 Rev 3.3f Explainer v7](https://youtu.be/1AnxNXDPoRo).
 - Full machine-readable sweep results kept outside git (zero binary HF blobs committed); scripts preserve `SIM_SCREENING_ONLY` / `G2–G15 OPEN` / `HOLD_PRE_PO`.
 - Physical `PO-1` vendor quotes (`G2` brake + `G3` ferrite PMDC) and final `PO-4` blind freeze audit remain open prior to issuing any hardware PO.
