@@ -47,7 +47,8 @@
 | **Chopper Divider `R_top` (`102 kΩ 0.1%`)** | **`RT0805BRD07102KL`** *(Yageo)* or **`ERA-6AEB1023V`** *(Panasonic)* | `102 kΩ ±0.1%`, `0805`, `1/8 W`, `±25 ppm/°C` | DigiKey / Mouser |
 | **Chopper Divider `R_bot` (`10.0 kΩ 0.1%`)** | **`RT0805BRD0710KL`** *(Yageo)* | `10.0 kΩ ±0.1%`, `0805`, `1/8 W`, `±25 ppm/°C` | DigiKey / Mouser |
 | **Hysteresis `R_hyst` (`1.02 MΩ 0.1%`)** | **`RT0805BRD071M02L`** *(Yageo)* or **`RNCF0805BTC1M02`** *(Stackpole)* | `1.02 MΩ ±0.1%`, `0805`, thin film | DigiKey / Mouser |
-| **Low-Side Chopper N-MOSFET** | **`IRLZ44N`** *(TO-220, `55 V`, `22 mΩ`, logic-level)* or **`PSMN4R8-100BSE`** *(D2PAK, `100 V`, `4.8 mΩ`, hot-swap SOA)* | Verify `10 ms` pulse SOA enclosing `(33 V, 10 A)` @ `55 °C` (`PSMN4R8-100BSE` needs `10 V` gate drive) | DigiKey / Mouser |
+| **Low-Side Chopper N-MOSFET** | **`PSMN4R8-100BSE`** *(D2PAK, `100 V`, `4.8 mΩ`, hot-swap SOA — requires `10 V` gate drive)* | Verify `10 ms` pulse SOA enclosing `(33 V, 10 A)` @ `55 °C` (`IRLZ44N` `55 V` excluded: violates `g15` `V_DS >= 60 V`!) | DigiKey / Mouser |
+| **Dump-Path Fault Protection** | **`10 A` slow-blow fuse** *(or resettable thermal cutout bonded to `HS25`)* | Protects against `7.27 A / 174.5 W` stuck-ON MOSFET fault on `24 V` PSU (confirm PSU current-foldback too) | DigiKey / Mouser |
 
 ### `G11-FTO` (Commercial / Clean-IP Tactile Path) & `G11` (Experimental Lab Path)
 | Role | Verified MPN | Key Spec | Verified US Channel | IP / FTO Note |

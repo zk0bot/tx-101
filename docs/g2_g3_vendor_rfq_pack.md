@@ -26,7 +26,7 @@
 > 1. **Voltage & Winding:** `24 V DC` nominal (driven by `DRV8873H` H-bridge, `10 A` peak, `20–25 kHz` PWM)
 > 2. **Magnet Material:** **Strontium-ferrite (ceramic)** — *strictly NO NdFeB/rare-earth magnets* (supply-chain resilience requirement)
 > 3. **Bare Motor Torque Constant:** `Kt ≥ 0.058 N·m/A` (target `~0.065 N·m/A`), bare continuous torque `≥ 0.12 N·m` at `≤ 2.0 A` continuous
-> 4. **Inline Planetary Gearhead:** Ratio near **`14:1`** (acceptable `13.7:1 – 15.0:1`), metal gears, low backlash (`≤ 1.0°` preferred), rated output torque `≥ 2.5 N·m` peak / `≥ 1.6 N·m` continuous *(we follow with an external `3.0:1` or `3.6:1` HTD-3M belt stage for `42.0:1` / `50.4:1` total)*
+> 4. **Inline Planetary Gearhead:** Ratio near **`14:1`** (acceptable `13.7:1 – 15.0:1`), metal gears, low backlash (`≤ 1.0°` preferred), rated output torque `≥ 2.5 N·m` peak / `≥ 1.6 N·m` continuous *(followed by an external `3.0:1` or `3.6:1` base-reduction belt stage for `42.0:1` / `50.4:1` total — `388.94 mm` loop class — separate from the `1:1` `24T/24T` `354-3M-6` upper coaxial coupler belt)*
 > 5. **Rear Shaft Extension:** Double-ended shaft (preferred `4–8 mm` OD, straight) suitable for a `Same Sky AMT212B-V` capacitive encoder AND/OR a `24 V` spring-applied power-off holding brake
 > 6. **Preferred Output Envelope:** `≤ 60 mm` OD (`52–58 mm` ideal), face-mount bolt circle drawing (STEP / 2D PDF)
 >

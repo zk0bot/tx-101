@@ -5,13 +5,13 @@
 >
 > **IP / FTO (`G0-IP`):** Built on textbook 1970s public-domain hysteretic shunt-regulator / brake-chopper prior art (reference + resistor divider + comparator + N-MOSFET + dump resistor). Zero proprietary IP identified; see [`ip_legal_and_fto_screening.md`](ip_legal_and_fto_screening.md).
 >
-> **No invented SKUs or prices:** Only verbatim `DESIGN.md` / `BOM.md` part classes (`DRV8873HPWPR`, `HS25` `3.3 Ω`, `SMCJ26A`) and generic semiconductor classes (e.g., `2.500 V` shunt reference, open-collector/push-pull comparator, logic-level N-MOSFET) are named. Exact orderable part numbers and quotes freeze when **`G4`**, **`G8`**, and **`G15`** close.
+> **No invented SKUs or prices:** Only verbatim `DESIGN.md` / `BOM.md` part classes (`DRV8873HPWPRQ1`, `HS25` `3.3 Ω`, `SMCJ26A`) and generic semiconductor classes (e.g., `2.500 V` shunt reference, open-collector/push-pull comparator, `V_DS >= 60 V` N-MOSFET) are named. Exact orderable part numbers and quotes freeze when **`G4`**, **`G8`**, and **`G15`** close.
 
 ---
 
 ## 1. Downstream E-Stop & Protected `24 V` Bus Topology (`E5` + `P-1` / `P-2`)
 
-The single most common regenerative-bus failure is placing the E-stop relay *between* the motor drivers and the bulk capacitor / chopper. Dropping the relay mid-deceleration orphans the drivers' inductive back-EMF and drives `V_bus` above the `DRV8873HPWPR` `40 V` absolute maximum.
+The single most common regenerative-bus failure is placing the E-stop relay *between* the motor drivers and the bulk capacitor / chopper. Dropping the relay mid-deceleration orphans the drivers' inductive back-EMF and drives `V_bus` above the `DRV8873HPWPRQ1` `40 V` absolute maximum.
 
 **Mandatory `P-2` rule:** The `≥ 4,700 µF` bulk capacitor bank, `28.0–28.5 V` active brake-chopper shunt (`3.3 Ω` `HS25`), and `SMCJ26A` TVS **MUST remain permanently wired downstream (motor-driver side)** of the force-guided E-stop power-cut relay.
 
@@ -32,20 +32,21 @@ The single most common regenerative-bus failure is placing the E-stop relay *bet
   |  +--[ >= 4,700 uF Bulk Bank ]   +--[ 24 V Spring Brakes ]  +--> DRV8873HPWPR
   |  |                              |        |                      nSLEEP / DISABLE
   |  +--[ Active Chopper Shunt ]    +--[ Fast-Decay Zener/TVS ]
-  |  |     HS25 3.3 ohm (mounted         Flyback Clamp
-  |  |     to 6061 base plate)           (NEVER bare diode!)
-  |  |     + Low-side N-MOSFET
+  |  |     Fuse/Thermal Cutout +         Flyback Clamp
+  |  |     HS25 3.3 ohm (mounted         (NEVER bare diode!)
+  |  |     to 6061 base plate)
+  |  |     + Low-side N-MOSFET (>=60 V)
   |  +--[ SMCJ26A TVS Backup ]
   |  |     (VBR_min=28.9 V, <15 A fast transients only)
   |  v
-  6x DRV8873HPWPR H-Bridge Drivers (37/38 V op max, 40 V abs max)
+  6x DRV8873HPWPRQ1 H-Bridge Drivers (37/38 V op max, 40 V abs max)
   ----------------------------------------------------------------- GND (Star)
 ```
 
 ### Mandatory `G4` / `P-2` Safety Wiring Checks
 - **Never orphan drivers:** `C_bus`, the `HS25` chopper, and `SMCJ26A` connect directly across the `DRV8873HPWPR` `VM`–`GND` rails with short, heavy copper/wire loops.
 - **Fast-decay brake release:** Interrupt the `24 V` spring-brake coil with a dedicated force-guided pole (`Pole 2`) and clamp inductive kickback with a **Zener/TVS fast-decay network** (never a bare freewheeling diode, which stretches brake engagement time during gravity drops).
-- **Driver disable:** Aux contact asserts `DRV8873HPWPR` `nSLEEP`/`DISABLE` so drivers do not fight the mechanical brake.
+- **Driver disable:** Aux contact asserts `DRV8873HPWPRQ1` `nSLEEP`/`DISABLE` so drivers do not fight the mechanical brake.
 - **Dump-resistor thermal sink:** Bolt the `HS25` `3.3 Ω` `25 W` chassis-mount resistor directly to the flat `0.187"` `6061-T6` base plate (`base_turret_plate_6061` / `g3_bench_base_plate_6061` mounting holes) with a thin film of thermal compound.
 
 ---
@@ -86,7 +87,7 @@ $$
 | **`±1.0%` ref + `±1.0%` R** | `E96` w/ `R_hyst` (`28.25 V` nom) | `27.463 V` | **`29.058 V`** | `±0.798 V` | **`-0.158 V`** | **FAIL (TVS conducts first)** |
 | **`±0.5%` ref + `±1.0%` R** | Ideal `28.20 V` (no hyst) | `27.553 V` | `28.863 V` | `±0.655 V` | `+0.037 V` | **MARGINAL (no tempco headroom)** |
 | **`±0.5%` ref + `±0.1%` R** | Ideal `28.20 V` (no hyst) | `28.008 V` | `28.393 V` | `±0.192 V` | **`+0.507 V`** | **PASS** |
-| **`±0.5%` ref + `±0.1%` R + `±2%` `V_pull`** | `E96` `102k/10k/1.02M` (`28.25 V` nom) | **`28.058 V`** | **`28.443 V`** | `±0.193 V` | **`+0.457 V`** | **PASS (recommended default)** |
+| **`±0.5%` ref + `±0.1%` R** *(plus `±2%` `V_pull` on `V_off` only)* | `E96` `102k/10k/1.02M` (`28.25 V` nom) | **`28.058 V`** | **`28.443 V`** | `±0.193 V` | **`+0.457 V`** | **PASS (recommended default)** |
 | **`±0.25%` ref + `±0.1%` R** | `E96` `102k/10k/1.02M` (`28.25 V` nom) | `28.128 V` | `28.372 V` | `±0.122 V` | **`+0.528 V`** | **PASS (high-margin option)** |
 
 **Design recommendation:** Do **not** use `±1%` divider resistors with a `±1%` reference — worst-case drift collides with `SMCJ26A` `VBR_min = 28.9 V` and dumps sustained energy into the TVS instead of the `HS25` resistor. Specify a **`±0.5%` `2.500 V` reference + `±0.1%` thin-film divider resistors** (or bench-trim a multi-turn pot inside `28.0–28.4 V` and seal with threadlock/paint) so `V_off` stays `≥ 2.34 V` above the `25.2 V` (`24 V + 5%`) regulated PSU ceiling and `V_on` stays `≥ 0.45 V` below the `28.9 V` TVS knee.
@@ -163,7 +164,7 @@ Run on the single-axis `G3`+`G15` bench rig (see [`bench_build_pack_g3_g15_g11.m
 
 ## 7. Related Repo References
 - [`../DESIGN.md`](../DESIGN.md) §§4, 7, 9 (`E5`, `P-1`, `P-2`, `B6`, `G4`, `G8`, `G15`)
-- [`../BOM.md`](../BOM.md) (`HS25`, `SMCJ26A`, `DRV8873HPWPR`, `DO-NOT-BUY` list)
+- [`../BOM.md`](../BOM.md) (`HS25`, `SMCJ26A`, `DRV8873HPWPRQ1`, `DO-NOT-BUY` list)
 - [`../software/tx101_safety_sim.py`](../software/tx101_safety_sim.py) & [`../software/test_tx101_safety_sim.py`](../software/test_tx101_safety_sim.py)
 - [`bench_build_pack_g3_g15_g11.md`](bench_build_pack_g3_g15_g11.md)
 - [`ip_legal_and_fto_screening.md`](ip_legal_and_fto_screening.md)

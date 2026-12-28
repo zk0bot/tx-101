@@ -1,4 +1,4 @@
-# TX-101 `G8` — 6-Channel `DRV8873HPWPR` Carrier PCB Layout & Thermal Rules
+# TX-101 `G8` — 6-Channel `DRV8873HPWPRQ1` Carrier PCB Layout & Thermal Rules
 
 > **Status: `SIM_SCREENING_ONLY` — `OPEN GATE G8`.**
 > This document encodes public-domain thermal-spreading, IPC-2221 trace-width, PowerPAD solder-stencil, star-ground, and camera-glare optical hygiene rules grounded strictly in [`DESIGN.md`](../DESIGN.md) §4, [`../software/tx101_pcb_thermal_audit.py`](../software/tx101_pcb_thermal_audit.py), [`../software/tx101_thermal_guard.py`](../software/tx101_thermal_guard.py), and the offline calculator [`../tools/pcb-tactile-calc/index.html`](../tools/pcb-tactile-calc/index.html). **Zero SKUs or unit prices are invented here.** Actual Gate `G8` closure requires `≥ 20 pcs` distributor stock verification and thermocouple/FLIR measurement on the fabricated board (`RθJA ≤ 35.0 °C/W`). **`G0-IP` clean:** public-domain thermal/PCB engineering physics; experimental open-source hardware (not ISO/FCC/CE/UL certified).
@@ -67,7 +67,7 @@ Verified via `I = k · ΔT^0.44 · A^0.725` (`k = 0.048` external, `0.024` inter
 1. **Star-ground separation (`PGND` vs. `AGND`):** Keep high-`di/dt` motor H-bridge return currents (`PGND`, `3–10 A` PWM edges) on a **dedicated return plane/pour** routed back to the bulk-capacitor negative bus bar. Route **MCU logic, `RS-485` (`2.0 Mbaud` `AMT21`), and `IPROPI` ADC grounds (`AGND`)** separately and tie `PGND` ↔ `AGND` at **one single net-tie point** directly beside the bulk input capacitors.
 2. **Kelvin `IPROPI` / sense traces:** Route `IPROPI` resistor returns directly to each driver's PowerPAD/AGND reference pin (zero shared high-current motor trace length) so `2–3 A` motor drop does not corrupt current-limit / stall-timeout readings (`StallAndThermalGuard`).
 3. **Per-driver decoupling:** Place a low-ESR `0.1 µF` ceramic + `10 µF` ceramic **within `< 3 mm`** of each `VM` pin, paired with local bulk storage (`≥ 100 µF` electrolytic per pair of channels), feeding the shared **`≥ 4,700 µF` `≥ 50 V` low-ESR bank downstream of K1 (`P-2`)** — see [`g15_chopper_electrical_notes.md`](g15_chopper_electrical_notes.md) and [`g4_estop_brake_notes.md`](g4_estop_brake_notes.md).
-4. **Driver backup note:** Only `DRV8873HPWPR` (`150 mΩ`, `H`-suffix hardware pins) is targeted here; SPI S-suffix `DRV8243SQDGQRQ1` remains **banned** per [`DESIGN.md`](../DESIGN.md) §4. Keep `nSLEEP`/`DISABLE` wired directly to the `P-2` force-guided E-stop pole.
+4. **Driver backup note:** Only **`DRV8873HPWPRQ1`** (`150 mΩ`, automotive `H`-suffix hardware pins; replaces NRND/EOL `DRV8873HPWPT`) is targeted here; SPI S-suffix `DRV8243SQDGQRQ1` and `DRV8874` remain **banned** per [`DESIGN.md`](../DESIGN.md) §4. Keep `nSLEEP`/`DISABLE` wired directly to the `P-2` force-guided E-stop pole.
 5. **`RS-485` routing hygiene (`G10`):** Route `2.0 Mbaud` `AMT21` differential pair away from motor phase edges (`≥ 5 mm` spacing or orthogonal inner-layer crossing over solid GND plane) per [`../software/tx101_rs485_budget.py`](../software/tx101_rs485_budget.py).
 6. **Camera-facing optical & privacy-detector hygiene *(real-bench lesson)*:**
    - **Shield / rear-face status LEDs:** Live tabletop runs showed unshielded red LEDs tinting light-colored arm parts pink at dusk and triggering false positives in classical Haar privacy detectors. Place carrier power/fault LEDs **on the rear (`-X`) face** or inside opaque light-pipe baffles well outside `top_cam` / `front_cam_tilt12` / `wrist_cam` FOV; add an optional DIP/jumper dark-mode LED cutoff for unattended overnight runs.
@@ -78,7 +78,7 @@ Verified via `I = k · ΔT^0.44 · A^0.725` (`k = 0.048` external, `0.024` inter
 
 ## 6. Physical Gate `G8` Closure Checklist
 
-- [ ] Distributor stock verified (`≥ 20 pcs` `DRV8873HPWPR` lead-free, active lifecycle; record date in `BOM.md`).
+- [ ] Distributor stock verified (`≥ 20 pcs` **`DRV8873HPWPRQ1`** lead-free, active lifecycle; record date in `BOM.md`).
 - [ ] Gerber/stackup quote confirms `2 oz` outer Cu (or enclosure breeze/chassis thermal pad added) + `0.30 mm` thermal via plating thickness (`≥ 25 µm` wall).
 - [ ] Thermocouple / FLIR measurement of `J2` & `J3` at sustained `3.0 A` (`45 °C` & `55 °C` ambient) confirms **as-laid-out `RθJA ≤ 35.0 °C/W`** and `Tj ≤ 125.0 °C`.
 - [ ] Scope + current-probe test confirms firmware `StallAndThermalGuard` cuts current to `0.0 A` within `3.0 s` (`2.0–5.0 s` window) during locked-rotor fault.

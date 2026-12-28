@@ -95,13 +95,13 @@ PARAMS = {
     "j2_witness_y_mm": 53.0,      # R = 23.0 mm from J2 bore (30.0) -> 0.947° WC (< 1.0° HomingConfig)
     "tab_w_mm": 14.0,
     "tab_clear_mm": 0.15,         # Laser kerf + fit allowance
-    # Locked jackscrew idler take-up (HTD-3M-324 loop 322.28 mm, 1.72 mm take-up)
+    # Locked jackscrew idler take-up (Rev 3.3f upper 354-3M-6 loop 352.0 mm, 2.0 mm take-up; base belts vary by ratio)
     "idler_slot_len_mm": 12.0,
     "idler_slot_w_mm": 5.2,       # M5 jackscrew / shoulder bolt
     "idler_asym_offset_mm": 7.5,  # Asymmetric D3 open-belt side lock
     # Channel cross-sections (sized for >= 5 mm ligaments around F688-2RS bore & clean telescoping nesting)
     "upper_web_mm": 48.0,         # Inner clear = 42.92 mm > forearm outer 37.0 mm (2.96 mm/side!)
-    "upper_flange_mm": 32.0,      # Plenty of wall above/below Ø16 mm coaxial bore
+    "upper_flange_mm": 34.0,      # BoreZ=19.04 -> inner floor -16.50 vs forearm -15.68 (+0.82 mm Z clear!)
     "fore_web_mm": 37.0,
     "fore_flange_mm": 28.0,
     # Camera mounts (DESIGN.md §7, step4_fov.py)
@@ -111,10 +111,10 @@ PARAMS = {
     # G15 chassis-mount 25 W dump resistor footprint (HS25 class, 18 mm M3 spacing on base plate)
     "hs25_mount_spacing_mm": 18.0,
     "hs25_mount_offset_x_mm": -46.0,
-    # J4 +120 deg wrist clevis (5052-H32, nests over forearm_u_channel 37 mm outer -> 42.1 mm inner clear!)
+    # J4 +120 deg wrist clevis (5052-H32, nests over forearm_u_channel 37 mm outer -> 42.92 mm inner clear!)
     "j4_clevis_len_mm": 52.0,
     "j4_clevis_web_mm": 48.0,
-    "j4_clevis_flange_mm": 28.0,
+    "j4_clevis_flange_mm": 34.0,  # BoreZ=19.04 -> inner floor -16.50 vs forearm -15.68 (+0.82 mm Z clear!)
     # J4 dorsal bridge cap (5052-H32 inverted-U nesting INSIDE J4 clevis at distal end, flush top!)
     "j4_bridge_len_mm": 20.0,
     "j4_bridge_flange_mm": 14.0,
@@ -233,7 +233,7 @@ def build_base_turret_plate():
         # Real mating mortise slots for turret_side_plate bottom tabs (zero interference!)
         slot_len = PARAMS["tab_w_mm"] + 2 * PARAMS["tab_clear_mm"]
         slot_w = t + 2 * PARAMS["tab_clear_mm"]
-        for side_y in (-PARAMS["turret_side_y_mm"] - t / 2.0, PARAMS["turret_side_y_mm"] - t / 2.0):
+        for side_y in (-PARAMS["turret_side_y_mm"] - t / 2.0, PARAMS["turret_side_y_mm"] + t / 2.0):
             for tx in (-26.0, 26.0):
                 with Locations(Pos(tx, side_y, -0.5)):
                     Box(slot_len, slot_w, t + 2, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -385,7 +385,7 @@ def build_front_cam_bracket_12deg():
 def build_wrist_cam_cradle_fdm():
     """FDM PETG/PLA recessed dorsal wrist-camera shroud (non-conductive, lightweight, uniform 2.0 mm walls)."""
     t = 2.0
-    w = PARAMS["wrist_cam_pcb_mm"] + 2 * t + 1.0  # 35.0 mm outer (fits cleanly on 42.62 mm J4 bridge cap)
+    w = PARAMS["wrist_cam_pcb_mm"] + 2 * t + 1.0  # 35.0 mm outer (fits cleanly on 41.82 mm J4 bridge cap)
     d = PARAMS["wrist_cam_depth_mm"] + t         # 14.0 mm outer
     h = 26.0
     with BuildPart() as bp:
@@ -518,7 +518,7 @@ def build_flat_dxf_profiles(out_dir: Path) -> list[str]:
                 SlotOverall(PARAMS["base_clamp_slot_len_mm"], PARAMS["base_clamp_slot_w_mm"], mode=Mode.SUBTRACT)
         with Locations(Pos(0.0, r_base - 2.0)):
             Rectangle(12.0, 6.0, mode=Mode.SUBTRACT)
-        for side_y in (-PARAMS["turret_side_y_mm"] - t / 2.0, PARAMS["turret_side_y_mm"] - t / 2.0):
+        for side_y in (-PARAMS["turret_side_y_mm"] - t / 2.0, PARAMS["turret_side_y_mm"] + t / 2.0):
             for tx in (-26.0, 26.0):
                 with Locations(Pos(tx, side_y)):
                     Rectangle(PARAMS["tab_w_mm"] + 2 * PARAMS["tab_clear_mm"], t + 2 * PARAMS["tab_clear_mm"], mode=Mode.SUBTRACT)
@@ -624,18 +624,22 @@ def main() -> int:
         assert valid, f"Invalid B-Rep generated for {name}"
 
     # Simple kinematic assembly STEP (q = [0,0,0,0]) — side plates seated flush on base plate (z = 4.75 mm)
-    # with tabs dropping cleanly inside the mortise slots (zero interference!).
+    # symmetric at inner faces Y = +/-34.00 mm, and all coaxial bores sharing exact BORE_Z datum (93.75 mm)!
     t_pl = PARAMS["t_6061_plate_mm"]
     y_side = PARAMS["turret_side_y_mm"]
     j4_x = 14.0 + PARAMS["L1_upper_mm"] + PARAMS["L2_forearm_mm"]
-    clevis_top_z = 75.8 + PARAMS["j4_clevis_flange_mm"]
+    bore_z = 59.0 + t_pl + 30.0  # 93.75 mm exact J2 bore height of turret_side_plate
+    z_upper = bore_z - PARAMS["upper_flange_mm"] * 0.56
+    z_fore = bore_z - PARAMS["fore_flange_mm"] * 0.56
+    z_clevis = bore_z - PARAMS["j4_clevis_flange_mm"] * 0.56
+    clevis_top_z = z_clevis + PARAMS["j4_clevis_flange_mm"]
     placed = [
         parts["base_turret_plate_6061"][0],
         parts["turret_side_plate_6061"][0].moved(Pos(0.0, -y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
-        parts["turret_side_plate_6061"][0].moved(Pos(0.0, y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
-        parts["upper_arm_u_channel_5052"][0].moved(Pos(14.0, 0.0, 75.8)),
-        parts["forearm_u_channel_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"], 0.0, 78.6)),
-        parts["j4_wrist_clevis_120deg_5052"][0].moved(Pos(j4_x, 0.0, 75.8)),
+        parts["turret_side_plate_6061"][0].moved(Pos(0.0, y_side + t_pl, 59.0 + t_pl) * Rot(90, 0, 0)),
+        parts["upper_arm_u_channel_5052"][0].moved(Pos(14.0, 0.0, z_upper)),
+        parts["forearm_u_channel_5052"][0].moved(Pos(14.0 + PARAMS["L1_upper_mm"], 0.0, z_fore)),
+        parts["j4_wrist_clevis_120deg_5052"][0].moved(Pos(j4_x, 0.0, z_clevis)),
         parts["j4_dorsal_bridge_cap_5052"][0].moved(Pos(j4_x + PARAMS["j4_bridge_x_center_mm"], 0.0, clevis_top_z - PARAMS["j4_bridge_flange_mm"])),
         parts["wrist_cam_cradle_fdm"][0].moved(Pos(j4_x + PARAMS["j4_bridge_x_center_mm"], 0.0, clevis_top_z)),
     ]

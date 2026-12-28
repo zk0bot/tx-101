@@ -96,15 +96,15 @@ class CadPartMass:
         return self.qty * self.mass_each_g
 
 
-# Grounded OCCT masses from cad/README.md (zero invented SKUs/prices)
+# Grounded OCCT masses from Rev 3.3f build123d (tx101_rc2_g6_proto.py, Warren truss + 34 mm outer flanges)
 CAD_PARTS_CATALOG: tuple[CadPartMass, ...] = (
     # Structural frame (already budgeted inside baseline XML link masses)
     CadPartMass("base_turret_plate_6061", "base", "structural_frame", 1, 135.2, 0.0, "tx101_rc2_g6_proto.py"),
-    CadPartMass("turret_side_plate_6061", "turret", "structural_frame", 2, 128.9, 0.0, "tx101_rc2_g6_proto.py"),
-    CadPartMass("upper_arm_u_channel_5052", "upper_arm", "structural_frame", 1, 98.2, 0.058, "tx101_rc2_g6_proto.py"),
-    CadPartMass("forearm_u_channel_5052", "forearm", "structural_frame", 1, 84.8, 0.0675, "tx101_rc2_g6_proto.py"),
-    CadPartMass("j4_wrist_clevis_120deg_5052", "wrist", "structural_frame", 1, 30.6, 0.0318, "tx101_rc2_g6_proto.py"),
-    CadPartMass("j4_dorsal_bridge_cap_5052", "wrist", "structural_frame", 1, 8.2, 0.0280, "tx101_rc2_g6_proto.py"),
+    CadPartMass("turret_side_plate_6061", "turret", "structural_frame", 2, 126.0, 0.0, "tx101_rc2_g6_proto.py"),
+    CadPartMass("upper_arm_u_channel_5052", "upper_arm", "structural_frame", 1, 113.4, 0.070, "tx101_rc2_g6_proto.py"),
+    CadPartMass("forearm_u_channel_5052", "forearm", "structural_frame", 1, 92.3, 0.0775, "tx101_rc2_g6_proto.py"),
+    CadPartMass("j4_wrist_clevis_120deg_5052", "wrist", "structural_frame", 1, 34.8, 0.0318, "tx101_rc2_g6_proto.py"),
+    CadPartMass("j4_dorsal_bridge_cap_5052", "wrist", "structural_frame", 1, 8.1, 0.0280, "tx101_rc2_g6_proto.py"),
     # Additive moving-link upgrades on Draft PR #5
     CadPartMass("epdm_turret_cheek_top_guard", "turret", "additive_upgrade", 2, 7.4, 0.0, "tx101_epdm_bumpers.py"),
     CadPartMass("belt_tensioner_j2_assembly", "turret", "additive_upgrade", 1, 52.16, 0.0, "tx101_belt_tensioner_audit.py"),

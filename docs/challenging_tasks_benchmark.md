@@ -14,16 +14,18 @@ pytest software/test_tx101_challenging_tasks.py -q
 
 | # | Task | Verdict | Key Physical Metrics | `τ_J2` Peak (`N·m`) | `FoS J2` (`17 N·m`) | `σ_min` |
 |---:|---|---|---|---:|---:|---:|
-| 1 | **`wire_routing_dual_clip`** | **PASS** | Flexible 6-link hinge wire lifted `z = 51.2 mm`, seated `y = 9.2 mm` (inside `±11 mm` dual amber clips), `x = 264.0 mm` | `0.991` | `17.16×` | `0.154` |
-| 2 | **`fragile_egg_soft_close`** | **PASS** | `G11-FTO` tactile ISR stopped cleanly at **`2.22 N/jaw`** (`<< 6.0 N` fracture limit), lifted raw `58 g` egg to `z = 82.9 mm` | `1.016` | `16.74×` | `0.151` |
-| 3 | **`hex_driver_j5_socket_insert`** | **PASS** | `65 g` brass driver lifted, `J5` rolled `90°` (`0.0 mm` asym), seated at `(255.6, 58.6, 26.5) mm` inside `(250, 65) mm` socket | `0.937` | `18.15×` | `0.143` |
-| 4 | **`singularity_500g_hold`** | **PASS** | Full horizontal extension **`479.2 mm` reach** holding `500 g` payload; `τ_J3 = 2.32 N·m`; damped exit back to safe bent posture | **`3.698`** | **`4.60×`** | **`0.004`** |
-| 5 | **`human_bump_backdrive`** | **PASS** | Mid-carry `8.5 N·m` external impulse → `lag = 0.127 rad`, **`backdrive_detected = True`**, **`slip_fault = False`**, `0.00°` recovery error | — | — | — |
-| 6 | **`ring_peg_3block_tower`** | **PASS** | 3-block vertical tower settled cleanly (`z = 14.6, 44.2, 73.9 mm`), top-layer error **`1.1 mm`** | `0.877` | `19.38×` | — |
-| 7 | **`occluded_broom_sweep_rescue`** | **PASS** | Live-bench `Ep 18` inspired non-prehensile lateral sweep cleared occluded `16 mm` ball **`104.5 mm`** (`≥ 30 mm` gate) | `1.118` | `15.21×` | — |
-| 8 | **`chess_crowded_rank_pick_place`** | **PASS** | `7.5"` (`23.8 mm` square) crowded-rank `25 g` piece (`16 mm` collar) moved `+2` squares w/ stock `22 mm` pads (`0°` tight `20.6 mm` gap): **`err = 1.0 mm`**, **`max_nb_shift = 0.99 mm`** *(45° w/ wide `22 mm` pads knocks `37.1 mm`; bolt-on [`12 mm` slim fingertips](../cad/tx101_slim_chess_fingertips.py) at `45°` hit **`0.2 mm`** max shift, `gemcad_check_step` `fdm` **PASS**, `0.0%` overhang, `4.85 g` ea!)* | `1.085` | `15.67×` | — |
+| 1 | **`wire_routing_dual_clip`** | **PASS** | Flexible 6-link hinge wire lifted `z = 51.3 mm`, seated `y = 5.3 mm` (inside `±11 mm` dual amber clips), `x = 254.8 mm` | `0.991` | `17.16×` | `0.154` |
+| 2 | **`fragile_egg_soft_close`** | **PASS** | `G11-FTO` tactile ISR stopped cleanly at **`2.23 N/jaw`** (`<< 6.0 N` fracture limit), lifted raw `58 g` egg to `z = 82.9 mm` | `1.016` | `16.74×` | `0.151` |
+| 3 | **`hex_driver_j5_socket_insert`** | **PASS** | `65 g` brass driver lifted, `J5` rolled `90°` (`0.0 mm` asym), seated at `(255.0, 68.9, 25.6) mm` inside `(250, 65) mm` socket | `0.937` | `18.15×` | `0.143` |
+| 4 | **`singularity_500g_hold`** | **PASS** | Full horizontal extension **`479.2 mm` reach** holding `500 g` payload; `τ_J3 = 2.32 N·m`; damped exit back to safe bent posture *(note: `4.518 N·m` full-dress = `95.7%` of `4.72 N·m` cont.!)* | **`3.698`** | **`4.60×`** | **`0.004`** |
+| 5 | **`human_bump_backdrive`** | **PASS** | Mid-carry `-8.5 N·m` external impulse → independent observer `obs_tau = 8.96 N·m`, `lag = 0.127 rad`, **`backdrive_detected = True`**, **`slip_fault = False`**, `0.00°` recovery error | — | — | — |
+| 6 | **`ring_peg_3block_tower`** | **PASS** | 3-block vertical tower settled cleanly (`z = 14.6, 44.2, 73.9 mm`), top-layer error **`0.9 mm`** | `0.877` | `19.38×` | — |
+| 7 | **`occluded_broom_sweep_rescue`** | **PASS** | Live-bench `Ep 18` inspired non-prehensile lateral sweep cleared occluded `16 mm` ball **`104.7 mm`** (`≥ 30 mm` gate) | `1.118` | `15.21×` | — |
+| 8 | **`chess_crowded_rank_pick_place`** | **PASS** | `7.5"` (`23.8 mm` square) crowded-rank `25 g` piece (`16 mm` collar) moved `+2` squares w/ stock `22 mm` pads (`0°` tight `20.6 mm` gap): **`err = 0.8 mm`**, **`max_nb_shift = 1.09 mm`** *(45° w/ wide `22 mm` pads knocks `37.1 mm`; bolt-on [`12 mm` slim fingertips](../cad/tx101_slim_chess_fingertips.py) at `45°` hit **`0.2 mm`** max shift, `gemcad_check_step` `fdm` **PASS**, `0.0%` overhang, `4.85 g` ea!)* | `1.085` | `15.67×` | — |
 
 ## Honest Caveats
-- All torques/forces come from real MuJoCo `4.2.0` `qfrc_bias` / `mj_contactForce` using exact `jnt_dofadr` indices.
-- `belt_slip_deg = 0.0` reflects the rigid-joint MuJoCo HTD-3M model (physical tooth-skip threshold remains `2.5°` per `G10`/`G13` dual-encoder testing on the bench).
+- All torques/forces come from real MuJoCo `4.2.0` `qfrc_bias` / `mj_contactForce` using exact `jnt_dofadr` indices, exact SSOT `[0.60, 84.60] mm` pad gap, and coupled `a_j6` `±21.43 N` (`10.715 N/jaw`).
+- `task_5` uses an independent actuator-force residual + joint-lag observer (`belt_slip_model = "rigid_joint_not_modeled"`). `belt_slip_deg = 0.0` reflects the rigid-joint MuJoCo HTD-3M model (physical tooth-skip threshold remains `2.5°` per `G10`/`G13` dual-encoder testing on the bench).
+- **Continuous thermal margin (`4.72 N·m`):** `tx101_mass_rollup.py` shows `full_dress_500g` static horizontal `J2 = 4.518 N·m` (`95.7%` of Branch A continuous `4.72 N·m`!). Avoid indefinite static horizontal `500 g` holds until `G3`/`G8` thermal soak confirms winding temp.
+- **Showcase vs. suite delta:** The v5 Blender/MuJoCo showcase rig (`RFM8nTwRLG0`) reports `479.8 mm / 3.76 N·m / 4.52×` due to its detailed multi-part visual mass distribution; standalone `simulation/tx101_challenging_tasks.py` reports `479.2 mm / 3.70 N·m / 4.60×`.
 - `task_6` (`ring_peg_3block_tower`) validates the 3-block vertical stack zero-weld; the separate concentric peg fixture is present in the scene, and full certified `ring_insert` peg-threading results are tracked honestly in [`so101_dropin_sim_report.md`](so101_dropin_sim_report.md).

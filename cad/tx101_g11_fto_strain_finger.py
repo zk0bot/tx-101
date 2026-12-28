@@ -83,7 +83,7 @@ FTO_PARAMS = {
     "carrier_w_mm": 30.0,         # 26 mm pad + 2 x 2.0 mm rim lip
     "carrier_base_t_mm": 2.4,
     "carrier_lip_h_mm": 2.2,
-    "carrier_x_center_mm": 98.0,  # Spans X in [71.0, 125.0] (> 2.5 mm clear of flexure slot X<=68.46!)
+    "carrier_x_center_mm": 97.0,  # Spans X in [70.0, 124.0] (flush inside beam_len_mm=124.0, clear of slot X<=68.46!)
     # Passive unpotted Dragon Skin 10 NV 4-corner waffle pad (matches g11_waffle_pad_mold_fdm!)
     "pad_len_mm": 50.0,
     "pad_w_mm": 26.0,

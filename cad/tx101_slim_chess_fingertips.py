@@ -7,13 +7,13 @@ Drops directly onto the existing 2x M3 distal holes (X = 88.0, 108.0 mm) of
 
 Purpose (from MuJoCo 4.2.0 3D crowded-rank chess sweep, 2026-12-27):
   - Standard G11-FTO waffle pad stack is 11.44 mm thick x 30 mm wide.
-  - These slim bolt-on tips extend 30 mm distally at 12.0 mm width x 5.8 mm total
-    blade thickness (3.8 mm PETG spine + 2.0 mm silicone strip recessed pocket),
-    giving:
+  - These slim bolt-on tips extend 30 mm distally at 12.0 mm width x 5.0 mm nominal
+    blade thickness (3.8 mm PETG spine - 0.8 mm recess + 2.0 mm silicone strip;
+    up to 5.8 mm worst-case with VHB tape), giving:
       * 0 deg orthogonal clearance on 7.5-in (23.8 mm) grid w/ 16 mm collars:
-        7.80 mm gap - 5.80 mm blade = +2.00 mm positive margin.
+        7.80 mm gap - 5.00 mm blade = +2.80 mm nominal (+2.00 mm w/ 0.8 mm tape).
       * 45 deg diagonal clearance on 7.5-in grid w/ 16 mm collars:
-        17.66 mm gap - 5.80 mm blade = +11.86 mm margin (0.2 mm max neighbor shift).
+        17.66 mm gap - 5.00 mm blade = +12.66 mm nominal (+11.86 mm w/ tape; 0.2 mm max NB shift).
 
 Status: SIM_SCREENING_ONLY (G2-G15 OPEN). Prints flat with zero supports.
 

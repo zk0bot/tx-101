@@ -124,7 +124,7 @@ All **`6 / 6`** passed both `overall` and `strict` with **`< 35%`** continuous t
 
 ---
 
-## 6. Repo RC2 Promotion (`PO-3` CLOSED) & Full 5-Task + 7-Task Challenging Suite
+## 6. Repo RC2 Promotion (`PO-3` CLOSED) & Full 5-Task + 8-Task Challenging Suite
 
 All 12 repo [`simulation/model_*.xml`](../simulation/model_A_mu1p2_level.xml) files and [`simulation/run_rc2_task.py`](../simulation/run_rc2_task.py) now load **`L1 = 140.0 mm`, `L2 = 155.0 mm`, `L_wrist = 63.7 mm`** straight from [`cad/tx101_rev33f_ssot.json`](../cad/tx101_rev33f_ssot.json) (enforced by `test_rc2_models_match_rev33f_ssot` in `software/test_tx101_ssot_parity.py`):
 
@@ -135,5 +135,6 @@ All 12 repo [`simulation/model_*.xml`](../simulation/model_A_mu1p2_level.xml) fi
   - `block_stack`: **`10 / 13` (`76.9%`, zero-weld w/ `radial_min_tilt_candidates()`; `9/13` with `12–36°` sweep)**
   - `tool_insert`: **`1 / 7` (`14.3%`, zero-weld w/ pan-at-height carry on `spec19`; `staged_pan_roll` hardcoded sign test `0/7` rejected honestly)**
   - `cable_clip` *(separated)*: **`20 / 20` (`100%`, `weld_mode=True`)**; upstream zero-weld probe (`dz = +2..14 mm`) scored **`0 / 5`** due to thin `5 mm` cable pushing into the scene plane before close (tracked honestly vs standalone MuJoCo wire routing PASS below).
-  - `ring_insert` *(uncertified on SO-101 `0/20`)*: **`0 / 6`** (`4/6` `spec00/01/03/04` cleanly pinch-lifted `z: 0.006 → 0.051..0.053 m`, `tilt 86.8–89.4°`, failing `seatservo`).
-- **New 7-Task Challenging Physics-True Suite ([`challenging_tasks_benchmark.md`](challenging_tasks_benchmark.md)):** **`7 / 7 PASS` zero-weld** in MuJoCo `4.2.0` (`wire_routing_dual_clip`, `fragile_egg_soft_close` `2.22 N/jaw`, `hex_driver_j5_socket_insert`, `singularity_500g_hold` `479.2 mm / 3.70 N·m / 4.60×`, `human_bump_backdrive` `8.5 N·m / 0.00° recovery`, `ring_peg_3block_tower` `1.1 mm`, `occluded_broom_sweep_rescue` `104.5 mm`).
+  - `ring_insert` *(uncertified on SO-101; `0/20` upstream, `6`-spec subset tested here)*: **`0 / 6`** (`4/6` `spec00/01/03/04` cleanly pinch-lifted `z: 0.006 → 0.051..0.053 m`, `tilt 86.8–89.4°`, failing `seatservo`).
+- **8-Task Challenging Physics-True Suite ([`challenging_tasks_benchmark.md`](challenging_tasks_benchmark.md)):** **`8 / 8 PASS` zero-weld** in MuJoCo `4.2.0` (`[0.60, 84.60] mm` pad gap, `10.715 N/jaw`, independent bump observer: `wire_routing_dual_clip`, `fragile_egg_soft_close` `2.23 N/jaw`, `hex_driver_j5_socket_insert`, `singularity_500g_hold` `479.2 mm / 3.70 N·m / 4.60×`, `human_bump_backdrive` `obs_tau = 8.96 N·m / 0.00° recovery`, `ring_peg_3block_tower` `0.9 mm`, `occluded_broom_sweep_rescue` `104.7 mm`, `chess_crowded_rank_pick_place` `err = 0.8 mm / nb_shift = 1.09 mm`).
+- **Continuous Thermal Margin Caution (`4.72 N·m` vs. `17.0 N·m` Clamp):** While peak Branch A `17.0 N·m` torque safety margin is `4.60×`, static full-horizontal `full_dress_500g` reaches **`4.518 N·m` = `95.7%` of Branch A's `4.72 N·m` continuous thermal rating** (`4.3%` headroom — do not sustain extended `500 g` horizontal holds until `G3`/`G8` thermocouple soak confirms winding temperature). *(Note: RC2 `model_*.xml` keep legacy `a_j6` `±6 N·m` motor-torque actuator limits for RC2 parity; `tx101_challenging_tasks.py` uses exact `10.715 N/jaw` parallel-jaw linear force.)*

@@ -81,7 +81,7 @@
                   <inertial pos="0 0 0" mass="0.002" diaginertia="1e-6 1e-6 1e-6" />
                 </body>
 
-                <!-- Rev 2.1 4-bar parallel-jaw G11-FTO gripper: strictly parallel (0.0 deg wedge) across 0.6..84.6 mm stroke! -->
+                <!-- Rev 3.3f virtual-hinge + symmetric dual-slide parallel-jaw G11-FTO gripper: strictly parallel (0.0 deg wedge) across 0.6..84.6 mm stroke! -->
                 <!-- jaw_l (negative X side) — carries finger_pad_fixed for SO-101 refcore.py compatibility -->
                 <body name="jaw_l" pos="-0.0023 0 -0.028">
                   <joint name="j6_l" type="slide" axis="-1 0 0" range="0.0 0.042" armature="0.005" damping="1.5" frictionloss="0.05" />

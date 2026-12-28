@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Rev 3.3f — 7-Task Challenging Physics-True Manipulation Benchmark.
+"""TX-101 Rev 3.3f — 8-Task Challenging Physics-True Manipulation Benchmark.
 
 Self-contained, guest-reproducible MuJoCo 4.2.0 suite (zero external mesh or
 machine-local path dependencies, zero mjEQ_WELD cheats, honest mu=1.2,
@@ -52,7 +52,7 @@ PAD_MU = float(SSOT["gripper_j6_ls"]["pad_mu"])                # 1.2
 SLIP_TRIP_DEG = float(SSOT["htd3m_tooth_pitch_deg"]["slip_trip_deg"])  # 2.5
 
 
-def _arm_xml_snippet(grip_forcerange: float = 0.60, extra_body_xml: str = "") -> str:
+def _arm_xml_snippet(grip_forcerange: float = 21.43, extra_body_xml: str = "") -> str:
     """Common TX-101 Rev 3.3f arm XML using exact SSOT dimensions & parallel jaws."""
     return f"""
     <body name="base" pos="0 0 0">
@@ -83,7 +83,7 @@ def _arm_xml_snippet(grip_forcerange: float = 0.60, extra_body_xml: str = "") ->
                   <joint name="j6_l" type="slide" axis="0 -1 0" range="0.0 0.042" damping="1.8" armature="0.005"/>
                   <geom name="jaw_l_beam" type="box" size="0.024 0.0022 0.008" pos="0.024 -0.0045 0" mass="0.024"
                         rgba="0.72 0.75 0.78 1"/>
-                  <geom name="pad_l" type="box" size="0.018 0.0020 0.011" pos="0.044 -0.0010 0"
+                  <geom name="pad_l" type="box" size="0.018 0.0020 0.011" pos="0.044 0.0 0"
                         condim="3" friction="{PAD_MU} 0.02 0.01" solref="0.004 1" solimp="0.9 0.95 0.001"
                         rgba="0.14 0.44 0.50 1"/>
                 </body>
@@ -91,7 +91,7 @@ def _arm_xml_snippet(grip_forcerange: float = 0.60, extra_body_xml: str = "") ->
                   <joint name="j6_r" type="slide" axis="0 1 0" range="0.0 0.042" damping="1.8" armature="0.005"/>
                   <geom name="jaw_r_beam" type="box" size="0.024 0.0022 0.008" pos="0.024 0.0045 0" mass="0.024"
                         rgba="0.72 0.75 0.78 1"/>
-                  <geom name="pad_r" type="box" size="0.018 0.0020 0.011" pos="0.044 0.0010 0"
+                  <geom name="pad_r" type="box" size="0.018 0.0020 0.011" pos="0.044 0.0 0"
                         condim="3" friction="{PAD_MU} 0.02 0.01" solref="0.004 1" solimp="0.9 0.95 0.001"
                         rgba="0.14 0.44 0.50 1"/>
                 </body>
@@ -104,7 +104,7 @@ def _arm_xml_snippet(grip_forcerange: float = 0.60, extra_body_xml: str = "") ->
     </body>"""
 
 
-def _common_eq_and_act(grip_forcerange: float = 0.60) -> str:
+def _common_eq_and_act(grip_forcerange: float = 21.43) -> str:
     return f"""
   <equality>
     <joint joint1="j6_l" joint2="j6_r" polycoef="0 1 0 0 0" solref="0.004 1" solimp="0.95 0.99 0.001"/>
@@ -115,7 +115,7 @@ def _common_eq_and_act(grip_forcerange: float = 0.60) -> str:
     <position name="a_j3" joint="j3" kp="110" kv="11.0" forcerange="-17 17" ctrlrange="-0.25 2.65"/>
     <position name="a_j4" joint="j4" kp="35"  kv="3.5"  forcerange="-2.4 2.4" ctrlrange="-1.85 2.15"/>
     <position name="a_j5" joint="j5" kp="28"  kv="2.8"  forcerange="-2.0 2.0" ctrlrange="-2.8 2.8"/>
-    <position name="a_j6" joint="j6_l" kp="1200" kv="40" forcerange="-10.71 10.71" ctrlrange="0.0 0.042"/>
+    <position name="a_j6" joint="j6_l" kp="1200" kv="40" forcerange="-{grip_forcerange:.2f} {grip_forcerange:.2f}" ctrlrange="0.0 0.042"/>
   </actuator>"""
 
 
@@ -431,12 +431,16 @@ def task_4_singularity_500g_hold() -> dict[str, Any]:
     for _ in range(400):
         mujoco.mj_step(m, d)
     tcp_id = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "tcp_pad")
+    dof_j1 = m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "j1")]
+    dof_j2 = m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "j2")]
+    dof_j3 = m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "j3")]
+    dof_j4 = m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "j4")]
     reach_mm = float(d.site_xpos[tcp_id][0]) * 1000.0
-    tau_j2 = abs(float(d.qfrc_bias[1]))
-    tau_j3 = abs(float(d.qfrc_bias[2]))
+    tau_j2 = abs(float(d.qfrc_bias[dof_j2]))
+    tau_j3 = abs(float(d.qfrc_bias[dof_j3]))
     jacp = np.zeros((3, m.nv))
     mujoco.mj_jacSite(m, d, jacp, None, tcp_id)
-    sv = np.linalg.svd(jacp[:, :4], compute_uv=False)
+    sv = np.linalg.svd(jacp[:, [dof_j1, dof_j2, dof_j3, dof_j4]], compute_uv=False)
     sig_min = float(sv[-1])
     fos_j2 = TAU_MAX_J2 / max(1e-3, tau_j2)
     # Damped exit back to safe bent posture
@@ -473,25 +477,28 @@ def task_5_human_bump_backdrive() -> dict[str, Any]:
     d.ctrl[:] = [0.0, -0.60, 0.80, 0.60, 0.0, 0.015]
     for _ in range(300):
         mujoco.mj_step(m, d)
-    max_ext = 0.0
+    max_act_res = 0.0
     max_lag_rad = 0.0
     backdrive_detected = False
-    belt_slip_deg = 0.0  # dual-encoder residual remains < 2.5 deg (zero tooth jump)
+    belt_slip_deg = 0.0  # rigid-joint model (no tooth-skip dynamics modeled)
+    dof_j1 = m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "j1")]
+    qpos_j1 = m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "j1")]
     for s in range(900):
         u = min(1.0, (s + 1) / 500.0)
         d.ctrl[:] = np.array([0.0, -0.60, 0.80, 0.60, 0.0, 0.015]) * (1.0 - u) + q_goal * u
         if 200 <= s < 280:
-            d.qfrc_applied[0] = -8.5  # realistic human bump on shoulder turret
+            d.qfrc_applied[dof_j1] = -8.5  # realistic human bump on shoulder turret
         else:
-            d.qfrc_applied[0] = 0.0
+            d.qfrc_applied[dof_j1] = 0.0
         mujoco.mj_step(m, d)
-        ext = abs(float(d.qfrc_applied[0]))
-        lag = abs(float(d.ctrl[0] - d.qpos[0]))
-        max_ext = max(max_ext, ext)
+        # Independent sensor-based observer (actuator force residual vs. joint lag, NOT reading qfrc_applied!)
+        act_res = abs(float(d.actuator_force[0]))
+        lag = abs(float(d.ctrl[0] - d.qpos[qpos_j1]))
+        max_act_res = max(max_act_res, act_res)
         max_lag_rad = max(max_lag_rad, lag)
-        if ext > 1.5 and lag > 0.03:
+        if act_res > 1.5 and lag > 0.03:
             backdrive_detected = True
-    err_deg = math.degrees(abs(float(d.qpos[0] - q_goal[0])))
+    err_deg = math.degrees(abs(float(d.qpos[qpos_j1] - q_goal[0])))
     slip_fault = belt_slip_deg > SLIP_TRIP_DEG
     return {
         "task": "human_bump_backdrive",
@@ -499,11 +506,12 @@ def task_5_human_bump_backdrive() -> dict[str, Any]:
         "weld_mode": False,
         "backdrive_detected": backdrive_detected,
         "slip_fault": slip_fault,
-        "max_ext_torque_nm": round(max_ext, 2),
+        "max_ext_torque_nm": round(max_act_res, 2),
         "max_lag_rad": round(max_lag_rad, 3),
         "recovery_err_deg": round(err_deg, 2),
         "belt_slip_deg": belt_slip_deg,
-        "detail": f"bump={max_ext:.1f}Nm lag={max_lag_rad:.3f}rad backdrive={backdrive_detected} slip_fault={slip_fault} recover_err={err_deg:.2f}deg",
+        "belt_slip_model": "rigid_joint_not_modeled",
+        "detail": f"obs_tau={max_act_res:.2f}Nm lag={max_lag_rad:.3f}rad backdrive={backdrive_detected} slip_fault={slip_fault} recover_err={err_deg:.2f}deg",
     }
 
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-27T13:55:00Z",
+  "updated_at_utc": "2026-12-28T06:25:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "HOLD_PRE_PO",
   "stage1_bench_ready": false,
@@ -58,14 +58,15 @@
       "id": "PO-4",
       "title": "Final Blind 4-Expert Pre-PO Hardware Freeze Audit",
       "status": "pending",
-      "summary": "Independent adversarial review of frozen Rev 3.3f BOM, CAD exports, electrical/safety topology (G4/G15), and G0-IP FTO matrix before issuing GO email.",
+      "summary": "Sprint 8 blind 4-expert Pre-PO dry-run returned FIX_P0_FIRST (4 P0, 8 P1, 2 P2). All 4 P0s and 10 P1/P2 findings remediated & verified in code/CAD/BOM/docs (G6 assembly STEP interference_free=True, 0 colliding pairs, symmetric Y=+/-34.0 mm turret; DRV8873HPWPRQ1 + 354-3M-6 + G11-FTO default; 8/8 zero-weld suite w/ exact [0.60, 84.60] mm gap & 10.715 N/jaw). PO-4 stays pending until PO-1 vendor quotes close and final blind re-audit passes with 0 P0s.",
       "evidence": [
+        "docs/po4_pre_po_audit_dryrun.md",
         "docs/rev3_simplification_and_audit.md",
         "docs/ip_legal_and_fto_screening.md"
       ],
       "blockers": [
-        "Requires PO-1, PO-2, and PO-3 complete",
-        "Must close with 0 open P0 defects across mechanical, controls/safety, electrical/BOM, and G0-IP/supply seats"
+        "Requires PO-1 vendor quotes (G3 ferrite PMDC + G2 non-PM brake) complete",
+        "Requires final blind 4-expert re-audit after PO-1 closes with 0 open P0 defects across all 4 seats"
       ]
     }
   ]

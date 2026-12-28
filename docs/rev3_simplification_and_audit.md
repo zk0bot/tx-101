@@ -27,7 +27,7 @@
 - **Off-the-shelf belt:** `2 × 140 + 72 = 352.0 mm` pitch → standard **`354-3M-6` (118T)** HTD-3M upper belt (`+1.0 mm`/span idler take-up).
 - **Shortened parallel blade (`Z_pad = -60.0 mm`):** `67.0 mm` `6061-T6` parallel blades with full `G11-FTO` tactile stack shifted `X: 60 → 40 mm` (`strain_gauge`: `24 → 18 mm`).
 - **Torque safety margin (`500 g` payload, `μ = 1.2` preserved):** static full-horizontal `J2 = 3.65 N·m` (`FoS = 4.66×` vs `17.0 N·m`), `J3 = 2.14 N·m` (`FoS = 7.93×`); dynamic MuJoCo `4.2.0` crate lift (`z: 0.025 → 0.0725 m`): `J2_peak = 2.53 N·m` (`FoS = 6.72×`), `J3_peak = 1.63 N·m` (`FoS = 10.45×`).
-- **CAD & Render Verification:** `tx101_rev3_assembly.py` rebuilt **`205` valid solids** (`9.12 MB`, `40` fastener solids, `14` nodes, `z_min_mm = 0.0`, `wrist_asym_mm = 0.0`, `wrist_y_span = [-58.25, +58.25] mm`), visually inspected in Blender 4.2 Cycles OptiX hero + 2×2 macro close-ups and refreshed in live `CAD Viewport` (`scene_cce1f0cb8abd4725`, `255` nodes).
+- **CAD & Render Verification (initial Rev 3.3f pass, superseded by `221`-solid manifest in §2):** `tx101_rev3_assembly.py` initially rebuilt **`205` valid solids** (`9.12 MB`, `40` fastener solids, `14` nodes, `z_min_mm = 0.0`, `wrist_asym_mm = 0.0`, `wrist_y_span = [-58.25, +58.25] mm`), later expanded to **`221` valid solids (`56` fasteners)** with the `8× DIN 472` snap rings, `4× M3` cowl corner SHCS, and `4× M3` bevel/miter set screws listed in §2.
 - **Full `35/35` Zero-Weld Drop-In Result:** **`22 / 35` (`62.9%`)** vanilla (`eye_drops_to_basket 15/15 = 100.0%` in `15.5–35.0 s`, `block_stack 7/13`, `tool_insert 0/7`, `0` timeouts), rising to **`26 / 35` (`74.3%`)** with `radial_min_tilt_candidates()` (`block_stack 10/13`) + pan-at-height carry (`tool_insert 1/7`). Combined with separated weld-assisted `cable_clip` (`20/20`, `weld_mode=True`): **`46 / 55` (`83.6%`)**. See [`so101_dropin_sim_report.md`](so101_dropin_sim_report.md).
 
 ## 4. Physical Bench Test Cards (Mandatory Before Cutting Metal / Closing `G13` & `G15`)
@@ -61,10 +61,10 @@
 ### Measured OpenCASCADE Mass Deltas (Real B-Rep Volumes)
 | Part | Baseline Slotted (`g`) | Warren-Truss (`g`) | Mass Delta | `gemcad_check_step` (`sheet_metal`) |
 |---|---:|---:|---:|---|
-| `upper_arm_u_channel_5052` *(Rev 3.3f `L1=140`, side+web)* | `88.74` | **`79.00`** | **`-9.73 g` (`-11.0%`)** | **`PASS` (`findings: []`, `spread=0.0`, `R=2.1 mm`)** |
-| `forearm_u_channel_5052` *(Rev 3.3f `L2=155`, side+web)* | `91.70` | **`82.57`** | **`-9.13 g` (`-10.0%`)** | **`PASS` (`findings: []`, `spread=0.0038`, `R=2.1 mm`)** |
+| `upper_arm_u_channel_5052` *(Rev 3.3f `L1=140`, `34 mm` outer flange for `+0.82 mm` Z clear)* | `98.2` *(pre-truss)* | **`113.4`** *(full 3D B-Rep w/ `34 mm` flange & Warren truss)* | *Synced to `tx101_mass_rollup.py`* | **`PASS` (`findings: []`, `spread=0.0`, `gauge=2.54 mm`)** |
+| `forearm_u_channel_5052` *(Rev 3.3f `L2=155`, `28 mm` flange)* | `84.8` *(pre-truss)* | **`92.3`** *(full 3D B-Rep w/ Warren truss)* | *Synced to `tx101_mass_rollup.py`* | **`PASS` (`findings: []`, `spread=0.0038`, `R=2.1 mm`)** |
 | `turret_side_plate_6061` *(×2 flat, `2-bay` truss)* | `128.9` ea | **`126.0` ea** | **`-5.8 g` pair (`-2.2%`)** | Flat `6061-T6` laser-only (zero bends; `0.04%` DXF↔OCCT) |
-| `j4_wrist_clevis_120deg_5052` | `30.6` | `30.6` | `0.0 g` | **`PASS` (`findings: []`, `spread=0.0`)** |
+| `j4_wrist_clevis_120deg_5052` *(`34 mm` outer flange for `+0.82 mm` Z clear)* | `30.6` | **`34.8`** | `+4.2 g` (eliminates co-planar bottom-web overlap!) | **`PASS` (`findings: []`, `spread=0.0`, `gauge=2.54 mm`)** |
 
 - **Why bending stiffness holds:** U-channel bending stiffness ($I_{yy}$) is dominated by the top/bottom **flanges**, while alternating diagonal truss struts (`rib_mm = 4.6–4.8 mm`, `fillet_r = 2.0–2.1 mm`) carry shear cleanly along the neutral axis with `≥ 3t` bend setback and `≥ 8 mm` bore margins.
 - **Production CAD SSOT sync (`PO-2`):** `cad/tx101_rc2_g6_proto.py` now reads `L1=140.0`, `L2=155.0`, `wrist=63.7` directly from `cad/tx101_rev33f_ssot.json`; `cad/tx101_g3_bench_rig.py` scaled cleanly (`base=244 mm`, `cheek=220 mm`); `cad/tx101_sheet_nesting.py` verified **all `9/9` flat DXFs (`12` instances)** within **`0.01%–0.11%`** of OCCT 3D B-Rep volumes (`zero_overlap_verified: true`).
