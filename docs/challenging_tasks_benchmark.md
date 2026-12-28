@@ -29,3 +29,18 @@ pytest software/test_tx101_challenging_tasks.py -q
 - **Continuous thermal margin (`4.72 N·m`):** `tx101_mass_rollup.py` shows `full_dress_500g` static horizontal `J2 = 4.518 N·m` (`95.7%` of Branch A continuous `4.72 N·m`!). Avoid indefinite static horizontal `500 g` holds until `G3`/`G8` thermal soak confirms winding temp.
 - **Showcase vs. suite delta:** The v5 Blender/MuJoCo showcase rig (`RFM8nTwRLG0`) reports `479.8 mm / 3.76 N·m / 4.52×` due to its detailed multi-part visual mass distribution; standalone `simulation/tx101_challenging_tasks.py` reports `479.2 mm / 3.70 N·m / 4.60×`.
 - `task_6` (`ring_peg_3block_tower`) validates the 3-block vertical stack zero-weld; the separate concentric peg fixture is present in the scene, and full certified `ring_insert` peg-threading results are tracked honestly in [`so101_dropin_sim_report.md`](so101_dropin_sim_report.md).
+
+## Full-Loop Chess RSI Verification (`spark-9045`, Pinned @ `020269a`, `SIM_SCREENING_ONLY`)
+
+Independent full-loop Stockfish 19 + MuJoCo verification (`mjEQ_WELD = 0`, `replay_diff = 0.0`, `lighting_modeled = false`) comparing stock `22 mm` pads, bolt-on [`12 mm` slim fingertips](../cad/tx101_slim_chess_fingertips.py) at `45°`, and SO-101:
+
+| Variant | Stage | Success Rate | Max Neighbor Shift | Notes |
+|---|---|---:|---:|---|
+| TX-101 `22 mm` @ `0°` (joint lift) | R1 | `3/18` (`16.7%`) | — | Baseline |
+| TX-101 `22 mm` @ `0°` (vert-lift) | R1 | `9/18` (`50.0%`) | — | `+33.3 pp` from Cartesian vertical-lift retract |
+| TX-101 `22 mm` @ `0°` (adaptive) | R2 | `17/30` (`56.7%`) | `250.38 mm` | Wide pads snag neighbors |
+| TX-101 `12 mm` @ `45°` (joint lift) | R1 | `4/18` (`22.2%`) | — | Missed narrow collars |
+| **TX-101 `12 mm` @ `45°` (adaptive)** | **R2** | **`27/30` (`90.0%`)** | **`37.29 mm`** | **`pawn/rook/knight/king 5/5`, `bishop 4/5`, `queen 3/5`; `6.7–9.2×` lower nb shift!** |
+| SO-101 std jaw (adaptive) | R2 | `18/30` (`60.0%`) | `342.16 mm` | `+30.0 pp` TX-101 advantage |
+
+*Honest note:* `0.72 × collar_OD` pinch target is flagged as an in-twin screening crutch that must be vision-estimated on the real bench.

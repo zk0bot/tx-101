@@ -8,7 +8,7 @@
 ## 1. `G3` RFQ — Branch A Primary Ferrite PMDC Motor (`J1–J3`, `50.4:1` Default)
 
 **US OEM Targets:**
-- **AMETEK Pittman** (*LO-COG* `14201` / `9234` / `9434` series w/ rear shaft or optical encoder)
+- **AMETEK Pittman** (*LO-COG* **`14201` / `14202` / `14203`**, `54 mm` OD, ceramic ferrite, `Kt = 0.026–0.134 N·m/A` across windings — **best fit!**; `9434` `40 mm` OD borderline high-winding check. *Eliminated: `9234` `33 mm` OD, `Kt ≈ 0.024–0.046 N·m/A` < `0.058` floor!*)
 - **Groschopp** (`PM60` / `PM80` + inline planetary gearhead)
 - **Bodine Electric** (`24 V DC` inline planetary)
 - **ElectroCraft** · **Allied Motion**
@@ -45,22 +45,30 @@
 
 ## 2. `G2` RFQ — Non-PM Spring-Applied `24 V DC` Power-Off Holding Brake (`J2` / `J3`)
 
-**Verified Catalog Models to Quote:**
-- **Miki Pulley:** `BXW-02-10L` (`0.25 N·m`, `24 V DC`) or `BXW-03-10` / `BXW-03-12` (`0.50 N·m`, `24 V DC`, `~56 mm` OD)
-- **Ogura Industrial:** `MCNB-2` (`~0.20–0.25 N·m`, `24 V DC`) or `MCNB-5` (`~0.50 N·m`, `24 V DC`)
-- **KEB America:** `Combistop` Size `08` (`0.30–0.50 N·m`, `24 V DC`)
+**Verified Catalog Models & Published `24 V DC` Datasheet Specs** *(US channel: **Miki Pulley USA**, Plymouth MN, `1-763-546-4300`; **Ogura Industrial**; **KEB America**)*:
+
+| Vendor & Model | Static Torque | Coil `R` (`20 °C`) | Power (`W` ea / `×2`) | Standard Bore (`mm`) | OD / Height (`mm`) | Timing (`pull-in / release`) | `B6` `4–8 W/ea` Fit |
+|---|---:|---:|---:|---|---|---|---|
+| **Miki Pulley `BXW-02-10L`** | **`0.30 N·m`** | `87.3 Ω` | `6.6 W` (`13.2 W`) | `5.5 / 6 / 6.35 / 7` H7 press-fit *(no keyway)* | `47.0 / 32.0` | `8 ms / 15 ms` | **PASS** *(Class F)* |
+| **Miki Pulley `BXW-03-10`** | **`0.50 N·m`** | `64.0 Ω` | `9.0 W` (`18.0 W`) | `6 / 6.35 / 7.5 / 8` H7 | `56.0 / 32.0` | `25 ms / 25 ms` | Watch (`+1 W/ea`; verify PWM economizer) |
+| **Ogura `MCNB-2G / 2GR`** | `0.20 N·m` | `~135 Ω` | `4.2–5.0 W` (`8.4–10 W`) | `8 mm` D-cut / set-screw | compact | *(confirm datasheet)* | **PASS** *(lower torque margin)* |
+| **Ogura `MCNB-5G / 5GR`** | **`0.50 N·m`** | `~89 Ω` | `6.5–7.0 W` (`13–14 W`) | `8 mm` D-cut / set-screw | compact | *(confirm datasheet)* | **PASS** *(top `0.5 N·m` fit!)* |
+| **KEB `Combistop 08` Size `0B`** | **`0.30 N·m`** | `~96 Ω` *(calc)* | `6.0 W` (`12.0 W`) | `≤ 8 mm` | `~40.0` OD | *(confirm datasheet)* | **PASS** *(compact Class B)* |
+| **KEB `Combistop 08` Size `00`** | `0.5–2.0 N·m` | `~38–48 Ω` *(calc)* | `10–15 W` (`20–30 W`) | `10 mm` | `~59.5` OD | *(confirm datasheet)* | Over `B6` budget w/o economizer |
+
+*(Note: verify coil inductance `L` and fast-decay Zener/TVS engage time `t_eng` with each vendor quote before closing `G4`.)*
 
 **Qty to Quote:** `2` evaluation units (`J2` + `J3`) + `100`-unit / `1,000`-unit budget tier.
 
 ### Copy-Paste RFQ Email (`G2`)
 
-> **Subject:** RFQ — Non-PM Spring-Applied 24 V DC Holding Brake (0.25–0.50 N·m) — Qty 2 Eval + 100/1k
+> **Subject:** RFQ — Non-PM Spring-Applied 24 V DC Holding Brake (0.30–0.50 N·m) — Qty 2 Eval + 100/1k
 >
 > Hello Sales / Applications Engineering,
 >
 > We are selecting a compact **power-off (fail-safe) holding brake** for the shoulder (`J2`) and elbow (`J3`) axes of our open-source 6-DOF robot arm (TX-101, Apache-2.0). Please quote **qty 2 evaluation units** plus indicative **qty 100** and **qty 1,000** pricing and US lead time for:
 >
-> - **Miki Pulley:** `BXW-02-10L` / `BXW-03-10` / `BXW-03-12` *(or **Ogura** `MCNB-2` / `MCNB-5`, or **KEB** `Combistop` Size `08`)*
+> - **Miki Pulley:** `BXW-02-10L` (`0.30 N·m`, `6.6 W`) or `BXW-03-10` (`0.50 N·m`, `9.0 W`) *(or **Ogura** `MCNB-5G/5GR` `0.50 N·m`, or **KEB** `Combistop 08` Size `0B` `0.30 N·m`)*
 >
 > Key required parameters:
 > 1. **Topology:** **Non-permanent-magnet (no rare-earth), spring-applied, electro-magnetically released** friction holding brake (fails **LOCKED** on `24 V` loss / E-stop)
@@ -85,6 +93,6 @@
 | `G3` | *(TBD — Pittman)* | — | Ferrite, `Kt=`, `N_plan=` | — | — | — | — | `AWAITING_RFQ` |
 | `G3` | *(TBD — Groschopp)* | — | Ferrite, `Kt=`, `N_plan=` | — | — | — | — | `AWAITING_RFQ` |
 | `G3` | *(TBD — Bodine)* | — | Ferrite, `Kt=`, `N_plan=` | — | — | — | — | `AWAITING_RFQ` |
-| `G2` | *(TBD — Miki Pulley)* | `BXW-02-10L` / `03-10` | Non-PM, `0.25/0.50 N·m` | — | — | — | — | `AWAITING_RFQ` |
-| `G2` | *(TBD — Ogura)* | `MCNB-2` / `MCNB-5` | Non-PM, `0.25/0.50 N·m` | — | — | — | — | `AWAITING_RFQ` |
-| `G2` | *(TBD — KEB)* | `Combistop 08` | Non-PM, `0.3–0.5 N·m` | — | — | — | — | `AWAITING_RFQ` |
+| `G2` | *(TBD — Miki Pulley)* | `BXW-02-10L` / `03-10` | Non-PM, `0.30/0.50 N·m`, `6.6/9.0 W` | — | — | — | — | `AWAITING_RFQ` |
+| `G2` | *(TBD — Ogura)* | `MCNB-2G/R` / `MCNB-5G/R` | Non-PM, `0.20/0.50 N·m`, `4.2–7 W` | — | — | — | — | `AWAITING_RFQ` |
+| `G2` | *(TBD — KEB)* | `Combistop 08` (`0B`) | Non-PM, `0.30 N·m`, `6.0 W` | — | — | — | — | `AWAITING_RFQ` |

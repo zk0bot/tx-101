@@ -70,15 +70,15 @@
 ## 3. Vendor-RFQ / Datasheet-Confirm Items Still Blocking `PO-1` (`DO NOT BULK-BUY YET`)
 
 1. **`G3` Branch A Primary Motor (`J1–J3`, `50.4:1` default, `N_plan ≈ 14`, `24 V`, rear shaft):**
-   - **Verified US OEM families to RFQ:** **AMETEK Pittman** (*LO-COG* `14201` / `9234` / `9434` series w/ rear optical encoder), **Groschopp** (`PM60`/`PM80` + inline planetary), **Bodine Electric** (`24 V` inline planetary), **ElectroCraft**, **Allied Motion**.
+   - **Verified US OEM families to RFQ:** **AMETEK Pittman** (*LO-COG* **`14201`/`14202`/`14203`** `54 mm` OD, ceramic ferrite, `Kt = 0.026–0.134 N·m/A`; `9434` borderline check; *`9234` eliminated — `Kt 0.024–0.046 < 0.058` floor!*), **Groschopp** (`PM60`/`PM80` + inline planetary), **Bodine Electric** (`24 V` inline planetary), **ElectroCraft**, **Allied Motion**.
    - **Exact confirmation required before PO:** (a) **strontium-ferrite** magnets (no rare-earth surprise), (b) bare `Kt ≥ 0.058 N·m/A`, `≥ 0.12 N·m` cont. @ `≤ 2.0 A`, (c) exact gearhead ratio near `14:1` (`13.7–15.0:1`), (d) rear-shaft extension compatible with `AMT21` / encoder stack-up, (e) unit quote + lead time.
    - *Rule:* **Do NOT buy Branches B (`IG-42 1:24`) or C (`IG-42 1:49`)** alongside Branch A.
-2. **`G2` Non-PM Spring-Applied Power-Off Holding Brake (`J2`/`J3`, `24 V DC`, `0.25–0.50 N·m`):**
-   - **Verified catalog model codes to RFQ:**
-     - **Miki Pulley `BXW-02-10L`** (`0.25 N·m`, `24 V DC`) or **`BXW-03-10` / `BXW-03-12`** (`0.50 N·m`, `24 V DC`, `~56 mm` OD).
-     - **Ogura `MCNB-2`** (`~0.20–0.25 N·m`, `24 V DC`) or **`MCNB-5`** (`~0.50 N·m`, `24 V DC`).
-     - **KEB `Combistop` Size `08`** (`0.3–0.5 N·m`, `24 V DC`).
-     - *(Note: Warner Electric `FSB` catalog starts higher, `≥ 1–5 N·m`, typically oversized for `TX-101`.)*
+2. **`G2` Non-PM Spring-Applied Power-Off Holding Brake (`J2`/`J3`, `24 V DC`, `0.30–0.50 N·m`):**
+   - **Verified datasheet specs (see [`g2_g3_vendor_rfq_pack.md`](g2_g3_vendor_rfq_pack.md)):**
+     - **Miki Pulley `BXW-02-10L`** (`0.30 N·m`, `87.3 Ω`, `6.6 W`, `47 mm` OD, `5.5–7 mm` H7 press-fit bore) or **`BXW-03-10`** (`0.50 N·m`, `64.0 Ω`, `9.0 W`, `56 mm` OD, `6–8 mm` bore).
+     - **Ogura `MCNB-5G/5GR`** (`0.50 N·m`, `~89 Ω`, `6.5–7.0 W`, `8 mm` bore — **top `B6` power-budget fit!**) or **`MCNB-2G/2GR`** (`0.20 N·m`, `~135 Ω`, `4.2–5.0 W`).
+     - **KEB `Combistop` Size `08` (`0B`)** (`0.30 N·m`, `6.0 W`, `≤ 8 mm` bore, `~40 mm` OD).
+     - *(Note: Warner Electric `FSB` starts `≥ 1–5 N·m`, oversized; `Combistop 08` Size `00` is `10–15 W`, exceeds `B6` `4–8 W/ea` without PWM economizer.)*
    - **Exact confirmation required before PO:** datasheet confirmation of **non-PM spring-applied friction** topology, coil `R`/`L`/`W` (for `G4` fast-decay Zener/TVS sizing), shaft bore match to `G3` motor rear shaft, and quote + lead time.
 3. **`G13` `J4`/`J5`/`J6-LS` Wrist & Gripper Hardware:**
    - Standard `24 V` `28 mm` planetary gearmotor w/ encoder (RobotShop) + `LM5UU` (`5×10×15 mm`) + `Ø5 mm` hardened shaft + `1:1` brass miter gear set + **`Tr8×8` opposed LH/RH lead screw** — confirm final `J6-LS` carriage mass & `Tr8×8` vs `Tr8×2` choice during bench check.
