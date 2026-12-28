@@ -272,15 +272,15 @@ def main() -> int:
     j1_mated = j1_hub.moved(Pos(0.0, 0.0, -HUB_PARAMS["j1_hub_t_mm"]))
     j1_mated.label = "j1_hollow_turret_hub_cnc_mated"
 
-    # Place cheek upright at Y = +34.0 mm, bottom at z = 4.75 mm matching G6 assembly
+    # Place cheek upright with inner face at Y = +34.0 mm (outer face +38.75 mm), matching symmetric G6 assembly
     t_base = G6_PARAMS["t_6061_plate_mm"]
     cheek_h = 118.0
-    cheek_y = G6_PARAMS["turret_side_y_mm"]
+    cheek_y = G6_PARAMS["turret_side_y_mm"] + t_base
     cheek_ref = build_turret_side_plate().moved(
         Pos(0.0, cheek_y, t_base + cheek_h / 2.0) * Rot(90.0, 0.0, 0.0)
     )
     cheek_ref.label = "turret_side_plate_ref"
-    # Mate j2_hub onto outer +Y face of cheek centered on J2 bore (x=14.0, local y=+30.0)
+    # Mate j2_hub onto outer +Y face (+38.75 mm) of cheek centered on J2 bore (x=14.0, local y=+30.0)
     j2_mated = j2_hub.moved(
         Pos(14.0, cheek_y, t_base + cheek_h / 2.0 + 30.0) * Rot(-90.0, 0.0, 0.0)
     )

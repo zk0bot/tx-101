@@ -224,17 +224,18 @@ def audit_wrist_cam_fov_and_clearance() -> dict:
         math.atan(math.hypot(math.tan(math.radians(hfov_deg / 2.0)), math.tan(math.radians(vfov_deg / 2.0))))
     )
     bezel_clip = half_diag_deg > max_half_angle_deg
-    # Exact G6 placement at q = [0, 0, 0, 0]
+    # Exact G6 placement at q = [0, 0, 0, 0] (unified bore_z = 93.75 mm)
+    bore_z = 59.0 + G6_PARAMS["t_6061_plate_mm"] + 30.0
     j4_x = 14.0 + G6_PARAMS["L1_upper_mm"] + G6_PARAMS["L2_forearm_mm"]
-    clevis_top_z = 75.8 + G6_PARAMS["j4_clevis_flange_mm"]
+    z_clevis = bore_z - G6_PARAMS["j4_clevis_flange_mm"] * 0.56
+    clevis_top_z = z_clevis + G6_PARAMS["j4_clevis_flange_mm"]
     cradle_center_x = j4_x + G6_PARAMS["j4_bridge_x_center_mm"]
     cradle_z0 = clevis_top_z
     lens_x = cradle_center_x + (G6_PARAMS["wrist_cam_depth_mm"] + 2.0) / 2.0
     lens_z = cradle_z0 + 14.0
     # Check downward vertical ray toward tabletop work zone (z = 0) at J4 = +95° and +120°
-    # In arm sagittal plane, J4 pivot is roughly (j4_x, 75.8 + 0.56*28 = 91.48)
     j4_piv_x = j4_x
-    j4_piv_z = 75.8 + G6_PARAMS["j4_clevis_flange_mm"] * 0.56
+    j4_piv_z = bore_z
     dx0 = lens_x - j4_piv_x
     dz0 = lens_z - j4_piv_z
     pitch_checks = {}
@@ -324,7 +325,7 @@ def main() -> int:
         children=[
             base_plate,
             cheek.moved(Pos(0.0, -y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
-            cheek.moved(Pos(0.0, y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
+            cheek.moved(Pos(0.0, y_side + t_pl, 59.0 + t_pl) * Rot(90, 0, 0)),
             front,
             rear,
         ]

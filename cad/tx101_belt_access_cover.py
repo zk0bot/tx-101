@@ -63,7 +63,7 @@ if str(_THIS_DIR) not in sys.path:
 from tx101_rc2_g6_proto import PARAMS as G6_PARAMS, build_bent_u_channel  # noqa: E402
 
 # Derived directly from build_bent_u_channel(L2, fore_web, fore_flange, split_access=True)
-L2_MM = G6_PARAMS["L2_forearm_mm"]          # 135.0 mm
+L2_MM = G6_PARAMS["L2_forearm_mm"]          # 155.0 mm (Rev 3.3f SSOT)
 WEB_MM = G6_PARAMS["fore_web_mm"]           # 37.0 mm
 FLANGE_MM = G6_PARAMS["fore_flange_mm"]     # 28.0 mm
 T_SHEET_MM = G6_PARAMS["t_5052_sheet_mm"]   # 2.54 mm (0.100" 5052-H32)

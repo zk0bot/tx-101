@@ -58,8 +58,8 @@ except ImportError:  # pragma: no cover
 RHO_TPU_95A_KG_M3 = 1210.0
 MM3_TO_G_TPU = RHO_TPU_95A_KG_M3 * 1e-6
 
-# Exact derived axial gaps from G6 PARAMS (single source of truth)
-J2_GAP_MM = (G6_PARAMS["turret_side_y_mm"] - G6_PARAMS["t_6061_plate_mm"]) - G6_PARAMS["upper_web_mm"] / 2.0
+# Exact derived axial gaps from G6 PARAMS (turret cheeks symmetric with inner faces at Y = +/-turret_side_y_mm)
+J2_GAP_MM = G6_PARAMS["turret_side_y_mm"] - G6_PARAMS["upper_web_mm"] / 2.0
 UPPER_INNER_MM = G6_PARAMS["upper_web_mm"] - 2.0 * G6_PARAMS["t_5052_sheet_mm"]
 J3_GAP_MM = (UPPER_INNER_MM - G6_PARAMS["fore_web_mm"]) / 2.0
 CLEVIS_INNER_MM = G6_PARAMS["j4_clevis_web_mm"] - 2.0 * G6_PARAMS["t_5052_sheet_mm"]
@@ -69,7 +69,7 @@ BOOT_SPECS = {
     "j2_pivot_dust_boot_tpu": {
         "id_mm": G6_PARAMS["brg_f688_od_mm"] + 0.40,  # 16.40 mm slip over F688-2RS OD
         "od_mm": 28.0,
-        "width_mm": 4.60,                              # fits 5.25 mm gap (0.325 mm/side)
+        "width_mm": 4.60,                              # centered in 10.00 mm gap (2.70 mm/side w/ spacer washer)
         "gap_mm": round(J2_GAP_MM, 3),
         "groove_depth_mm": 0.80,
         "groove_w_mm": 1.60,
@@ -173,19 +173,19 @@ def main() -> int:
     upper_bore_z = G6_PARAMS["upper_flange_mm"] * 0.56
     fore_bore_z = G6_PARAMS["fore_flange_mm"] * 0.56
 
-    cheek_pos = build_turret_side_plate().moved(Pos(0.0, cheek_y, t_base + 59.0) * Rot(90.0, 0.0, 0.0))
+    cheek_pos = build_turret_side_plate().moved(Pos(0.0, cheek_y + t_base, t_base + 59.0) * Rot(90.0, 0.0, 0.0))
     cheek_pos.label = "turret_cheek_pos_y_ref"
     upper_ref = build_bent_u_channel(
         G6_PARAMS["L1_upper_mm"], G6_PARAMS["upper_web_mm"], G6_PARAMS["upper_flange_mm"]
     ).moved(Pos(14.0, 0.0, j2_z - upper_bore_z))
     upper_ref.label = "upper_arm_ref"
-    # Rotate forearm_ref to operating elbow angle q3 = -30 deg about J3 axis (clear of q3=0° 0.30 mm web lip!)
+    # Seat forearm_ref at q3 = 0 deg (post-F-04 upper_flange_mm=34.0 gives +0.82 mm bottom-web clearance
+    # AND aligns j4_wrist_dust_shield_mated concentrically on the real J4 bore at (309.0, y, 93.75))
     j3_x = 14.0 + G6_PARAMS["L1_upper_mm"]
     fore_ref = build_bent_u_channel(
         G6_PARAMS["L2_forearm_mm"], G6_PARAMS["fore_web_mm"], G6_PARAMS["fore_flange_mm"], split_access=True
-    ).moved(Pos(0.0, 0.0, -fore_bore_z))
-    fore_ref = fore_ref.moved(Pos(j3_x, 0.0, j2_z) * Rot(0.0, -30.0, 0.0))
-    fore_ref.label = "forearm_ref_q3_m30"
+    ).moved(Pos(j3_x, 0.0, j2_z - fore_bore_z))
+    fore_ref.label = "forearm_ref"
 
     # Seat J2 boot centered in +Y gap [24.00 .. 29.25] -> center 26.625 (width 4.60 -> 24.325 .. 28.925)
     j2_w = BOOT_SPECS["j2_pivot_dust_boot_tpu"]["width_mm"]

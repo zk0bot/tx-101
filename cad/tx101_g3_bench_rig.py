@@ -11,7 +11,7 @@ Uses the exact same stock thicknesses as tx101_rc2_g6_proto.py and
 tx101_b6_battery_dock.py so all flat plates can nest onto one laser-cut sheet:
   1. g3_bench_base_plate_6061     — 0.187" (4.75 mm) flat 6061-T6 (heatsink for
                                     HS25 3.3 ohm resistor + DRV8873/G15 PCB bay)
-  2. g3_bench_cheek_6061          — 0.187" (4.75 mm) flat 6061-T6 (116.0 mm
+  2. g3_bench_cheek_6061          — 0.187" (4.75 mm) flat 6061-T6 (140.0 mm
                                     HTD-3M-324 centers, asymmetric D3 idler slot,
                                     open front face for acoustic pluck tuning)
   3. g3_amt21_encoder_bracket_5052 — 0.100" (2.54 mm) 5052-H32 single-bend
@@ -88,8 +88,8 @@ RIG_PARAMS = {
     "tab_w_mm": 18.0,
     "tab_x_mm": 50.0,
     "tab_clear_mm": G6_PARAMS["tab_clear_mm"],
-    # Belt centers (single source of truth: G6 L1_upper_mm = 116.0 mm)
-    "belt_center_mm": G6_PARAMS["L1_upper_mm"],        # 116.0 mm -> axes at X = -58, +58
+    # Belt centers (single source of truth: G6 L1_upper_mm = 140.0 mm)
+    "belt_center_mm": G6_PARAMS["L1_upper_mm"],        # 140.0 mm -> axes at X = -70, +70
     "axis_local_y_mm": 8.0,                            # Z_assy = 4.75 + 52.0 + 8.0 = 64.75 mm
     # HS25 3.3 ohm 25 W dump resistor mount (on flat base plate heatsink)
     "hs25_x_mm": 66.0,
@@ -107,8 +107,8 @@ RIG_PARAMS = {
     "enc_y_back_mm": -56.0,
     "enc_foot_bolt_dx_mm": 14.0,                       # X = 58 +/- 14 = 44, 72
     "enc_foot_bolt_y_mm": -43.0,
-    # Test inertia lever (135.0 mm = G6 L2_forearm_mm)
-    "arm_len_mm": G6_PARAMS["L2_forearm_mm"],          # 135.0 mm center-to-tip
+    # Test inertia lever (155.0 mm = G6 L2_forearm_mm)
+    "arm_len_mm": G6_PARAMS["L2_forearm_mm"],          # 155.0 mm center-to-tip
     "arm_w_mm": 32.0,
     "arm_hub_standoff_mm": 12.0,                       # Clearance in front of cheek for pulley
     # Densities (kg/m^3 -> g/mm^3 = 1e-6)
@@ -201,7 +201,7 @@ def build_g3_bench_cheek_6061():
                 with Locations(Pos(21.0 * math.cos(rad), 21.0 * math.sin(rad), 0.0)):
                     Cylinder(radius=2.1, height=t + 2.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
 
-        # Output joint F688-2RS flanged bearing bore (116.0 mm centers!)
+        # Output joint F688-2RS flanged bearing bore (140.0 mm centers!)
         with Locations(Pos(ax, ay, -0.5)):
             Cylinder(radius=G6_PARAMS["brg_f688_od_mm"] / 2.0, height=t + 2.0, mode=Mode.SUBTRACT, align=(Align.CENTER, Align.CENTER, Align.MIN))
 

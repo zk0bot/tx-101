@@ -291,16 +291,20 @@ def build_assembly_with_bumpers(g6_parts: dict, epdm_parts: dict) -> tuple[Compo
     t_sh = G6_PARAMS["t_5052_sheet_mm"]
     y_side = G6_PARAMS["turret_side_y_mm"]
     j4_x = 14.0 + G6_PARAMS["L1_upper_mm"] + G6_PARAMS["L2_forearm_mm"]
-    clevis_top_z = 75.8 + G6_PARAMS["j4_clevis_flange_mm"]
+    bore_z = 59.0 + t_pl + 30.0  # 93.75 mm exact J2 bore height of turret_side_plate
+    z_upper = bore_z - G6_PARAMS["upper_flange_mm"] * 0.56
+    z_fore = bore_z - G6_PARAMS["fore_flange_mm"] * 0.56
+    z_clevis = bore_z - G6_PARAMS["j4_clevis_flange_mm"] * 0.56
+    clevis_top_z = z_clevis + G6_PARAMS["j4_clevis_flange_mm"]
 
     # G6 structural baseline (identical transforms to tx101_rc2_g6_proto.main)
     placed = [
         g6_parts["base_turret_plate_6061"],
         g6_parts["turret_side_plate_6061"].moved(Pos(0.0, -y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
-        g6_parts["turret_side_plate_6061"].moved(Pos(0.0, y_side, 59.0 + t_pl) * Rot(90, 0, 0)),
-        g6_parts["upper_arm_u_channel_5052"].moved(Pos(14.0, 0.0, 75.8)),
-        g6_parts["forearm_u_channel_5052"].moved(Pos(14.0 + G6_PARAMS["L1_upper_mm"], 0.0, 78.6)),
-        g6_parts["j4_wrist_clevis_120deg_5052"].moved(Pos(j4_x, 0.0, 75.8)),
+        g6_parts["turret_side_plate_6061"].moved(Pos(0.0, y_side + t_pl, 59.0 + t_pl) * Rot(90, 0, 0)),
+        g6_parts["upper_arm_u_channel_5052"].moved(Pos(14.0, 0.0, z_upper)),
+        g6_parts["forearm_u_channel_5052"].moved(Pos(14.0 + G6_PARAMS["L1_upper_mm"], 0.0, z_fore)),
+        g6_parts["j4_wrist_clevis_120deg_5052"].moved(Pos(j4_x, 0.0, z_clevis)),
         g6_parts["j4_dorsal_bridge_cap_5052"].moved(
             Pos(j4_x + G6_PARAMS["j4_bridge_x_center_mm"], 0.0, clevis_top_z - G6_PARAMS["j4_bridge_flange_mm"])
         ),
@@ -321,17 +325,19 @@ def build_assembly_with_bumpers(g6_parts: dict, epdm_parts: dict) -> tuple[Compo
 
     # Upper arm top flanges (x2): local X in [-16, +118] -> assy X in [-2, +132]
     upper_y = G6_PARAMS["upper_web_mm"] / 2.0 - t_sh / 2.0
-    upper_top_z = 75.8 + G6_PARAMS["upper_flange_mm"]
+    upper_top_z = z_upper + G6_PARAMS["upper_flange_mm"]
     placed.append(epdm_parts["epdm_upper_arm_top_guard"].moved(Pos(-2.0, -upper_y, upper_top_z)))
     placed.append(epdm_parts["epdm_upper_arm_top_guard"].moved(Pos(-2.0, upper_y, upper_top_z)))
     names.extend(["epdm_upper_arm_top_guard_L", "epdm_upper_arm_top_guard_R"])
 
-    # Forearm top flanges (x2): local X in [20, 119] -> assy X in [150, 249]
+    # Forearm top flanges (x2): local X in [20, 119] derived dynamically from L1_upper_mm
+    fore_x0 = 14.0 + G6_PARAMS["L1_upper_mm"] + 20.0
+    fore_x1 = fore_x0 + EPDM_PARAMS["len_forearm_guard_mm"]
     fore_y = G6_PARAMS["fore_web_mm"] / 2.0 - t_sh / 2.0
-    fore_top_z = 78.6 + G6_PARAMS["fore_flange_mm"]
-    placed.append(epdm_parts["epdm_forearm_top_guard"].moved(Pos(150.0, -fore_y, fore_top_z)))
-    # Rotate +Y guard 180 deg around Z? Better: mirror Y? Use Rot(0, 0, 180) starting from X=249 so scallops face +Y (outer side)!
-    placed.append(epdm_parts["epdm_forearm_top_guard"].moved(Pos(249.0, fore_y, fore_top_z) * Rot(0, 0, 180)))
+    fore_top_z = z_fore + G6_PARAMS["fore_flange_mm"]
+    placed.append(epdm_parts["epdm_forearm_top_guard"].moved(Pos(fore_x0, -fore_y, fore_top_z)))
+    # Rotate +Y guard 180 deg around Z so scallops face +Y (outer side)!
+    placed.append(epdm_parts["epdm_forearm_top_guard"].moved(Pos(fore_x1, fore_y, fore_top_z) * Rot(0, 0, 180)))
     names.extend(["epdm_forearm_top_guard_L", "epdm_forearm_top_guard_R"])
 
     # J4 wrist clevis proximal top flanges (x2): local X in [-7, +17] -> assy X in [258, 282]
@@ -343,7 +349,7 @@ def build_assembly_with_bumpers(g6_parts: dict, epdm_parts: dict) -> tuple[Compo
     )
     names.extend(["epdm_j4_clevis_cheek_guard_L", "epdm_j4_clevis_cheek_guard_R"])
 
-    # J4 distal nose bottom leading edge (x1): bulb points +X, centered on Z = 75.8 + t_sh/2 = 77.07 mm
+    # J4 distal nose bottom leading edge (x1): bulb points +X, centered on Z = z_clevis + t_sh/2
     # Guard local: X in [0, 37.6], Z_bulb = +height, throat centered at Y=0.
     # Transform: Rot(0, 90, 0) maps (x,y,z)->(z,y,-x); then Rot(0,0,90) maps (z,y,-x)->(-y,z,-x)?
     # Easier: Rot(0, 0, 90) * Rot(90, 0, 0) -> let's trace carefully:
@@ -351,8 +357,8 @@ def build_assembly_with_bumpers(g6_parts: dict, epdm_parts: dict) -> tuple[Compo
     #   Rot(0, 90, 0): (z, y, -x)  -> bulb points +X, thickness along Y, len along -Z
     #   Rot(90, 0, 0) * Rot(0, 90, 0): (z, x, y) -> bulb points +X, len along +Y, thickness along +Z!
     nose_len = EPDM_PARAMS["len_j4_distal_nose_mm"]
-    nose_x = j4_x + (G6_PARAMS["j4_clevis_len_mm"] - 14.0)  # 265 + 38 = 303.0 mm
-    nose_z = 75.8 + t_sh / 2.0
+    nose_x = j4_x + (G6_PARAMS["j4_clevis_len_mm"] - 14.0)
+    nose_z = z_clevis + t_sh / 2.0
     placed.append(
         epdm_parts["epdm_j4_distal_nose_guard"].moved(
             Pos(nose_x, -nose_len / 2.0, nose_z) * Rot(90, 0, 0) * Rot(0, 90, 0)
@@ -361,11 +367,11 @@ def build_assembly_with_bumpers(g6_parts: dict, epdm_parts: dict) -> tuple[Compo
     names.append("epdm_j4_distal_nose_guard")
 
     # Turret cheek top edges (x2, 0.187" = 4.75 mm): Z_top = 122.75 mm
-    # After Rot(90,0,0) on turret_side_plate, local Z in [0, 4.75] maps to Y_assy in [-y_side-t_pl, -y_side] and [y_side-t_pl, y_side]
+    # Symmetric inner faces Y = +/-y_side -> plates span [-y_side-t_pl, -y_side] and [+y_side, +y_side+t_pl]
     tur_top_z = 59.0 + t_pl + 59.0  # 122.75 mm
     tur_len = EPDM_PARAMS["len_turret_cheek_guard_mm"]
     placed.append(epdm_parts["epdm_turret_cheek_top_guard"].moved(Pos(-tur_len / 2.0, -y_side - t_pl / 2.0, tur_top_z)))
-    placed.append(epdm_parts["epdm_turret_cheek_top_guard"].moved(Pos(-tur_len / 2.0, y_side - t_pl / 2.0, tur_top_z)))
+    placed.append(epdm_parts["epdm_turret_cheek_top_guard"].moved(Pos(-tur_len / 2.0, y_side + t_pl / 2.0, tur_top_z)))
     names.extend(["epdm_turret_cheek_top_guard_L", "epdm_turret_cheek_top_guard_R"])
 
     return Compound(children=placed), names

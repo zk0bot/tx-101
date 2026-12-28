@@ -95,7 +95,7 @@ python cad/tx101_epdm_bumpers.py --out /tmp/tx101_epdm_out
 - **Geometric `A_eff` screening vs. `287.60 N` / `240 N/cm²` ISO/TS 15066 chest ceiling (`PRE_G9_CAD_SCREENING`):**
   - `25%` bulb compression (`2.5 mm`, chord `8.66 mm`) over a `15 mm` patch → **`A_eff = 1.30 cm² ≥ 1.20 cm²`** (**`221.4 N/cm² ≤ 240 N/cm²`**) on all 5 guard profiles.
   - `30%` bulb compression (`3.0 mm`, chord `9.17 mm`) over a `20 mm` patch → **`A_eff = 1.83 cm² ≥ 1.20 cm²`** (**`156.9 N/cm² ≤ 240 N/cm²`**) on all 5 guard profiles.
-- **Assembly (`tx101_g6_with_epdm_bumpers_assembly.step`, `17` solids, `282,066.4 mm³`, `378.15 × 129.72 × 132.90 mm`):** **`valid_solid_count = 17/17`**, **`open_shell_count = 0`**, **`interference_free = true` (`0.0 mm³` overlap across all `136/136` pairs)**. First pass caught a `0.3275 mm³` (`0.0684 mm`) overlap between `epdm_j4_clevis_cheek_guard` and the telescoping `forearm_u_channel_5052` wall; resolved by shifting the J4 cheek bulb `1.2 mm` outward (`0.43 mm` radial clearance). `epdm_forearm_top_guard` includes two `R = 3.6 mm` scallops keeping `F2` split-window M3 screws accessible without guard removal.
+- **Assembly (`tx101_g6_with_epdm_bumpers_assembly.step`, `17` solids, `289,908.3 mm³`, `422.15 × 129.72 × 134.71 mm`):** **`valid_solid_count = 17/17`**, **`open_shell_count = 0`**, **`interference_free = true` (`0.0 mm³` overlap across all `136/136` pairs)**. Synced to Rev 3.3f SSOT (`L1 = 140.0`, `bore_z = 93.75 mm`, symmetric `Y = ±34.00 mm` turret cheeks, `34.0 mm` outer flanges); `epdm_forearm_top_guard.step` verified `passed=true, findings=[]` with two `R = 3.6 mm` scallops keeping `F2` split-window M3 screws accessible without guard removal.
 - **DFM (`gemcad_check_step`, `process="extrusion"`):** All 5 audited profiles passed with **`findings = []`**, `ray_coverage = 1.0`, `p01 = 1.48–1.50 mm`, `p50 = 2.00 mm`, and `0` sharp slivers. Visually inspected via 4-view contact sheet and `yz` cross-section render.
 
 ---
@@ -300,7 +300,7 @@ python cad/tx101_base_deflector_skirt.py --out /tmp/tx101_skirt_out
 |---|---:|---:|---|---|
 | `base_deflector_front_fdm` (`+X` smooth) | `93,841.06` | `119.18` | `100.0 × 192.0 × 22.0` | **`PASS`** (`findings=[]`, `0.0 mm²` overhang, `0` knife edges, min wedge `52.62°`, `p01=2.211 mm`) |
 | `base_deflector_rear_fdm` (`-X` `45°` gable `20×17 mm`) | `87,990.85` | `111.75` | `99.48 × 192.0 × 22.0` | **`PASS`** (`findings=[]`, `0.0 mm²` overhang, `0` knife edges, min wedge `49.34°`, `min=1.358 mm`) |
-| **`tx101_base_deflector_assembly.step`** (`5` solids) | `327,390.24` | `230.93` *(skirt only, solid)* | `191.48 × 192.0 × 122.75` | **`5/5` valid, `0.0 mm³` overlap** (`10/10` pairs; `2` components = base/cheeks + `0.25 mm` slip-fit skirt) |
+| **`tx101_base_deflector_assembly.step`** (`5` solids) | `325,781.1` | `231.61` *(skirt only, solid)* | `191.48 × 192.0 × 122.75` | **`5/5` valid, `0.0 mm³` overlap** (`10/10` pairs; `2` components = symmetric `Y = ±34.00 mm` base/cheeks + `0.25 mm` slip-fit skirt) |
 
 *Real-world print weight at `15%` gyroid infill is substantially lower than the `100%` solid B-Rep estimate above; tune `fit_clear_mm` to your printer.*
 
@@ -333,7 +333,8 @@ python cad/tx101_cnc_bearing_hubs.py --out /tmp/tx101_cnc_hubs_out
 |---|---|---|---:|---:|---|
 | `j1_hollow_turret_hub_cnc` | `12.0 mm` `6061-T6`; `Ø52.00 (+0.030/-0.000)` ISO H7 `6808-2RS` pocket + `Ø44.00` hollow-shaft bore + `6× M4` (`PCD 68.0`) | `82.0 × 81.21 × 12.0` | `38,280.63` | `103.36` | **`PASS`** (`valid=True`, `findings=[]`, `p01=3.624 mm` wall) |
 | `j2j3_coaxial_bearing_hub_cnc` | `10.0 mm` `6061-T6`; `Ø16.00 (+0.018/-0.000)` ISO H7 `F688-2RS` pocket + `Ø12.00` bore + `3× M3` (`R=20.0`) + `R=23.0` witness ear | `46.14 × 48.39 × 10.0` | `9,401.01` | `25.38` | **`PASS`** (`valid=True`, `findings=[]`, `min=2.886 mm` wall) |
-| **`tx101_cnc_bearing_hubs_assembly.step`** (`4` solids) | `base_turret_plate` + `j1_hub` + `turret_side_plate` + `j2_hub` | `130.0 × 129.72 × 134.75` | **`145,492.36`** | — | **`PASS`** (**`4/4` valid, `0.0 mm³` overlap, `6/6` pairs, `1` component**) |
+| **`tx101_cnc_bearing_hubs_assembly.step`** (`4` solids) | `base_turret_plate` + `j1_hub` + `turret_side_plate` + `j2_hub` | `130.0 × 129.72 × 134.75` | **`144,418.2`** | — | **`PASS`** (**`4/4` valid, `0.0 mm³` overlap, `6/6` pairs, `1` component**, symmetric `+38.75 mm` outer cheek face) |
 
 - **Analytical mating clearances (all positive):** `J1` hub vs. desk-clamp slots **`11.25 mm`**, vs. `HS25` holes **`4.27 mm`**, `M4` cbore wall to `Ø52` H7 **`4.25 mm`**; `J2/J3` core vs. `D3` idler slot **`2.28 mm`**, witness wall to `Ø16` H7 **`13.40 mm`**, `0°` ear to cheek right edge **`6.00 mm`**, `+Y` witness ear to cheek top **`0.75 mm`**.
 - **Visual inspection:** 3-panel `XZ` / `XY` / `YZ` cross-section render verified clean bearing seating shoulders (`4.0 mm` radial outer-race lip on `J1`, `2.0 mm` on `J2/J3`), unobstructed `Ø44.0 mm` hollow-shaft cable bore, and dead-on `R = 23.0 mm` `q2 = 0` witness-pin alignment.
+- **TPU Pivot Dust Boots (`tx101_pivot_dust_boots.py`, post-`F-04` sync):** `J2_GAP_MM = 10.00 mm` (symmetric `Y = ±34.00 mm` cheeks; `j2_pivot_dust_boot_tpu` `4.60 mm` centered with `2.70 mm`/side clearance), **`tx101_pivot_dust_boots_assembly.step`** **`6/6` valid, `0.0 mm³` overlap** (`15/15` pairs, `126,406.2 mm³`, `373.0 × 62.75 × 122.75 mm`) at `q3 = 0°` with J4 shield aligned on the real J4 bore `(309.0, y, 93.75)`. *Note:* upward elbow hyper-extension beyond `~-14°` requires chamfering the square `-18 mm` proximal forearm bottom lip.
