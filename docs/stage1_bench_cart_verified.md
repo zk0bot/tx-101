@@ -63,7 +63,7 @@
 | Role | Verified MPN | Key Spec | Verified US Channel |
 |---|---|---|---|
 | **Upper Arm Coaxial Belt (`Rev 3.3f`)** | **`354-3M-6`** *(or `354-3M-06`, Gates / D&D DuraSync / Bando)* | `354 mm` pitch, `118T`, `3 mm` HTD pitch, `6 mm` width | Zoro / Motion / SDP-SI / Amazon |
-| **Base/Coaxial Belts (`116 mm` legacy)** | **`HTD-3M-324`** (`108T`) | Check `cad/tx101_rev33f_ssot.json` before ordering final lengths | Industrial belt distributors |
+| **Base/Coaxial Belts (`116 mm` legacy)** | **`HTD-3M-324`** (`108T`) | **`DO NOT BUY for Rev 3.3f upper arm`** (Rev 2.1 `116 mm` legacy only — `30 mm` short for Rev 3.3f `L1 = 140.0 mm`). Separate `3.0:1`/`3.6:1` base-reduction belt (`388.94 mm` loop class) freezes at `G3`/`G6` motor-mount confirmation. | Industrial belt distributors |
 
 ---
 

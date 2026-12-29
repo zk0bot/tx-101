@@ -14,6 +14,7 @@ or recording LeRobot v3 episodes:
   8. `s4_belt_pluck_and_stiffness`- FFT f1 pluck recovery + OLS compliance gate
   9. `g7_dataset_and_modality`    - GR00T v3->v2 modality.json schema check
  10. `b6_power_budget_anchor`     - 129.6 Wh / 22.99 W = 5.64 h & econ band
+ 11. `g12_arm_profile_and_absorb_bands` - tx101_arm_profile_v1 bias cancel, EWMA gate & safety priority
 
 SIM_SCREENING_ONLY: passing this software self-test does NOT close physical
 gates G2-G15 or substitute for oscilloscope/thermal/impact bench tests.
@@ -26,9 +27,16 @@ from __future__ import annotations
 import json
 import math
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 try:
+    from tx101_arm_profile import (
+        classify_deviation,
+        compensate_command,
+        default_arm_profile,
+        update_residual_ewma,
+        validate_profile,
+    )
     from tx101_belt_diagnostics import (
         BELT_PRESETS,
         estimate_pluck_tension,
@@ -51,6 +59,13 @@ try:
         evaluate_rs485_poll,
     )
 except ImportError:  # pragma: no cover
+    from software.tx101_arm_profile import (
+        classify_deviation,
+        compensate_command,
+        default_arm_profile,
+        update_residual_ewma,
+        validate_profile,
+    )
     from software.tx101_belt_diagnostics import (
         BELT_PRESETS,
         estimate_pluck_tension,
@@ -143,6 +158,33 @@ def run_commissioning_selftest() -> dict:
     checks.append(SelfTestCheck(
         "b6_power_budget_anchor", "B6", b6_ok,
         f"base={pwr['base_loads_only_anchor'].runtime_h}h nom_econ={pwr['nominal_economized_6w_50pct'].runtime_h}h",
+    ))
+
+    # 11. G12 per-arm calibration profile, EWMA gate & Navigator/Driver deviation bands
+    prof = default_arm_profile()
+    bias_rad = math.radians(0.5)
+    prof_biased = replace(prof, encoder_offset_rad=(0.0, bias_rad, 0.0, 0.0, 0.0, 0.0))
+    q_comp = compensate_command((0.0, bias_rad, 0.0, 0.0, 0.0, 0.0), (0, 0, 0, 0, 0, 0), prof_biased)
+    ewma_skip_unsettled = update_residual_ewma(prof, (0.05,) * 6, settled=False, safety_fault_active=False) == prof
+    ewma_skip_fault = update_residual_ewma(prof, (0.05,) * 6, settled=True, safety_fault_active=True) == prof
+    ewma_ok = update_residual_ewma(prof, (0.02,) * 6, settled=True, safety_fault_active=False)
+    dev_ok = (
+        classify_deviation("chess_crowded_rank_pick_place", pose_err_mm=0.0, jaw_force_n=6.1, profile=prof)[0] == "SAFETY_STOP"
+        and classify_deviation("chess_crowded_rank_pick_place", pose_err_mm=1.2, profile=prof)[0] == "ABSORB"
+        and classify_deviation("chess_crowded_rank_pick_place", pose_err_mm=3.0, profile=prof)[0] == "COURSE_CORRECT"
+        and classify_deviation("chess_crowded_rank_pick_place", pose_err_mm=6.0, profile=prof)[0] == "RESTART_OODA"
+    )
+    ap_ok = (
+        len(validate_profile(prof)) == 0
+        and abs(q_comp[1]) < 1e-9
+        and ewma_skip_unsettled
+        and ewma_skip_fault
+        and ewma_ok.safety_ceilings == prof.safety_ceilings
+        and dev_ok
+    )
+    checks.append(SelfTestCheck(
+        "g12_arm_profile_and_absorb_bands", "G12", ap_ok,
+        f"errs={len(validate_profile(prof))} cancel={abs(q_comp[1]):.1e}rad safety_ewma_ok={ap_ok}",
     ))
 
     passed_count = sum(1 for c in checks if c.passed)

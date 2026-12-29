@@ -10,7 +10,7 @@ and CI a single fast command auditing:
      Python sources under software/ and cad/.
   4. Zero binary CAD blobs committed under cad/, software/, docs/, tools/.
   5. Public-hygiene scan: zero prohibited trademark token or local user-home paths.
-  6. Commissioning self-test: 10/10 safety/hardware-contract checks in-process.
+  6. Commissioning self-test: 11/11 safety/hardware-contract checks in-process.
   7. Optional `--with-pytest`: runs `pytest -q software/`.
 
 Usage:

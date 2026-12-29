@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-29T09:20:00Z",
+  "updated_at_utc": "2026-12-29T13:20:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "HOLD_PRE_PO",
   "stage1_bench_ready": false,
@@ -42,7 +42,7 @@
       "id": "PO-3",
       "title": "Certified SO-101 Sim Hardening & Full RC2 Suite Parity",
       "status": "done",
-      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells (A/B/C x mu={1.2, 0.5}) PASS overall+strict and step4_fov.py PASS (tilt12 fixes all poses). Full 5-task SO-101 sweep re-verified (eye_drops 15/15, block_stack 10/13 w/ radial min-tilt, tool_insert 1/7 w/ pan-at-height, separated weld cable_clip 20/20 vs 0/5 upstream zero-weld probe, ring_insert 0/6 w/ 4/6 clean pinch-lifts). Added 8-task guest-reproducible challenging physics-true suite (simulation/tx101_challenging_tasks.py): 8/8 PASS zero-weld (incl. 7.5-in crowded-rank chess move). Sprint 11B-13: HF corpus-20261201 zero-weld sweep = 65/106 (61.3%; 65/83 = 78.3% on 4 rigid/articulated tasks vs 1/96 blind replay), optional 1.2x6.4 mm 304 SS slim blade unlocked first-ever zero-weld cable pass (1/23: cable/spec/spec06), DESIGN.md synced ($819-$1,371+ exact 11-row sum, 354-3M-6, DRV8873HPWPRQ1, Dec 28 ~42-48 cm desktop boundary), v7 explainer published (https://youtu.be/1AnxNXDPoRo, 3/3 blind PASS), and Sprint 13 answered Muse's chess-bench-v1 geometry workorder (accepted by Muse). Sprint 15 answered Founder Addendum 12 with real MuJoCo 4.2.0 perturbed-twin variance robustness sweep (welds=0): Uncalibrated Regime A 14/30 (46.7%, chess 0/10) vs Calibrated Per-Arm Profile Regime B 30/30 (100%), finding J2 bias >=0.3 deg & pose_dy >=4.0 mm break 23.8 mm chess and tactile latency adds +0.16 N/jaw per 16 ms.",
+      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells (A/B/C x mu={1.2, 0.5}) PASS overall+strict and step4_fov.py PASS (tilt12 fixes all poses). Full 5-task SO-101 sweep re-verified (eye_drops 15/15, block_stack 10/13 w/ radial min-tilt, tool_insert 1/7 w/ pan-at-height, separated weld cable_clip 20/20 vs 0/5 upstream zero-weld probe, ring_insert 0/6 w/ 4/6 clean pinch-lifts). Added 8-task guest-reproducible challenging physics-true suite (simulation/tx101_challenging_tasks.py): 8/8 PASS zero-weld (incl. 7.5-in crowded-rank chess move). Sprint 11B-13: HF corpus-20261201 zero-weld sweep = 65/106 (61.3%; 65/83 = 78.3% on 4 rigid/articulated tasks vs 1/96 blind replay), optional 1.2x6.4 mm 304 SS slim blade unlocked first-ever zero-weld cable pass (1/23: cable/spec/spec06), DESIGN.md synced ($819-$1,371+ exact 11-row sum, 354-3M-6, DRV8873HPWPRQ1, Dec 28 ~42-48 cm desktop boundary), v7 explainer published (https://youtu.be/1AnxNXDPoRo, 3/3 blind PASS), and Sprint 13 answered Muse's chess-bench-v1 geometry workorder (accepted by Muse). Sprint 15 answered Founder Addendum 12 with real MuJoCo 4.2.0 perturbed-twin variance robustness sweep (welds=0): Uncalibrated Regime A 14/30 (46.7%, chess 0/10) vs Calibrated Per-Arm Profile Regime B 30/30 (100%), finding J2 bias >=0.3 deg & pose_dy >=4.0 mm break 23.8 mm chess and tactile latency adds +0.16 N/jaw per 16 ms. Sprint 16 implemented pure-stdlib runtime module software/tx101_arm_profile.py (EWMA gate, backlash compensation, Safety Guard/Navigator/Driver classifier), wired Check #11 (11/11 commissioning self-test), and closed BOM.md LPS22HB/LPS25HB FTO wording & stage1_bench_cart_verified.md HTD-3M-324 warning inconsistencies.",
       "evidence": [
         "docs/so101_dropin_sim_report.md",
         "docs/challenging_tasks_benchmark.md",
@@ -52,6 +52,8 @@
         "simulation/tx101_variance_robustness_sweep.py",
         "simulation/variance_robustness_results.json",
         "simulation/fov_variants.json",
+        "software/tx101_arm_profile.py",
+        "software/test_tx101_arm_profile.py",
         "software/test_tx101_ssot_parity.py",
         "software/test_tx101_challenging_tasks.py",
         "software/test_tx101_variance_robustness.py"

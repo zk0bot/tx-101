@@ -39,7 +39,7 @@ Same random environment spread in both regimes (`pad_mu ∈ [0.55, 1.25]`, `obje
 
 ## 3. Per-Arm Calibration Profile Schema (`tx101_arm_profile_v1`)
 
-Embedded in `simulation/variance_robustness_results.json` under `arm_profile_template`. Every physical TX-101 node stores its own local copy (systematic terms updated by EWMA `α = 0.10` gated on settled camera/encoder observations — never overwriting safety limits):
+Embedded in `simulation/variance_robustness_results.json` under `arm_profile_template` and implemented as a pure-stdlib runtime module in [`software/tx101_arm_profile.py`](../software/tx101_arm_profile.py) (verified by Check #11 `g12_arm_profile_and_absorb_bands` in [`software/tx101_commissioning_selftest.py`](../software/tx101_commissioning_selftest.py)). Every physical TX-101 node stores its own local copy (systematic terms updated by EWMA `α = 0.10` gated on settled, fault-free camera/encoder observations — never overwriting immutable safety ceilings):
 
 - **Systematic (calibrated into twin):** `encoder_offset_rad[6]`, `backlash_deg[6]`, `jaw_asymmetry_mm`, `jaw_play_mm`, `camera_extrinsic_rpy_xyz.{overhead,wrist}`, `control_latency_ms`.
 - **Random Envelope (variance-robust search ranges):** `pad_mu [0.55, 1.25]`, `object_mass_scale [0.70, 1.50]`, `residual_pose_xy_mm [-1.5, 1.5]`, `residual_joint_deg [-0.05, 0.05]`, `control_latency_ms [0, 32]`.
