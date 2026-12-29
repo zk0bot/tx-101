@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-29T01:22:00Z",
+  "updated_at_utc": "2026-12-29T05:20:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "HOLD_PRE_PO",
   "stage1_bench_ready": false,
@@ -12,7 +12,7 @@
       "id": "PO-1",
       "title": "Live Verified US Distributor SKUs & Stage-1 Bench Cart",
       "status": "in_progress",
-      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on DigiKey, Mouser, Same Sky, Pilz/Phoenix/Omron, IDEC, Newark, and Zoro (DRV8873HPWPRQ1 replaces NRND HPWPT). Sprint 10 added published 24 V datasheet specs (R, W, torque, bores, timing) for Miki Pulley BXW-02/03, Ogura MCNB-2/5, and KEB Combistop 08, and eliminated Pittman 9234 (Kt < 0.058 floor) in favor of 14201/14202/14203.",
+      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on DigiKey, Mouser, Same Sky, Pilz/Phoenix/Omron, IDEC, Newark, and Zoro (DRV8873HPWPRQ1 replaces NRND HPWPT). Sprint 10+14 added published 24 V datasheet specs: Miki Pulley BXW-02-10L (0.25 N*m corrected from 0.30, 87.3 ohm, 6.6 W, 8/15 ms) / BXW-03-10 (0.50 N*m, 9.0 W), Ogura MCNB-2/5, KEB Combistop 08; Bodine 24A4-60P #7403 (13:1, 2.3 N*m cont / 15 N*m pk, base 24A0BEPM Kt=0.0586 N*m/A) & Groschopp PM6013 #1012 / PM6015 #1001 + PL52/PL73; eliminated Pittman 9234 and 14203S009 (Kt=0.0327 < 0.058 floor). BOM.md headline reconciled to exact $819-$1,371+ 11-row sum.",
       "evidence": [
         "docs/stage1_bench_cart_verified.md",
         "docs/g2_g3_vendor_rfq_pack.md"
