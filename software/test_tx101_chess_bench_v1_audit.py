@@ -89,3 +89,27 @@ def test_wegiel30_tx101_reach_and_clearance_parity():
     stock45 = [r for r in w["clearance_matrix_30mm"] if "22mm stock @ 45°" in r["variant"]]
     assert len(stock45) == 3
     assert all(r["pass_crowded_rank"] for r in stock45)
+
+
+def test_wegiel30_sensitivity_capture_zones_and_a8_current():
+    mod = _load()
+    # TX-101 >= SO-101 across entire PnP/homography/nominal pitch band
+    sens = mod.compute_wegiel30_pitch_sensitivity((25.75, 28.5, 30.0))
+    assert len(sens) == 3
+    assert all(r["tx101_ge_so101"] for r in sens)
+    assert all(r["pitch_status"] == "PENDING_FK_TIEOUT" for r in sens)
+    # 12 mm slim blades pass at 0 deg across ALL candidate pitches
+    assert all(r["tx101_slim12_0deg_all_necks_pass"] for r in sens)
+
+    # Tabletop no-fall capture zone filter approves CAP_NR & CAP_S, flags CAP_R & CAP_UL
+    zones = {z["zone"]: z for z in mod.evaluate_tabletop_capture_zones(mod.TX101_KIN)}
+    assert zones["CAP_NR"]["disposition"] == "APPROVED"
+    assert zones["CAP_S"]["disposition"] == "APPROVED"
+    assert zones["CAP_R"]["disposition"] == "unsafe_tabletop_fall_risk"
+    assert zones["CAP_UL"]["disposition"] == "unsafe_tabletop_fall_risk"
+
+    # Branch A static a8 lift current well under 2.0 A continuous thermal limit
+    a8 = mod.estimate_a8_lift_current_margin(pitch_mm=30.0, piece_mass_kg=0.025)
+    assert a8["within_cont_limit"] is True
+    assert a8["branch_a_i_motor_a"] < 2.0
+    assert a8["cont_margin_pct"] > 50.0

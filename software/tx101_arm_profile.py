@@ -334,3 +334,48 @@ def triage_sim_failure(
         "requires_cold_rebuild": patch_count >= MAX_INCREMENTAL_TWIN_PATCHES,
         "allow_reobserve": (not calibrated_unsat) and (cause != "INFEASIBLE"),
     }
+
+
+def verify_safe_park_transition(
+    q_present_rad: tuple[float, ...] | list[float],
+    q_park_rad: tuple[float, ...] | list[float],
+    *,
+    pan_tol_rad: float = 0.15,
+    z_retract_ok: bool,
+) -> tuple[bool, str]:
+    """Fail-closed trial06 park guard: block low park sweeps when pan is off-home without vertical retract."""
+    if len(q_present_rad) != 6 or len(q_park_rad) != 6:
+        return (False, f"expected 6 joints, got present={len(q_present_rad)} park={len(q_park_rad)}")
+    if not _is_finite(pan_tol_rad) or float(pan_tol_rad) < 0.0:
+        return (False, f"invalid pan_tol_rad={pan_tol_rad}")
+    if not all(_is_finite(v) for v in (*q_present_rad, *q_park_rad)):
+        return (False, "non-finite joint angle in park transition check")
+
+    pan_err = abs(float(q_present_rad[0]) - float(q_park_rad[0]))
+    if pan_err > float(pan_tol_rad) and not z_retract_ok:
+        return (
+            False,
+            f"park_sweep_block: pan_err={pan_err:.3f} rad > {float(pan_tol_rad):.3f} rad without z_retract_ok",
+        )
+    return (
+        True,
+        f"park_safe_ok: pan_err={pan_err:.3f} rad z_retract_ok={z_retract_ok}",
+    )
+
+
+def tare_pad_self_friction(
+    raw_signal: float,
+    empty_close_baseline: float,
+    *,
+    contact_margin: float = 0.05,
+) -> tuple[float, bool]:
+    """Subtract unloaded tape/pad self-friction before declaring contact (avoids trial06 16.4% false trigger)."""
+    for name, val in (
+        ("raw_signal", raw_signal),
+        ("empty_close_baseline", empty_close_baseline),
+        ("contact_margin", contact_margin),
+    ):
+        if not _is_finite(val) or float(val) < 0.0:
+            raise ValueError(f"{name} must be finite and >= 0, got {val!r}")
+    net = max(0.0, float(raw_signal) - float(empty_close_baseline))
+    return (round(net, 6), net >= float(contact_margin))

@@ -20,9 +20,11 @@ from tx101_arm_profile import (
     default_arm_profile,
     profile_from_json,
     profile_to_json,
+    tare_pad_self_friction,
     triage_sim_failure,
     update_residual_ewma,
     validate_profile,
+    verify_safe_park_transition,
     verify_zero_slam_prelock,
 )
 
@@ -158,3 +160,33 @@ def test_panel176_triage_sim_failure_guard() -> None:
         triage_sim_failure("UNKNOWN_CAUSE")
     with pytest.raises(ValueError):
         triage_sim_failure("TWIN_ERROR", patch_count=-1)
+
+
+def test_trial06_safe_park_and_pad_tare_guards() -> None:
+    q_home = (0.0,) * 6
+    # Pan off-home without vertical retract must FAIL closed
+    ok_blk, msg_blk = verify_safe_park_transition((0.45, -0.2, 0.3, 0.0, 0.0, 0.0), q_home, z_retract_ok=False)
+    assert ok_blk is False and "park_sweep_block" in msg_blk
+    # Pan off-home WITH vertical retract passes
+    ok_ret, _ = verify_safe_park_transition((0.45, -0.2, 0.3, 0.0, 0.0, 0.0), q_home, z_retract_ok=True)
+    assert ok_ret is True
+    # Pan near home passes even without extra retract
+    ok_hm, _ = verify_safe_park_transition((0.08, -0.2, 0.3, 0.0, 0.0, 0.0), q_home, z_retract_ok=False)
+    assert ok_hm is True
+    # Bad lengths / NaN / negative tolerance fail closed
+    assert verify_safe_park_transition((0.0,) * 5, q_home, z_retract_ok=True)[0] is False
+    assert verify_safe_park_transition((math.nan,) * 6, q_home, z_retract_ok=True)[0] is False
+    assert verify_safe_park_transition(q_home, q_home, pan_tol_rad=-0.1, z_retract_ok=True)[0] is False
+
+    # Empty tape/pad self-friction (16.4% trial06 false trigger) rejected
+    net0, hit0 = tare_pad_self_friction(0.164, 0.164, contact_margin=0.05)
+    assert net0 == 0.0 and hit0 is False
+    net1, hit1 = tare_pad_self_friction(0.19, 0.164, contact_margin=0.05)
+    assert math.isclose(net1, 0.026, abs_tol=1e-6) and hit1 is False
+    # True contact above baseline + margin triggers cleanly
+    net2, hit2 = tare_pad_self_friction(0.28, 0.164, contact_margin=0.05)
+    assert math.isclose(net2, 0.116, abs_tol=1e-6) and hit2 is True
+    with pytest.raises(ValueError):
+        tare_pad_self_friction(-0.1, 0.0)
+    with pytest.raises(ValueError):
+        tare_pad_self_friction(0.2, math.nan)

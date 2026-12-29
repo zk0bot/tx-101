@@ -386,13 +386,22 @@ def compute_folded_storage_envelope(square_mm: float = SQUARE_MM, border_mm: flo
     }
 
 
-def compute_wegiel30_parity_audit(spec: dict[str, Any] | None = None) -> dict[str, Any]:
+def compute_wegiel30_parity_audit(
+    spec: dict[str, Any] | None = None,
+    pitch_mm: float | None = None,
+) -> dict[str, Any]:
     """TX-101 Rev 3.3f vs SO-101 kinematic & clearance parity audit on physical Wegiel Royal 30."""
-    sp = WEGIEL30_SPEC if spec is None else spec
+    sp = dict(WEGIEL30_SPEC if spec is None else spec)
+    if pitch_mm is not None:
+        sq = float(pitch_mm)
+        grid = 8.0 * sq
+        sp["square_mm"] = sq
+        sp["grid_mm"] = round(grid, 2)
+        sp["outer_mm"] = round(grid + 55.0, 2)  # preserve nominal 27.5 mm border per side
     sq = float(sp["square_mm"])
     outer = float(sp["outer_mm"])
     wood_near = float(sp["wood_near_mm"])
-    board_cx = wood_near + outer / 2.0  # 222.5 mm at wood_near = 75 mm
+    board_cx = wood_near + outer / 2.0  # 222.5 mm at wood_near = 75 mm, 30 mm pitch
     board_h = float(sp["board_height_mm"])
     grasp_z_mm = board_h + 16.0  # lowest collar grasp above bench
     transit_z_mm = board_h + float(sp["king_height_mm"]) + 15.0  # 104.0 mm above 65 mm King
@@ -455,6 +464,8 @@ def compute_wegiel30_parity_audit(spec: dict[str, Any] | None = None) -> dict[st
     clearance = compute_clearance_matrix(square_mm=sq, collars_mm=collars)
     return {
         "status": "KINEMATIC_SCREENING",
+        "pitch_status": "PENDING_FK_TIEOUT",
+        "parity_label": "SO-101 only, TX-101 parity owed until FK-verified pitch rerun",
         "board_spec": {**sp, "neck_diameters_mm": list(collars)},
         "board_center_x_mm": board_cx,
         "reach_parity": reach_summary,
@@ -462,10 +473,111 @@ def compute_wegiel30_parity_audit(spec: dict[str, Any] | None = None) -> dict[st
     }
 
 
+def compute_wegiel30_pitch_sensitivity(
+    pitches_mm: tuple[float, ...] = (25.75, 28.5, 30.0),
+) -> list[dict[str, Any]]:
+    """Sweep Wegiel Royal 30 across PnP / homography / nominal pitch band (all PENDING_FK_TIEOUT)."""
+    rows: list[dict[str, Any]] = []
+    for p_mm in pitches_mm:
+        res = compute_wegiel30_parity_audit(pitch_mm=p_mm)
+        tx = res["reach_parity"][TX101_KIN["name"]]
+        so = res["reach_parity"][SO101_KIN["name"]]
+        stock45 = [r for r in res["clearance_matrix_30mm"] if "22mm stock @ 45°" in r["variant"]]
+        slim0 = [r for r in res["clearance_matrix_30mm"] if "12mm slim @ 0°" in r["variant"]]
+        rows.append({
+            "pitch_mm": p_mm,
+            "pitch_status": "PENDING_FK_TIEOUT",
+            "outer_mm": res["board_spec"]["outer_mm"],
+            "tx101_grasp_0deg": tx["grasp_0deg"]["pass"],
+            "so101_grasp_0deg": so["grasp_0deg"]["pass"],
+            "tx101_grasp_20deg": tx["grasp_20deg"]["pass"],
+            "so101_grasp_20deg": so["grasp_20deg"]["pass"],
+            "tx101_transit_45deg": tx["transit_above_king_45deg"]["pass"],
+            "so101_transit_45deg": so["transit_above_king_45deg"]["pass"],
+            "tx101_stock22_45deg_all_necks_pass": all(r["pass_crowded_rank"] for r in stock45),
+            "tx101_slim12_0deg_all_necks_pass": all(r["pass_crowded_rank"] for r in slim0),
+            "tx101_ge_so101": (
+                tx["grasp_0deg"]["pass"] >= so["grasp_0deg"]["pass"]
+                and tx["grasp_20deg"]["pass"] >= so["grasp_20deg"]["pass"]
+                and tx["transit_above_king_45deg"]["pass"] >= so["transit_above_king_45deg"]["pass"]
+            ),
+        })
+    return rows
+
+
+def evaluate_tabletop_capture_zones(
+    kin: dict[str, Any],
+    board_cx_mm: float = 222.5,
+    grasp_z_mm: float = 40.0,
+) -> list[dict[str, Any]]:
+    """Filter pop-os Stage 2A tabletop no-fall capture zones for TX-101 / SO-101 reach."""
+    zones = [
+        {"zone": "CAP_NR", "radius_mm": 90.0, "x_mm": 90.0, "y_mm": 0.0, "tabletop_safe": True},
+        {"zone": "CAP_S", "radius_mm": 125.0, "x_mm": 0.0, "y_mm": -125.0, "tabletop_safe": True},
+        {"zone": "CAP_R", "radius_mm": 242.8, "x_mm": board_cx_mm, "y_mm": -97.0, "tabletop_safe": False},
+        {"zone": "CAP_UL", "radius_mm": 242.8, "x_mm": board_cx_mm, "y_mm": 97.0, "tabletop_safe": False},
+    ]
+    out: list[dict[str, Any]] = []
+    for z in zones:
+        ok, margin = check_tilted_reach(kin, z["x_mm"], z["y_mm"], grasp_z_mm, 20.0)
+        out.append({
+            **z,
+            "reachable_20deg": ok,
+            "margin_20deg_mm": margin,
+            "disposition": "APPROVED" if (z["tabletop_safe"] and ok) else ("unsafe_tabletop_fall_risk" if not z["tabletop_safe"] else "unreachable"),
+        })
+    return out
+
+
+def estimate_a8_lift_current_margin(
+    pitch_mm: float = 30.0,
+    piece_mass_kg: float = 0.025,
+    wood_near_mm: float = 75.0,
+    n_total: float = 50.4,
+    eta: float = 0.85,
+    kt_nm_per_a: float = 0.058,
+) -> dict[str, Any]:
+    """Static J2 gravity torque & Branch A motor current lifting a8 (contrasts w/ SO-101 455 mA abort)."""
+    outer_mm = 8.0 * float(pitch_mm) + 55.0
+    board_cx_mm = float(wood_near_mm) + outer_mm / 2.0
+    x_a8_mm = board_cx_mm + 3.5 * float(pitch_mm)
+    y_a8_mm = -3.5 * float(pitch_mm)
+    r_a8_m = math.hypot(x_a8_mm, y_a8_mm) * 1e-3
+    lever_tip_m = max(0.05, r_a8_m - TX101_KIN["J2_x_mm"] * 1e-3)
+    # Full-dress Rev 3.3f SSOT link masses (software/tx101_mass_rollup.py, conservative horizontal lever)
+    m_upper_kg = 0.22744
+    m_fore_kg = 0.17223
+    m_wrist_grip_kg = 0.42
+    g = 9.80665
+    l1_m = TX101_KIN["L1_mm"] * 1e-3
+    l2_m = TX101_KIN["L2_mm"] * 1e-3
+    tau_j2_nm = (
+        m_upper_kg * g * (0.5 * l1_m)
+        + m_fore_kg * g * (l1_m + 0.5 * l2_m)
+        + (m_wrist_grip_kg + float(piece_mass_kg)) * g * lever_tip_m
+    )
+    i_motor_a = tau_j2_nm / (n_total * eta * kt_nm_per_a)
+    return {
+        "status": "SIM_SCREENING_ONLY",
+        "pitch_mm": float(pitch_mm),
+        "pitch_status": "PENDING_FK_TIEOUT",
+        "a8_xy_mm": [round(x_a8_mm, 1), round(y_a8_mm, 1)],
+        "lever_from_j2_m": round(lever_tip_m, 4),
+        "tau_j2_nm": round(tau_j2_nm, 3),
+        "branch_a_i_motor_a": round(i_motor_a, 3),
+        "cont_limit_a": 2.0,
+        "peak_limit_a": 10.0,
+        "within_cont_limit": i_motor_a < 2.0,
+        "cont_margin_pct": round((1.0 - i_motor_a / 2.0) * 100.0, 1),
+        "so101_ref_abort_ma": 455,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Chess bench v1 / Wegiel Royal 30 TX-101/SO-101 geometry & seam audit.")
     ap.add_argument("--json-out", default="/tmp/chess_bench_v1_audit.json")
     ap.add_argument("--board", choices=("v1", "wegiel30", "both"), default="v1")
+    ap.add_argument("--pitch-mm", type=float, default=None, help="Optional FK-measured Wegiel 30 square pitch (mm)")
     ap.add_argument("--skip-mujoco", action="store_true")
     args = ap.parse_args()
 
@@ -484,7 +596,10 @@ def main() -> int:
             "seam_tolerance_sweep": {"skipped": True} if args.skip_mujoco else run_mujoco_seam_sweep(),
         })
     if args.board in ("wegiel30", "both"):
-        out["wegiel30_parity"] = compute_wegiel30_parity_audit()
+        out["wegiel30_parity"] = compute_wegiel30_parity_audit(pitch_mm=args.pitch_mm)
+        out["wegiel30_pitch_sensitivity"] = compute_wegiel30_pitch_sensitivity()
+        out["wegiel30_capture_zones_tx101"] = evaluate_tabletop_capture_zones(TX101_KIN, board_cx_mm=out["wegiel30_parity"]["board_center_x_mm"])
+        out["wegiel30_a8_current_margin"] = estimate_a8_lift_current_margin(pitch_mm=args.pitch_mm or 30.0)
 
     p = Path(args.json_out)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -534,6 +649,20 @@ def main() -> int:
         for row in w["clearance_matrix_30mm"]:
             if row["collar_mm"] in (12.0, 18.0):
                 print(f"  {row['variant']:<38} neck={row['collar_mm']:2.0f}mm  blade_m={row['per_side_blade_margin_mm']:+5.2f}  nb_m={row['neighbor_corner_margin_mm']:+5.2f}  pass={row['pass_crowded_rank']}")
+        print("\n=== WEGIEL 30 PITCH SENSITIVITY (PENDING_FK_TIEOUT) ===")
+        for s in out["wegiel30_pitch_sensitivity"]:
+            print(
+                f"  pitch={s['pitch_mm']:5.2f}mm  TX/SO 0°={s['tx101_grasp_0deg']}/{s['so101_grasp_0deg']}  "
+                f"<=20°={s['tx101_grasp_20deg']}/{s['so101_grasp_20deg']}  "
+                f"<=45°t={s['tx101_transit_45deg']}/{s['so101_transit_45deg']}  "
+                f"stock22@45°={s['tx101_stock22_45deg_all_necks_pass']}  tx>=so={s['tx101_ge_so101']}"
+            )
+        print("\n=== TABLETOP CAPTURE ZONES (TX-101) ===")
+        for z in out["wegiel30_capture_zones_tx101"]:
+            print(f"  {z['zone']:<6} r={z['radius_mm']:5.1f}mm  reach20={z['reachable_20deg']} ({z['margin_20deg_mm']:+5.1f}mm)  {z['disposition']}")
+        a8 = out["wegiel30_a8_current_margin"]
+        print(f"\n=== a8 LIFT CURRENT MARGIN (TX-101 Branch A vs SO-101 455 mA abort) ===")
+        print(f"  tau_j2={a8['tau_j2_nm']:.3f} N·m  I_m={a8['branch_a_i_motor_a']:.3f} A / {a8['cont_limit_a']:.1f} A cont ({a8['cont_margin_pct']:.1f}% margin, within={a8['within_cont_limit']})")
 
     print(f"\nSaved {p}")
     return 0

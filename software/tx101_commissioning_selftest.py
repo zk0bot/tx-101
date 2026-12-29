@@ -16,6 +16,7 @@ or recording LeRobot v3 episodes:
  10. `b6_power_budget_anchor`     - 129.6 Wh / 22.99 W = 5.64 h & econ band
  11. `g12_arm_profile_and_absorb_bands` - tx101_arm_profile_v1 bias cancel, EWMA gate & safety priority
  12. `g4_g12_zero_slam_prelock_and_panel176_guard` - Zero-slam pre-lock & K_patch<=2 OODA triage guard
+ 13. `g11_g12_trial06_park_and_pad_tare_guard` - Safe park pan_near_home & pad self-friction tare
 
 SIM_SCREENING_ONLY: passing this software self-test does NOT close physical
 gates G2-G15 or substitute for oscilloscope/thermal/impact bench tests.
@@ -37,9 +38,11 @@ try:
         classify_deviation,
         compensate_command,
         default_arm_profile,
+        tare_pad_self_friction,
         triage_sim_failure,
         update_residual_ewma,
         validate_profile,
+        verify_safe_park_transition,
         verify_zero_slam_prelock,
     )
     from tx101_belt_diagnostics import (
@@ -70,9 +73,11 @@ except ImportError:  # pragma: no cover
         classify_deviation,
         compensate_command,
         default_arm_profile,
+        tare_pad_self_friction,
         triage_sim_failure,
         update_residual_ewma,
         validate_profile,
+        verify_safe_park_transition,
         verify_zero_slam_prelock,
     )
     from software.tx101_belt_diagnostics import (
@@ -214,6 +219,18 @@ def run_commissioning_selftest() -> dict:
     checks.append(SelfTestCheck(
         "g4_g12_zero_slam_prelock_and_panel176_guard", "G4/G12", zs_ok,
         f"brake_blk={not zs_bad_brake[0]} trq_blk={not zs_bad_trq[0]} lock_ok={zs_ok_lock[0]} k_patch={MAX_INCREMENTAL_TWIN_PATCHES}",
+    ))
+
+    # 13. G11/G12 trial06 safe park pan_near_home & pad self-friction tare guard
+    pk_blk = verify_safe_park_transition((0.5, 0.0, 0.0, 0.0, 0.0, 0.0), (0.0,) * 6, z_retract_ok=False)
+    pk_ret = verify_safe_park_transition((0.5, 0.0, 0.0, 0.0, 0.0, 0.0), (0.0,) * 6, z_retract_ok=True)
+    pk_home = verify_safe_park_transition((0.05, 0.0, 0.0, 0.0, 0.0, 0.0), (0.0,) * 6, z_retract_ok=False)
+    tare_drag = tare_pad_self_friction(0.164, 0.164, contact_margin=0.05)
+    tare_hit = tare_pad_self_friction(0.26, 0.164, contact_margin=0.05)
+    t6_ok = (not pk_blk[0]) and pk_ret[0] and pk_home[0] and (not tare_drag[1]) and tare_hit[1]
+    checks.append(SelfTestCheck(
+        "g11_g12_trial06_park_and_pad_tare_guard", "G11/G12", t6_ok,
+        f"park_blk={not pk_blk[0]} park_ret={pk_ret[0]} drag_rej={not tare_drag[1]} hit_ok={tare_hit[1]}",
     ))
 
     passed_count = sum(1 for c in checks if c.passed)
