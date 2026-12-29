@@ -8,7 +8,7 @@
 ## 1. `G3` RFQ — Branch A Primary Ferrite PMDC Motor (`J1–J3`, `50.4:1` Default)
 
 **US OEM Targets:**
-- **AMETEK Pittman** (*LO-COG* **`14201` / `14202` / `14203`**, `54 mm` OD, ceramic ferrite, body lengths `75.0 / 81.4 / 94.1 mm`, `1/4"` shaft, `Kt = 0.026–0.134 N·m/A` across high windings — **best fit!**; *eliminated: `14203S009`, `Kt = 4.63 oz-in/A = 0.0327 N·m/A` < `0.058` floor*; `9434` `40 mm` OD borderline high-winding check; *eliminated: `9234` `33 mm` OD, `Kt ≈ 0.024–0.046 N·m/A` < `0.058` floor!*)
+- **AMETEK Pittman** (*LO-COG* **`14201` / `14202` / `14203`**, `2.125" / 54 mm` OD, ceramic ferrite, skewed low-cogging armature, body lengths **`75.01 / 81.36 / 94.06 mm`**, bare mass **`~0.85–1.28 kg` (`30–45+ oz`)** — *prefer **`14201` (`~0.85 kg`)** over `14203` (`~1.28 kg`) on turret inertia!*, `1/4"` shaft, `Kt = 0.026–0.134 N·m/A` [`3.72–18.93 oz-in/A`] across high windings, opt. `E30` enc `+57 g` — **best fit!**; *eliminated: `14203S009`, `Kt = 4.63 oz-in/A = 0.0327 N·m/A` < `0.058` floor*; `9434` `40 mm` OD borderline high-winding check; *eliminated: `9234` `33 mm` OD, `Kt ≈ 0.024–0.046 N·m/A` < `0.058` floor!*)
 - **Groschopp** (**`PM6013 #1012`** `24 V DC` `0.16 N·m` cont @ `2,650 RPM` `~44 W` / **`PM6015 #1001`** `24 V DC` `0.23 N·m` cont @ `2,400 RPM` `~57 W` + **`PL52` / `PL73`** inline planetary gearhead)
 - **Bodine Electric** (**`24A4-60P #7403`** `13:1` planetary, `60 mm` TENV Class F, `197 RPM`, `2.3 N·m` cont / `15 N·m` peak — confirm exact `I_rated`, `Kt`, rear shaft; base `24A0BEPM` publishes `Kt = 8.3 oz-in/A = 0.0586 N·m/A`, `R = 8.7 Ω`, `1.2 A` @ `2,500 RPM`, `0.056 N·m`)
 - **ElectroCraft** · **Allied Motion**

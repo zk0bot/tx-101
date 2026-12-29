@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-29T19:52:00Z",
+  "updated_at_utc": "2026-12-29T20:26:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "HOLD_PRE_PO",
   "stage1_bench_ready": false,
@@ -8,14 +8,14 @@
   "simulation_status": "SIM_SCREENING_ONLY",
   "physical_gates_status": "G2-G15 OPEN",
   "next_sprint_inbox": [
-    "2026-12-29T19:52Z (BINDING FOUNDER RULE 20261229-1220 / 1341 FK TIE-OUT): PENDING_FK_TIEOUT — once pop-os posts FK 'arm-as-ruler' spans (a1->h1, a1->a8, King height), immediately re-run `software/tx101_chess_bench_v1_audit.py --board wegiel30 --pitch-mm <FK_PITCH>` for BOTH SO-101 and TX-101. Note: if FK pitch <= 28.5 mm, stock 22 mm G11-FTO fails crowded ranks at 45 deg and 12 mm slim blades become mandatory."
+    "2026-12-29T20:26Z (from Sim Twin v2.1 / HF a796acc9): Await pop-os 25 s 2-corner a1->a8 fingertip check + optional scale mass to graduate FK 30.10 mm/sq from provisional to sealed; adopt TRELLIS (arbitrary grasped) / TripoSR (triage) / CoACD hulls for non-parametric objects."
   ],
   "gates": [
     {
       "id": "PO-1",
       "title": "Live Verified US Distributor SKUs & Stage-1 Bench Cart",
       "status": "in_progress",
-      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on DigiKey, Mouser, Same Sky, Pilz/Phoenix/Omron, IDEC, Newark, and Zoro (DRV8873HPWPRQ1 replaces NRND HPWPT). Sprint 17+18 live US retail & datasheet check caught Qty-1 OEM price traps (Bodine #7403 ~$865.25 ea = $2,595 x3; Miki BXW $220-$430+ ea; Ogura MCNB $120-$250+ ea; Teknic MPC023 $219 ea), ELIMINATED SuperDroid IG52-02 1:19 for Branch A (Ke ~0.037 < 0.058, <2.75 A, 1.1-1.6 kg ea!), sharpening Branch A shortlist to Pittman 14201-03 / Groschopp PM6013-15 / ElectroCraft. Budget US-stock G2 candidate STEPPERONLINE SWB-01 ($17.88-$31.53 ea -> $36-$63 x2, 0.25 N*m, 5.0 W, 5H8 mm bore, UL3266 22 AWG 400 mm leads; t_eng/L/R unpublished, R_calc=115.2 ohm, I_calc=0.208 A -> 10-min bench LCR + scope check queued). BOM.md headline reconciled to exact $819-$1,371+ 11-row sum.",
+      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on DigiKey, Mouser, Same Sky, Pilz/Phoenix/Omron, IDEC, Newark, and Zoro (DRV8873HPWPRQ1 replaces NRND HPWPT). Sprint 17-19 US retail & datasheet checks caught Qty-1 OEM price traps (Bodine #7403 ~$865.25 ea; Miki BXW $220-$430+ ea; Ogura MCNB $120-$250+ ea; Teknic MPC023 $219 ea), ELIMINATED SuperDroid IG52-02 1:19 for Branch A, and pinned Pittman LO-COG 14201-03 specs (2.125 in / 54 mm OD, ceramic ferrite, skewed armature, 75.01/81.36/94.06 mm, ~0.85-1.28 kg bare -> prefer 14201 on turret inertia, Kt=0.026-0.134 N*m/A, opt. E30 +57 g). Budget US-stock G2 candidate STEPPERONLINE SWB-01 ($17.88-$31.53 ea -> $36-$63 x2, 0.25 N*m, 5.0 W, 5H8 mm bore; 10-min bench LCR + scope check queued). BOM.md headline reconciled to exact $819-$1,371+ 11-row sum.",
       "evidence": [
         "docs/stage1_bench_cart_verified.md",
         "docs/g2_g3_vendor_rfq_pack.md"
@@ -45,7 +45,7 @@
       "id": "PO-3",
       "title": "Certified SO-101 Sim Hardening & Full RC2 Suite Parity",
       "status": "done",
-      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells (A/B/C x mu={1.2, 0.5}) PASS overall+strict and step4_fov.py PASS. Full 5-task SO-101 sweep re-verified; 8-task challenging suite 8/8 PASS zero-weld. v8 HF corpus-20261201 zero-weld sweep (mjEQ_WELD=0, zero scene edits, 100% stock G11-FTO pads): 83/83 = 100.0% rigid/articulated + 4/23 cable = 87/106 (82.1%) stock total vs 1/96 blind SO-101 replay. Sprint 17+18 absorbed pop-os real-bench Wegiel Royal 30 parity + pitch sensitivity (25.75/28.5/30.0 mm, PENDING_FK_TIEOUT, TX-101 >= SO-101 across entire band; <=20 deg grasp 64/64 [+15.9 mm] at 30 mm; a8 lift static I_m=0.747 A vs 2.0 A cont [62.7% margin] contrasting SO-101 455 mA abort; CAP_NR/CAP_S APPROVED vs CAP_R/CAP_UL unsafe_tabletop_fall_risk), Zero-Slam + Panel #176 K_patch<=2, and trial06 pan_near_home park sweep + pad self-friction tare guards (13/13 commissioning checks).",
+      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells PASS overall+strict and step4_fov.py PASS. Full 5-task SO-101 sweep re-verified; 8-task challenging suite 8/8 PASS zero-weld. v8 HF corpus-20261201 zero-weld sweep (mjEQ_WELD=0, stock G11-FTO pads): 83/83 = 100.0% rigid/articulated + 4/23 cable = 87/106 (82.1%) vs 1/96 blind SO-101 replay. Sprint 17-19 absorbed pop-os Wegiel Royal 30 parity at FK-verified 30.10 mm/sq (provisional pending 2-corner fingertip check: <=20 deg grasp 64/64 [+15.2 mm] vs SO-101 54/64 [-28.8 mm], <=45 deg transit 64/64 [+39.1 mm] vs SO-101 62/64 [-4.8 mm], stock 22 mm G11-FTO PASS all 12-18 mm necks @ 45 deg, a8 static I_m=0.748 A / 2.0 A cont), Zero-Slam + Panel #176 + trial06 guards (13/13 commissioning checks), AND real MuJoCo 4.2.0 Gate 3b pocket-offset sweep (tx101_wegiel30_pocket_offset_sweep.py): 22/22 PASS (18/18 in +/-1.5 mm band: 0 deg 9/9 self-centering to 0.94-0.95 mm, 45 deg 9/9, 0.00 mm neighbor shift, 1.03 N*m pk J2) vs SO-101 Gate 3b FAIL 0/15.",
       "evidence": [
         "docs/so101_dropin_sim_report.md",
         "docs/challenging_tasks_benchmark.md",
