@@ -52,12 +52,29 @@ SO101_KIN = {
 
 MK4S_BED_MM = (250.0, 210.0, 220.0)
 
+# Physical Wegiel Royal 30 wooden chess set measured on pop-os bench (2026-12-29 Stage 1)
+WEGIEL30_SPEC: dict[str, Any] = {
+    "name": "Wegiel Royal 30 (pop-os real bench)",
+    "outer_mm": 295.0,
+    "grid_mm": 240.0,
+    "square_mm": 30.0,
+    "board_height_mm": 24.0,
+    "king_height_mm": 65.0,
+    "pawn_height_mm": 31.0,
+    "neck_diameters_mm": (12.0, 15.0, 18.0),
+    "wood_near_mm": 75.0,
+    "capture_tray_r_mm": 242.8,
+}
+
 
 def load_ssot() -> dict[str, Any]:
     return json.loads(SSOT_PATH.read_text(encoding="utf-8"))
 
 
-def compute_clearance_matrix(square_mm: float = SQUARE_MM) -> list[dict[str, Any]]:
+def compute_clearance_matrix(
+    square_mm: float = SQUARE_MM,
+    collars_mm: tuple[float, ...] = (14.0, 16.0, 18.0),
+) -> list[dict[str, Any]]:
     """Compute exact jaw-blade clearance to nearest orthogonal & 45 deg diagonal neighbors."""
     variants = [
         ("TX-101 12mm slim @ 45° (nom 5.0mm)", 12.0, 5.0, 45.0),
@@ -70,7 +87,7 @@ def compute_clearance_matrix(square_mm: float = SQUARE_MM) -> list[dict[str, Any
     ]
     rows: list[dict[str, Any]] = []
     for label, tip_w, blade_t, angle_deg in variants:
-        for collar_mm in (14.0, 16.0, 18.0):
+        for collar_mm in collars_mm:
             # Distance between facing collar edges along the jaw-open axis!
             if angle_deg == 0.0:
                 gap = square_mm - collar_mm
@@ -124,6 +141,32 @@ def check_topdown_reach(kin: dict[str, Any], target_x_mm: float, target_y_mm: fl
     min_d = abs(kin["L1_mm"] - kin["L2_mm"])
     margin = min(max_d - d_w, d_w - min_d)
     return (margin >= 0.0), round(margin, 2)
+
+
+def check_tilted_reach(
+    kin: dict[str, Any],
+    target_x_mm: float,
+    target_y_mm: float,
+    grasp_z_mm: float,
+    max_tilt_deg: float = 0.0,
+) -> tuple[bool, float]:
+    """Best 2R Euclidean reach margin (mm) allowing wrist pitch phi in [0, max_tilt_deg] (2 deg steps)."""
+    r_horiz = math.hypot(target_x_mm, target_y_mm)
+    pad_len = kin["pad_below_j4_mm"]
+    max_d = kin["L1_mm"] + kin["L2_mm"]
+    min_d = abs(kin["L1_mm"] - kin["L2_mm"])
+    steps = max(1, int(round(max_tilt_deg / 2.0))) if max_tilt_deg > 0.0 else 0
+    best_margin = -1e9
+    for k in range(steps + 1):
+        phi_deg = 0.0 if steps == 0 else min(max_tilt_deg, k * 2.0)
+        phi = math.radians(phi_deg)
+        dr = r_horiz - kin["J2_x_mm"] - pad_len * math.sin(phi)
+        dz = (grasp_z_mm + pad_len * math.cos(phi)) - kin["J2_z_mm"]
+        d_w = math.hypot(dr, dz)
+        margin = min(max_d - d_w, d_w - min_d)
+        if margin > best_margin:
+            best_margin = margin
+    return (best_margin >= 0.0), round(best_margin, 2)
 
 
 def compute_64sq_reach_sweep(board_centers_x_mm: list[float] | None = None, board_h_mm: float = 12.0) -> dict[str, Any]:
@@ -343,49 +386,155 @@ def compute_folded_storage_envelope(square_mm: float = SQUARE_MM, border_mm: flo
     }
 
 
+def compute_wegiel30_parity_audit(spec: dict[str, Any] | None = None) -> dict[str, Any]:
+    """TX-101 Rev 3.3f vs SO-101 kinematic & clearance parity audit on physical Wegiel Royal 30."""
+    sp = WEGIEL30_SPEC if spec is None else spec
+    sq = float(sp["square_mm"])
+    outer = float(sp["outer_mm"])
+    wood_near = float(sp["wood_near_mm"])
+    board_cx = wood_near + outer / 2.0  # 222.5 mm at wood_near = 75 mm
+    board_h = float(sp["board_height_mm"])
+    grasp_z_mm = board_h + 16.0  # lowest collar grasp above bench
+    transit_z_mm = board_h + float(sp["king_height_mm"]) + 15.0  # 104.0 mm above 65 mm King
+    tray_r = float(sp["capture_tray_r_mm"])
+    tray_x = board_cx
+    tray_y = math.sqrt(max(0.0, tray_r * tray_r - tray_x * tray_x))
+
+    def _eval_grid(kin: dict[str, Any], cx: float, z_mm: float, max_tilt_deg: float) -> dict[str, Any]:
+        fails: list[tuple[str, float]] = []
+        min_m = 1e9
+        for rank in range(8):
+            for file_i in range(8):
+                sq_name = f"{'abcdefgh'[file_i]}{rank + 1}"
+                sx = cx + (rank - 3.5) * sq
+                sy = (file_i - 3.5) * sq
+                ok, m = check_tilted_reach(kin, sx, sy, z_mm, max_tilt_deg)
+                min_m = min(min_m, m)
+                if not ok:
+                    fails.append((sq_name, m))
+        return {
+            "pass": 64 - len(fails),
+            "total": 64,
+            "min_margin_mm": round(min_m, 2),
+            "failing_squares": fails,
+        }
+
+    reach_summary: dict[str, Any] = {}
+    for kin in (TX101_KIN, SO101_KIN):
+        g0 = _eval_grid(kin, board_cx, grasp_z_mm, 0.0)
+        t0 = _eval_grid(kin, board_cx, transit_z_mm, 0.0)
+        g20 = _eval_grid(kin, board_cx, grasp_z_mm, 20.0)
+        t20 = _eval_grid(kin, board_cx, transit_z_mm, 20.0)
+        g45 = _eval_grid(kin, board_cx, grasp_z_mm, 45.0)
+        t45 = _eval_grid(kin, board_cx, transit_z_mm, 45.0)
+        ok_tray_g, tray_g_margin = check_tilted_reach(kin, tray_x, tray_y, grasp_z_mm, 0.0)
+        ok_tray_t, tray_t_margin = check_tilted_reach(kin, tray_x, tray_y, transit_z_mm, 0.0)
+        max_wn_0: float | None = None
+        for wn in range(0, 121):
+            if _eval_grid(kin, float(wn) + outer / 2.0, grasp_z_mm, 0.0)["pass"] == 64:
+                max_wn_0 = float(wn)
+        reach_summary[kin["name"]] = {
+            "board_center_x_mm": board_cx,
+            "grasp_z_mm": grasp_z_mm,
+            "transit_z_mm": transit_z_mm,
+            "grasp_0deg": g0,
+            "transit_above_king_0deg": t0,
+            "grasp_20deg": g20,
+            "transit_above_king_20deg": t20,
+            "grasp_45deg": g45,
+            "transit_above_king_45deg": t45,
+            "max_strict_0deg_wood_near_mm": max_wn_0,
+            "capture_tray_r_mm": tray_r,
+            "capture_tray_grasp_ok": ok_tray_g,
+            "capture_tray_grasp_margin_mm": tray_g_margin,
+            "capture_tray_transit_ok": ok_tray_t,
+            "capture_tray_transit_margin_mm": tray_t_margin,
+        }
+
+    collars = tuple(float(c) for c in sp["neck_diameters_mm"])
+    clearance = compute_clearance_matrix(square_mm=sq, collars_mm=collars)
+    return {
+        "status": "KINEMATIC_SCREENING",
+        "board_spec": {**sp, "neck_diameters_mm": list(collars)},
+        "board_center_x_mm": board_cx,
+        "reach_parity": reach_summary,
+        "clearance_matrix_30mm": clearance,
+    }
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Chess bench v1 TX-101/SO-101 geometry & seam audit.")
+    ap = argparse.ArgumentParser(description="Chess bench v1 / Wegiel Royal 30 TX-101/SO-101 geometry & seam audit.")
     ap.add_argument("--json-out", default="/tmp/chess_bench_v1_audit.json")
+    ap.add_argument("--board", choices=("v1", "wegiel30", "both"), default="v1")
     ap.add_argument("--skip-mujoco", action="store_true")
     args = ap.parse_args()
 
-    out = {
+    out: dict[str, Any] = {
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
-        "square_mm": SQUARE_MM,
-        "grid_mm": GRID_MM,
-        "clearance_matrix": compute_clearance_matrix(),
-        "reach_64sq_sweep": compute_64sq_reach_sweep(),
-        "folded_storage": compute_folded_storage_envelope(),
-        "seam_tolerance_sweep": {"skipped": True} if args.skip_mujoco else run_mujoco_seam_sweep(),
+        "board": args.board,
     }
+    if args.board in ("v1", "both"):
+        out.update({
+            "square_mm": SQUARE_MM,
+            "grid_mm": GRID_MM,
+            "clearance_matrix": compute_clearance_matrix(),
+            "reach_64sq_sweep": compute_64sq_reach_sweep(),
+            "folded_storage": compute_folded_storage_envelope(),
+            "seam_tolerance_sweep": {"skipped": True} if args.skip_mujoco else run_mujoco_seam_sweep(),
+        })
+    if args.board in ("wegiel30", "both"):
+        out["wegiel30_parity"] = compute_wegiel30_parity_audit()
+
     p = Path(args.json_out)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
-    print("=== 1. CLEARANCE SUMMARY (TX-101 12mm @ 45 deg vs SO-101 std) ===")
-    for r in out["clearance_matrix"]:
-        if "12mm slim @ 45°" in r["variant"] or "SO-101 std jaw" in r["variant"]:
-            print(f"  {r['variant']:<38} collar={r['collar_mm']:2.0f}mm  jaw_gap={r['jaw_axis_gap_mm']:5.2f}  blade_m={r['per_side_blade_margin_mm']:5.2f}  nb_m={r['neighbor_corner_margin_mm']:5.2f}  pass={r['pass_crowded_rank']}")
+    if args.board in ("v1", "both"):
+        print("=== 1. CLEARANCE SUMMARY (TX-101 12mm @ 45 deg vs SO-101 std) ===")
+        for r in out["clearance_matrix"]:
+            if "12mm slim @ 45°" in r["variant"] or "SO-101 std jaw" in r["variant"]:
+                print(f"  {r['variant']:<38} collar={r['collar_mm']:2.0f}mm  jaw_gap={r['jaw_axis_gap_mm']:5.2f}  blade_m={r['per_side_blade_margin_mm']:5.2f}  nb_m={r['neighbor_corner_margin_mm']:5.2f}  pass={r['pass_crowded_rank']}")
 
-    print("\n=== 2. 64-SQUARE + TRAY REACH SWEEP ===")
-    for arm, rows in out["reach_64sq_sweep"].items():
-        print(f"  [{arm}]")
-        for r in rows:
-            print(f"    cx={r['board_center_x_mm']:3.0f}mm: board={r['board_pass']}/64 (min={r['min_board_margin_mm']:+5.1f}mm) trays={r['tray_pass']}/8 seam_carry={r['seam_carry_ok']} ({r['seam_carry_margin_mm']:+5.1f}mm) fails={r['failing_squares'][:4]}")
+        print("\n=== 2. 64-SQUARE + TRAY REACH SWEEP ===")
+        for arm, rows in out["reach_64sq_sweep"].items():
+            print(f"  [{arm}]")
+            for r in rows:
+                print(f"    cx={r['board_center_x_mm']:3.0f}mm: board={r['board_pass']}/64 (min={r['min_board_margin_mm']:+5.1f}mm) trays={r['tray_pass']}/8 seam_carry={r['seam_carry_ok']} ({r['seam_carry_margin_mm']:+5.1f}mm) fails={r['failing_squares'][:4]}")
 
-    print("\n=== 3. FOLDED STORAGE (32+4=36 FLAT, MK4S 250x210x220) ===")
-    fs = out["folded_storage"]
-    print(f"  recommended unfolded: {fs['recommended_flat36_unfolded_mm']} mm  folded: {fs['folded_half_footprint_mm']} x {fs['folded_thickness_mm']} mm")
-    print(f"  slots: {fs['internal_cavity_mm']['total_slots']} ({fs['internal_cavity_mm']['half_a_slots']}+{fs['internal_cavity_mm']['half_b_slots']})  fits_mk4s={fs['fits_mk4s_half_flat']}  alt_standing_thick={fs['alternative_standing_folded_thickness_mm']} mm")
+        print("\n=== 3. FOLDED STORAGE (32+4=36 FLAT, MK4S 250x210x220) ===")
+        fs = out["folded_storage"]
+        print(f"  recommended unfolded: {fs['recommended_flat36_unfolded_mm']} mm  folded: {fs['folded_half_footprint_mm']} x {fs['folded_thickness_mm']} mm")
+        print(f"  slots: {fs['internal_cavity_mm']['total_slots']} ({fs['internal_cavity_mm']['half_a_slots']}+{fs['internal_cavity_mm']['half_b_slots']})  fits_mk4s={fs['fits_mk4s_half_flat']}  alt_standing_thick={fs['alternative_standing_folded_thickness_mm']} mm")
 
-    if not args.skip_mujoco and out["seam_tolerance_sweep"].get("available"):
-        print("\n=== 4. MUJOCO 4.2.0 SEAM TOLERANCE SWEEP ===")
-        for pc_nm, pd in out["seam_tolerance_sweep"]["pieces"].items():
-            print(f"  {pc_nm}: max_pass_dz_straddle={pd['max_pass_dz_straddle_mm']}mm  max_pass_dg_flat={pd['max_pass_dg_flat_mm']}mm  max_pass_dz_edge={pd['max_pass_dz_edge_mm']}mm")
-            for row in pd["grid"]:
-                if row["dz_mm"] in (0.0, 0.5, 1.0, 1.5, 2.0, 3.0) and row["dg_mm"] in (0.0, 1.0, 2.0, 4.0):
-                    print(f"    dz={row['dz_mm']:3.1f} dg={row['dg_mm']:3.1f}: straddle={row['straddle']['tilt_deg']:5.2f}°({row['straddle']['status']}) edge={row['edge']['tilt_deg']:5.2f}°({row['edge']['status']})")
+        if not args.skip_mujoco and out["seam_tolerance_sweep"].get("available"):
+            print("\n=== 4. MUJOCO 4.2.0 SEAM TOLERANCE SWEEP ===")
+            for pc_nm, pd in out["seam_tolerance_sweep"]["pieces"].items():
+                print(f"  {pc_nm}: max_pass_dz_straddle={pd['max_pass_dz_straddle_mm']}mm  max_pass_dg_flat={pd['max_pass_dg_flat_mm']}mm  max_pass_dz_edge={pd['max_pass_dz_edge_mm']}mm")
+                for row in pd["grid"]:
+                    if row["dz_mm"] in (0.0, 0.5, 1.0, 1.5, 2.0, 3.0) and row["dg_mm"] in (0.0, 1.0, 2.0, 4.0):
+                        print(f"    dz={row['dz_mm']:3.1f} dg={row['dg_mm']:3.1f}: straddle={row['straddle']['tilt_deg']:5.2f}°({row['straddle']['status']}) edge={row['edge']['tilt_deg']:5.2f}°({row['edge']['status']})")
+
+    if args.board in ("wegiel30", "both"):
+        w = out["wegiel30_parity"]
+        print("\n=== WEGIEL ROYAL 30 REAL-BENCH PARITY AUDIT (30.0 mm sq, wood_near=75 mm, cx=222.5 mm) ===")
+        for arm, r in w["reach_parity"].items():
+            print(
+                f"  [{arm}] 0° grasp={r['grasp_0deg']['pass']}/64 ({r['grasp_0deg']['min_margin_mm']:+5.1f}mm)  "
+                f"0° transit={r['transit_above_king_0deg']['pass']}/64 ({r['transit_above_king_0deg']['min_margin_mm']:+5.1f}mm)  "
+                f"max_wn_0°={r['max_strict_0deg_wood_near_mm']}"
+            )
+            print(
+                f"    <=20° grasp={r['grasp_20deg']['pass']}/64 ({r['grasp_20deg']['min_margin_mm']:+5.1f}mm)  "
+                f"<=20° transit={r['transit_above_king_20deg']['pass']}/64 ({r['transit_above_king_20deg']['min_margin_mm']:+5.1f}mm)  "
+                f"<=45° grasp={r['grasp_45deg']['pass']}/64 ({r['grasp_45deg']['min_margin_mm']:+5.1f}mm)  "
+                f"<=45° transit={r['transit_above_king_45deg']['pass']}/64 ({r['transit_above_king_45deg']['min_margin_mm']:+5.1f}mm)"
+            )
+            print(f"    tray_r242.8={r['capture_tray_grasp_ok']} ({r['capture_tray_grasp_margin_mm']:+5.1f}mm)")
+        for row in w["clearance_matrix_30mm"]:
+            if row["collar_mm"] in (12.0, 18.0):
+                print(f"  {row['variant']:<38} neck={row['collar_mm']:2.0f}mm  blade_m={row['per_side_blade_margin_mm']:+5.2f}  nb_m={row['neighbor_corner_margin_mm']:+5.2f}  pass={row['pass_crowded_rank']}")
+
     print(f"\nSaved {p}")
     return 0
 

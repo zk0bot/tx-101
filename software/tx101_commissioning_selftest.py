@@ -15,6 +15,7 @@ or recording LeRobot v3 episodes:
   9. `g7_dataset_and_modality`    - GR00T v3->v2 modality.json schema check
  10. `b6_power_budget_anchor`     - 129.6 Wh / 22.99 W = 5.64 h & econ band
  11. `g12_arm_profile_and_absorb_bands` - tx101_arm_profile_v1 bias cancel, EWMA gate & safety priority
+ 12. `g4_g12_zero_slam_prelock_and_panel176_guard` - Zero-slam pre-lock & K_patch<=2 OODA triage guard
 
 SIM_SCREENING_ONLY: passing this software self-test does NOT close physical
 gates G2-G15 or substitute for oscilloscope/thermal/impact bench tests.
@@ -31,11 +32,15 @@ from dataclasses import asdict, dataclass, replace
 
 try:
     from tx101_arm_profile import (
+        MAX_INCREMENTAL_TWIN_PATCHES,
+        NO_SIM_SOLUTION_STATUS,
         classify_deviation,
         compensate_command,
         default_arm_profile,
+        triage_sim_failure,
         update_residual_ewma,
         validate_profile,
+        verify_zero_slam_prelock,
     )
     from tx101_belt_diagnostics import (
         BELT_PRESETS,
@@ -60,11 +65,15 @@ try:
     )
 except ImportError:  # pragma: no cover
     from software.tx101_arm_profile import (
+        MAX_INCREMENTAL_TWIN_PATCHES,
+        NO_SIM_SOLUTION_STATUS,
         classify_deviation,
         compensate_command,
         default_arm_profile,
+        triage_sim_failure,
         update_residual_ewma,
         validate_profile,
+        verify_zero_slam_prelock,
     )
     from software.tx101_belt_diagnostics import (
         BELT_PRESETS,
@@ -185,6 +194,26 @@ def run_commissioning_selftest() -> dict:
     checks.append(SelfTestCheck(
         "g12_arm_profile_and_absorb_bands", "G12", ap_ok,
         f"errs={len(validate_profile(prof))} cancel={abs(q_comp[1]):.1e}rad safety_ewma_ok={ap_ok}",
+    ))
+
+    # 12. G4/G12 zero-slam pre-lock (AMT212B-V + G2 brake + DRV8873H) & Panel #176 K_patch<=2 guard
+    zs_bad_brake = verify_zero_slam_prelock((0.0,) * 6, (0.0, 0.05, 0.0, 0.0, 0.0, 0.0), brake_energized=True, torque_enabled=False)
+    zs_bad_trq = verify_zero_slam_prelock((0.0,) * 6, (0.0, 0.0, 0.02, 0.0, 0.0, 0.0), brake_energized=False, torque_enabled=True)
+    zs_ok_lock = verify_zero_slam_prelock((0.1,) * 6, (0.102,) * 6, brake_energized=True, torque_enabled=True)
+    tr_err = triage_sim_failure("TWIN_ERROR", patch_count=MAX_INCREMENTAL_TWIN_PATCHES)
+    tr_inf = triage_sim_failure("INFEASIBLE", patch_count=0)
+    zs_ok = (
+        (not zs_bad_brake[0])
+        and (not zs_bad_trq[0])
+        and zs_ok_lock[0]
+        and tr_err["status"] == NO_SIM_SOLUTION_STATUS
+        and tr_err["requires_cold_rebuild"] is True
+        and tr_err["allow_reobserve"] is True
+        and tr_inf["allow_reobserve"] is False
+    )
+    checks.append(SelfTestCheck(
+        "g4_g12_zero_slam_prelock_and_panel176_guard", "G4/G12", zs_ok,
+        f"brake_blk={not zs_bad_brake[0]} trq_blk={not zs_bad_trq[0]} lock_ok={zs_ok_lock[0]} k_patch={MAX_INCREMENTAL_TWIN_PATCHES}",
     ))
 
     passed_count = sum(1 for c in checks if c.passed)

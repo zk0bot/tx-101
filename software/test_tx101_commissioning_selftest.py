@@ -5,10 +5,10 @@ from __future__ import annotations
 from tx101_commissioning_selftest import main, run_commissioning_selftest
 
 
-def test_commissioning_selftest_all_11_checks_pass():
+def test_commissioning_selftest_all_12_checks_pass():
     rep = run_commissioning_selftest()
     assert rep["all_passed"] is True
-    assert rep["total_checks"] == 11
-    assert rep["passed_checks"] == 11
+    assert rep["total_checks"] == 12
+    assert rep["passed_checks"] == 12
     assert rep["elapsed_ms"] >= 0.0
     assert main() == 0

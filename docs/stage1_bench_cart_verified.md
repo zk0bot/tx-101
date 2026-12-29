@@ -70,14 +70,17 @@
 ## 3. Vendor-RFQ / Datasheet-Confirm Items Still Blocking `PO-1` (`DO NOT BULK-BUY YET`)
 
 1. **`G3` Branch A Primary Motor (`J1–J3`, `50.4:1` default, `N_plan ≈ 14`, `24 V`, rear shaft):**
-   - **Verified US OEM families to RFQ:** **Bodine Electric** (**`24A4-60P #7403`**, `13:1` planetary, `2.3 N·m` cont / `15 N·m` pk, `60 mm` TENV Class F; base `24A0BEPM` `Kt = 0.0586 N·m/A`), **Groschopp** (**`PM6013 #1012`** `0.16 N·m` / **`PM6015 #1001`** `0.23 N·m` + `PL52/PL73`), **AMETEK Pittman** (*LO-COG* **`14201`/`14202`/`14203`** `54 mm` OD, ceramic ferrite — *`9234` and `14203S009` [`0.0327 N·m/A`] eliminated!*), **ElectroCraft**, **Allied Motion**.
+   - **Verified US OEM families to RFQ:** **Bodine Electric** (**`24A4-60P #7403`**, `13:1` planetary, `2.3 N·m` cont / `15 N·m` pk, `60 mm` TENV Class F; base `24A0BEPM` `Kt = 0.0586 N·m/A` — *warning: Qty-1 retail lists `~$865.25` ea [`$2,595` ×3], OEM volume quote only!*), **Groschopp** (**`PM6013 #1012`** `0.16 N·m` / **`PM6015 #1001`** `0.23 N·m` + `PL52/PL73`), **AMETEK Pittman** (*LO-COG* **`14201`/`14202`/`14203`** `54 mm` OD, ceramic ferrite — *`9234` and `14203S009` [`0.0327 N·m/A`] eliminated!*), **ElectroCraft**, **Allied Motion**.
+   - **Verified US-Stock Budget Options (2026-12-29 live check):** **SuperDroid `IG52-02/-04`** (`$134.00–$146.40` ea, US stock — evaluate ferrite & `Kt` spec for sub-`$150` Branch A contender), **SuperDroid `IG42`** (`$53.95–$61.95` ea, US stock; `Kt ≈ 0.0327` < `0.058` floor — Branches B/C `1:24`/`1:49` only), **RobotShop `775` `42 mm` planetary** (`~$54.50` ea).
    - **Exact confirmation required before PO:** (a) **strontium-ferrite** magnets (no rare-earth surprise), (b) bare `Kt ≥ 0.058 N·m/A`, `≥ 0.12 N·m` cont. @ `≤ 2.0 A`, (c) exact gearhead ratio near `14:1` (`13.7–15.0:1`), (d) rear-shaft extension compatible with `AMT21` / encoder stack-up, (e) unit quote + lead time.
    - *Rule:* **Do NOT buy Branches B (`IG-42 1:24`) or C (`IG-42 1:49`)** alongside Branch A.
 2. **`G2` Non-PM Spring-Applied Power-Off Holding Brake (`J2`/`J3`, `24 V DC`, `0.25–0.50 N·m`):**
-   - **Verified datasheet specs (see [`g2_g3_vendor_rfq_pack.md`](g2_g3_vendor_rfq_pack.md)):**
-     - **Miki Pulley `BXW-02-10L`** (`0.25 N·m` per official `mikipulley.co.jp` spec — corrected from `0.30`, `87.3 Ω`, `6.6 W`, `0.275 A`, `47 mm` OD, `5.5–7 mm` H7 press-fit bore) or **`BXW-03-10`** (`0.50 N·m`, `64.0 Ω`, `9.0 W`, `56 mm` OD, `6–8 mm` bore).
-     - **Ogura `MCNB-5G/5GR`** (`0.50 N·m`, `~89 Ω`, `6.5–7.0 W`, `8 mm` bore — **top `B6` power-budget fit!**) or **`MCNB-2G/2GR`** (`0.20 N·m`, `~135 Ω`, `4.2–5.0 W`).
+   - **Verified datasheet specs & 2026-12-29 US retail check (see [`g2_g3_vendor_rfq_pack.md`](g2_g3_vendor_rfq_pack.md)):**
+     - **`STEPPERONLINE SWB-01`** (**`$17.88–$31.53` ea** US stock → **`$36–$63` ×2!**; non-excited spring-applied, **`0.25 N·m`**, **`5.0 W` @ `20 °C`**, Class F, `Ø5H8 mm` bore, `~0.2 kg`, `5,000 RPM` — **top low-cost Stage-1 bench candidate**; must verify `t_eng` ms, coil `L`, & `Ø5H8` bore-to-shaft adapter on bench). *Higher-torque fallback: **`SWB-03`** (`2.0 N·m`, `~$61.62` US stock).*
+     - **Miki Pulley `BXW-02-10L`** (`0.25 N·m`, `87.3 Ω`, `6.6 W`, `0.275 A`, `47 mm` OD, `5.5–7 mm` H7 press-fit bore) or **`BXW-03-10`** (`0.50 N·m`, `64.0 Ω`, `9.0 W`, `56 mm` OD, `6–8 mm` bore) — *Motion Industries list `$220–$430+` ea*.
+     - **Ogura `MCNB-5G/5GR`** (`0.50 N·m`, `~89 Ω`, `6.5–7.0 W`, `8 mm` bore) or **`MCNB-2G/2GR`** (`0.20 N·m`, `~135 Ω`, `4.2–5.0 W`) — *industrial list `$120–$250+` ea*.
      - **KEB `Combistop` Size `08` (`0B`)** (`0.30 N·m`, `6.0 W`, `≤ 8 mm` bore, `~40 mm` OD).
+     - **US-stock fast-ship benchmarks:** **Teknic `MPC023`** (`0.5 N·m`, `$219` ea, 3-day ship) and **Inertia Dynamics `MPC023-24-015`** (`0.8 N·m`, `8.1 W`, `$225` ea, NC stock).
      - *(Note: Warner Electric `FSB` starts `≥ 1–5 N·m`, oversized; `Combistop 08` Size `00` is `10–15 W`, exceeds `B6` `4–8 W/ea` without PWM economizer.)*
    - **Exact confirmation required before PO:** datasheet confirmation of **non-PM spring-applied friction** topology, coil `R`/`L`/`W` (for `G4` fast-decay Zener/TVS sizing), shaft bore match to `G3` motor rear shaft, and quote + lead time.
 3. **`G13` `J4`/`J5`/`J6-LS` Wrist & Gripper Hardware:**

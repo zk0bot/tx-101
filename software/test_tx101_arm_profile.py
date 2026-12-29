@@ -11,14 +11,19 @@ import pytest
 
 from tx101_arm_profile import (
     HARD_MAX_JAW_FORCE_N,
+    MAX_INCREMENTAL_TWIN_PATCHES,
+    NO_SIM_SOLUTION_STATUS,
+    OBSERVATION_SOURCE_LABEL,
     SafetyCeilings,
     classify_deviation,
     compensate_command,
     default_arm_profile,
     profile_from_json,
     profile_to_json,
+    triage_sim_failure,
     update_residual_ewma,
     validate_profile,
+    verify_zero_slam_prelock,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -112,3 +117,44 @@ def test_profile_json_round_trip() -> None:
     restored = profile_from_json(profile_to_json(prof))
     assert restored == prof
     assert validate_profile(restored) == []
+
+
+def test_zero_slam_prelock_enforced_fail_closed() -> None:
+    q = (0.1, -0.4, 0.5, 0.2, 0.0, 0.0)
+    # Unenergized allows inspecting mismatch safely
+    ok_off, _ = verify_zero_slam_prelock(q, (0.0,) * 6, brake_energized=False, torque_enabled=False)
+    assert ok_off is True
+    # Brake release or DRV8873H torque-on blocks mismatch > 0.005 rad
+    ok_b, msg_b = verify_zero_slam_prelock(q, (0.1, -0.35, 0.5, 0.2, 0.0, 0.0), brake_energized=True, torque_enabled=False)
+    assert ok_b is False and "zero_slam_block" in msg_b
+    ok_t, msg_t = verify_zero_slam_prelock(q, (0.1, -0.4, 0.52, 0.2, 0.0, 0.0), brake_energized=False, torque_enabled=True)
+    assert ok_t is False and "j3" in msg_t
+    # Pre-locked target within tolerance passes
+    ok_p, msg_p = verify_zero_slam_prelock(q, tuple(v + 0.003 for v in q), brake_energized=True, torque_enabled=True)
+    assert ok_p is True and "prelocked_ok" in msg_p
+    # Bad lengths / NaN fail closed
+    assert verify_zero_slam_prelock((0.0,) * 5, (0.0,) * 6, brake_energized=False, torque_enabled=False)[0] is False
+    assert verify_zero_slam_prelock((math.nan,) * 6, (0.0,) * 6, brake_energized=False, torque_enabled=False)[0] is False
+
+
+def test_panel176_triage_sim_failure_guard() -> None:
+    assert OBSERVATION_SOURCE_LABEL == "live sensed observations (REAL_COMPATIBLE)"
+    r0 = triage_sim_failure("SOLVER_BUDGET", patch_count=1)
+    assert r0["status"] == NO_SIM_SOLUTION_STATUS
+    assert r0["allow_reobserve"] is True
+    assert r0["requires_cold_rebuild"] is False
+
+    r2 = triage_sim_failure("TWIN_ERROR", patch_count=MAX_INCREMENTAL_TWIN_PATCHES)
+    assert r2["requires_cold_rebuild"] is True
+    assert r2["allow_reobserve"] is True
+
+    r_unsat = triage_sim_failure("TWIN_ERROR", patch_count=0, calibrated_unsat=True)
+    assert r_unsat["allow_reobserve"] is False
+
+    r_inf = triage_sim_failure("INFEASIBLE", patch_count=0)
+    assert r_inf["allow_reobserve"] is False
+
+    with pytest.raises(ValueError):
+        triage_sim_failure("UNKNOWN_CAUSE")
+    with pytest.raises(ValueError):
+        triage_sim_failure("TWIN_ERROR", patch_count=-1)

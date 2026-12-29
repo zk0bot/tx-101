@@ -66,3 +66,26 @@ def test_mujoco_seam_step_budget():
     assert king["max_pass_dg_flat_mm"] >= 4.0
     assert pawn["max_pass_dz_straddle_mm"] >= 0.5
     assert king["max_pass_dz_straddle_mm"] >= 0.5
+
+
+def test_wegiel30_tx101_reach_and_clearance_parity():
+    mod = _load()
+    w = mod.compute_wegiel30_parity_audit()
+    tx = w["reach_parity"]["TX-101 Rev 3.3f"]
+    so = w["reach_parity"]["SO-101 (URDF ref)"]
+
+    assert tx["grasp_20deg"]["pass"] == 64
+    assert tx["transit_above_king_45deg"]["pass"] == 64
+    assert tx["max_strict_0deg_wood_near_mm"] == 45.0
+    assert so["max_strict_0deg_wood_near_mm"] is None
+
+    # Strict TX-101 dominance over SO-101 on Wegiel Royal 30 @ wood_near=75 mm
+    assert tx["grasp_0deg"]["pass"] > so["grasp_0deg"]["pass"]
+    assert tx["transit_above_king_0deg"]["pass"] > so["transit_above_king_0deg"]["pass"]
+    assert tx["transit_above_king_20deg"]["pass"] > so["transit_above_king_20deg"]["pass"]
+    assert tx["capture_tray_grasp_margin_mm"] > so["capture_tray_grasp_margin_mm"]
+
+    # Stock 22 mm G11-FTO clears ALL 12-18 mm necks at 45 deg on 30.0 mm squares
+    stock45 = [r for r in w["clearance_matrix_30mm"] if "22mm stock @ 45°" in r["variant"]]
+    assert len(stock45) == 3
+    assert all(r["pass_crowded_rank"] for r in stock45)

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-29T16:48:00Z",
+  "updated_at_utc": "2026-12-29T17:25:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "HOLD_PRE_PO",
   "stage1_bench_ready": false,
@@ -12,7 +12,7 @@
       "id": "PO-1",
       "title": "Live Verified US Distributor SKUs & Stage-1 Bench Cart",
       "status": "in_progress",
-      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on DigiKey, Mouser, Same Sky, Pilz/Phoenix/Omron, IDEC, Newark, and Zoro (DRV8873HPWPRQ1 replaces NRND HPWPT). Sprint 10+14 added published 24 V datasheet specs: Miki Pulley BXW-02-10L (0.25 N*m corrected from 0.30, 87.3 ohm, 6.6 W, 8/15 ms) / BXW-03-10 (0.50 N*m, 9.0 W), Ogura MCNB-2/5, KEB Combistop 08; Bodine 24A4-60P #7403 (13:1, 2.3 N*m cont / 15 N*m pk, base 24A0BEPM Kt=0.0586 N*m/A) & Groschopp PM6013 #1012 / PM6015 #1001 + PL52/PL73; eliminated Pittman 9234 and 14203S009 (Kt=0.0327 < 0.058 floor). BOM.md headline reconciled to exact $819-$1,371+ 11-row sum.",
+      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on DigiKey, Mouser, Same Sky, Pilz/Phoenix/Omron, IDEC, Newark, and Zoro (DRV8873HPWPRQ1 replaces NRND HPWPT). Sprint 10+14 added published 24 V datasheet specs (Miki BXW-02-10L 0.25 N*m, Ogura MCNB-2/5, KEB Combistop 08; Bodine 24A4-60P #7403, Groschopp PM6013/PM6015 + PL52/PL73; eliminated Pittman 9234 and 14203S009). Sprint 17 (2026-12-29) live US retail check caught Qty-1 OEM price traps (Bodine #7403 ~$865.25 ea = $2,595 x3; Miki BXW $220-$430+ ea; Ogura MCNB $120-$250+ ea; Teknic MPC023 $219 ea) and added budget US-stock options: STEPPERONLINE SWB-01 ($17.88-$31.53 ea, 0.25 N*m, 5.0 W, 5H8 mm bore -> $36-$63 x2, pending t_eng/L/adapter check), SWB-03 (~$61.62 ea), SuperDroid IG42 ($53.95-$61.95 ea, Branches B/C), and IG52 ($134-$146.40 ea, evaluate for Branch A). BOM.md headline reconciled to exact $819-$1,371+ 11-row sum.",
       "evidence": [
         "docs/stage1_bench_cart_verified.md",
         "docs/g2_g3_vendor_rfq_pack.md"
@@ -42,7 +42,7 @@
       "id": "PO-3",
       "title": "Certified SO-101 Sim Hardening & Full RC2 Suite Parity",
       "status": "done",
-      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells (A/B/C x mu={1.2, 0.5}) PASS overall+strict and step4_fov.py PASS (tilt12 fixes all poses). Full 5-task SO-101 sweep re-verified (eye_drops 15/15, block_stack 10/13 w/ radial min-tilt, tool_insert 1/7 w/ pan-at-height, separated weld cable_clip 20/20 vs 0/5 upstream zero-weld probe, ring_insert 0/6 w/ 4/6 clean pinch-lifts). Added 8-task guest-reproducible challenging physics-true suite (simulation/tx101_challenging_tasks.py): 8/8 PASS zero-weld (incl. 7.5-in crowded-rank chess move). v8 HF corpus-20261201 zero-weld sweep (mjEQ_WELD=0, zero scene edits, 100% stock G11-FTO pads): ALL 4 rigid/articulated tasks hit 83/83 = 100.0% (block 20/20, eye 18/18, ring 25/25, tool 20/20) via Cartesian-linear descent + tool_geom axis + 1.0 ms ring settle; cable std G11-FTO multi-strategy = 4/23 (17.4%: spec03, spec06, spec19, spec19-brave3 -> 87/106 = 82.1% stock total vs 1/96 blind SO-101 replay; true uncompensated slim blade = 0/23, Sprint 12 gap-compensated spec06 = 1/23). DESIGN.md synced ($819-$1,371+ exact 11-row sum, 354-3M-6, DRV8873HPWPRQ1, Dec 28 ~42-48 cm desktop boundary), chess-bench-v1 accepted by Muse, Sprint 15 Addendum 12 sweep 14/30 -> 30/30, Sprint 16 runtime tx101_arm_profile.py + 11/11 selftest.",
+      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells (A/B/C x mu={1.2, 0.5}) PASS overall+strict and step4_fov.py PASS. Full 5-task SO-101 sweep re-verified; 8-task challenging suite 8/8 PASS zero-weld. v8 HF corpus-20261201 zero-weld sweep (mjEQ_WELD=0, zero scene edits, 100% stock G11-FTO pads): 83/83 = 100.0% rigid/articulated + 4/23 cable = 87/106 (82.1%) stock total vs 1/96 blind SO-101 replay. Sprint 17 absorbed pop-os real-bench Wegiel Royal 30 parity (TX-101 <=20 deg grasp 64/64 [+15.9 mm] vs SO-101 54/64 [-28.1 mm], <=45 deg transit-above-65mm-King 64/64 [+39.9 mm] vs SO-101 62/64 [-4.1 mm], strict 0 deg max_wood_near=45 mm vs SO-101 None; stock 22 mm G11-FTO passes all 12-18 mm necks at 45 deg) plus Zero-Slam pre-lock & Panel #176 K_patch<=2 OODA guard (12/12 commissioning checks).",
       "evidence": [
         "docs/so101_dropin_sim_report.md",
         "docs/challenging_tasks_benchmark.md",

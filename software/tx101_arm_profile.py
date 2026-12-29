@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import asdict, dataclass, replace
+from typing import Any
 
 SCHEMA_VERSION = "tx101_arm_profile_v1"
 MAX_ENCODER_OFFSET_RAD = 0.15
@@ -21,6 +22,12 @@ MAX_BACKLASH_DEG = 3.0
 MAX_LATENCY_MS = 100.0
 MAX_JAW_ASYMMETRY_MM = 3.0
 MAX_JAW_PLAY_MM = 2.0
+
+# Panel #176 reconciled OODA operating contract constants
+OBSERVATION_SOURCE_LABEL = "live sensed observations (REAL_COMPATIBLE)"
+MAX_INCREMENTAL_TWIN_PATCHES = 2
+NO_SIM_SOLUTION_STATUS = "NO_SIM_SOLUTION_FOUND_IN_ESTIMATED_TWIN"
+SIM_FAILURE_TRIAGE_CLASSES = ("INFEASIBLE", "TWIN_ERROR", "SOLVER_BUDGET")
 
 # Immutable baseline hardware safety ceilings (never widened at runtime).
 HARD_MAX_JAW_FORCE_N = 6.0
@@ -265,3 +272,65 @@ def profile_from_json(text: str) -> ArmProfile:
         absorb_bands=bands,
         safety_ceilings=SafetyCeilings(**sc_raw),
     )
+
+
+def verify_zero_slam_prelock(
+    q_present_rad: tuple[float, ...] | list[float],
+    q_cmd_rad: tuple[float, ...] | list[float],
+    *,
+    brake_energized: bool,
+    torque_enabled: bool,
+    max_prelock_err_rad: float = 0.005,
+) -> tuple[bool, str]:
+    """Fail-closed pop-os Stage-0 zero-slam rule adapted for TX-101 AMT212B-V + G2 brake + DRV8873H.
+
+    Requires commanded joint targets to match live AMT212B-V positions within
+    `max_prelock_err_rad` before either the 24 V passive brake releases (`brake_energized=True`)
+    or the DRV8873H H-bridge exits Hi-Z (`torque_enabled=True`).
+    """
+    if len(q_present_rad) != 6 or len(q_cmd_rad) != 6:
+        return (False, f"expected 6 joints, got present={len(q_present_rad)} cmd={len(q_cmd_rad)}")
+    if not _is_finite(max_prelock_err_rad) or float(max_prelock_err_rad) < 0.0:
+        return (False, f"invalid max_prelock_err_rad={max_prelock_err_rad}")
+
+    max_err = 0.0
+    worst_j = 0
+    for i, (qp, qc) in enumerate(zip(q_present_rad, q_cmd_rad)):
+        if not (_is_finite(qp) and _is_finite(qc)):
+            return (False, f"non-finite joint value at j{i+1}: present={qp} cmd={qc}")
+        err = abs(float(qc) - float(qp))
+        if err > max_err:
+            max_err = err
+            worst_j = i + 1
+
+    if (brake_energized or torque_enabled) and max_err > float(max_prelock_err_rad):
+        return (
+            False,
+            f"zero_slam_block: j{worst_j} err={max_err:.4f} rad > {float(max_prelock_err_rad):.4f} rad "
+            f"(brake_energized={brake_energized}, torque_enabled={torque_enabled})",
+        )
+    if not (brake_energized or torque_enabled):
+        return (True, f"safe_unenergized (max_err={max_err:.4f} rad)")
+    return (True, f"prelocked_ok (max_err={max_err:.4f} rad <= {float(max_prelock_err_rad):.4f} rad)")
+
+
+def triage_sim_failure(
+    cause: str,
+    *,
+    patch_count: int = 0,
+    calibrated_unsat: bool = False,
+) -> dict[str, Any]:
+    """Panel #176 3-way sim-failure triage & K_patch <= 2 bounded twin-patch guard."""
+    if cause not in SIM_FAILURE_TRIAGE_CLASSES:
+        raise ValueError(f"cause must be one of {SIM_FAILURE_TRIAGE_CLASSES}, got {cause!r}")
+    if isinstance(patch_count, bool) or not isinstance(patch_count, int) or patch_count < 0:
+        raise ValueError(f"patch_count must be a non-negative int, got {patch_count!r}")
+    return {
+        "status": NO_SIM_SOLUTION_STATUS,
+        "observation_source": OBSERVATION_SOURCE_LABEL,
+        "cause": cause,
+        "patch_count": patch_count,
+        "max_incremental_twin_patches": MAX_INCREMENTAL_TWIN_PATCHES,
+        "requires_cold_rebuild": patch_count >= MAX_INCREMENTAL_TWIN_PATCHES,
+        "allow_reobserve": (not calibrated_unsat) and (cause != "INFEASIBLE"),
+    }
