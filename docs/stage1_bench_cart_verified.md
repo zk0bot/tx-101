@@ -8,9 +8,9 @@
 ## 1. Critical Sourcing Catch (From Live Check)
 
 - **`DRV8873HPWPT` is marked NRND/EOL** (do not design in for production — `~4,323` DigiKey stock remains only for stop-gap prototyping).
-- **2026-12-29 Live Stock Warning (`DRV8873HPWPRQ1` & `AMT212B-V` — Zeeko `2050`):**
-  - **`DRV8873HPWPRQ1`:** DigiKey shows `0` in stock (`100` est. Feb 2028) and TI.com OOS (Octopart cached `1,269`/`35` may be stale). **Action:** use a `DRV8873H` EVM/breakout for the single-axis bench, confirm live stock before carrier layout, and keep **`DRV8243H-Q1`** (`H`-suffix hardware-pin!) active as carrier fallback.
-  - **`AMT212B-V` / `AMT213B-V`:** DigiKey shows `0` in stock until **Mar–Apr 2027** (`13-wk` lead). **Recommended in-stock swaps:** **`AMT212D-V`** (`14-bit` multi-turn, `$75.14`, `155` DigiKey stock) or budget **`AMT212A-V`** (`12-bit`, `$66.67`, `578` DigiKey stock, `0.088°` step = `3.4×` finer than chess `0.3°` `J2` limit).
+- **2026-12-29 / 2026-12-30 Live Stock Warning (`DRV8873HPWPRQ1`, `DRV8243H`, `AMT212B-V` — Zeeko `2050` + Sprint 21 check):**
+  - **`DRV8873HPWPRQ1` (`VERIFY_LIVE_IN_CART_BEFORE_PO`):** Conflicting distributor snapshots — Zeeko `2050` saw DigiKey `0` (`100` est. Feb 2028) & TI.com OOS, while `2026-12-30` search snippets showed DigiKey `~1,200+` (`296-50274-1-ND` CT / `-2-ND` T&R), Mouser `~35` (`595-DRV8873HPWPRQ1`), and TI.com Active/Production (`DRV8873H-Q1EVM` listed). **Action:** verify live cart qty before PO, use a `DRV8873H` EVM/breakout for the single-axis bench, and keep **`DRV8243H-Q1`** (`H`-suffix hardware-pin; `DRV8243HQRXYRQ1` `$6.72` qty 1 / `$4.35` qty 100, IC depleted online, **`DRV8243H-Q1EVM` in stock `~$199.20`**) active as carrier fallback.
+  - **`AMT212B-V` / `AMT213B-V`:** DigiKey shows `0` in stock until **Mar–Apr 2027** (`13-wk` lead). **Confirmed in-stock swaps (`2026-12-30`):** **`AMT212D-V`** (`102-4700-ND`, `14-bit` multi-turn, `$75.14` qty 1 / `$50.06` qty 50, **`155` immediate DigiKey stock**) or budget **`AMT212A-V`** (`102-4525-ND`, `12-bit`, `$66.67` qty 1 / `$52.06` qty 10, **`579` immediate DigiKey stock**, `0.088°` step = `3.4×` finer than chess `0.3°` `J2` limit).
 
 ---
 
@@ -96,11 +96,11 @@
 
 | Item | Qty | Observed Price | US Channel / Note |
 |---|---:|---:|---|
-| `Anaheim BDPG-36-57-24V-4200-R14` (`14:1`, `Kt=0.0546` calc) | `1` | **`$59.00`** | Anaheim CA (`134` stock; verify magnet & rear shaft) |
+| ~~`Anaheim BDPG-36-57-24V-4200-R14`~~ | `0` | *`$59.00` — **DO NOT ORDER*** | **ELIMINATED 2026-12-30:** `0.235 N·m` rated / `0.932 N·m` peak / `7 W` / NO rear shaft (`~6.8×` below `G3` cont target!) |
 | `RobotShop 42PG-775-13` (`24 V`, `13:1` sample) | `1` | **`$43.95`** | RobotShop (`2,983` stock; rear shaft unconfirmed) |
-| `DRV8873H` EVM or breakout channel | `1` | *TBD* | Confirm live stock (`DRV8243H-Q1` carrier fallback) |
+| `DRV8873H` EVM or breakout channel | `1` | *TBD* | `VERIFY_LIVE_IN_CART_BEFORE_PO` (`DRV8243H-Q1EVM` `~$199.20` in stock fallback) |
 | `LAUNCHXL-F280049C` | `1` | **`$73.62`** | Mouser (repo record; re-check live) |
-| `AMT212A-V` (`12-bit`, `0.088°`) or `AMT212D-V` (`14-bit`) | `1` | **`$66.67–$75.14`** | DigiKey (`578` / `155` stock) |
+| `AMT212A-V` (`12-bit`, `0.088°`) or `AMT212D-V` (`14-bit`) | `1` | **`$66.67–$75.14`** | DigiKey (`579` / `155` immediate stock, `2026-12-30`) |
 | `STEPPERONLINE SWB-01` (timing/LCR check only) | `1` | **`$31.53`** | Confirm US warehouse (`+$6.57` local); `Ø5H8` vs `1/4"` shaft check |
 | `354-3M-06` belt (`118T`) | `2` | **`$1.33` ea** | VBeltSupply live |
 

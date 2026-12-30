@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-30T00:26:00Z",
+  "updated_at_utc": "2026-12-30T04:27:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "HOLD_PRE_PO",
   "stage1_bench_ready": false,
@@ -8,14 +8,14 @@
   "simulation_status": "SIM_SCREENING_ONLY",
   "physical_gates_status": "G2-G15 OPEN",
   "next_sprint_inbox": [
-    "2026-12-30T00:26Z (PO-1 / pop-os): Await (a) Anaheim BDPG-36-57-24V-4200-R14 + Pittman 14201-03 vendor answers, (b) live DRV8873HPWPRQ1 stock check + Bench-Kit-First sample test (A1-A4), (c) pop-os 25 s 2-corner a1->a8 fingertip check + optional scale mass for full 30-object TX-101 Rev 3.3f parity + speed run, and (d) retry reading 20261229-2323-tx101-3t-ooda-repo-map-update.md."
+    "2026-12-30T04:27Z (PO-1 / pop-os): (a) Anaheim BDPG-36-57-24V-4200-R14 ELIMINATED (0.235 N*m rated / 0.932 N*m peak / 7 W / NO rear shaft) — focus G3 RFQ on Pittman 14201-03, Groschopp PM6013/15, ElectroCraft, or >=40 W rear-shaft 52 mm+ series + RobotShop 42PG-775-13 bench sample; (b) Confirm DRV8873HPWPRQ1 live cart stock before PO (search snippets ~1,200+ DigiKey / ~35 Mouser vs Zeeko 0 stock) + G2 non-PM brake quote; (c) Coordinate tx101_rc2@1.0.0 -> tx101_rev33f@1.1.0 bump on zk0bot/3t-ooda-assets using cad/tx101_rev33f_asset_bundle_spec.json once PR #5 merges; (d) Await pop-os 25 s 2-corner a1->a8 fingertip check + optional scale mass for final Wegiel30 T2 tie-out."
   ],
   "gates": [
     {
       "id": "PO-1",
       "title": "Live Verified US Distributor SKUs & Stage-1 Bench Cart",
       "status": "in_progress",
-      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on US distributors. Sprint 20 folded Muse 2120 ferrite ruling (J1-J3 motors = recorded preference NOT binding gate; G2 brakes = strictly non-PM BINDING!), Anaheim BDPG-36-57-24V-4200-R14 ($59, 134 stock; clears T1(3.0 A)>=6.0 N*m conditionally @ eta=0.85, I_0<=0.40 A — NOT Kt>=0.058 proxy!), RobotShop 42PG-775-13 ($43.95, 2983 stock), and Muse's 2 vendor Qs (Anaheim & Pittman 14201-03 exact Kt) into g2_g3_vendor_rfq_pack.md. Updated stage1_bench_cart_verified.md w/ Zeeko 2050 live stock swaps (AMT212B-V OOS Mar 2027 -> AMT212D-V 155 / A-V 578 stock; DRV8873HPWPRQ1 conflicting stock -> EVM bench + DRV8243H-Q1 fallback) + Bench-Kit-First BOM (A1-A4 printed fixtures before metal). BOM.md headline reconciled to exact $819-$1,371+ 11-row sum.",
+      "summary": "Verified 18+ core G4/G8/G10/G11-FTO/G15/Rev-3.3f MPNs on US distributors. Sprint 21 (2026-12-30) live datasheet check ELIMINATED Anaheim BDPG-36-57-24V-4200-R14 for G3 Branch A (0.235 N*m rated / 0.932 N*m peak / 7 W / NO rear shaft — ~6.8x below 1.6 N*m cont gearbox target!) and refreshed live stock snapshots (AMT212D-V 155 / A-V 579 immediate DigiKey; DRV8873HPWPRQ1 conflicting snippets flagged VERIFY_LIVE_IN_CART_BEFORE_PO; DRV8243H-Q1EVM ~$199.20 in stock). Retains Muse 2120 ferrite ruling (J1-J3 preference NOT gate; G2 brakes non-PM BINDING), RobotShop 42PG-775-13 ($43.95, 2983 stock), and Bench-Kit-First BOM (A1-A4 printed fixtures before metal). BOM.md headline reconciled to exact $819-$1,371+ 11-row sum.",
       "evidence": [
         "docs/stage1_bench_cart_verified.md",
         "docs/g2_g3_vendor_rfq_pack.md"
@@ -45,13 +45,16 @@
       "id": "PO-3",
       "title": "Certified SO-101 Sim Hardening & Full RC2 Suite Parity",
       "status": "done",
-      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells PASS overall+strict and step4_fov.py PASS. Full 5-task SO-101 sweep re-verified; 8-task challenging suite 8/8 PASS zero-weld. v8 HF corpus-20261201 zero-weld sweep (mjEQ_WELD=0, stock G11-FTO pads): 83/83 = 100.0% rigid/articulated + 4/23 cable = 87/106 (82.1%) vs 1/96 blind SO-101 replay. Sprint 17-20 absorbed pop-os Wegiel Royal 30 parity at 30.10 mm/sq (provisional pending 2-corner fingertip check: <=20 deg grasp 64/64 [+15.2 mm], <=45 deg transit 64/64 [+39.1 mm], stock 22 mm G11-FTO PASS all necks @ 45 deg, a8 static I_m=0.748 A / 2.0 A cont), Gate 3b pocket-offset sweep 22/22 PASS (18/18 in +/-1.5 mm, 4.30 s cycle_time_s speed parity baseline, 0.00 mm neighbor shift vs SO-101 0/15), Zero-Slam + Panel #176 + trial06 + Muse 2150 tactile interactive_probe adapter (14/14 commissioning checks), and ADR-006 Tr8x8 parallel-jaw first-article amendment.",
+      "summary": "Promoted Rev 3.3f SSOT (L1=140.0, L2=155.0, L_wrist=63.7 mm) directly into all 12 repo simulation/model_*.xml and run_rc2_task.py: 6/6 RC2 cells PASS overall+strict and step4_fov.py PASS. Full 5-task SO-101 sweep re-verified; 8-task challenging suite 8/8 PASS zero-weld. v8 HF corpus-20261201 zero-weld sweep (mjEQ_WELD=0, stock G11-FTO pads): 83/83 = 100.0% rigid/articulated + 4/23 cable = 87/106 (82.1%) vs 1/96 blind SO-101 replay. Sprint 17-21 absorbed Wegiel Royal 30 parity at 30.10 mm/sq (provisional pending 2-corner fingertip check): Gate 3b pocket-offset sweep 22/22 PASS (18/18 in +/-1.5 mm, 4.30 s cycle_time_s, 0.00 mm neighbor shift vs SO-101 0/15); Sprint 21 full 6-piece Wegiel30 benchmark (simulation/tx101_wegiel30_full_set_parity.py, mjEQ_WELD=0, 0 shim) 8/8 PASS (Pawn/Rook/Knight/Bishop/Queen/King crowded 45 deg 0.00 mm nb shift, King fallen lengthwise 78.6 mm native Tr8x8 opening err=0.33 mm, far-square->CAP_NR 16 deg tilt err=6.63 mm, mean_cycle=4.03 s, max_I_m=0.407 A / 2.0 A cont); cad/tx101_rev33f_asset_bundle_spec.json ready for tx101_rev33f@1.1.0 bump on zk0bot/3t-ooda-assets. Zero-Slam + Panel #176 + trial06 + Muse 2150 tactile interactive_probe adapter (14/14 commissioning checks), and ADR-006 Tr8x8 default.",
       "evidence": [
         "docs/so101_dropin_sim_report.md",
         "docs/challenging_tasks_benchmark.md",
         "docs/sim2real_variance_profile_spec.md",
+        "cad/tx101_rev33f_asset_bundle_spec.json",
         "simulation/tx101_rev33_dropin.xml",
         "simulation/tx101_challenging_tasks.py",
+        "simulation/tx101_wegiel30_full_set_parity.py",
+        "simulation/wegiel30_full_set_parity_results.json",
         "simulation/tx101_variance_robustness_sweep.py",
         "simulation/variance_robustness_results.json",
         "simulation/fov_variants.json",
@@ -59,7 +62,8 @@
         "software/test_tx101_arm_profile.py",
         "software/test_tx101_ssot_parity.py",
         "software/test_tx101_challenging_tasks.py",
-        "software/test_tx101_variance_robustness.py"
+        "software/test_tx101_variance_robustness.py",
+        "software/test_tx101_wegiel30_full_set_parity.py"
       ],
       "blockers": []
     },

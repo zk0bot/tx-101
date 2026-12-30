@@ -106,6 +106,7 @@ Live US distributor retail lookup exposed a major **Qty-1/3 industrial OEM list-
 
 | Gate | Part / Family | Published US Retail Price *(Qty 1)* | US Channel / Stock Note | Implication for TX-101 BOM |
 |---|---|---:|---|---|
+| `G3` | **Anaheim `BDPG-36-57-24V-4200-R14`** (`24 V`, `14:1`) | **`$59.00` ea** | Anaheim CA (`134` stock, `36 mm` OD) | **ELIMINATED for `G3` Branch A (2026-12-30 datasheet check!):** rated `33.33 oz-in` (`0.235 N·m`) / peak `132 oz-in` (`0.932 N·m`), `7 W`, `0.52 A` rated, **NO rear shaft** (plain end-cap; custom OEM only) — **`~6.8×` below** `1.6 N·m` cont & **`~2.7×` below** `2.5 N·m` peak gearbox targets! |
 | `G3` | **Bodine `24A4BEPM-60P2` (`#7403`)** | **`~$865.25` ea** *(`$2,595` for 3!)* | Industrial Motors / Motion `#07578980` (`~4 wk` factory lead) | **Disqualifies Qty-1/3 industrial retail** for sub-`$1,371` BOM; OEM volume quote only. |
 | `G3` | **SuperDroid `IG42` `24 V` w/ encoder** | **`$53.95–$61.95` ea** | SuperDroid US stock (`~7,000 RPM` base, `3 PPR` mag enc) | Low-cost US stock — `Kt ≈ 0.0327 N·m/A` (< `0.058` floor), belongs to **Branches B/C (`1:24`/`1:49`)**. |
 | `G3` | **RobotShop `775` `42 mm` planetary (`24 V`)** | **`~$54.50` ea** | RobotShop US stock (`15 PPR` mag enc) | Budget bench fallback candidate (confirm ferrite & `Kt`). |
@@ -121,12 +122,12 @@ Live US distributor retail lookup exposed a major **Qty-1/3 industrial OEM list-
 
 ---
 
-## 5. Priority Next-Round Bench & Vendor Questions *(Sprint 20 — Muse `1437/1452/2120` + Zeeko `2050`)*
+## 5. Priority Next-Round Bench & Vendor Questions *(Sprint 20–21 — Muse `1437/1452/2120` + Zeeko `2050` + 2026-12-30 Live Check)*
 
-1. **Anaheim Automation `BDPG-36-57-24V-4200-R14` (`$59`, `134` in stock Anaheim CA, `14:1` exact):**
-   - **Calculated `T1` check (conditional, NOT the `Kt ≥ 0.058` proxy!):** `Kt = 0.0546 N·m/A` yields **`T1(3.0 A) = 50.4 × 0.85 × 0.0546 × (3.0 − I_0) = 6.20 N·m`** (`I_0 = 0.35 A`) / **`6.08 N·m`** (`I_0 = 0.40 A`) — **clears `DESIGN.md` `≥ 6.0 N·m` conditionally at `η = 0.85, I_0 ≤ 0.40 A`; G3 bench measurement decides.**
-   - **3 questions to ask Anaheim:** (a) magnet material (strontium/ceramic ferrite or NdFeB — record either way, not a motor rejection gate), (b) rear shaft availability (stock or custom option), (c) published `Kt` / torque-current curve for the `24 V` `4200` winding.
+1. ~~**Anaheim Automation `BDPG-36-57-24V-4200-R14`**~~ — **ELIMINATED for `G3` Branch A (2026-12-30 Live Datasheet Verification):**
+   - Earlier `$59` / `134` stock screening relied on an inferred `Kt = 0.0546 N·m/A` proxy (`6.08–6.20 N·m` @ `3.0 A`). Direct datasheet inspection (`anaheimautomation.com`) on `2026-12-30` proves this `36 mm` commercial unit is **`24 V DC`, `14:1`, `260 RPM` rated, `33.33 oz-in` (`0.235 N·m`) rated / `132 oz-in` (`0.932 N·m`) peak, `7 W`, `0.52 A` rated, `8 mm` output shaft, and NO standard rear shaft extension** (plain end-cap; custom OEM mod required).
+   - With TX-101's `3.6:1 × 0.85` external belt, that yields only **`~0.72 N·m` continuous / `~2.85–3.35 N·m` peak** at the joint — **`~6.8×` below** `G3` continuous (`1.6 N·m` gearbox) and **`~2.7×` below** `G3` peak (`2.5 N·m` gearbox / `6.0 N·m` joint `T1(3.0 A)`). **Do NOT order for `G3` Branch A!** Only a higher-power Anaheim `BDPG-42/52` series (if offered with rear shaft & `≥ 40 W`) warrants RFQ.
 2. **AMETEK Pittman `LO-COG 14201-03`:**
    - Public datasheet for `14201S002` shows `Kt = 0.0525 N·m/A` (ceramic confirmed, below `0.058` proxy!). Confirm exact **`14201-03` `Kt`**, rear shaft diameter, and Qty-1/3/100 pricing. *(Note: `14204` clears `0.0612 N·m/A` but motor-only surplus runs `~$488`.)*
 3. **RobotShop `42PG-775-13` (`24 V`, `13:1`, `$43.95`, `2,983` in stock):**
-   - Low-cost bench comparison sample alongside Anaheim (no encoder on base listing; rear shaft unconfirmed; judge strictly on bench `T1(3.0 A) ≥ 6.0 N·m`, thermal `<105 °C`, and backlash).
+   - Low-cost bench comparison sample (no encoder on base listing; rear shaft unconfirmed; judge strictly on bench `T1(3.0 A) ≥ 6.0 N·m`, thermal `<105 °C`, and backlash).
