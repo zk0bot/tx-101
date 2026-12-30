@@ -1,6 +1,6 @@
 # Chess Bench v1 — TX-101 & SO-101 Geometry, Seam Tolerance & Storage Report
 
-> **Status:** `SIM_SCREENING_ONLY` — Physical gates `G2–G15` remain `OPEN` · **`HOLD_PRE_PO`**.
+> **Status:** `SIM_SCREENING_ONLY` — **`SCREENING_TOOL_ONLY` per Founder Panel #172 Ruling (`2026-12-30 08:26 CT`)!** The **formal reference set** for `CHESS-RSI-1` (harness, NOT product claim) and TX-101 parity tracking is the **wooden Wegiel Royal 30 (`30.0 mm` nominal / `30.10 mm` encoder-FK)** — see [`challenging_tasks_benchmark.md`](challenging_tasks_benchmark.md) and [`simulation/wegiel30_full_set_parity_results.json`](../simulation/wegiel30_full_set_parity_results.json). Physical gates `G2–G15` remain `OPEN` · **`HOLD_PRE_PO`**.
 > **Work order:** `zk0-fleet` `inbox/tx101-design/20261228-1650-muse-chess-bench-v1-geometry-workorder.md` (`20261228-1648-COMMISSION-CHESS-BENCH-V1-FULL-TASK-CERTIFICATION`).
 > **Reproduce:** `python software/tx101_chess_bench_v1_audit.py --json-out /tmp/chess_bench_v1_audit.json` · `pytest software/test_tx101_chess_bench_v1_audit.py -q`.
 

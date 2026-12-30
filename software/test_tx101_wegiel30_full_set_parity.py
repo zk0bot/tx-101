@@ -57,3 +57,6 @@ def test_rev33f_asset_bundle_spec_matches_ssot() -> None:
     for k, v in spec["torque_limits_nm"].items():
         assert v == ssot["torque_limits_nm"][k], f"torque mismatch on {k}"
     assert "EXPERIMENTAL_RESEARCH_ONLY_PENDING_FTO_COUNSEL" in spec["sensing_profile"]["experimental_lab_only"]
+    assert "Wegiel Royal 30" in spec["sim_parity_notes"]["panel_172_ruling"]
+    assert "SCREENING_TOOL_ONLY" in spec["sim_parity_notes"]["panel_172_ruling"]
+    assert "Arasan" in spec["sim_parity_notes"]["chess_engine_license"]

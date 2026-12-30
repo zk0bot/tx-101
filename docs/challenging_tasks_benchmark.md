@@ -32,7 +32,14 @@ pytest software/test_tx101_challenging_tasks.py -q
 
 ## Full-Loop Chess RSI Verification (`spark-9045`, Pinned @ `020269a`, `SIM_SCREENING_ONLY`)
 
-Independent full-loop Stockfish 19 + MuJoCo verification (`mjEQ_WELD = 0`, `replay_diff = 0.0`, `lighting_modeled = false`) comparing stock `22 mm` pads, bolt-on [`12 mm` slim fingertips](../cad/tx101_slim_chess_fingertips.py) at `45°`, and SO-101:
+> **Founder Panel #172 Ruling (`CHESS-RSI-1`, `2026-12-30 08:26 CT`):**
+> - **Formal Target / Reference Set:** **wooden Wegiel Royal 30** (`30.0 mm` nominal / `30.10 mm` encoder-FK, settled `2026-12-29`). The `23.8 mm` CAD-exact chess-set v1 below is a **`SCREENING_TOOL_ONLY`**, not the formal target.
+> - **Harness Scope:** `CHESS-RSI-1` is a **loop-plumbing / Check 10 audit / failure-logging / parametric calibration harness, NOT a product capability claim.**
+> - **Mandatory Headline Separation:** Real **SO-101 bench cell = `60.0%` (`18/30`), King `1/5`**, `Gate 3b` pawn sweep = **`7/15` partial** (`~1.5 mm` pocket centering; `-12 mm` pullback retry unblocked by daylight `TOP=91.0`). **`90.0%` (`27/30`) is TX-101 SIM only** — never quoted as bench performance. Runs touched by the `board_dx/dy` ground-truth leak into target IK are **void as evidence** (`9` harness defects on record).
+> - **TX-101 Parity Target (2026-12-29 Hard Rule):** Measured on Wegiel Royal 30 — sim twin first (`Gate 3b` [`22/22 PASS`, `4.30 s`](../simulation/wegiel30_pocket_offset_results.json); full 6-piece [`8/8 PASS`, `4.03 s` mean, fallen King `78.6 mm` native `Tr8×8`, `0` shim](../simulation/wegiel30_full_set_parity_results.json)), then real bench.
+> - **Engine License Note (`ZK0-CHESS-ENGINE-LICENSE-20261229`):** Historical `Stockfish 19` (`GPL-3.0`) screening run below is archived context only; active org-wide chess OODA uses **`Arasan v27.0` (`MIT`)**.
+
+Historical full-loop MuJoCo screening (`mjEQ_WELD = 0`, `replay_diff = 0.0`, `lighting_modeled = false`, `23.8 mm` screening grid) comparing stock `22 mm` pads, bolt-on [`12 mm` slim fingertips](../cad/tx101_slim_chess_fingertips.py) at `45°`, and SO-101:
 
 | Variant | Stage | Success Rate | Max Neighbor Shift | Notes |
 |---|---|---:|---:|---|

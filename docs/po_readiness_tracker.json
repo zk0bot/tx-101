@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-30T12:27:00Z",
+  "updated_at_utc": "2026-12-30T16:21:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "HOLD_PRE_PO",
   "stage1_bench_ready": false,
@@ -8,7 +8,7 @@
   "simulation_status": "SIM_SCREENING_ONLY",
   "physical_gates_status": "G2-G15 OPEN",
   "next_sprint_inbox": [
-    "2026-12-30T12:27Z (PO-1 / G6 / pop-os): (a) Sprint 23 MuJoCo 4.2.0 turret-mass audit cleared Anaheim BDPG-60-110-R15 (1.52 kg ea) on J2/J3 gravity (0.000000 N*m delta), J1 slew (+3.8% M_11, 0.679 N*m 90 deg/1 s), H3 (92.77 N vs 280 N), and static anti-tip (COM_x 100.1 -> 58.9 mm); remaining checks are custom rear shaft, I_0/Kt curve, and 60 mm OD / 12 mm shaft G6 faceplate mount; (b) Confirm DRV8873HPWPRQ1 live cart stock + G2 non-PM brake quote; (c) Coordinate tx101_rev33f@1.1.0 bump on zk0bot/3t-ooda-assets once PR #5 merges; (d) Await pop-os daylight 2-corner a1->a8 fingertip check + optional scale mass."
+    "2026-12-30T16:21Z (PO-1 / G6 / pop-os): (a) Panel #172 Ruling (0827) locked into docs/challenging_tasks_benchmark.md, docs/chess_bench_v1_geometry_report.md, and cad/tx101_rev33f_asset_bundle_spec.json (hf_companion_ref=596305ae, Arasan v27.0 MIT note); (b) Await Anaheim BDPG-60-110-R15 / Pittman 14201-03 RFQ (custom rear shaft, Kt/I_0, 60 mm OD / 12 mm shaft G6 faceplate mount), G2 non-PM brake quote, live DRV8873HPWPRQ1 cart check; (c) Coordinate tx101_rev33f@1.1.0 bump on zk0bot/3t-ooda-assets once PR #5 merges; (d) Await pop-os daylight Gate 3b D6 -12 mm retry + 2-corner a1->a8 fingertip tie-out."
   ],
   "gates": [
     {
