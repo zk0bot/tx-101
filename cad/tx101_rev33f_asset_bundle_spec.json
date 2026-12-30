@@ -50,7 +50,7 @@
     "mjEQ_WELD_active": 0,
     "panel_172_ruling": "CHESS-RSI-1 harness (NOT product claim); Wegiel Royal 30 (30.0 mm nom / 30.10 mm FK) = formal reference set; 23.8 mm v1 = SCREENING_TOOL_ONLY",
     "chess_engine_license": "Arasan v27.0 (MIT) active org-wide; GPL-3.0 removed",
-    "so101_real_bench_ref": "60.0% (18/30), King 1/5, Gate 3b 7/15 partial (90.0% is TX-101 SIM only)",
+    "so101_real_bench_ref": "60.0% (18/30), King 1/5, Gate 3b 7/15 partial real bench vs 0/15 Sim Twin v2.1 (90.0% is TX-101 SIM only)",
     "wegiel30_pitch_mm_provisional": 30.10,
     "gate3b_pocket_offset_result": "simulation/wegiel30_pocket_offset_results.json (22/22 PASS, 18/18 in +/-1.5 mm, 4.30 s)",
     "full_set_parity_result": "simulation/wegiel30_full_set_parity_results.json (8/8 PASS, mean_cycle 4.03 s, 0 shim)",

@@ -1,7 +1,7 @@
-# TX-101 Rev 3.3f — `G2` & `G3` Vendor RFQ Pack (`PO-1` Unblocker)
+# TX-101 Rev 3.3f — `G2` & `G3` Vendor RFQ Pack *(Stage-2 / Batch Production, Qty 100+)*
 
-> **Status:** `HOLD_PRE_PO` (`PO-1` in progress) — Ready-to-send US vendor RFQ templates.
-> **Ferrite Ruling (2026-12-29, Muse `2120`):** For **`J1–J3` drive motors**, strontium-ferrite is a **recorded preference, NOT a binding gate** (if a passing bench sample uses NdFeB, record deviation honestly — never claim rare-earth-free). For **`G2` holding brakes**, **strictly non-PM / rare-earth-free IS BINDING** (protects `0 W` hold claim).
+> **Status (`2026-12-30`): DECOUPLED FROM STAGE-1 PROTOTYPE TESTING.** Per Founder direction, **Stage-1 single-axis prototype testing uses 100% off-the-shelf Add-to-Cart parts** (`Anaheim BDPG-60-110-24V-3000-R15` + front-belt **`STEPPERONLINE SWB-03`** + `AMT212A/D-V` + `DRV8873H-Q1EVM` + `LAUNCHXL-F280049C`, zero custom shafts, zero RFQs) — see [`stage1_bench_cart_verified.md`](stage1_bench_cart_verified.md) §4. Use the copy-paste RFQ templates below **only when scaling to Stage-2 batch production (`Qty 100+ / 1k+`)** for lower unit cost and rear-shaft compaction.
+> **Ferrite Ruling (2026-12-29 engineering ruling):** For **`J1–J3` drive motors**, strontium-ferrite is a **recorded preference, NOT a binding gate** (if a passing bench sample uses NdFeB, record deviation honestly — never claim rare-earth-free). For **`G2` holding brakes**, **strictly non-PM / rare-earth-free IS BINDING** (protects `0 W` hold claim).
 > **Rule:** **Zero invented quotes, lead times, or SKUs.** All technical thresholds below come directly from [`DESIGN.md`](../DESIGN.md), [`BOM.md`](../BOM.md), and [`stage1_bench_cart_verified.md`](stage1_bench_cart_verified.md). Do **not** order Branches B/C alongside Branch A.
 
 ---
@@ -25,9 +25,9 @@
 > We are sourcing the primary `24 V DC` drive motor for TX-101, an Apache-2.0 open-source 6-DOF robot arm. Please quote **qty 3 evaluation units** (plus indicative **qty 100** and **qty 1,000** pricing and lead time) for a catalog or standard-build motor meeting these requirements:
 >
 > 1. **Voltage & Winding:** `24 V DC` nominal (driven by `DRV8873H` H-bridge, `10 A` peak, `20–25 kHz` PWM)
-> 2. **Magnet Material:** **Strontium-ferrite (ceramic)** — *strictly NO NdFeB/rare-earth magnets* (supply-chain resilience requirement)
+> 2. **Magnet Material:** **Strontium-ferrite (ceramic)** strongly preferred — *please state magnet material (non-ferrite will be recorded; supply-chain resilience preference)*
 > 3. **Bare Motor Torque Constant:** `Kt ≥ 0.058 N·m/A` (target `~0.065 N·m/A`), bare continuous torque `≥ 0.12 N·m` at `≤ 2.0 A` continuous
-> 4. **Inline Planetary Gearhead:** Ratio near **`14:1`** (acceptable `13.7:1 – 15.0:1`), metal gears, low backlash (`≤ 1.0°` preferred), rated output torque `≥ 2.5 N·m` peak / `≥ 1.6 N·m` continuous *(followed by an external `3.0:1` or `3.6:1` base-reduction belt stage for `42.0:1` / `50.4:1` total — `388.94 mm` loop class — separate from the `1:1` `24T/24T` `354-3M-6` upper coaxial coupler belt)*
+> 4. **Inline Planetary Gearhead:** Ratio near **`14:1`** (acceptable `13.7:1 – 15.0:1`), metal gears, low backlash (`≤ 1.0°` preferred), rated output torque `≥ 2.5 N·m` peak / `≥ 1.6 N·m` continuous *(followed by an external `3.6:1` base-reduction belt stage `72T/20T` for `50.4:1` total — `422.4 mm` loop @ `C=140.0 mm`, or `354-3M-6` @ `C=105.1 mm` — separate from the `1:1` `24T/24T` `354-3M-6` upper coaxial coupler belt)*
 > 5. **Rear Shaft Extension:** Double-ended shaft (preferred `4–8 mm` OD, straight) suitable for a `Same Sky AMT212B-V` capacitive encoder AND/OR a `24 V` spring-applied power-off holding brake
 > 6. **Preferred Output Envelope:** `≤ 60 mm` OD (`52–58 mm` ideal), face-mount bolt circle drawing (STEP / 2D PDF)
 >
@@ -36,7 +36,7 @@
 > Thank you!
 
 ### Acceptance Checklist (`G3` Freeze Gate)
-- [ ] Confirmed **strontium-ferrite** (no rare-earth surcharge or export dependency)
+- [ ] Magnet material confirmed (**strontium-ferrite** strongly preferred; record actual magnet type if non-ferrite)
 - [ ] Bare `Kt ≥ 0.058 N·m/A` & `I_cont ≤ 2.0 A` for `≥ 0.12 N·m` continuous
 - [ ] Inline planetary ratio `13.7–15.0:1` (matches Branch A `50.4:1` belt math)
 - [ ] Rear shaft diameter compatible with `AMT212B-V` sleeves (`2–8 mm`) or `G2` brake hub
@@ -118,13 +118,13 @@ Live US distributor retail lookup exposed a major **Qty-1/3 industrial OEM list-
 | `G2` | **Teknic `MPC023`** (`0.5 N·m`, `24 V`) | **`$219.00` ea** | Teknic US stock (`~3-day` ship) | Fast-ship US reference benchmark (`0.5 N·m`). |
 | `G2` | **Inertia Dynamics `MPC023-24-015`** | **`$225.00` ea** | Automation 4 Less NC stock (`0.8 N·m`, `0.34 A`, `8.1 W`) | Slightly over `B6` `4–8 W/ea` budget (`+0.1 W`). |
 | `G2` | **`STEPPERONLINE SWB-01`** (`24 V`, `0.25 N·m`) | **`$17.88–$31.53` ea** *(`$36–$63` ×2!)* | US warehouse stock (Class F, **`5.0 W` @ `20 °C`**, `Ø5H8 mm`, `~0.2 kg`, `5,000 RPM`, UL3266 `22 AWG` `400 mm` leads) | **Top low-cost Stage-1 bench candidate** (dead-center of `B6` `4–8 W/ea`). `t_eng`/`t_rel` & coil `L`/`R` **not published** (`R_calc = 115.2 Ω`, `I_calc = 0.208 A`) — run 10-min LCR + scope `t_eng` check + `Ø5H8` adapter on bench! |
-| `G2` | **`STEPPERONLINE SWB-03`** (`24 V`, `2.0 N·m`) | **`~$61.62` ea** | US warehouse stock (NEMA 23/24) | High-torque budget fallback if `0.25 N·m` margin is tight. |
+| `G2` | **`STEPPERONLINE SWB-03`** (`24 V`, `2.0 N·m`) | **`$32.67` ea** *(reseller `~$61.62`)* | Official StepperOnline store (`$32.67` new / `$33.33` open-box) | Stage-1 front `3.6:1` belt-stage brake (`6.12 N·m` hold; `11.5 W` → test `12 V` PWM economizer) |
 
 *Zero invented quotes: all figures above are published retail/distributor listings observed 2026-12-29; formal Qty-3/100/1k RFQ confirmation remains required to close `PO-1`.*
 
 ---
 
-## 5. Priority Next-Round Bench & Vendor Questions *(Sprint 20–21 — Muse `1437/1452/2120` + Zeeko `2050` + 2026-12-30 Live Check)*
+## 5. Priority Next-Round Bench & Vendor Questions *(Sprint 20–21 — 2026-12-29 Engineering Review + 2026-12-30 Live Check)*
 
 1. ~~**Anaheim Automation `BDPG-36-57-24V-4200-R14`**~~ — **ELIMINATED for `G3` Branch A (2026-12-30 Live Datasheet Verification):**
    - Earlier `$59` / `134` stock screening relied on an inferred `Kt = 0.0546 N·m/A` proxy (`6.08–6.20 N·m` @ `3.0 A`). Direct datasheet inspection (`anaheimautomation.com`) on `2026-12-30` proves this `36 mm` commercial unit is **`24 V DC`, `14:1`, `260 RPM` rated, `33.33 oz-in` (`0.235 N·m`) rated / `132 oz-in` (`0.932 N·m`) peak, `7 W`, `0.52 A` rated, `8 mm` output shaft, and NO standard rear shaft extension** (plain end-cap; custom OEM mod required).
@@ -133,7 +133,7 @@ Live US distributor retail lookup exposed a major **Qty-1/3 industrial OEM list-
    - Public datasheet for `14201S002` shows `Kt = 0.0525 N·m/A` (ceramic confirmed, below `0.058` proxy!). Confirm exact **`14201-03` `Kt`**, rear shaft diameter, and Qty-1/3/100 pricing. *(Note: `14204` clears `0.0612 N·m/A` but motor-only surplus runs `~$488`.)*
 3. **Anaheim `BDPG-60-110-24V-3000-R15` / `-R13` (`$210` qty 1 / `~$163–$196` vol — NEW TOP SUB-`$210` US `G3` RFQ CANDIDATE!):**
    - Full physics screening matrix generated by [`software/tx101_g3_motor_screener.py`](../software/tx101_g3_motor_screener.py) → [`docs/g3_g2_screening_matrix.json`](g3_g2_screening_matrix.json).
-   - `R15` (`15:1`, `30 W`, `2.2 A`, `1.52 kg` / `3.36 lbs`, `12 mm` shaft) publishes `222 oz-in` (`1.568 N·m`) rated / `1,389 oz-in` (`9.808 N·m`) peak, `Kt_est=0.0764` (`T1(3.0 A) ≈ 9.1 N·m`). Ask Anaheim: (a) custom rear-shaft option & MOQ/lead time, (b) published `Kt`/`R`/`I_0` curve, (c) magnet material (record either way — Muse `2120`).
+   - `R15` (`15:1`, `30 W`, `2.2 A`, `1.52 kg` / `3.36 lbs`, `12 mm` shaft) publishes `222 oz-in` (`1.568 N·m`) rated / `1,389 oz-in` (`9.808 N·m`) peak, `Kt_est=0.0764` (`T1(3.0 A) ≈ 9.1 N·m`). Ask Anaheim: (a) custom rear-shaft option & MOQ/lead time, (b) published `Kt`/`R`/`I_0` curve, (c) magnet material (record either way — 2026-12-29 engineering ruling).
    - **Sprint 23 MuJoCo `4.2.0` Turret-Mass Audit (`simulation/tx101_g3_turret_mass_sweep.py` → `simulation/g3_turret_mass_sweep_results.json`):** `1.52 kg × 2` in the turret (`3.54 kg` turret) + `1.52 kg` in the base gives **`0.000000 N·m` delta** on `J2`/`J3` gravity holding torque, **`M_11` only `+3.8%`** (`0.1040 → 0.1080 kg·m²`, `90°` `1.0 s` slew `0.679 N·m` = `14.4%` of `4.72 N·m` cont), **`H3` lateral blunt impact `+1.9%`** (`91.02 → 92.77 N` vs `280 N` ISO/TS 15066 ceiling @ `0.5 m/s`), and **improves static anti-tip** (`COM_x` drops `100.1 → 58.9 mm`, inside `65 mm` base radius, static `clamp_pull` `16.21 → 0.00 N`; desk clamp still required for dynamic bumps!). Remaining physical trade-offs: **`60 mm` OD / `12 mm` shaft** faceplate mount check in `G6` CAD and `~6.8+ kg` portability mass.
 4. ~~**RobotShop `42PG-775-13` (`24 V`, `1:13`, `$43.95`, `2,983` stock)**~~ — **ELIMINATED for `G3` Branch A (2026-12-30 Live Spec Check):**
    - `630 RPM` no-load @ `1:13` = `8,190 RPM` bare → **`Kt_est = 0.0280 N·m/A`**, **`<13 A` rated**, **`24.5 A` stall**, `0.7 A` no-load → **`T1(3.0 A) ≈ 2.56 N·m < 6.0 N·m`!** Over-draws `DRV8873H` `10 A` peak driver & `2.0 A` continuous budget. *(Removed from Bench-Kit-First order table!)*

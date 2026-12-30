@@ -134,7 +134,7 @@ Values computed directly by `simulate_regen_bus()` (`C_bus = 4,700 µF`, `R_dump
 | `28.5` | `28.0` | `1.45` | `28.51` | `0.000` | `8.64` | `246.2` | `0.958` | `0.192 W` | `true` |
 | `28.5` | `28.0` | `3.00` | `29.40` | `1.345` | `8.91` | `261.9` | `2.345` | `0.469 W` | `true` |
 
-**`HS25` `3.3 Ω` pulse-rating caution:** Steady-state average dissipation is tiny (`0.017–0.645 W << 25 W`), **but** peak instantaneous power reaches **`241.1–297.5 W`** (`9.6×–11.9×` rated continuous `25 W` for `~6–15 ms`). Before closing `G15`, confirm the procured wirewound `HS25` resistor's **short-time overload / pulse-energy datasheet curve** handles `≥ 3.5 J` single-pulse and `~10×` rated power for `15 ms` (and double-check `10×` fault/stuck-ON protection: a `3.3 Ω` stuck-ON chopper continuously draws `7.27 A` / `174.5 W` from a `24 V` PSU, so verify PSU current-foldback or add a thermal cutout/fuse protecting the dump path).
+**`HS25` `3.3 Ω` pulse-rating caution:** Steady-state average dissipation is tiny (`0.017–0.645 W << 25 W`), **but** peak instantaneous power reaches **`241.1–297.5 W`** (`9.6×–11.9×` rated continuous `25 W` for `~6–15 ms`). Before closing `G15`, confirm the procured wirewound `HS25` resistor's **short-time overload / pulse-energy datasheet curve** handles `≥ 3.5 J` single-pulse and `~10×` rated power for `15 ms` (and double-check `10×` fault/stuck-ON protection: a `3.3 Ω` stuck-ON chopper continuously draws `7.27 A` / `174.5 W` from a `24 V` PSU — `7.64 A` / `192.4 W` @ `25.2 V` — so a `10 A` slow-blow fuse WILL NOT blow! Use a **`90–125 °C` thermal cutout bonded directly to the `HS25` chassis** plus confirmed PSU current-foldback, or a `2–3.15 A` time-lag fuse verified `I²t >= 2× 0.68 A²s`).
 
 ---
 

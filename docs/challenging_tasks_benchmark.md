@@ -30,12 +30,12 @@ pytest software/test_tx101_challenging_tasks.py -q
 - **Showcase vs. suite delta:** The v5 Blender/MuJoCo showcase rig (`RFM8nTwRLG0`) reports `479.8 mm / 3.76 N·m / 4.52×` due to its detailed multi-part visual mass distribution; standalone `simulation/tx101_challenging_tasks.py` reports `479.2 mm / 3.70 N·m / 4.60×`.
 - `task_6` (`ring_peg_3block_tower`) validates the 3-block vertical stack zero-weld; the separate concentric peg fixture is present in the scene, and full certified `ring_insert` peg-threading results are tracked honestly in [`so101_dropin_sim_report.md`](so101_dropin_sim_report.md).
 
-## Full-Loop Chess RSI Verification (`spark-9045`, Pinned @ `020269a`, `SIM_SCREENING_ONLY`)
+## Full-Loop Chess RSI Verification (Pinned @ `020269a`, `SIM_SCREENING_ONLY`)
 
 > **Founder Panel #172 Ruling (`CHESS-RSI-1`, `2026-12-30 08:26 CT`):**
 > - **Formal Target / Reference Set:** **wooden Wegiel Royal 30** (`30.0 mm` nominal / `30.10 mm` encoder-FK, settled `2026-12-29`). The `23.8 mm` CAD-exact chess-set v1 below is a **`SCREENING_TOOL_ONLY`**, not the formal target.
 > - **Harness Scope:** `CHESS-RSI-1` is a **loop-plumbing / Check 10 audit / failure-logging / parametric calibration harness, NOT a product capability claim.**
-> - **Mandatory Headline Separation:** Real **SO-101 bench cell = `60.0%` (`18/30`), King `1/5`**, `Gate 3b` pawn sweep = **`7/15` partial** (`~1.5 mm` pocket centering; `-12 mm` pullback retry unblocked by daylight `TOP=91.0`). **`90.0%` (`27/30`) is TX-101 SIM only** — never quoted as bench performance. Runs touched by the `board_dx/dy` ground-truth leak into target IK are **void as evidence** (`9` harness defects on record).
+> - **Mandatory Headline Separation:** Real **SO-101 bench cell = `60.0%` (`18/30`), King `1/5`**, `Gate 3b` pawn sweep = **`7/15` partial** real bench *(distinct from SO-101 Sim Twin v2.1 `Gate 3b`: `0/15`)* (`~1.5 mm` pocket centering; `-12 mm` pullback retry unblocked by daylight `TOP=91.0`). **`90.0%` (`27/30`) is TX-101 SIM only** — never quoted as bench performance. Runs touched by the `board_dx/dy` ground-truth leak into target IK are **void as evidence** (`9` harness defects on record).
 > - **TX-101 Parity Target (2026-12-29 Hard Rule):** Measured on Wegiel Royal 30 — sim twin first (`Gate 3b` [`22/22 PASS`, `4.30 s`](../simulation/wegiel30_pocket_offset_results.json); full 6-piece [`8/8 PASS`, `4.03 s` mean, fallen King `78.6 mm` native `Tr8×8`, `0` shim](../simulation/wegiel30_full_set_parity_results.json)), then real bench.
 > - **Engine License Note (`ZK0-CHESS-ENGINE-LICENSE-20261229`):** Historical `Stockfish 19` (`GPL-3.0`) screening run below is archived context only; active org-wide chess OODA uses **`Arasan v27.0` (`MIT`)**.
 
@@ -48,6 +48,6 @@ Historical full-loop MuJoCo screening (`mjEQ_WELD = 0`, `replay_diff = 0.0`, `li
 | TX-101 `22 mm` @ `0°` (adaptive) | R2 | `17/30` (`56.7%`) | `250.38 mm` | Wide pads snag neighbors |
 | TX-101 `12 mm` @ `45°` (joint lift) | R1 | `4/18` (`22.2%`) | — | Missed narrow collars |
 | **TX-101 `12 mm` @ `45°` (adaptive)** | **R2** | **`27/30` (`90.0%`)** | **`37.29 mm`** | **`pawn/rook/knight/king 5/5`, `bishop 4/5`, `queen 3/5`; `6.7–9.2×` lower nb shift!** |
-| SO-101 std jaw (adaptive) | R2 | `18/30` (`60.0%`) | `342.16 mm` | `+30.0 pp` TX-101 advantage |
+| SO-101 std jaw (adaptive, `23.8 mm` SIM screening) | R2 | `18/30` (`60.0%`) | `342.16 mm` | `+30.0 pp` TX-101 SIM advantage *(distinct run from Wegiel30 real bench `18/30`)* |
 
 *Honest note:* `0.72 × collar_OD` pinch target is flagged as an in-twin screening crutch that must be vision-estimated on the real bench.

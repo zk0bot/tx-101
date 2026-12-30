@@ -4,7 +4,7 @@
 
 Screens real published 24 V DC planetary gearmotors and non-PM spring-applied
 holding brakes against TX-101 Branch A (50.4:1 nominal, 3.6:1 external belt @
-eta=0.85) hard physics gates and watch flags. Enforces Muse 2120 ferrite ruling:
+eta=0.85) hard physics gates and watch flags. Enforces 2026-12-29 ferrite ruling:
   - J1-J3 motors: ferrite is a recorded preference, NOT a hard rejection gate.
   - G2 brakes: strictly non-PM / rare-earth-free IS BINDING (protects 0 W hold).
 
@@ -292,6 +292,18 @@ G2_BRAKE_CANDIDATES: tuple[dict[str, Any], ...] = (
         "unit_price_usd": None,
     },
     {
+        "id": "stepperonline_swb03",
+        "model": "STEPPERONLINE SWB-03 (front 3.6:1 belt stage)",
+        "non_pm": True,
+        "static_torque_nm": 2.0,
+        "power_w": 11.5,
+        "bore_mm": "8",
+        "t_eng_ms": None,
+        "unit_price_usd": 32.67,
+        "mount_location": "front_belt_3p6_stage",
+        "joint_hold_nm": round(2.0 * BELT_RATIO * BELT_ETA, 2),
+    },
+    {
         "id": "teknic_mpc023",
         "model": "Teknic MPC023",
         "non_pm": True,
@@ -392,8 +404,10 @@ def screen_g2_brake(b: dict[str, Any]) -> dict[str, Any]:
     watches: list[str] = []
     if not b.get("non_pm", False):
         hard_fails.append("REJECTED_PM_BRAKE_NON_PM_BINDING")
+    mount_loc = str(b.get("mount_location", "motor_rear_shaft"))
     tau = float(b["static_torque_nm"])
-    if tau < 0.20 or tau > 0.80:
+    max_tau = 2.50 if mount_loc == "front_belt_3p6_stage" else 0.80
+    if tau < 0.20 or tau > max_tau:
         hard_fails.append("TORQUE_OUT_OF_RANGE")
     if float(b["power_w"]) > 8.0:
         watches.append("ECONOMIZER_WATCH")
@@ -401,10 +415,11 @@ def screen_g2_brake(b: dict[str, Any]) -> dict[str, Any]:
         watches.append("BENCH_LCR_SCOPE_REQUIRED")
     if tau < 0.25:
         watches.append("MARGIN_WATCH")
-    return {
+    out = {
         "id": b["id"],
         "model": b["model"],
         "non_pm": bool(b.get("non_pm", False)),
+        "mount_location": mount_loc,
         "static_torque_nm": tau,
         "power_w": float(b["power_w"]),
         "bore_mm": b["bore_mm"],
@@ -414,6 +429,9 @@ def screen_g2_brake(b: dict[str, Any]) -> dict[str, Any]:
         "watches": watches,
         "verdict": "REJECTED" if hard_fails else "PASS_SCREENING",
     }
+    if mount_loc == "front_belt_3p6_stage":
+        out["joint_hold_nm"] = round(tau * BELT_RATIO * BELT_ETA, 2)
+    return out
 
 
 def build_screening_matrix() -> dict[str, Any]:
@@ -423,9 +441,24 @@ def build_screening_matrix() -> dict[str, Any]:
         "status": "HOLD_PRE_PO",
         "simulation_status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
-        "ferrite_ruling": "J1-J3 motors: ferrite recorded preference (NOT binding gate); G2 brakes: strictly non-PM BINDING (Muse 2120)",
+        "ferrite_ruling": "J1-J3 motors: ferrite recorded preference (NOT binding gate); G2 brakes: strictly non-PM BINDING (2026-12-29 engineering ruling)",
         "belt_ratio": BELT_RATIO,
         "belt_eta": BELT_ETA,
+        "stage1_off_the_shelf_bundle": {
+            "policy": "100% off-the-shelf Add-to-Cart for Stage-1 single-axis prototype; OEM RFQs deferred to Stage-2 batch production (Qty 100+)",
+            "g3_motor": "Anaheim BDPG-60-110-24V-3000-R15 ($210.00, 12 in stock Anaheim CA, 12 mm shaft; download STEP before final A1 plate print; do NOT cut existing DXFs; parameterize n_plan=15.0 / n_total=54.0 in firmware & clamp ITRIP<=3.0 A)",
+            "g2_brake": "STEPPERONLINE SWB-03 ($32.67 official StepperOnline / ~$61.62 reseller, 2.0 N*m, 24 V, Ø8 mm bore, front 3.6:1 belt stage -> 6.12 N*m joint hold >= 4.52 N*m full-dress 500 g, 1.35x margin; 11.5 W cont -> test 12 V PWM hold economizer ~2.88 W w/ recirc diode switched to fast-decay TVS on K1 open + LCR/scope t_eng)",
+            "front_stage_coupler_kit": "Steel 12->8 mm rigid clamping coupler + Ø8 mm x 150 mm hardened D-cut shaft + 2x F688-2RS (straddle-mount) + 20T HTD-3M Ø8 mm extended-hub pulley + 1x 72T HTD-3M (6 mm belt) driven pulley + 423/426-3M-6 Gates GT3/Kevlar belt (@ C=140 mm; or C=105.1 mm for 354-3M-06) + 2x 354-3M-06 upper coaxial ($1.33 ea VBeltSupply)",
+            "g10_encoder": "AMT212D-V ($75.14, 155 DigiKey, recommended 14-bit; alt AMT212A-V $66.67, 579 DigiKey) @ VDD=5.0 V + AMT-06C-1-036 ($33.64 Mouser 253 / $36.63 DigiKey 385) + 2x THVD1450DR (~$2.31 ea DigiKey, VCC=3.3 V NEVER 5 V!) + SOIC-8->DIP breakout/0.1uF/120ohm term",
+            "g8_driver": "DRV8873H-Q1EVM ($106.73 Mouser / $113.26 DigiKey in stock) or DRV8873HEVM ($82.50 TI Store / $106.85 DigiKey)",
+            "g8_mcu": "LAUNCHXL-F280049C ($61.35 TI Store / Mouser 595-LAUNCHXLF280049C)",
+            "g15_chopper_parts": "HS25 3R3 J, SMCJ26A, 63MXG4700MEFCSN25X35, LM4040B25, TLV3201, PSMN4R8-100BSE (100 V D2PAK), 90-125 C thermal cutout bonded to HS25 chassis (replaces ineffective 10 A fuse!), 10-12 V gate-drive rail/driver, 5.0 V aux reg + LM4040 bias R, 10-100k G-S pulldown, 10-22 ohm Rg, 0.1% divider resistors (IRLZ44N 55 V excluded)",
+            "g4_safety_interlock": "IDEC XW1E-BV412MR NC latching E-stop + Pilz PNOZ s4 or Omron G7SA-3A1B-DC24 + fast-decay Zener/TVS brake clamp (required before A5 Shot 3 / >1.4 rad/s)",
+            "psu_note": "24 V DC >= 10 A regulated bench supply w/ verified current limit/foldback",
+            "belts_and_fixtures": "423/426-3M-6 base belt + 2x 354-3M-06 upper coaxial ($1.33 ea VBeltSupply) + 3D-printed A1-A4 fixtures (zero SendCutSend metal until A1-A5 pass)",
+            "est_core_verified_usd_range": [526.81, 536.33],
+            "est_subtotal_usd": 536.33,
+        },
         "g3_summary": {
             "total": len(g3_rows),
             "top_rfq_candidates": [r["id"] for r in g3_rows if r["verdict"] == "TOP_RFQ_CANDIDATE"],

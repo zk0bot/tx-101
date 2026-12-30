@@ -25,7 +25,7 @@ pytest software/test_tx101_retargeting_eval.py -q
 - **Certified contact-physics drop-in (from [`so101_dropin_sim_report.md`](so101_dropin_sim_report.md)):** Rev 3.3f doubles Rev 2.1's zero-weld pass rate (`11/35 → 22/35` vanilla / `26/35` w/ helpers; `eye_drops 3/15 → 15/15`).
 - **Outside the shared envelope**, TX-101's `418.7 mm` reach (`86` poses) and `84.6 mm` parallel jaws (`539` poses) are tagged honestly as `TX-101-only` — never silently drifting community `SO-101` parity.
 
-## 2. Absorbed `spark-9045` Chess Sim-Twin RSI Result (`20261228-0043`)
+## 2. Absorbed Chess Sim-Twin RSI Result (`20261228-0043`)
 Independent MuJoCo `4.1.0` miniature smoke (`mjEQ_WELD = 0`, `replay_diff = 0.0`) tested our [`cad/tx101_slim_chess_fingertips.py`](../cad/tx101_slim_chess_fingertips.py) (`20bb7d5`):
 - **`tx101_12mm_45deg`:** **`2 / 2 PASS`** (`M1_e2e4`: `1.26 mm` err / `0.00 mm` NB; `M2_d2d4`: `1.52 mm` err / `0.01 mm` NB).
 - **`tx101_22mm_0deg` & `so101_std_jaw`:** `0 / 2` — pawn seated at `e4` (`1.3 mm`) then **snagged and tipped during vertical retract** (`z: 25.9 → 17.9 mm`, sliding onto `e5`).

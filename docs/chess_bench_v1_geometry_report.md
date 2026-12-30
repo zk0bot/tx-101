@@ -1,7 +1,7 @@
 # Chess Bench v1 — TX-101 & SO-101 Geometry, Seam Tolerance & Storage Report
 
 > **Status:** `SIM_SCREENING_ONLY` — **`SCREENING_TOOL_ONLY` per Founder Panel #172 Ruling (`2026-12-30 08:26 CT`)!** The **formal reference set** for `CHESS-RSI-1` (harness, NOT product claim) and TX-101 parity tracking is the **wooden Wegiel Royal 30 (`30.0 mm` nominal / `30.10 mm` encoder-FK)** — see [`challenging_tasks_benchmark.md`](challenging_tasks_benchmark.md) and [`simulation/wegiel30_full_set_parity_results.json`](../simulation/wegiel30_full_set_parity_results.json). Physical gates `G2–G15` remain `OPEN` · **`HOLD_PRE_PO`**.
-> **Work order:** `zk0-fleet` `inbox/tx101-design/20261228-1650-muse-chess-bench-v1-geometry-workorder.md` (`20261228-1648-COMMISSION-CHESS-BENCH-V1-FULL-TASK-CERTIFICATION`).
+> **Work order:** `20261228-1648-COMMISSION-CHESS-BENCH-V1-FULL-TASK-CERTIFICATION`.
 > **Reproduce:** `python software/tx101_chess_bench_v1_audit.py --json-out /tmp/chess_bench_v1_audit.json` · `pytest software/test_tx101_chess_bench_v1_audit.py -q`.
 
 ---
@@ -36,7 +36,7 @@ Strict vertical top-down `J4` reach (`grasp_z = 28 mm`, `carry_z = 82 mm` cleari
 | **SO-101 URDF ref** (`116/135`) | `220` | `48/64` | `-38.8` | `6/8` | `PASS` (`+20.0 mm`) | `7th & 8th` ranks |
 | **SO-101 URDF ref** (`116/135`) | `240` | `40/64` | `-57.3` | `4/8` | `PASS` (`+4.0 mm`) | `6th–8th` ranks |
 
-- **Critical flag for panel / Muse:** SO-101 requires **`cx ≤ 177 mm`** (`+0.1 mm` limit; **`170–175 mm`** recommended for `+1.9..+6.3 mm` margin; `62/64` at `180 mm` where `a8/h8 = -2.6 mm`) OR slight non-vertical `J4` tilt on `a8/h8` to cover all `64/64` squares (note: outer side-tray corners remain `6/8` on SO-101 at `±121.2 mm`, so place capture trays on ranks `1–6` or closer along X); TX-101 Rev 3.3f clears **`64/64` + `8/8` trays comfortably up to `cx = 200 mm`** (`+23.4 mm` margin).
+- **Critical flag for panel review:** SO-101 requires **`cx ≤ 177 mm`** (`+0.1 mm` limit; **`170–175 mm`** recommended for `+1.9..+6.3 mm` margin; `62/64` at `180 mm` where `a8/h8 = -2.6 mm`) OR slight non-vertical `J4` tilt on `a8/h8` to cover all `64/64` squares (note: outer side-tray corners remain `6/8` on SO-101 at `±121.2 mm`, so place capture trays on ranks `1–6` or closer along X); TX-101 Rev 3.3f clears **`64/64` + `8/8` trays comfortably up to `cx = 200 mm`** (`+23.4 mm` margin).
 
 ---
 
@@ -63,4 +63,4 @@ Two-half folding board split across `rank 4↔5`, step height `Δz ∈ [0.0..3.0
   - **Half B (`99.2 × 212.8 mm` inner):** `16` slots (`4 cols × [3 rows ≤ 54 mm K/Q/B/N + 1 row ≤ 42 mm N/spares]`, `208.8 mm` used).
 - **Prusa MK4S flat-bed fit:** **`PASS`** (`103.2 ≤ 210 mm`, `216.8 ≤ 250 mm`).
 - **Standing-upright alternative:** `113.6 mm` folded thickness (**rejected** — `2.1×` bulkier).
-- **Reach-envelope conflict check:** Self-contained flat storage does **not** widen the X reach axis (`190.4 mm` active, `206.4 mm` outer). However, **SO-101's tight `a8/h8` reach (`cx ≤ 177 mm` for strict vertical `64/64`) and outer capture-tray corners (`6/8` at `±121.2 mm`)** are flagged for the panel/Muse regardless of storage.
+- **Reach-envelope conflict check:** Self-contained flat storage does **not** widen the X reach axis (`190.4 mm` active, `206.4 mm` outer). However, **SO-101's tight `a8/h8` reach (`cx ≤ 177 mm` for strict vertical `64/64`) and outer capture-tray corners (`6/8` at `±121.2 mm`)** are flagged for the panel regardless of storage.

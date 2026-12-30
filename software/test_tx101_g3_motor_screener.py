@@ -99,3 +99,19 @@ def test_saved_screening_matrix_matches_runtime() -> None:
     p = REPO_ROOT / "docs" / "g3_g2_screening_matrix.json"
     saved = json.loads(p.read_text(encoding="utf-8"))
     assert saved == build_screening_matrix()
+
+
+def test_stage1_off_the_shelf_swb03_front_belt_bundle() -> None:
+    matrix = build_screening_matrix()
+    b_by_id = {b["id"]: b for b in matrix["g2_brakes"]}
+    swb03 = b_by_id["stepperonline_swb03"]
+    assert swb03["verdict"] == "PASS_SCREENING"
+    assert swb03["non_pm"] is True
+    assert swb03["mount_location"] == "front_belt_3p6_stage"
+    assert swb03["joint_hold_nm"] == 6.12
+    assert "ECONOMIZER_WATCH" in swb03["watches"]
+    assert "BENCH_LCR_SCOPE_REQUIRED" in swb03["watches"]
+    bundle = matrix["stage1_off_the_shelf_bundle"]
+    assert "BDPG-60-110-24V-3000-R15" in bundle["g3_motor"]
+    assert "SWB-03" in bundle["g2_brake"]
+    assert "DRV8873H" in bundle["g8_driver"]
