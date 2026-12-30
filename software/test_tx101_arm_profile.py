@@ -14,7 +14,10 @@ from tx101_arm_profile import (
     MAX_INCREMENTAL_TWIN_PATCHES,
     NO_SIM_SOLUTION_STATUS,
     OBSERVATION_SOURCE_LABEL,
+    TACTILE_SCHEMA_VERSION,
+    TX101_LAB_BAROMETRIC_NOTE,
     SafetyCeilings,
+    build_interactive_probe_record,
     classify_deviation,
     compensate_command,
     default_arm_profile,
@@ -190,3 +193,72 @@ def test_trial06_safe_park_and_pad_tare_guards() -> None:
         tare_pad_self_friction(-0.1, 0.0)
     with pytest.raises(ValueError):
         tare_pad_self_friction(0.2, math.nan)
+
+
+def test_interactive_probe_schema_alignment_and_fail_closed_promotion() -> None:
+    sim_rec = build_interactive_probe_record(
+        object_class="wegiel30_rook",
+        jaw_width_at_current_knee_mm=23.6,
+        touchdown_z_mm=24.2,
+        cam_slip_tilt_deg=0.35,
+        lift_onset_i_delta_a=0.21,
+        is_physical_bench=False,
+        g11_alpha_k_calibrated=True,
+    )
+    assert sim_rec["schema_version"] == TACTILE_SCHEMA_VERSION
+    assert sim_rec["trust_tier"] == "T1_ESTIMATE"
+    assert sim_rec["evidence_class"] == "SIM_SCREENING_ONLY"
+    assert all(
+        k in sim_rec
+        for k in (
+            "jaw_width_at_current_knee_mm",
+            "touchdown_z_mm",
+            "cam_slip_tilt_deg",
+            "lift_onset_i_delta_a",
+        )
+    )
+    assert all("LPS28DFW" not in s for s in sim_rec["sensors"])
+
+    # Uncalibrated physical bench must NOT promote to T2_BENCH_VERIFIED
+    uncal = build_interactive_probe_record(
+        object_class="wegiel30_rook",
+        jaw_width_at_current_knee_mm=23.6,
+        touchdown_z_mm=24.2,
+        cam_slip_tilt_deg=0.35,
+        lift_onset_i_delta_a=0.21,
+        is_physical_bench=True,
+        g11_alpha_k_calibrated=False,
+        include_lab_barometric=True,
+    )
+    assert uncal["trust_tier"] == "T1_ESTIMATE"
+    assert TX101_LAB_BAROMETRIC_NOTE in uncal["sensors"]
+
+    # Calibrated physical bench promotes cleanly
+    cal = build_interactive_probe_record(
+        object_class="wegiel30_rook",
+        jaw_width_at_current_knee_mm=23.6,
+        touchdown_z_mm=24.2,
+        cam_slip_tilt_deg=0.35,
+        lift_onset_i_delta_a=0.21,
+        is_physical_bench=True,
+        g11_alpha_k_calibrated=True,
+    )
+    assert cal["trust_tier"] == "T2_BENCH_VERIFIED"
+    assert cal["evidence_class"] == "PHYSICAL_BENCH"
+
+    with pytest.raises(ValueError):
+        build_interactive_probe_record(
+            object_class="  ",
+            jaw_width_at_current_knee_mm=16.0,
+            touchdown_z_mm=24.0,
+            cam_slip_tilt_deg=0.1,
+            lift_onset_i_delta_a=0.1,
+        )
+    with pytest.raises(ValueError):
+        build_interactive_probe_record(
+            object_class="pawn",
+            jaw_width_at_current_knee_mm=-1.0,
+            touchdown_z_mm=24.0,
+            cam_slip_tilt_deg=0.1,
+            lift_onset_i_delta_a=0.1,
+        )

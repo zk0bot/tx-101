@@ -114,13 +114,15 @@ def run_single_offset_trial(
     _set_arm_qpos(m, d, [0.0, *ik_p_hi, j5_ang, open_q])
     for _ in range(120):
         mujoco.mj_step(m, d)
-    _smooth_move(m, d, np.array([0.0, *ik_p_lo, j5_ang, open_q]), 0.7)
-    _smooth_move(m, d, np.array([0.0, *ik_p_lo, j5_ang, 0.004]), 0.45)
-    st1 = _smooth_move(m, d, np.array([0.0, *ik_p_hi, j5_ang, 0.004]), 0.65)
-    st2 = _smooth_move(m, d, np.array([0.0, *ik_t_hi, j5_ang, 0.004]), 0.85)
-    _smooth_move(m, d, np.array([0.0, *ik_t_lo, j5_ang, 0.004]), 0.65)
-    _smooth_move(m, d, np.array([0.0, *ik_t_lo, j5_ang, open_q]), 0.45)
-    _smooth_move(m, d, np.array([0.0, *ik_t_hi, j5_ang, open_q]), 0.55)
+    move_durations_s = (0.7, 0.45, 0.65, 0.85, 0.65, 0.45, 0.55)
+    cycle_time_s = sum(move_durations_s)
+    _smooth_move(m, d, np.array([0.0, *ik_p_lo, j5_ang, open_q]), move_durations_s[0])
+    _smooth_move(m, d, np.array([0.0, *ik_p_lo, j5_ang, 0.004]), move_durations_s[1])
+    st1 = _smooth_move(m, d, np.array([0.0, *ik_p_hi, j5_ang, 0.004]), move_durations_s[2])
+    st2 = _smooth_move(m, d, np.array([0.0, *ik_t_hi, j5_ang, 0.004]), move_durations_s[3])
+    _smooth_move(m, d, np.array([0.0, *ik_t_lo, j5_ang, 0.004]), move_durations_s[4])
+    _smooth_move(m, d, np.array([0.0, *ik_t_lo, j5_ang, open_q]), move_durations_s[5])
+    _smooth_move(m, d, np.array([0.0, *ik_t_hi, j5_ang, open_q]), move_durations_s[6])
     for _ in range(300):
         mujoco.mj_step(m, d)
 
@@ -138,6 +140,7 @@ def run_single_offset_trial(
         "j5_deg": round(j5_deg, 1),
         "pass": ok,
         "weld_count": weld_count,
+        "cycle_time_s": round(cycle_time_s, 2),
         "target_err_mm": round(err_mm, 2),
         "max_neighbor_shift_mm": round(max_nb_shift_mm, 2),
         "peak_tau_j2_nm": round(pk_j2, 3),
@@ -174,6 +177,9 @@ def run_pocket_offset_sweep(pitch_m: float = DEFAULT_PITCH_M) -> dict[str, Any]:
         "j5_0deg_pm1p5mm_total": len(j5_0),
         "j5_45deg_pm1p5mm_passed": sum(1 for t in j5_45 if t["pass"]),
         "j5_45deg_pm1p5mm_total": len(j5_45),
+        "mean_cycle_time_s": round(sum(t["cycle_time_s"] for t in trials) / len(trials), 2),
+        "max_cycle_time_s": round(max(t["cycle_time_s"] for t in trials), 2),
+        "speed_parity_note": "Founder 14:32 CT extended rule: equal-or-better success AND cycle time vs SO-101 solid sim twin & real bench.",
         "so101_gate3b_ref": "FAIL 0/15 (+1.5 mm tape/pocket offset sensitivity, HF a796acc9)",
         "trials": trials,
     }

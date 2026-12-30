@@ -17,6 +17,7 @@ or recording LeRobot v3 episodes:
  11. `g12_arm_profile_and_absorb_bands` - tx101_arm_profile_v1 bias cancel, EWMA gate & safety priority
  12. `g4_g12_zero_slam_prelock_and_panel176_guard` - Zero-slam pre-lock & K_patch<=2 OODA triage guard
  13. `g11_g12_trial06_park_and_pad_tare_guard` - Safe park pan_near_home & pad self-friction tare
+ 14. `g11_interactive_probe_schema_alignment` - SO-101 interactive_probe / zk0-asset-index-v1 parity
 
 SIM_SCREENING_ONLY: passing this software self-test does NOT close physical
 gates G2-G15 or substitute for oscilloscope/thermal/impact bench tests.
@@ -35,6 +36,7 @@ try:
     from tx101_arm_profile import (
         MAX_INCREMENTAL_TWIN_PATCHES,
         NO_SIM_SOLUTION_STATUS,
+        build_interactive_probe_record,
         classify_deviation,
         compensate_command,
         default_arm_profile,
@@ -70,6 +72,7 @@ except ImportError:  # pragma: no cover
     from software.tx101_arm_profile import (
         MAX_INCREMENTAL_TWIN_PATCHES,
         NO_SIM_SOLUTION_STATUS,
+        build_interactive_probe_record,
         classify_deviation,
         compensate_command,
         default_arm_profile,
@@ -231,6 +234,35 @@ def run_commissioning_selftest() -> dict:
     checks.append(SelfTestCheck(
         "g11_g12_trial06_park_and_pad_tare_guard", "G11/G12", t6_ok,
         f"park_blk={not pk_blk[0]} park_ret={pk_ret[0]} drag_rej={not tare_drag[1]} hit_ok={tare_hit[1]}",
+    ))
+
+    # 14. G11 interactive_probe / zk0-asset-index-v1 tactile schema parity (fail-closed T1->T2)
+    ip_sim = build_interactive_probe_record(
+        object_class="wegiel30_pawn",
+        jaw_width_at_current_knee_mm=16.0,
+        touchdown_z_mm=24.0,
+        cam_slip_tilt_deg=0.4,
+        lift_onset_i_delta_a=0.18,
+        is_physical_bench=False,
+        g11_alpha_k_calibrated=False,
+    )
+    ip_bench = build_interactive_probe_record(
+        object_class="wegiel30_pawn",
+        jaw_width_at_current_knee_mm=16.0,
+        touchdown_z_mm=24.0,
+        cam_slip_tilt_deg=0.4,
+        lift_onset_i_delta_a=0.18,
+        is_physical_bench=True,
+        g11_alpha_k_calibrated=True,
+    )
+    ip_ok = (
+        ip_sim["trust_tier"] == "T1_ESTIMATE"
+        and ip_bench["trust_tier"] == "T2_BENCH_VERIFIED"
+        and all(k in ip_sim for k in ("jaw_width_at_current_knee_mm", "touchdown_z_mm", "cam_slip_tilt_deg", "lift_onset_i_delta_a"))
+    )
+    checks.append(SelfTestCheck(
+        "g11_interactive_probe_schema_alignment", "G11", ip_ok,
+        f"sim_tier={ip_sim['trust_tier']} bench_tier={ip_bench['trust_tier']}",
     ))
 
     passed_count = sum(1 for c in checks if c.passed)

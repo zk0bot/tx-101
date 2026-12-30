@@ -379,3 +379,64 @@ def tare_pad_self_friction(
             raise ValueError(f"{name} must be finite and >= 0, got {val!r}")
     net = max(0.0, float(raw_signal) - float(empty_close_baseline))
     return (round(net, 6), net >= float(contact_margin))
+
+
+TACTILE_SCHEMA_VERSION = "zk0_interactive_probe_v1"
+TX101_DEFAULT_TACTILE_STACK = (
+    "G11-FTO foil strain gauge (350 ohm + INA333/HX711)",
+    "2x LDT0-028K piezo contact trigger",
+    "DRV8873H/DRV8243H-Q1 IPROPI current sense",
+    "S3/S4 touch-off Z datum",
+)
+TX101_LAB_BAROMETRIC_NOTE = "LPS28DFW: EXPERIMENTAL_RESEARCH_ONLY_PENDING_FTO_COUNSEL"
+
+
+def build_interactive_probe_record(
+    *,
+    object_class: str,
+    jaw_width_at_current_knee_mm: float,
+    touchdown_z_mm: float,
+    cam_slip_tilt_deg: float,
+    lift_onset_i_delta_a: float,
+    is_physical_bench: bool = False,
+    g11_alpha_k_calibrated: bool = False,
+    include_lab_barometric: bool = False,
+) -> dict[str, Any]:
+    """Map TX-101 sensing into SO-101's exact interactive_probe / zk0-asset-index-v1 schema.
+
+    Promotes `T1_ESTIMATE -> T2_BENCH_VERIFIED` ONLY on real physical bench runs
+    with calibrated G11 alpha/k constants (fail-closed against sim-only overclaims).
+    """
+    if not isinstance(object_class, str) or not object_class.strip():
+        raise ValueError("object_class must be a non-empty string")
+    for nm, val in (
+        ("jaw_width_at_current_knee_mm", jaw_width_at_current_knee_mm),
+        ("touchdown_z_mm", touchdown_z_mm),
+        ("cam_slip_tilt_deg", cam_slip_tilt_deg),
+        ("lift_onset_i_delta_a", lift_onset_i_delta_a),
+    ):
+        if not _is_finite(val):
+            raise ValueError(f"{nm} must be finite, got {val!r}")
+    if float(jaw_width_at_current_knee_mm) < 0.0 or float(cam_slip_tilt_deg) < 0.0 or float(lift_onset_i_delta_a) < 0.0:
+        raise ValueError("jaw_width_at_current_knee_mm, cam_slip_tilt_deg, and lift_onset_i_delta_a must be >= 0")
+
+    promoted = bool(is_physical_bench and g11_alpha_k_calibrated)
+    tier = "T2_BENCH_VERIFIED" if promoted else "T1_ESTIMATE"
+    sensors = list(TX101_DEFAULT_TACTILE_STACK)
+    if include_lab_barometric:
+        sensors.append(TX101_LAB_BAROMETRIC_NOTE)
+
+    return {
+        "schema_version": TACTILE_SCHEMA_VERSION,
+        "embodiment": "tx101_rev33f",
+        "object_class": object_class.strip(),
+        "trust_tier": tier,
+        "evidence_class": "PHYSICAL_BENCH" if is_physical_bench else "SIM_SCREENING_ONLY",
+        "g11_alpha_k_calibrated": bool(g11_alpha_k_calibrated),
+        "sensors": sensors,
+        # Exact SO-101 interactive_probe field parity:
+        "jaw_width_at_current_knee_mm": round(float(jaw_width_at_current_knee_mm), 3),
+        "touchdown_z_mm": round(float(touchdown_z_mm), 3),
+        "cam_slip_tilt_deg": round(float(cam_slip_tilt_deg), 3),
+        "lift_onset_i_delta_a": round(float(lift_onset_i_delta_a), 4),
+    }

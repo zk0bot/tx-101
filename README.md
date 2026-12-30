@@ -50,7 +50,7 @@ RC2 is a **design release candidate**, **not a build release**. Every physics-ve
 
 | Path | Contents |
 |---|---|
-| [`DESIGN.md`](DESIGN.md) | Complete final RC2 specification as physics-verified (three-belt coaxial drivetrain, locked jackscrew idler, `DRV8873HPWPR` + protected 24 V bus, `LPS28DFW` + `LDT0-028K` tactile stack, revolute jaw, Branch A default + B/C alternatives, BOM, Gates `G1`–`G15`). |
+| [`DESIGN.md`](DESIGN.md) | Complete RC2 specification + Sprint 20 amendments (`Tr8×8` opposed parallel `J6` first-article default, three-belt coaxial drivetrain, locked jackscrew idler, `DRV8873H` / `DRV8243H-Q1` + protected 24 V bus, `G11-FTO` strain-gauge default + lab-only `LPS28DFW`, Branch A default + B/C alternatives, BOM, Gates `G1`–`G15`). |
 | [`BOM.md`](BOM.md) | Standalone purchasable line-item Bill of Materials separating `BENCH-FIRST` / `BUY` lines from `NOT YET FROZEN` gated items (`G2`–`G15`), enforcing Branch A default vs Branch B/C `ALTERNATE - DO NOT BUY` and explicit `DO-NOT-BUY` bans. |
 | [`DECISIONS.md`](DECISIONS.md) | Dated ADR index, quantitative root-cause records for every load-bearing RC2 decision, one-line Eliminated Alternatives, and 3–5 line Quantitative Rejection Cards with Re-open Triggers. |
 | [`analysis/`](analysis/supply-chain.md) | Deep-dive engineering analyses grounded strictly in the RC2 record: [`supply-chain.md`](analysis/supply-chain.md), [`materials.md`](analysis/materials.md), [`simplicity.md`](analysis/simplicity.md), [`maintainability.md`](analysis/maintainability.md), [`durability.md`](analysis/durability.md). |

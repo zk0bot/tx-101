@@ -8,7 +8,9 @@
 ## 1. Critical Sourcing Catch (From Live Check)
 
 - **`DRV8873HPWPT` is marked NRND/EOL** (do not design in for production — `~4,323` DigiKey stock remains only for stop-gap prototyping).
-- **Recommended active replacement:** **`DRV8873HPWPRQ1`** (automotive-grade `H`-suffix hardware-pin variant, `24-HTSSOP`, `~1,269` units in active DigiKey stock, `~$6.61` qty 1). *`DRV8243SQDGQRQ1` (SPI S-suffix) and `DRV8874` remain **BANNED**.*
+- **2026-12-29 Live Stock Warning (`DRV8873HPWPRQ1` & `AMT212B-V` — Zeeko `2050`):**
+  - **`DRV8873HPWPRQ1`:** DigiKey shows `0` in stock (`100` est. Feb 2028) and TI.com OOS (Octopart cached `1,269`/`35` may be stale). **Action:** use a `DRV8873H` EVM/breakout for the single-axis bench, confirm live stock before carrier layout, and keep **`DRV8243H-Q1`** (`H`-suffix hardware-pin!) active as carrier fallback.
+  - **`AMT212B-V` / `AMT213B-V`:** DigiKey shows `0` in stock until **Mar–Apr 2027** (`13-wk` lead). **Recommended in-stock swaps:** **`AMT212D-V`** (`14-bit` multi-turn, `$75.14`, `155` DigiKey stock) or budget **`AMT212A-V`** (`12-bit`, `$66.67`, `578` DigiKey stock, `0.088°` step = `3.4×` finer than chess `0.3°` `J2` limit).
 
 ---
 
@@ -32,7 +34,7 @@
 ### `G10` — `AMT21` Capacitive Absolute Encoders & Shielded Cables *(Rare-Earth-Free)*
 | Role | Verified MPN | Qty (Station) | Key Spec | Verified US Channel |
 |---|---|---:|---|---|
-| **Joint Absolute Encoder (Straight)** | **`AMT212B-V`** *(Same Sky / CUI)* | `3` (+`1` spare) | `14-bit`, RS-485, radial exit, `2–8 mm` shaft sleeves included | DigiKey / Mouser |
+| **Joint Absolute Encoder (Recommended In-Stock)** | **`AMT212D-V`** *(or **`AMT212A-V`**)* | `3` (+`1` spare) | `14-bit` multi-turn (`$75.14`, `155` stock) / `12-bit` (`$66.67`, `578` stock) | DigiKey (`AMT212B-V` OOS until Mar 2027!) |
 | **Joint Absolute Encoder (Right-Angle)** | **`AMT213B-V`** *(Same Sky / CUI)* | alt fit | `14-bit`, RS-485, axial/right-angle exit | DigiKey / Mouser |
 | **Official Locking Shielded Cable** | **`AMT-06C-1-036`** | `3` (+`1` spare) | `36 in` (`0.91 m`), `24 AWG` STP, Molex `502578-0600` locking plug | DigiKey / Mouser / Newark |
 
@@ -88,7 +90,23 @@
 
 ---
 
-## 4. Hard `DO-NOT-BUY` Reminders
+## 4. Draft Bench-Kit-First Order (`A1–A4` Single-Axis Test Before Sheet Metal)
+
+*(Endorsed 2026-12-29 by Zeeko `2050` & `tx101-design` — print bench fixtures on Prusa MK4S; zero SendCutSend metal until `A1–A5` pass! No spend committed.)*
+
+| Item | Qty | Observed Price | US Channel / Note |
+|---|---:|---:|---|
+| `Anaheim BDPG-36-57-24V-4200-R14` (`14:1`, `Kt=0.0546` calc) | `1` | **`$59.00`** | Anaheim CA (`134` stock; verify magnet & rear shaft) |
+| `RobotShop 42PG-775-13` (`24 V`, `13:1` sample) | `1` | **`$43.95`** | RobotShop (`2,983` stock; rear shaft unconfirmed) |
+| `DRV8873H` EVM or breakout channel | `1` | *TBD* | Confirm live stock (`DRV8243H-Q1` carrier fallback) |
+| `LAUNCHXL-F280049C` | `1` | **`$73.62`** | Mouser (repo record; re-check live) |
+| `AMT212A-V` (`12-bit`, `0.088°`) or `AMT212D-V` (`14-bit`) | `1` | **`$66.67–$75.14`** | DigiKey (`578` / `155` stock) |
+| `STEPPERONLINE SWB-01` (timing/LCR check only) | `1` | **`$31.53`** | Confirm US warehouse (`+$6.57` local); `Ø5H8` vs `1/4"` shaft check |
+| `354-3M-06` belt (`118T`) | `2` | **`$1.33` ea** | VBeltSupply live |
+
+---
+
+## 5. Hard `DO-NOT-BUY` Reminders
 
 - NO `DRV8243SQDGQRQ1` (SPI S-suffix) · NO `DRV8874` primary (`152.2 °C`) · NO `DRV8873HPWPT` for production (NRND — use **`DRV8873HPWPRQ1`**)
 - NO `SB115-105-G` (backordered to April 2027) · NO `AMT102-V` joint sensor · NO `LPS22HB` / `LPS25HB` · NO `SMCJ33A` (`VC = 53.3 V`) · NO spring-loaded belt idlers

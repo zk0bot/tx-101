@@ -22,3 +22,6 @@ def test_wegiel30_pocket_offset_results_honest_and_zero_weld() -> None:
     assert len(nom) == 2 and all(t["pass"] for t in nom)
     # 0 deg symmetric parallel jaws must pass >= 8/9 offsets in ±1.5 mm band
     assert data["j5_0deg_pm1p5mm_passed"] >= 8
+    # Speed parity telemetry present (Founder 14:32 CT rule)
+    assert data["mean_cycle_time_s"] > 0.0
+    assert all(t["cycle_time_s"] > 0.0 for t in data["trials"])

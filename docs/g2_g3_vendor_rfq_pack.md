@@ -1,6 +1,7 @@
 # TX-101 Rev 3.3f — `G2` & `G3` Vendor RFQ Pack (`PO-1` Unblocker)
 
 > **Status:** `HOLD_PRE_PO` (`PO-1` in progress) — Ready-to-send US vendor RFQ templates.
+> **Ferrite Ruling (2026-12-29, Muse `2120`):** For **`J1–J3` drive motors**, strontium-ferrite is a **recorded preference, NOT a binding gate** (if a passing bench sample uses NdFeB, record deviation honestly — never claim rare-earth-free). For **`G2` holding brakes**, **strictly non-PM / rare-earth-free IS BINDING** (protects `0 W` hold claim).
 > **Rule:** **Zero invented quotes, lead times, or SKUs.** All technical thresholds below come directly from [`DESIGN.md`](../DESIGN.md), [`BOM.md`](../BOM.md), and [`stage1_bench_cart_verified.md`](stage1_bench_cart_verified.md). Do **not** order Branches B/C alongside Branch A.
 
 ---
@@ -117,3 +118,15 @@ Live US distributor retail lookup exposed a major **Qty-1/3 industrial OEM list-
 | `G2` | **`STEPPERONLINE SWB-03`** (`24 V`, `2.0 N·m`) | **`~$61.62` ea** | US warehouse stock (NEMA 23/24) | High-torque budget fallback if `0.25 N·m` margin is tight. |
 
 *Zero invented quotes: all figures above are published retail/distributor listings observed 2026-12-29; formal Qty-3/100/1k RFQ confirmation remains required to close `PO-1`.*
+
+---
+
+## 5. Priority Next-Round Bench & Vendor Questions *(Sprint 20 — Muse `1437/1452/2120` + Zeeko `2050`)*
+
+1. **Anaheim Automation `BDPG-36-57-24V-4200-R14` (`$59`, `134` in stock Anaheim CA, `14:1` exact):**
+   - **Calculated `T1` check (conditional, NOT the `Kt ≥ 0.058` proxy!):** `Kt = 0.0546 N·m/A` yields **`T1(3.0 A) = 50.4 × 0.85 × 0.0546 × (3.0 − I_0) = 6.20 N·m`** (`I_0 = 0.35 A`) / **`6.08 N·m`** (`I_0 = 0.40 A`) — **clears `DESIGN.md` `≥ 6.0 N·m` conditionally at `η = 0.85, I_0 ≤ 0.40 A`; G3 bench measurement decides.**
+   - **3 questions to ask Anaheim:** (a) magnet material (strontium/ceramic ferrite or NdFeB — record either way, not a motor rejection gate), (b) rear shaft availability (stock or custom option), (c) published `Kt` / torque-current curve for the `24 V` `4200` winding.
+2. **AMETEK Pittman `LO-COG 14201-03`:**
+   - Public datasheet for `14201S002` shows `Kt = 0.0525 N·m/A` (ceramic confirmed, below `0.058` proxy!). Confirm exact **`14201-03` `Kt`**, rear shaft diameter, and Qty-1/3/100 pricing. *(Note: `14204` clears `0.0612 N·m/A` but motor-only surplus runs `~$488`.)*
+3. **RobotShop `42PG-775-13` (`24 V`, `13:1`, `$43.95`, `2,983` in stock):**
+   - Low-cost bench comparison sample alongside Anaheim (no encoder on base listing; rear shaft unconfirmed; judge strictly on bench `T1(3.0 A) ≥ 6.0 N·m`, thermal `<105 °C`, and backlash).
