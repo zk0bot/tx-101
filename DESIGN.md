@@ -11,7 +11,8 @@ Every quantitative figure in this document is sourced strictly from the RC2 engi
 
 TX-101 preserves the full SO-101 kinematic class so policies and datasets remain mechanically compatible:
 
-- **Link geometry (SO-101 URDF baseline):** `L1 = 116.0 mm`, `L2 = 135.0 mm`, wrist `63.7 mm`, TCP `98.4 mm`. Exact 3D URDF offsets confirmed in production CAD (**OPEN GATE G6**).
+- **Link geometry & compact desktop envelope:** Rev 3.3f SSOT (`cad/tx101_rev33f_ssot.json`): `L1 = 140.0 mm`, `L2 = 155.0 mm`, wrist `63.7 mm` (`418.7 mm` horizontal max reach; `480 mm` keepout). *(Legacy SO-101 URDF baseline: `L1 = 116.0 mm`, `L2 = 135.0 mm`, TCP `98.4 mm`.)*
+- **Founder size-envelope boundary (standing, `2026-12-28`):** Keep TX-101 in the compact **`~42–48 cm`** desktop class. Do **not** stretch TX-101 toward adult human reach (`~65–75 cm`); human-scale / full-room reach is explicitly deferred to a future mobile-base, linear-rail, or `TX-201` tier.
 - **Joint ranges:** Full SO-101 ranges preserved across all 6 axes, including mandatory **elbow ±97°** (`194°` span) and **J5 roll −157°..+163° (`320.0°`)**.
 - **Primary structure (`F1`):** Boxed `5052-H32` bent aluminum U-channels (`0.100"` stock) + flat `6061-T6` laser-cut turret plates (`0.100"` / `0.187"` stock).
 - **Fold relief (`F3`):** Production CAD incorporates clearance relief for `≈ −0.10 mm` self-touch at full `+97°` fold (**OPEN GATE G6**).
@@ -24,7 +25,7 @@ TX-101 preserves the full SO-101 kinematic class so policies and datasets remain
 All ratios are parameterized symbolically ahead of the G3 motor freeze (`N_plan = 14` shown as the Branch A baseline):
 
 - **J1 Turret (`D1`):** Turret-mounted brushed PMDC motor driving a timing belt at `N_J1 = 3.0 · N_plan` (`42:1` at `N_plan = 14`).
-- **J2 / J3 Coaxial Belts (`D2`):** Enclosed coaxial **HTD-3M-324** timing belts (Gates GT3-class HNBR or Kevlar-PU near-zero-stretch cords) at `116 mm` center distance (exact loop `322.28 mm`; `1.72 mm` take-up):
+- **J2 / J3 Coaxial Belts (`D2`):** Active Rev 3.3f enclosed coaxial **`354-3M-6`** timing belts (`118T`, `140.0 mm` centers, `352.0 mm` loop, `2.0 mm` locked jackscrew take-up; Gates GT3-class HNBR or Kevlar-PU near-zero-stretch cords). *(Legacy `116 mm` baseline used `HTD-3M-324` / `322.28 mm` loop — too short for Rev 3.3f.)*
   - `N_total = 3.6 · N_plan` (`50.4:1` at `N_plan = 14`)
   - Exact certified kinematic decoupling:
     - `θ_m2 = N_total · q2` (`50.4 · q2`)
@@ -63,7 +64,7 @@ Motor selection freezes at **G3** via vendor datum verification and 4-wire bench
 ## 4. Power Electronics, Motor Drivers & Regenerative Bus Protection
 
 - **Motor driver preference (`E1`):**
-  1. **`DRV8873HPWPR` (#1 default):** `150 mΩ` `R_DS(on)`, `10 A` peak, `RθJA = 27.8 °C/W` (TI SLVSET1), `Tj = 111.3 °C` at sustained `3.00 A` in `55 °C` ambient air (`< 125 °C` design ceiling, `150 °C` operating max). 24-HTSSOP footprint charged to the custom 6-channel carrier PCB (**OPEN GATE G8**: `≥ 20 pcs` stock check + `RθJA ≤ 35 °C/W` as-laid-out verification).
+  1. **`DRV8873HPWPRQ1` (#1 default, active automotive replacement for NRND `HPWPT`):** `150 mΩ` `R_DS(on)`, `10 A` peak, `RθJA = 27.8 °C/W` (TI SLVSET1), `Tj = 111.3 °C` at sustained `3.00 A` in `55 °C` ambient air (`< 125 °C` design ceiling, `150 °C` operating max). 24-HTSSOP footprint charged to the custom 6-channel carrier PCB (**OPEN GATE G8**: `≥ 20 pcs` stock check + `RθJA ≤ 35 °C/W` as-laid-out verification).
   2. `DRV8874PWPR` (#2 backup): `200 mΩ`, `6 A` peak — adequate at `1.85 A` nominal, reaches `152.2 °C` at sustained `3.00 A / 55 °C`.
   3. `DRV8243H-Q1` (#3 backup, hardware-pin H-suffix only; SPI S-suffix `DRV8243SQDGQRQ1` is banned).
 - **Motor-space coupled current clamp (`E2`):** Parallelogram form `|τ3| ≤ T1` AND `|τ2 − (2/3)τ3| ≤ T1`, where `T1 = N_total · η · Kt · I_lim` (at `N_plan = 14`, `Kt = 0.065`: `T1 = 7.67 N·m`, `T_sym = 4.60 N·m`, `τ2_grav = 11.73 N·m`). A naive symmetric per-joint box clamp is forbidden.
@@ -124,13 +125,13 @@ The standalone line-item purchasable Bill of Materials (separating `BENCH-FIRST`
 | Wrist & gripper motors `J4–J6` (×3) | `$90–$150` | SKU + thermal soak freeze (**G13**) |
 | Spring-applied brakes `J2/J3` (×2) | `$60–$110` | Unquoted — datasheet + rear-shaft fit (**G2**) |
 | Encoders (`AMT21` joint absolute + retained motor-shaft inc.) | `$155–$190+` | J1–J6 SKU & cable freeze (**G10**) |
-| `DRV8873HPWPR` drivers + custom 6-ch carrier PCB | `$25–$55+` | PCB fab/SMT unpriced (**G8**) |
+| `DRV8873HPWPRQ1` drivers + custom 6-ch carrier PCB | `$25–$55+` | PCB fab/SMT unpriced (**G8**) |
 | Main controller (`LAUNCHXL-F280049C` / `STM32G474RE` class) | `$26–$74` | RS-485 transceiver unpriced (**G8**) |
 | NC latching E-stop + dual-channel 24 V safety relay | `$55–$90` | In-stock substitute table (**G4**) |
-| Bearings (`6808-2RS`, `F688-2RS`), belts (`HTD-3M-324`), seals, fasteners | `$70–$120` | Re-quote on frozen CAD (**G6**) |
+| Bearings (`6808-2RS`, `F688-2RS`), belts (`354-3M-6`), seals, fasteners | `$70–$120` | Re-quote on frozen CAD (**G6**) |
 | Power & harnessing (`E5` protected 24 V bus + `G15` chopper/TVS/cap bank) | `$45–$75+` | `G15` hardware unpriced (**G15**) |
 | Tactile stack (`10× LPS28DFW` + `TCA9548A` + `2× LDT0-028K` + wrist PCB + Dragon Skin) | `~$70–$115+` | Pad build & calibration (**G11**) |
-| **Arm-Only Baseline** | **`≈ $750–$1,255+`** | **Pre-freeze estimate** |
+| **Arm-Only Baseline (Exact 11-Row Sum)** | **`≈ $819–$1,371+`** | **Pre-freeze estimate** *(prior rounded headline `$750–$1,255+`)* |
 | Station additions (battery `$95–$159`, Jetson Orin Nano `$399`, cameras `≥ $48–$104`, leader `≈ $108`, spares `~$115–$120`, shipping/tax `$60–$100`, unpriced PCB/cables/G15/charger) | `+$660–$820+` | Bottom-up quoted roll-up due at `G2/G3/G4/G8/G13/G15` freeze |
 | **Working Station Total** | **`≈ $1,575–$2,245+`** | **"+" is load-bearing for RC2 additions** |
 
@@ -147,7 +148,7 @@ The standalone line-item purchasable Bill of Materials (separating `BENCH-FIRST`
 | **G5** | J6 revolute backdrivable gripper architecture decision | **DECIDED** (force-band proof → G13) |
 | **G6** | Production CAD (`F3` fold relief, `A_eff ≥ 1.20 cm²` bumpers, open-belt lock, URDF offsets, 12° front-cam mount, J5 cable loops) | **OPEN** |
 | **G7** | LeRobot `Robot` subclass, calibration, dataset v3.0, GR00T conversion — named owner & schedule | **OPEN (Critical Path #2)** |
-| **G8** | `DRV8873HPWPR` stock capture (`≥ 20 pcs`) + 6-ch carrier PCB fab/SMT quote + `RθJA ≤ 35 °C/W` thermal layout | **OPEN** |
+| **G8** | `DRV8873HPWPRQ1` stock capture (`≥ 20 pcs`) + 6-ch carrier PCB fab/SMT quote + `RθJA ≤ 35 °C/W` thermal layout | **OPEN** |
 | **G9** | ISO/TS 15066 compliant-proxy assessment (`≥ 1 kHz`) sizing bumper area and collaborative `v_safe` against `287.60 N` | **OPEN** |
 | **G10** | Homing/power-loss procedure, keep-alive coverage, `AMT21` stock check, `J1–J6` encoder SKU freeze | **OPEN** |
 | **G11** | `LPS28DFW` pad build, `α`/`k`/`μ` bench calibration (`0.05–15 N`), `1 ms` piezo ISR, `≥ 60` egg grasps (`0` fractures → `≲ 5%` @ 95% CI) | **OPEN** |

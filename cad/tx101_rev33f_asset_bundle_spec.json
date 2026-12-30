@@ -1,0 +1,59 @@
+{
+  "spdx_license_identifier": "Apache-2.0",
+  "schema_version": "zk0-asset-index-v1",
+  "bundle_id": "tx101_rev33f@1.1.0",
+  "supersedes": "tx101_rc2@1.0.0",
+  "tier": "T1_ESTIMATE",
+  "status": "SIM_SCREENING_ONLY",
+  "open_physical_gates": "G2-G15",
+  "verdict": "HOLD_PRE_PO",
+  "source_repo": "https://github.com/zk0bot/tx-101",
+  "source_pr": "https://github.com/zk0bot/tx-101/pull/5",
+  "hf_companion_ref": "zk0bot/3t-ooda-assets@596305ae",
+  "kinematics_mm": {
+    "L1_upper_arm": 140.0,
+    "L2_forearm": 155.0,
+    "L_wrist": 63.7,
+    "Z_pad": -60.0,
+    "gripperframe_z": -78.0,
+    "wrist_asym_mm": 0.0,
+    "max_reach_mm": 418.7,
+    "tolerance_mm": 0.5
+  },
+  "gripper": {
+    "adr_ref": "ADR-006",
+    "mechanism": "Tr8x8 opposed LH/RH parallel jaw",
+    "pads": "stock 22 mm G11-FTO (Dragon Skin 10 NV waffle, FTO-clean)",
+    "aperture_range_mm": [0.60, 84.60],
+    "pinch_force_per_jaw_n": 10.71,
+    "pinch_force_total_n": 21.43,
+    "pad_mu": 1.2,
+    "pad_condim": 3,
+    "chess_tip_shim_required": false,
+    "replaces_legacy_jaw_gap_mm": 35.7
+  },
+  "torque_limits_nm": {
+    "shoulder_pan": 10.0,
+    "shoulder_lift": 17.0,
+    "elbow_flex": 17.0,
+    "wrist_flex": 2.4,
+    "wrist_roll": 2.0,
+    "gripper_rev33f": 0.60
+  },
+  "sensing_profile": {
+    "default_clean_ip": "G11-FTO (SGT-1/350-TY11 / BF350-3AA + INA333/HX711 + 2x LDT0-028K + DRV8873H/DRV8243H-Q1 IPROPI)",
+    "experimental_lab_only": "LPS28DFW barometric tactile (EXPERIMENTAL_RESEARCH_ONLY_PENDING_FTO_COUNSEL)",
+    "encoder_primary_swaps": ["AMT212D-V (14-bit multi-turn)", "AMT212A-V (12-bit single-turn)"],
+    "interactive_probe_adapter": "software/tx101_arm_profile.py:build_interactive_probe_record"
+  },
+  "sim_parity_notes": {
+    "mjEQ_WELD_active": 0,
+    "panel_172_ruling": "CHESS-RSI-1 harness (NOT product claim); Wegiel Royal 30 (30.0 mm nom / 30.10 mm FK) = formal reference set; 23.8 mm v1 = SCREENING_TOOL_ONLY",
+    "chess_engine_license": "Arasan v27.0 (MIT) active org-wide; GPL-3.0 removed",
+    "so101_real_bench_ref": "60.0% (18/30), King 1/5, Gate 3b 7/15 partial real bench vs 0/15 Sim Twin v2.1 (90.0% is TX-101 SIM only)",
+    "wegiel30_pitch_mm_provisional": 30.10,
+    "gate3b_pocket_offset_result": "simulation/wegiel30_pocket_offset_results.json (22/22 PASS, 18/18 in +/-1.5 mm, 4.30 s)",
+    "full_set_parity_result": "simulation/wegiel30_full_set_parity_results.json (8/8 PASS, mean_cycle 4.03 s, 0 shim)",
+    "hf_corpus_20261201_zero_weld": "87/106 (82.1%) = 83/83 rigid/articulated + 4/23 cable"
+  }
+}

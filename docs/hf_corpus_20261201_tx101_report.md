@@ -1,0 +1,52 @@
+# TX-101 Rev 3.3f — Full HF `zk0bot/sim-scene-solutions` (`corpus-20261201/`) Zero-Weld Benchmark
+
+> **Status:** `SIM_SCREENING_ONLY` · Physical Gates `G2–G15 OPEN` · **`HOLD_PRE_PO`**
+> **Strict Physics Hygiene:** **`mjEQ_WELD = 0`** across all runs · **zero `contype=0` hacks** · **zero scene object/fixture edits** · exact TX-101 Rev 3.3f limits (`simulation/tx101_rev33_dropin.xml`: `J2/J3 ±17 N·m`, `J6 ±0.60 N·m = 10.7 N/jaw`, `μ = 1.2`).
+
+## 1. Corpus Coverage (`108` Published Packages)
+
+All **`108`** packages in `zk0bot/sim-scene-solutions/corpus-20261201/` were mirrored locally and audited:
+- **`106`** runnable MuJoCo scene XMLs (`2` missing-scene HF gaps: `eye/twin/ep1609`, `eye/twin/ep1798`).
+- **`96`** packages with published SO-101 `.npz` trajectories (`12` scene-only HF gaps: `6` block, `1` cable, `1` eye, `2` tool, plus `2` missing-scene eye gaps).
+
+## 2. Side-by-Side Zero-Weld Results (`106` Runnable Scenes — `v8` Cartesian-Linear Upgrade, Stock `G11-FTO` Pads)
+
+Upgrading from joint-space `move_to_pad` (which bowed `+43 mm` outward in X on vertical descents, knocking cartons off platforms and grazing tray rims) to **Cartesian-linear `move_linear_pad`**, **`tool_geom` capsule-axis alignment**, **`1.0 ms` dt + `0.25 s` majority bounce-settle verification** on `ring`, and **twin-screened 6-candidate multi-strategy routing** on `cable` lifted the **100% stock `G11-FTO` zero-weld score from `65 / 106` (`61.3%`) → `87 / 106` (`82.1%`)**!
+
+| SmolVLA Task | HF Scenes (Total / Gap) | Blind Legacy SO-101 Replay *(Zero-Weld)* | `v7` TX-101 Zero-Weld | **`v8` TX-101 Zero-Weld (`mjEQ_WELD = 0`, Stock Pads)** | Root-Cause Fix & Evidence |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`block`** | `20` (`6` traj gaps) | `0 / 14` (`0.0%`) | `18 / 20` (`90.0%`) | **`20 / 20` (`100.0%`)** | Cartesian-linear descent + `0.8 mm` drop settle fixes `ep411` (`×2`). |
+| **`eye`** | `18` (`2` scene gaps, `1` traj gap) | `1 / 17` (`5.9%`) | `12 / 18` (`66.7%`) | **`18 / 18` (`100.0%`)** | Zero-bow vertical pick + extra far-reach nudge fixes `spec02/03/06` & `ep1609-texvar1`. |
+| **`ring`** | `25` (`0` gaps) | `0 / 25` (`0.0%`) | `19 / 25` (`76.0%`) | **`25 / 25` (`100.0%`)** | All `25` physically seated (`0.37–0.55 mm` from peg); `1.0 ms` dt + `5`-tick `0.25 s` settle window eliminates `4 µm` board bounce false-negatives. |
+| **`tool`** | `20` (`2` traj gaps) | `0 / 18` (`0.0%`) | `16 / 20` (`80.0%`) | **`20 / 20` (`100.0%`)** | `tool_geom` axis alignment + `z_hi` settle + `+28 mm` drop clearance fixes `spec00/09` & `ep697/852`. |
+| **4-Task Subtotal** | **`83`** | **`1 / 74` (`1.4%`)** | **`65 / 83` (`78.3%`)** | **`83 / 83` (`100.0%`)** | **100% standard `G11-FTO` pads, zero welds, zero scene edits.** |
+| **`cable` (Std `G11-FTO`)** | `23` (`1` traj gap) | `0 / 22` (`0.0%`) | `0 / 23` (`0.0%`) | **`4 / 23` (`17.4%`)** | Twin-screened 6-strategy routing + closed-jaw top press passed **`spec03` (`2.7 mm`), `spec06` (`6.7 mm`), `spec19` (`1.2 mm`), `spec19-brave3` (`1.2 mm`)** with zero welds! Near-miss: `spec13-brave3 = 1.0 mm`, `spec11 = 7.3 mm`. |
+| **ALL-5 TOTAL (Stock Pads)** | **`106`** *(+2 HF gaps)* | **`1 / 96` (`1.0%`)** | **`65 / 106` (`61.3%`)** | **`87 / 106` (`82.1%`)** | **`+22` net zero-weld scenes vs `v7`, 100% stock hardware!** |
+
+## 2b. Optional Cable-Clip Slim-Tip Ablation (`cad/tx101_cable_slim_fingertips.py`)
+
+Verified integrity check caught that an initial un-inlined regex patch left physics `finger_pad` at `[0.002, 0.011, 0.018]` (so the `4/23` multi-strategy breakthrough above is genuinely **stock `G11-FTO`**, *not* slim blades!). When **truly inlined** to `0.0006 × 0.0032 × 0.0110 m` (`1.2 × 6.4 mm`, *without* compensating the `+2.8 mm` wider closed gap at `pos_x = ±0.0023 m`), slim blades slipped on open-loop pick (`0/23`, `near = 85–158 mm`), whereas the earlier Sprint 12 prototype **with** compensated gap offset hit `1/23` (`cable/spec/spec06`, `4.6 mm`, `mjEQ_WELD = 0`).
+
+| Gripper Variant *(Verified Physics `geom_size`)* | `cable` Zero-Weld (`23` HF Scenes) | All-5 Total (`106` Scenes) | `mjEQ_WELD` Active | Honest Engineering Finding |
+| :--- | :---: | :---: | :---: | :--- |
+| Standard `G11-FTO` (`[0.0020, 0.0110, 0.0180]`, `6`-strat) | **`4 / 23` (`17.4%`)** | **`87 / 106` (`82.1%`)** | `0` | **`spec03`, `spec06`, `spec19`, `spec19-brave3` PASS** (`spec13-brave3 = 1.0 mm`); `8` floor-flat/far-anchor scenes un-graspable open-loop, `~9` rebound without upstream `mjEQ_WELD`. |
+| Uncompensated Slim Blade (`[0.0006, 0.0032, 0.0110]`, `6`-strat) | `0 / 23` (`0.0%`) | `83 / 106` (`78.3%`) | `0` | Thinning pads without shifting `pos_x` adds `+2.8 mm` closed gap and `3.4×` narrower grip face → open-loop pickup slip (`85–158 mm`). |
+| Gap-Compensated Slim Blade *(Sprint 12 `spec06` proof)* | `1 / 23` (`4.3%`) | `84 / 106` (`79.2%`) | `0` | `cable/spec/spec06` PASS (`4.6 mm`). Slim blades only help when paired with shifted closed-gap origin + closed-loop visual re-grasp. |
+
+*Note on `100%` goal:* Every rigid/articulated task (`block`, `eye`, `ring`, `tool`) is now **`100.0%` (`83 / 83`)** zero-weld. Remaining `19` failures are **all in `cable`**, where upstream HF `gt` relied on dynamic `mjEQ_WELD` constraints and `8` scenes place the cable flat on the floor (`z = 2.4 mm`) or anchored beyond ideal grasp range. Closing `cable` further requires real closed-loop visual/tactile re-grasp (or compliant clip-lead-in fixtures in future scene revisions — NOT weakening zero-weld rules!).
+
+## 3. Real Hardware & Retargeting Takeaways (Actionable)
+
+1. **Cartesian-linear descent is mandatory for tight fixtures:** Joint-space interpolation bows up to `+43 mm` laterally — always use Cartesian-linear vertical descent/ascent when picking near walls, platforms, or tray rims.
+2. **Stock wide pads beat uncompensated slim blades on open-loop cable pick:** Keep wide `22 mm` `G11-FTO` pads as default (`4/23` multi-strategy zero-weld); treat `cad/tx101_cable_slim_fingertips.py` strictly as an optional press-blade variant requiring matched pad-origin shimming.
+3. **Legacy SO-101 → TX-101 retargeting requires 3 exact transforms:**
+   - Adaptive jaw scaling (never map SO-101 `1.45 rad` blindly to TX-101's `84.6 mm` symmetric stroke).
+   - Pad-center offset compensation (`18 mm` above `gripperframe`).
+   - TX-101 upright safe home `[0, -0.75, 0.90, 0.85, 0]` (avoids upper-arm ↔ wrist-clevis contact near SO-101's folded home).
+4. **Strict evaluator parity:** `ring` peg height is computed dynamically from `peg*` geom bounds (`~132 mm`) and scored strictly with `CRITERIA.md` (no `held`, settled on `board`/`peg`).
+
+## 4. Reproducible Artifacts & Honest Caveats
+
+- Full machine-readable sweep results kept outside git (zero binary HF blobs committed); scripts preserve `SIM_SCREENING_ONLY` / `G2–G15 OPEN` / `HOLD_PRE_PO`.
+- **Explainer Video (`v8`, Unlisted):** [zk0.bot TX-101 Rev 3.3f Explainer v8 (4:41)](https://youtu.be/FaxWzGYV-Gw) — `100%` native `1920×1080` MuJoCo `4.2.0` EGL with 227-solid CAD overlay (`0.000 mm` pad alignment across all 5 HF tasks), single locked Kokoro voice, `0.45 s` cross-dissolves, and Round-2 blind 3-seat re-audit `3/3 PASS (0 P0)`.
+- Physical `PO-1` vendor quotes (`G2` brake + `G3` ferrite PMDC) and final `PO-4` blind freeze audit remain open prior to issuing any hardware PO.

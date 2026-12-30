@@ -55,7 +55,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -84.62
+     "crate_centre_vertical_angle_deg": -87.99
     }
    },
    "hover_pick": {
@@ -111,7 +111,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -39.44
+     "crate_centre_vertical_angle_deg": -39.31
     }
    },
    "grasp_pick": {
@@ -167,7 +167,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -25.31
+     "crate_centre_vertical_angle_deg": -25.3
     }
    },
    "carry_mid": {
@@ -187,7 +187,7 @@
       "points_in": 4,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -10.89
+     "crate_centre_vertical_angle_deg": -10.88
     },
     "front_cam": {
      "crate": {
@@ -205,7 +205,7 @@
       "points_in": 4,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -30.16
+     "crate_centre_vertical_angle_deg": -30.18
     },
     "wrist_cam": {
      "crate": {
@@ -223,7 +223,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -27.06
+     "crate_centre_vertical_angle_deg": -26.83
     }
    },
    "grasp_place": {
@@ -279,7 +279,7 @@
       "points_in": 2,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -25.66
+     "crate_centre_vertical_angle_deg": -26.07
     }
    },
    "after_open": {
@@ -335,7 +335,7 @@
       "points_in": 2,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -23.95
+     "crate_centre_vertical_angle_deg": -23.99
     }
    },
    "tail": {
@@ -391,7 +391,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -105.17
+     "crate_centre_vertical_angle_deg": -104.87
     }
    }
   },
@@ -460,7 +460,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -84.62
+     "crate_centre_vertical_angle_deg": -87.99
     }
    },
    "hover_pick": {
@@ -516,7 +516,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -39.44
+     "crate_centre_vertical_angle_deg": -39.31
     }
    },
    "grasp_pick": {
@@ -572,7 +572,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -25.31
+     "crate_centre_vertical_angle_deg": -25.3
     }
    },
    "carry_mid": {
@@ -592,7 +592,7 @@
       "points_in": 4,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -10.89
+     "crate_centre_vertical_angle_deg": -10.88
     },
     "front_cam": {
      "crate": {
@@ -610,7 +610,7 @@
       "points_in": 4,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -18.16
+     "crate_centre_vertical_angle_deg": -18.18
     },
     "wrist_cam": {
      "crate": {
@@ -628,7 +628,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -27.06
+     "crate_centre_vertical_angle_deg": -26.83
     }
    },
    "grasp_place": {
@@ -684,7 +684,7 @@
       "points_in": 2,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -25.66
+     "crate_centre_vertical_angle_deg": -26.07
     }
    },
    "after_open": {
@@ -740,7 +740,7 @@
       "points_in": 2,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -23.95
+     "crate_centre_vertical_angle_deg": -23.99
     }
    },
    "tail": {
@@ -796,7 +796,7 @@
       "points_in": 0,
       "points_total": 4
      },
-     "crate_centre_vertical_angle_deg": -105.17
+     "crate_centre_vertical_angle_deg": -104.87
     }
    }
   },
