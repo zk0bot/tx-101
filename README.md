@@ -81,10 +81,10 @@ To inspect the live interactive 3D viewer locally, serve `viewer/` with any stat
 ## Licences & Cross-References
 
 - **This repository (design docs, models, simulation scripts, static viewer bundle):** **Apache-2.0** ([`LICENSE`](LICENSE)).
-- **Companion Media Dataset (renders, x-ray videos, camera-FOV stills, procedural textures, 39 files):** **CC BY 4.0** — **[`zk0bot/tx-101-media`](https://huggingface.co/datasets/zk0bot/tx-101-media)**.
-- **Public Programme Site:** **[`zk0.bot`](https://zk0.bot)** (hardware section hosts the static `viewer/` export and certified poster).
-- **zk0 Org Repo Map (GitHub + Hugging Face):** **[`zk0bot/zk0/docs/REPO_MAP.md`](https://github.com/zk0bot/zk0/blob/main/docs/REPO_MAP.md)** — canonical guide to what lives where across the org and how humans and AI agents locate assets.
-- **Shared 3T OODA Asset Index (`zk0-asset-index-v1`):** **[`zk0bot/3t-ooda-assets`](https://huggingface.co/datasets/zk0bot/3t-ooda-assets)** — hosts `tx101_rc2@1.0.0`, chess sim-parity report, and `SO-101` companion bundles (TX-101 hardware/design remains deliberately decoupled in this repo).
+- **Companion Media Dataset (`sim-only`; renders, x-ray videos, camera-FOV stills, procedural textures, 39 files):** **CC BY 4.0** — **[`zk0bot/tx-101-media`](https://huggingface.co/datasets/zk0bot/tx-101-media)**.
+- **Public Programme Site & Interactive Viewer:** **[`zk0.bot`](https://zk0.bot)** — hosted viewer at **[`zk0.bot/assets/tx101-viewer/`](https://zk0.bot/assets/tx101-viewer/)** (served by [`zk0bot/zk0-web`](https://github.com/zk0bot/zk0-web)).
+- **zk0 Org Repo Map (GitHub + Hugging Face):** **[`zk0bot/zk0/docs/REPO_MAP.md`](https://github.com/zk0bot/zk0/blob/main/docs/REPO_MAP.md)** — cross-org navigation map (links resolve once `zk0bot/zk0#185` merges).
+- **Shared 3T OODA Asset Index (`zk0-asset-index-v1`):** **[`zk0bot/3t-ooda-assets`](https://huggingface.co/datasets/zk0bot/3t-ooda-assets)** (active, `sim-only` / `internal-bench`) — hosts `tx101_rc2@1.0.0`, chess sim-only parity report, and `SO-101` companion bundles (TX-101 hardware/design remains deliberately decoupled in this repo; physical TX-101 parity owed). Historical archive: **[`zk0bot/so101-popos-community-v3`](https://huggingface.co/datasets/zk0bot/so101-popos-community-v3)**. Org hub & collections: **[`huggingface.co/zk0bot`](https://huggingface.co/zk0bot)**.
 - **AI / Policy Programme (deliberately separate repository):** **[`zk0bot/zk0`](https://github.com/zk0bot/zk0)** — hardware and AI model programmes remain decoupled by design: separate artefacts, separate review cadence, separate releases.
 
 ---
