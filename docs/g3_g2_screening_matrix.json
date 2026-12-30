@@ -1,0 +1,419 @@
+{
+  "status": "HOLD_PRE_PO",
+  "simulation_status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "ferrite_ruling": "J1-J3 motors: ferrite recorded preference (NOT binding gate); G2 brakes: strictly non-PM BINDING (Muse 2120)",
+  "belt_ratio": 3.6,
+  "belt_eta": 0.85,
+  "g3_summary": {
+    "total": 11,
+    "top_rfq_candidates": [
+      "anaheim_bdpg60_110_r15",
+      "anaheim_bdpg60_110_r13",
+      "pittman_14201_03_rfq"
+    ],
+    "eliminated": [
+      "anaheim_bdpg45_68_r14",
+      "anaheim_bdpg36_57_r14",
+      "robotshop_42pg_775_13_24v",
+      "superdroid_ig52_02_24v",
+      "superdroid_ig42_24v",
+      "pittman_14203s009"
+    ]
+  },
+  "g3_motors": [
+    {
+      "id": "anaheim_bdpg60_110_r15",
+      "model": "Anaheim BDPG-60-110-24V-3000-R15",
+      "vendor": "Anaheim Automation (US)",
+      "n_plan": 15.0,
+      "n_total": 54.0,
+      "kt_eff_nm_per_a": 0.0764,
+      "kt_source": "derived_from_24v_noload",
+      "t1_3a_nm": 9.12,
+      "tau_gb_cont_nm": 1.568,
+      "tau_gb_peak_nm": 9.808,
+      "joint_cont_nm": 4.8,
+      "joint_peak_nm": 30.01,
+      "i_rated_a": 2.2,
+      "i_stall_a": null,
+      "mass_kg": 1.52,
+      "rear_shaft": "custom_oem",
+      "unit_price_usd": 210.0,
+      "hard_fails": [],
+      "watches": [
+        "TURRET_MASS_WATCH",
+        "REAR_SHAFT_RFQ_REQUIRED",
+        "CURRENT_WATCH"
+      ],
+      "verdict": "TOP_RFQ_CANDIDATE",
+      "source_note": "2026-12-30 anaheimautomation.com ($210 qty 1 / ~$163-$196 vol; 60 mm OD, 12 mm shaft)"
+    },
+    {
+      "id": "anaheim_bdpg60_110_r13",
+      "model": "Anaheim BDPG-60-110-24V-3000-R13",
+      "vendor": "Anaheim Automation (US)",
+      "n_plan": 13.0,
+      "n_total": 46.8,
+      "kt_eff_nm_per_a": 0.0764,
+      "kt_source": "derived_from_24v_noload",
+      "t1_3a_nm": 7.9,
+      "tau_gb_cont_nm": 1.37,
+      "tau_gb_peak_nm": 9.364,
+      "joint_cont_nm": 4.19,
+      "joint_peak_nm": 28.65,
+      "i_rated_a": 2.2,
+      "i_stall_a": null,
+      "mass_kg": 1.52,
+      "rear_shaft": "custom_oem",
+      "unit_price_usd": 210.0,
+      "hard_fails": [],
+      "watches": [
+        "TURRET_MASS_WATCH",
+        "REAR_SHAFT_RFQ_REQUIRED",
+        "CURRENT_WATCH"
+      ],
+      "verdict": "TOP_RFQ_CANDIDATE",
+      "source_note": "2026-12-30 anaheimautomation.com ($210 qty 1; 60 mm OD, 12 mm shaft)"
+    },
+    {
+      "id": "pittman_14201_03_rfq",
+      "model": "AMETEK Pittman LO-COG 14201-03 (RFQ ~14:1)",
+      "vendor": "AMETEK Pittman (US)",
+      "n_plan": 14.0,
+      "n_total": 50.4,
+      "kt_eff_nm_per_a": 0.058,
+      "kt_source": "published",
+      "t1_3a_nm": 6.58,
+      "tau_gb_cont_nm": 1.6,
+      "tau_gb_peak_nm": 2.5,
+      "joint_cont_nm": 4.9,
+      "joint_peak_nm": 7.65,
+      "i_rated_a": 2.0,
+      "i_stall_a": null,
+      "mass_kg": 0.85,
+      "rear_shaft": "custom_oem",
+      "unit_price_usd": null,
+      "hard_fails": [],
+      "watches": [
+        "REAR_SHAFT_RFQ_REQUIRED",
+        "PENDING_KT_AND_PRICE_RFQ"
+      ],
+      "verdict": "TOP_RFQ_CANDIDATE",
+      "source_note": "Ceramic ferrite, 54 mm OD; confirm exact 14201-03 Kt & rear shaft (14201S002=0.0525)"
+    },
+    {
+      "id": "bodine_24a4_60p_7403",
+      "model": "Bodine 24A4-60P #7403",
+      "vendor": "Bodine Electric (US)",
+      "n_plan": 13.0,
+      "n_total": 46.8,
+      "kt_eff_nm_per_a": 0.0586,
+      "kt_source": "published",
+      "t1_3a_nm": 6.41,
+      "tau_gb_cont_nm": 2.3,
+      "tau_gb_peak_nm": 15.0,
+      "joint_cont_nm": 7.04,
+      "joint_peak_nm": 45.9,
+      "i_rated_a": 1.2,
+      "i_stall_a": null,
+      "mass_kg": 1.5,
+      "rear_shaft": "custom_oem",
+      "unit_price_usd": 865.25,
+      "hard_fails": [],
+      "watches": [
+        "TURRET_MASS_WATCH",
+        "REAR_SHAFT_RFQ_REQUIRED",
+        "OEM_PRICE_WATCH"
+      ],
+      "verdict": "OEM_VOLUME_ONLY",
+      "source_note": "2026-12-29 Motion/Industrial Motors retail ~$865.25 ea (~4 wk lead); OEM quote only"
+    },
+    {
+      "id": "groschopp_pm6013_pl52",
+      "model": "Groschopp PM6013/PM6015 + PL52 (~14:1)",
+      "vendor": "Groschopp (US)",
+      "n_plan": 14.0,
+      "n_total": 50.4,
+      "kt_eff_nm_per_a": 0.0865,
+      "kt_source": "derived_from_24v_noload",
+      "t1_3a_nm": 9.63,
+      "tau_gb_cont_nm": 1.9,
+      "tau_gb_peak_nm": 5.0,
+      "joint_cont_nm": 5.81,
+      "joint_peak_nm": 15.3,
+      "i_rated_a": 2.5,
+      "i_stall_a": null,
+      "mass_kg": 2.2,
+      "rear_shaft": "custom_oem",
+      "unit_price_usd": null,
+      "hard_fails": [],
+      "watches": [
+        "TURRET_MASS_WATCH",
+        "REAR_SHAFT_RFQ_REQUIRED",
+        "PENDING_KT_AND_PRICE_RFQ",
+        "CURRENT_WATCH"
+      ],
+      "verdict": "MASS_WATCH_RFQ",
+      "source_note": "2026-12-30 groschopp.com PM6013 #1012 (0.16 N*m @ 2650 RPM) / PM6015 #1001 (0.23 N*m)"
+    },
+    {
+      "id": "anaheim_bdpg45_68_r14",
+      "model": "Anaheim BDPG-45-68-24V-3000-R14",
+      "vendor": "Anaheim Automation (US)",
+      "n_plan": 14.0,
+      "n_total": 50.4,
+      "kt_eff_nm_per_a": 0.0764,
+      "kt_source": "derived_from_24v_noload",
+      "t1_3a_nm": 9.0,
+      "tau_gb_cont_nm": 0.53,
+      "tau_gb_peak_nm": 2.415,
+      "joint_cont_nm": 1.62,
+      "joint_peak_nm": 7.39,
+      "i_rated_a": 0.8,
+      "i_stall_a": null,
+      "mass_kg": 0.7,
+      "rear_shaft": "custom_oem",
+      "unit_price_usd": 155.0,
+      "hard_fails": [
+        "ELIMINATED_UNDERTORQUE"
+      ],
+      "watches": [
+        "REAR_SHAFT_RFQ_REQUIRED"
+      ],
+      "verdict": "ELIMINATED_UNDERTORQUE",
+      "source_note": "2026-12-30 anaheimautomation.com (12 W, 45 mm OD, ~75 oz-in rated)"
+    },
+    {
+      "id": "anaheim_bdpg36_57_r14",
+      "model": "Anaheim BDPG-36-57-24V-4200-R14",
+      "vendor": "Anaheim Automation (US)",
+      "n_plan": 14.0,
+      "n_total": 50.4,
+      "kt_eff_nm_per_a": 0.0546,
+      "kt_source": "derived_from_24v_noload",
+      "t1_3a_nm": 6.55,
+      "tau_gb_cont_nm": 0.235,
+      "tau_gb_peak_nm": 0.932,
+      "joint_cont_nm": 0.72,
+      "joint_peak_nm": 2.85,
+      "i_rated_a": 0.52,
+      "i_stall_a": null,
+      "mass_kg": 0.45,
+      "rear_shaft": "none",
+      "unit_price_usd": 59.0,
+      "hard_fails": [
+        "ELIMINATED_UNDERTORQUE"
+      ],
+      "watches": [
+        "REAR_SHAFT_RFQ_REQUIRED"
+      ],
+      "verdict": "ELIMINATED_UNDERTORQUE",
+      "source_note": "2026-12-30 anaheimautomation.com (7 W, 36 mm OD, plain end-cap)"
+    },
+    {
+      "id": "robotshop_42pg_775_13_24v",
+      "model": "RobotShop 42PG-775-13 (24V)",
+      "vendor": "RobotShop / E-S Motor",
+      "n_plan": 13.0,
+      "n_total": 46.8,
+      "kt_eff_nm_per_a": 0.028,
+      "kt_source": "derived_from_24v_noload",
+      "t1_3a_nm": 2.56,
+      "tau_gb_cont_nm": 2.942,
+      "tau_gb_peak_nm": 5.394,
+      "joint_cont_nm": 9.0,
+      "joint_peak_nm": 16.51,
+      "i_rated_a": 13.0,
+      "i_stall_a": 24.5,
+      "mass_kg": 0.65,
+      "rear_shaft": "encoder_only",
+      "unit_price_usd": 43.95,
+      "hard_fails": [
+        "ELIMINATED_LOW_KT_HIGH_CURRENT"
+      ],
+      "watches": [
+        "REAR_SHAFT_RFQ_REQUIRED"
+      ],
+      "verdict": "ELIMINATED_LOW_KT_HIGH_CURRENT",
+      "source_note": "2026-12-30 robotshop.com (2,983 stock; 630 RPM nl, <13 A rated, 24.5 A stall!)"
+    },
+    {
+      "id": "superdroid_ig52_02_24v",
+      "model": "SuperDroid IG52-02 (24V, 1:19)",
+      "vendor": "SuperDroid Robots (US)",
+      "n_plan": 19.0,
+      "n_total": 68.4,
+      "kt_eff_nm_per_a": 0.037,
+      "kt_source": "published",
+      "t1_3a_nm": 5.38,
+      "tau_gb_cont_nm": 2.4,
+      "tau_gb_peak_nm": 6.0,
+      "joint_cont_nm": 7.34,
+      "joint_peak_nm": 18.36,
+      "i_rated_a": 2.75,
+      "i_stall_a": 20.0,
+      "mass_kg": 1.35,
+      "rear_shaft": "encoder_only",
+      "unit_price_usd": 140.0,
+      "hard_fails": [
+        "ELIMINATED_LOW_KT_HIGH_CURRENT"
+      ],
+      "watches": [
+        "TURRET_MASS_WATCH",
+        "REAR_SHAFT_RFQ_REQUIRED",
+        "CURRENT_WATCH"
+      ],
+      "verdict": "ELIMINATED_LOW_KT_HIGH_CURRENT",
+      "source_note": "2026-12-29 SuperDroid (1.1-1.6 kg ea, Ke~0.037, >2.0 A)"
+    },
+    {
+      "id": "superdroid_ig42_24v",
+      "model": "SuperDroid IG42 (24V, 1:24)",
+      "vendor": "SuperDroid Robots (US)",
+      "n_plan": 24.0,
+      "n_total": 86.4,
+      "kt_eff_nm_per_a": 0.0327,
+      "kt_source": "published",
+      "t1_3a_nm": 6.24,
+      "tau_gb_cont_nm": 1.6,
+      "tau_gb_peak_nm": 4.0,
+      "joint_cont_nm": 4.9,
+      "joint_peak_nm": 12.24,
+      "i_rated_a": 2.2,
+      "i_stall_a": null,
+      "mass_kg": 0.55,
+      "rear_shaft": "encoder_only",
+      "unit_price_usd": 58.0,
+      "hard_fails": [
+        "BRANCH_BC_ONLY"
+      ],
+      "watches": [
+        "REAR_SHAFT_RFQ_REQUIRED",
+        "CURRENT_WATCH"
+      ],
+      "verdict": "BRANCH_BC_ONLY",
+      "source_note": "2026-12-29 SuperDroid (Branches B/C 1:24/1:49 only)"
+    },
+    {
+      "id": "pittman_14203s009",
+      "model": "AMETEK Pittman 14203S009",
+      "vendor": "AMETEK Pittman (US)",
+      "n_plan": 14.0,
+      "n_total": 50.4,
+      "kt_eff_nm_per_a": 0.0327,
+      "kt_source": "published",
+      "t1_3a_nm": 3.64,
+      "tau_gb_cont_nm": 1.6,
+      "tau_gb_peak_nm": 2.5,
+      "joint_cont_nm": 4.9,
+      "joint_peak_nm": 7.65,
+      "i_rated_a": 2.5,
+      "i_stall_a": null,
+      "mass_kg": 1.28,
+      "rear_shaft": "custom_oem",
+      "unit_price_usd": null,
+      "hard_fails": [
+        "ELIMINATED_LOW_KT_HIGH_CURRENT"
+      ],
+      "watches": [
+        "TURRET_MASS_WATCH",
+        "REAR_SHAFT_RFQ_REQUIRED",
+        "PENDING_KT_AND_PRICE_RFQ",
+        "CURRENT_WATCH"
+      ],
+      "verdict": "ELIMINATED_LOW_KT_HIGH_CURRENT",
+      "source_note": "Published Kt=4.63 oz-in/A=0.0327 N*m/A (too low for Branch A)"
+    }
+  ],
+  "g2_brakes": [
+    {
+      "id": "stepperonline_swb01",
+      "model": "STEPPERONLINE SWB-01",
+      "non_pm": true,
+      "static_torque_nm": 0.25,
+      "power_w": 5.0,
+      "bore_mm": "5H8",
+      "t_eng_ms": null,
+      "unit_price_usd": 31.53,
+      "hard_fails": [],
+      "watches": [
+        "BENCH_LCR_SCOPE_REQUIRED"
+      ],
+      "verdict": "PASS_SCREENING"
+    },
+    {
+      "id": "miki_bxw_02_10l",
+      "model": "Miki Pulley BXW-02-10L",
+      "non_pm": true,
+      "static_torque_nm": 0.25,
+      "power_w": 6.6,
+      "bore_mm": "5.5-7 H7",
+      "t_eng_ms": 8.0,
+      "unit_price_usd": 220.0,
+      "hard_fails": [],
+      "watches": [],
+      "verdict": "PASS_SCREENING"
+    },
+    {
+      "id": "miki_bxw_03_10",
+      "model": "Miki Pulley BXW-03-10",
+      "non_pm": true,
+      "static_torque_nm": 0.5,
+      "power_w": 9.0,
+      "bore_mm": "6-8 H7",
+      "t_eng_ms": 25.0,
+      "unit_price_usd": 325.0,
+      "hard_fails": [],
+      "watches": [
+        "ECONOMIZER_WATCH"
+      ],
+      "verdict": "PASS_SCREENING"
+    },
+    {
+      "id": "ogura_mcnb_5g",
+      "model": "Ogura MCNB-5G/5GR",
+      "non_pm": true,
+      "static_torque_nm": 0.5,
+      "power_w": 6.8,
+      "bore_mm": "8 D-cut",
+      "t_eng_ms": null,
+      "unit_price_usd": 185.0,
+      "hard_fails": [],
+      "watches": [
+        "BENCH_LCR_SCOPE_REQUIRED"
+      ],
+      "verdict": "PASS_SCREENING"
+    },
+    {
+      "id": "keb_combistop_08_0b",
+      "model": "KEB Combistop 08 Size 0B",
+      "non_pm": true,
+      "static_torque_nm": 0.3,
+      "power_w": 6.0,
+      "bore_mm": "<=8",
+      "t_eng_ms": null,
+      "unit_price_usd": null,
+      "hard_fails": [],
+      "watches": [
+        "BENCH_LCR_SCOPE_REQUIRED"
+      ],
+      "verdict": "PASS_SCREENING"
+    },
+    {
+      "id": "teknic_mpc023",
+      "model": "Teknic MPC023",
+      "non_pm": true,
+      "static_torque_nm": 0.5,
+      "power_w": 6.5,
+      "bore_mm": "6.35/8",
+      "t_eng_ms": null,
+      "unit_price_usd": 219.0,
+      "hard_fails": [],
+      "watches": [
+        "BENCH_LCR_SCOPE_REQUIRED"
+      ],
+      "verdict": "PASS_SCREENING"
+    }
+  ]
+}
