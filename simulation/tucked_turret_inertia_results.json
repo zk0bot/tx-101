@@ -1,0 +1,63 @@
+{
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "engine": "MuJoCo 4.2.0",
+  "model_source": "simulation/model_A_mu1p2_tilt12.xml",
+  "comparison_summary": {
+    "width_reduction_mm": 204.5,
+    "width_reduction_pct": 50.81,
+    "j2_grav_delta_nm": 0.0,
+    "j3_grav_delta_nm": 0.0,
+    "m11_delta_pct": -15.09,
+    "turret_izz_delta_pct": -78.13,
+    "com_x_shift_mm": -25.59,
+    "tip_margin_gain_mm": 25.59,
+    "h3_force_delta_n": -8.71
+  },
+  "layouts": [
+    {
+      "id": "before_outward_ears",
+      "label": "Before: Outward Ears (402.5 mm wide)",
+      "width_mm": 402.5,
+      "turret_com_xyz_mm": [
+        -13.74,
+        0.0,
+        34.18
+      ],
+      "turret_izz_kgm2": 0.05216,
+      "tau_j2_grav_500g_nm": 4.2808,
+      "tau_j3_grav_500g_nm": 2.6815,
+      "m11_j1_inertia_kgm2": 0.15433,
+      "tau_j1_90deg_1s_slew_nm": 0.97,
+      "j1_within_cont_4p72": true,
+      "h3_m_eff_lateral_kg": 0.6558,
+      "h3_force_at_0p5mps_n": 110.89,
+      "h3_pass_280n": true,
+      "system_com_x_mm": 52.84,
+      "tip_margin_unclamped_mm": 12.16,
+      "clamp_pull_at_100mm_n": 0.0
+    },
+    {
+      "id": "after_tucked_over_under",
+      "label": "After: Tucked Over-Under (198.0 mm wide)",
+      "width_mm": 198.0,
+      "turret_com_xyz_mm": [
+        -71.57,
+        0.0,
+        62.69
+      ],
+      "turret_izz_kgm2": 0.011407,
+      "tau_j2_grav_500g_nm": 4.2808,
+      "tau_j3_grav_500g_nm": 2.6815,
+      "m11_j1_inertia_kgm2": 0.13104,
+      "tau_j1_90deg_1s_slew_nm": 0.823,
+      "j1_within_cont_4p72": true,
+      "h3_m_eff_lateral_kg": 0.5568,
+      "h3_force_at_0p5mps_n": 102.18,
+      "h3_pass_280n": true,
+      "system_com_x_mm": 27.25,
+      "tip_margin_unclamped_mm": 37.75,
+      "clamp_pull_at_100mm_n": 0.0
+    }
+  ]
+}
