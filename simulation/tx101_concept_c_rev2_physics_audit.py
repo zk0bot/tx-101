@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Concept C-Rev2.5 — MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout.
+"""TX-101 Concept C-Rev2.6 — MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout.
 
 Consumes exact CAD masses, COMs, and OCCT inertia tensors directly from
-cad/tx101_concept_c_rev2_dome_study.py (20,408/20,408 B-Rep checks = 0.0000 mm^3,
+cad/tx101_concept_c_rev2_dome_study.py (20,423/20,423 B-Rep checks = 0.0000 mm^3,
 93 single-manifold solids including capped <=Ø20 mm umbilical dome lid, solid
-tapered-hull base guards staying inside R=130 mm lid rim, turret-deck-anchored
-belt-engaging idlers, cheek-walled elbow guard, anchored J4 drum guard, exact
-7.0 mm 6804-2RS + doubler, guarded J6 gear train & output AMT21 encoders):
+tapered-hull base guards staying inside R=130 mm lid rim with zero lid-slot gap,
+turret-deck-anchored belt-engaging idlers, cheek-walled elbow guard, anchored J4
+drum guard, centered 7.0 mm 6804-2RS + doubler, outboard-geared ISO 13857 J6
+gripper with unobstructed 86.4 >= 84.6 mm stroke & output AMT21 encoders):
   - Native MuJoCo <tendon><fixed> coaxial J3 transmission (c = 24/44 = 0.5455)
     + exact coupled reflected rotor inertia matrix M_rot (I_a2=0.0933, I_a3=0.0968)
   - Full-workspace static torque envelope including opposite-sign folded poses
@@ -302,10 +303,10 @@ def _eval_pose_h3_and_torques(ms: mujoco.MjModel, ds: mujoco.MjData, q_deg: tupl
     M = np.zeros((ms.nv, ms.nv))
     mujoco.mj_fullM(ms, ds, M)
     M_arm = M[np.ix_(arm_dofs, arm_dofs)]
-    # Add exact coupled tendon rotor inertia explicitly in case MuJoCo version splits tendon armature from mj_fullM
+    # Check exact native tendon coupling in M_arm via off-diagonal M[1,2] vs analytical c*IA_J3 (0.0528 kg*m^2);
+    # fallback adds exact M_rot_coupled only on MuJoCo builds that omit tendon armature from mj_fullM.
     M_arm = M_arm.copy()
-    # Check if mj_fullM already has IA_J2; if not (diagonal M_arm[1,1] < IA_J2), add exact M_rot_coupled!
-    if M_arm[1, 1] < IA_J2:
+    if M_arm[1, 2] < 0.5 * COAX_C * IA_J3:
         M_arm[1, 1] += IA_J2 + (COAX_C ** 2) * IA_J3
         M_arm[1, 2] += COAX_C * IA_J3
         M_arm[2, 1] += COAX_C * IA_J3
@@ -566,7 +567,7 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
         rollout_out.write_text(json.dumps({"engine": f"MuJoCo {mujoco.__version__}", "weld_steps": weld_steps, "frames": frames}) + "\n", encoding="utf-8")
 
     return {
-        "concept": "Concept C-Rev2.5 — Pre-Metal Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
+        "concept": "Concept C-Rev2.6 — Pre-Metal Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "engine": f"MuJoCo {mujoco.__version__}",
@@ -603,6 +604,8 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
                 "j2_9mm_3mgt_work_fos": round(GT3_9MM_WORK_N / max(1e-6, j2_belt_static_n), 2),
                 "j2_9mm_3mgt_estop_peak_n": round(j2_belt_estop_n, 1),
                 "j3_base_9mm_3mgt_static_n": round(j3_base_belt_static_n, 1),
+                "j3_base_9mm_3mgt_work_rating_n": GT3_9MM_WORK_N,
+                "j3_base_9mm_3mgt_work_fos": round(GT3_9MM_WORK_N / max(1e-6, j3_base_belt_static_n), 2),
                 "j3_base_9mm_3mgt_estop_peak_n": round(j3_base_belt_estop_n, 1),
                 "j3_elbow_15mm_3mgt_static_n": round(j3_elbow_belt_static_n, 1),
                 "j3_elbow_15mm_3mgt_work_rating_n": GT3_15MM_WORK_N,
@@ -627,7 +630,16 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
                 and max_h3_pinch <= H3_HAND_PINCH_LIMIT_N
                 and max_h3_head <= H3_HEAD_LIMIT_N
             ),
-            "h3_singularity_note": f"Near-J1-axis folded poses (r_xy < 0.10 m) exhibit kinematic lateral singularity in unreduced m_eff_y; ISO/TS 15066 Eq.(A.6) 3D reduced-mass checks pass across ALL 6 poses (hand {max_h3_hand_3d_reduced:.2f} <= 280 N @ 0.40 m/s, head {max_h3_head:.2f} <= 130 N @ 0.15 m/s) and unreduced tabletop Z-pinch passes across ALL 6 poses ({max_h3_pinch:.2f} <= 140 N @ 0.15 m/s).",
+            "h3_singularity_note": f"Near-J1-axis folded poses (r_xy < 0.10 m) exhibit kinematic lateral singularity in unreduced m_eff_y; ISO/TS 15066 Eq.(A.6) 3D reduced-mass checks pass across ALL 6 poses (hand {max_h3_hand_3d_reduced:.2f} <= 280 N @ 0.40 m/s, skull/forehead {max_h3_head:.2f} <= 130 N @ 0.15 m/s) and unreduced tabletop Z-pinch passes across ALL 6 poses ({max_h3_pinch:.2f} <= 140 N @ 0.15 m/s). ISO/TS 15066 Face (65 N, requires <=0.113 m/s) and rigid vertical-fixture clamping are excluded via workspace zoning in G4/G9 safety config.",
+            "dome_thermal_screening_budget": {
+                "swb01_pwm_12v_hold_w_each": 1.25,
+                "dome_steady_heat_est_w": 28.5,
+                "intake_fan_40mm_est_cfm": 4.2,
+                "intake_grille_open_area_mm2": 630.0,
+                "assumed_dome_ambient_c": 65.0,
+                "j1_passive_base_soak_required": True,
+                "thermal_model_status": "first_principles_screening_g5_thermal_soak_required",
+            },
             "coaxial_slip_observer_selftest": {
                 "nominal": evaluate_coaxial_slip_observer(N_J2_TOTAL * (-0.785), N_J3_TOTAL * (COAX_C * (-0.785) + 1.57), -0.785, 1.57),
                 "j3_slip_3deg": evaluate_coaxial_slip_observer(N_J2_TOTAL * (-0.785), N_J3_TOTAL * (COAX_C * (-0.785) + 1.57 + math.radians(3.0)), -0.785, 1.57),

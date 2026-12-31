@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Regression tests for TX-101 Concept C-Rev2.5 (Pre-Metal Single-Manifold Saucer Hybrid)."""
+"""Regression tests for TX-101 Concept C-Rev2.6 (Pre-Metal Single-Manifold Saucer Hybrid)."""
 from __future__ import annotations
 
 import json
@@ -37,6 +37,9 @@ def test_concept_c_rev25_all_pairs_and_full_rom_sweeps_interference_free() -> No
     assert rep["solid_count"] == 93
     assert rep["all_pairs_zero_pose"]["pairs_checked"] == 4278
     assert rep["all_pairs_zero_pose"]["clashing_pair_count"] == 0
+    rom_pairs = sum(v["pairs_checked"] for v in rep["articulated_rom_sweeps"].values())
+    assert rom_pairs == 16145
+    assert rep["all_pairs_zero_pose"]["pairs_checked"] + rom_pairs == 20423
     assert rep["interference_free_all_poses"] is True
     kin = rep["kinematics_mm"]
     assert kin["L1_mm"] == 140.0
@@ -61,7 +64,12 @@ def test_concept_c_rev25_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld()
     assert "folded_neg_elbow_wrist" in sa["multi_pose_h3_with_500g"]
     ba = sa["belt_tension_audit_n"]
     assert ba["all_belts_pass_steady_working_rating"] is True
+    assert ba["j2_9mm_3mgt_work_fos"] >= 1.9
+    assert ba["j3_base_9mm_3mgt_work_fos"] >= 2.0
+    assert ba["j3_elbow_15mm_3mgt_work_fos"] >= 2.0
     assert ba["empirical_g2_g3_tooth_jump_bench_required"] is True
+    assert "dome_thermal_screening_budget" in sa
+    assert sa["dome_thermal_screening_budget"]["j1_passive_base_soak_required"] is True
     assert sa["h3_pass_all_zones_under_sls"] is True
     assert sa["h3_worst_head_3d_0p15mps_n"] <= 130.0
     assert sa["coaxial_slip_observer_selftest"]["nominal"]["trip"] is False
