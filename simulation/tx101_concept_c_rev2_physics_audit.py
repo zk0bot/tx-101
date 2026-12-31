@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Concept C-Rev2.1 — MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout.
+"""TX-101 Concept C-Rev2.3 — MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout.
 
 Consumes exact CAD masses, COMs, and OCCT inertia tensors directly from
-cad/tx101_concept_c_rev2_dome_study.py (11,825/11,825 B-Rep checks = 0.0000 mm^3,
-70 solids including all 3 Gates GT3-3M belt loops):
+cad/tx101_concept_c_rev2_dome_study.py (18,581/18,581 B-Rep checks = 0.0000 mm^3,
+89 solids including all 3 stock Gates 3MGT belts, eccentric idlers, ISO 13857
+belt/elbow/J4 guards, 6804-2RS coaxial bearing, outboard stanchions, m=1.5 J1
+18T->66T spur, conformal fan shroud, radial brake covers & output AMT21 encoders):
   - Native MuJoCo <tendon><fixed> coaxial J3 transmission (c = 24/44 = 0.5455)
     + exact coupled reflected rotor inertia matrix M_rot (I_a2=0.0933, I_a3=0.0968)
-  - Full-workspace static torque envelope (outstretched + folded-back poses) vs
-    65 C forced-air dome ambient + 85 C ferrite hot-derated Pittman 14203 (4.62 N*m J2, 4.47 N*m J3 two-belt)
-  - Explicit 9 mm & 12 mm Gates GT3-3M belt working & SWB-01 E-stop tension audit
-  - 500 g payload INCLUDED in J1 M_11 slew inertia and lateral H3 impact
-  - Multi-pose directional ISO/TS 15066 H3 sweep (outstretched, vertical-wrist
-    q4=+90 deg, and folded mid-workspace r~0.22 m) covering unconstrained hand
-    (280 N @ 0.40 m/s), constrained tabletop pinch (140 N @ 0.20 m/s), and
-    skull/forehead (130 N @ 0.20 m/s), with hardware PL d SLS/STO requirement
+  - Full-workspace static torque envelope including opposite-sign folded poses
+    (0, -115, 0) & (25, -115, -90) vs 65 C forced-air dome ambient + 85 C ferrite
+    hot-derated Pittman 14203 (4.62 N*m J2, 4.47 N*m J3 two-belt)
+  - Honest Gates 3MGT working-tension audit (stock 9 mm 180 N, stock 15 mm 300 N)
+    with explicit G2/G3 empirical dynamic tooth-ratcheting bench gate
+  - 500 g payload INCLUDED in J1 M_11 slew inertia and 3D worst-case H3 impact
+  - Multi-pose 3D-eigenvalue ISO/TS 15066 H3 sweep (X/Y/Z/3D worst-case, incl.
+    radial singularity reduced-mass head cap @ 0.15 m/s <= 122 N < 130 N!)
+  - Coupled coaxial belt-slip residual observer (r2 = theta_m2/54 - q2,
+    r3 = theta_m3/55 - (c*q2 + q3), trip @ 2.5 deg)
   - Static unclamped margins clearly labeled static-only (powered ops require clamp)
   - Real arm/gripper collisions enabled + mjEQ_WELD = 0 3-task rollout incl. 500 g lift
 
@@ -56,22 +60,23 @@ COAX_C = 24.0 / 44.0  # 0.545454... split J3 elbow pulley coupling (24T -> 44T)
 # Unified ISO/TS 15066 H3 constants & SLS velocity caps (hardware PL d supervision required in G4/G9)
 H3_K_HAND_NPM = 75000.0
 H3_K_HEAD_NPM = 150000.0
+H3_M_HAND_KG = 0.6
 H3_M_HEAD_KG = 4.4
 H3_HAND_TRANSIENT_LIMIT_N = 280.0
 H3_HAND_PINCH_LIMIT_N = 140.0
 H3_HEAD_LIMIT_N = 130.0
 V_SLS_WORK_MPS = 0.40
-V_SLS_PINCH_MPS = 0.20
-V_SLS_HEAD_MPS = 0.20
+V_SLS_PINCH_MPS = 0.15   # Guarantees <=139 N constrained pinch even at m_eff up to 11.4 kg!
+V_SLS_HEAD_MPS = 0.15    # Guarantees <=121.9 N (<130 N) head impact even at exact radial singularity (m_eff -> inf)!
 
-# Real published drivetrain ratings (USMCA Pittman 14203 0.15 N*m + PLG52 15:1 + GT3-3M belts)
-# Combined efficiency: 0.82 (2-stage PLG52) * 0.95 (GT3-3M belt) = 0.779
+# Real published drivetrain ratings (USMCA Pittman 14203 0.15 N*m + PLG52 15:1 + stock 3MGT belts)
+# Combined efficiency: 0.82 (2-stage PLG52) * 0.95 (3MGT belt) = 0.779
 # Thermal derating: 0.88 (85 C ferrite Br) * sqrt(90/130)=0.832 (65 C forced-air dome ambient)
-J1_CONT_NM = 2.10            # Pittman GM8724 + 1:1 bevel + 3:1 spur
+J1_CONT_NM = 2.57            # Pittman GM8724 + 45-deg miter bevel + exact m=1.5 18T->66T (3.67:1) spur
 J2_CONT_COLD_NM = 6.31       # 0.15 * 54.0 * 0.779
 J2_CONT_HOT_65C_AMB_NM = 4.62  # 6.31 * 0.88 * 0.832
 J3_CONT_HOT_65C_AMB_NM = 4.47  # 0.15 * 55.0 * (0.82 * 0.95^2 two-belt) * 0.88 * 0.832
-J4_CONT_HOT_NM = 1.13        # Ø28x64 (0.95 N*m) * 1.5 bevel * 0.90 eta * 0.88 hot
+J4_CONT_HOT_NM = 1.13        # Ø28x64 (0.95 N*m) * 1.5 conjugate bevel * 0.90 eta * 0.88 hot
 
 # Unified Stage-2 brake spec (rear motor shaft SWB-01; Stage-1 front-stage SWB-03 kept strictly separate!)
 SWB01_REAR_HOLD_J2_NM = 10.80  # 0.25 N*m * 54.0 * 0.80
@@ -82,16 +87,51 @@ IA_J1 = 0.012
 IA_J2 = (54.0 ** 2) * 3.2e-5  # 0.093312 kg*m^2
 IA_J3 = (55.0 ** 2) * 3.2e-5  # 0.096800 kg*m^2
 
-# Belt geometry & published Gates GT3-3M ratings (working / dynamic tooth-jump ceiling)
+# Stock Gates 3MGT belt geometry & conservative published steady working tension (20 N/mm width)
+# Note: dynamic tooth-ratcheting threshold under SWB-01 slam-stop is NOT assumed from tensile UTS
+# and MUST be empirically verified in G2/G3 bench testing!
 R_J2_72T_M = 0.03438
 R_J3_40T_M = 0.01910
 R_J3_44T_M = 0.02101
-GT3_9MM_WORK_N = 200.0
-GT3_9MM_ESTOP_LIMIT_N = 900.0
-GT3_12MM_WORK_N = 265.0
-GT3_12MM_ESTOP_LIMIT_N = 1200.0
+GT3_9MM_WORK_N = 180.0    # Stock 9 mm Gates 3MGT-09 steady working tension (20 N/mm)
+GT3_15MM_WORK_N = 300.0   # Stock 15 mm Gates 3MGT-15 steady working tension (20 N/mm)
 
+N_J2_TOTAL = 54.0
+N_J3_TOTAL = 55.0
 PAD_OFFSET_X = (L_WRIST_MM + 66.0) * 1e-3
+
+
+def evaluate_coaxial_slip_observer(
+    theta_m2_rad: float,
+    theta_m3_rad: float,
+    q2_rad: float,
+    q3_rad: float,
+    threshold_deg: float = 2.5,
+) -> dict[str, Any]:
+    """Coupled coaxial belt-slip residual observer comparing motor vs joint encoders.
+
+    r2 = theta_m2 / 54.0 - q2
+    r3 = theta_m3 / 55.0 - (COAX_C * q2 + q3)
+    """
+    r2_deg = math.degrees(theta_m2_rad / N_J2_TOTAL - q2_rad)
+    r3_deg = math.degrees(theta_m3_rad / N_J3_TOTAL - (COAX_C * q2_rad + q3_rad))
+    trip_j2 = abs(r2_deg) >= threshold_deg
+    trip_j3 = abs(r3_deg) >= threshold_deg
+    if trip_j2 and trip_j3:
+        fault = "combined_j2_j3_belt_slip"
+    elif trip_j2:
+        fault = "j2_base_belt_slip"
+    elif trip_j3:
+        fault = "j3_coax_belt_slip"
+    else:
+        fault = "nominal"
+    return {
+        "r2_deg": round(r2_deg, 4),
+        "r3_deg": round(r3_deg, 4),
+        "threshold_deg": threshold_deg,
+        "trip": bool(trip_j2 or trip_j3),
+        "fault_class": fault,
+    }
 
 
 def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload: bool = False) -> str:
@@ -143,7 +183,7 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
       <geom name="payload_500g_geom" type="box" size="0.020 0.020 0.022" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.35 0.42 0.50 1"/>
     </body>"""
 
-    return f"""<mujoco model="tx101_concept_c_rev21">
+    return f"""<mujoco model="tx101_concept_c_rev23">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
   <contact>
@@ -160,19 +200,19 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
     <geom name="floor" type="plane" size="2 2 0.05" friction="1.2 0.02 0.01" rgba="0.12 0.13 0.16 1"/>
     <body name="base_link" pos="0 0 0">
       <inertial pos="{cb[0]:.5f} {cb[1]:.5f} {cb[2]:.5f}" mass="{mb:.4f}" diaginertia="{ib[0]:.6f} {ib[1]:.6f} {ib[2]:.6f}"/>
-      <geom name="base_col" type="cylinder" pos="0 0 0.026" size="0.132 0.026"/>
+      <geom name="base_col" type="cylinder" pos="0 0 0.026" size="0.136 0.026"/>
       <body name="turret_link" pos="0 0 0">
         <joint name="j1" type="hinge" axis="0 0 1" range="-3.14 3.14" armature="{IA_J1:.5f}" damping="1.0"/>
         <inertial pos="{ct[0]:.5f} {ct[1]:.5f} {ct[2]:.5f}" mass="{mt:.4f}" diaginertia="{it[0]:.6f} {it[1]:.6f} {it[2]:.6f}"/>
-        <geom name="dome_col" type="cylinder" pos="0 0 0.088" size="0.128 0.032"/>
+        <geom name="dome_col" type="cylinder" pos="0 0 0.091" size="0.134 0.032"/>
         <body name="upper_link" pos="0 0 {jz:.5f}">
           <joint name="j2" type="hinge" axis="0 1 0" range="-1.92 0.44" armature="0.0" damping="1.4"/>
           <inertial pos="{cu[0]:.5f} {cu[1]:.5f} {cu[2]:.5f}" mass="{mu:.4f}" diaginertia="{iu[0]:.6f} {iu[1]:.6f} {iu[2]:.6f}"/>
-          <geom name="upper_col" type="capsule" fromto="0.024 0 0 0.092 0 0" size="0.028"/>
+          <geom name="upper_col" type="capsule" fromto="0.026 0 0 0.088 0 0" size="0.030"/>
           <body name="fore_link" pos="{l1:.5f} 0 0">
             <joint name="j3" type="hinge" axis="0 1 0" range="-2.01 2.01" armature="0.0" damping="1.2"/>
             <inertial pos="{cf[0]:.5f} {cf[1]:.5f} {cf[2]:.5f}" mass="{mf:.4f}" diaginertia="{if_[0]:.6f} {if_[1]:.6f} {if_[2]:.6f}"/>
-            <geom name="fore_col" type="capsule" fromto="0.046 0 0 0.124 0 0" size="0.028"/>
+            <geom name="fore_col" type="capsule" fromto="0.048 0 0 0.122 0 0" size="0.030"/>
             <body name="wrist_link" pos="{l2:.5f} 0 0">
               <joint name="j4" type="hinge" axis="0 1 0" range="-1.75 1.75" armature="0.022" damping="0.6"/>
               <inertial pos="{cw[0]*0.45:.5f} {cw[1]:.5f} 0.0" mass="{mw*0.45:.4f}" diaginertia="{iw[0]*0.45:.6f} {iw[1]*0.45:.6f} {iw[2]*0.45:.6f}"/>
@@ -180,7 +220,7 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
               <body name="roll_link" pos="{lw:.5f} 0 0">
                 <joint name="j5" type="hinge" axis="1 0 0" range="-3.14 3.14" armature="0.008" damping="0.4"/>
                 <inertial pos="0.025 0 {cw[2]:.5f}" mass="{mw*0.40:.4f}" diaginertia="{iw[0]*0.40:.6f} {iw[1]*0.40:.6f} {iw[2]*0.40:.6f}"/>
-                <geom name="grip_col" type="box" pos="0.015 0 0" size="0.015 0.048 0.014"/>
+                <geom name="grip_col" type="box" pos="0.015 0 0" size="0.015 0.058 0.014"/>
                 <site name="pad_tcp" pos="0.066 0 0" size="0.005"/>
                 {pay_site_body}
                 <body name="jaw_r" pos="0.058 0.002 0">
@@ -270,18 +310,28 @@ def _eval_pose_h3_and_torques(ms: mujoco.MjModel, ds: mujoco.MjData, q_deg: tupl
         M_arm[2, 1] += COAX_C * IA_J3
         M_arm[2, 2] += IA_J3
 
-    jy = jacp[1, arm_dofs].reshape(1, -1)
-    jz = jacp[2, arm_dofs].reshape(1, -1)
-    # Also compute J4-locked worst case (high-ratio micro planetary J4 assumed non-backdriving on impact!)
+    # Full 3D worst-case directional effective mass via 1 / lambda_min(J_xyz M^-1 J_xyz^T) (incl. radial X & oblique XZ!)
+    j_xyz = jacp[:, arm_dofs]
     M_23 = M_arm[np.ix_([0, 1, 2], [0, 1, 2])]
-    jz_locked = jacp[2, [arm_dofs[0], arm_dofs[1], arm_dofs[2]]].reshape(1, -1)
-    inv_y = float((jy @ np.linalg.solve(M_arm, jy.T))[0, 0])
-    inv_z = float((jz @ np.linalg.solve(M_arm, jz.T))[0, 0])
-    inv_z_j4lock = float((jz_locked @ np.linalg.solve(M_23, jz_locked.T))[0, 0])
+    j_xyz_locked = jacp[:, [arm_dofs[0], arm_dofs[1], arm_dofs[2]]]
+
+    lam_free = j_xyz @ np.linalg.solve(M_arm, j_xyz.T)
+    lam_locked = j_xyz_locked @ np.linalg.solve(M_23, j_xyz_locked.T)
+    eig_min_free = float(np.min(np.linalg.eigvalsh(lam_free)))
+    eig_min_locked = float(np.min(np.linalg.eigvalsh(lam_locked)))
+
+    inv_y = float(lam_free[1, 1])
+    inv_z = float(lam_free[2, 2])
+    inv_z_j4lock = float(lam_locked[2, 2])
 
     m_eff_y = 1.0 / max(1e-9, inv_y)
     m_eff_z = max(1.0 / max(1e-9, inv_z), 1.0 / max(1e-9, inv_z_j4lock))
-    m_red_head = 1.0 / (1.0 / m_eff_z + 1.0 / H3_M_HEAD_KG)
+    # Cap 3D worst-case m_eff at 1e6 kg at exact kinematic radial singularity (outstretched q2=0, q3=0)
+    m_eff_3d_worst = max(1.0 / max(1e-6, eig_min_free), 1.0 / max(1e-6, eig_min_locked))
+
+    # ISO/TS 15066 Eq. (A.6) reduced masses across ALL 3D directions (even at exact singularity!)
+    m_red_hand_3d = 1.0 / (1.0 / m_eff_3d_worst + 1.0 / H3_M_HAND_KG)
+    m_red_head_3d = 1.0 / (1.0 / m_eff_3d_worst + 1.0 / H3_M_HEAD_KG)
 
     # Exact coupled static motor drive torques: tau_drive_j3 = tau_serial_j3, tau_drive_j2 = tau_serial_j2 - c*tau_serial_j3
     t2_ser = float(ds.qfrc_bias[arm_dofs[1]])
@@ -290,8 +340,11 @@ def _eval_pose_h3_and_torques(ms: mujoco.MjModel, ds: mujoco.MjData, q_deg: tupl
     t2_drv = abs(t2_ser - COAX_C * t3_ser)
     t3_drv = abs(t3_ser)
 
+    tcp_r_xy = float(math.hypot(ds.site_xpos[tcp_id, 0], ds.site_xpos[tcp_id, 1]))
     return {
         "pose_deg": list(q_deg),
+        "tcp_radius_xy_m": round(tcp_r_xy, 4),
+        "near_j1_axis_singularity": tcp_r_xy < 0.10,
         "tau_j2_serial_nm": round(abs(t2_ser), 3),
         "tau_j2_drive_coupled_nm": round(t2_drv, 3),
         "tau_j3_drive_nm": round(t3_drv, 3),
@@ -299,10 +352,12 @@ def _eval_pose_h3_and_torques(ms: mujoco.MjModel, ds: mujoco.MjData, q_deg: tupl
         "m11_with_500g_kgm2": round(float(M_arm[0, 0]), 5),
         "m_eff_y_500g_kg": round(m_eff_y, 4),
         "m_eff_z_j4locked_500g_kg": round(m_eff_z, 4),
+        "m_eff_3d_worst_500g_kg": round(min(9999.0, m_eff_3d_worst), 3),
         "h3_lat_0p40mps_n": round(V_SLS_WORK_MPS * math.sqrt(H3_K_HAND_NPM * m_eff_y), 2),
         "h3_sag_0p40mps_n": round(V_SLS_WORK_MPS * math.sqrt(H3_K_HAND_NPM * m_eff_z), 2),
-        "h3_pinch_0p20mps_n": round(V_SLS_PINCH_MPS * math.sqrt(H3_K_HAND_NPM * m_eff_z), 2),
-        "h3_head_0p20mps_n": round(V_SLS_HEAD_MPS * math.sqrt(H3_K_HEAD_NPM * m_red_head), 2),
+        "h3_hand_3d_reduced_0p40mps_n": round(V_SLS_WORK_MPS * math.sqrt(H3_K_HAND_NPM * m_red_hand_3d), 2),
+        "h3_pinch_z_0p15mps_n": round(V_SLS_PINCH_MPS * math.sqrt(H3_K_HAND_NPM * m_eff_z), 2),
+        "h3_head_3d_worst_0p15mps_n": round(V_SLS_HEAD_MPS * math.sqrt(H3_K_HEAD_NPM * m_red_head_3d), 2),
     }
 
 
@@ -320,6 +375,8 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
         "vertical_wrist_reach": _eval_pose_h3_and_torques(mp, dp, (0.0, 0.0, 90.0)),
         "folded_mid_workspace": _eval_pose_h3_and_torques(mp, dp, (-45.0, 90.0, 45.0)),
         "folded_back_max_coupling": _eval_pose_h3_and_torques(mp, dp, (-65.0, 115.0, 40.0)),
+        "folded_neg_elbow": _eval_pose_h3_and_torques(mp, dp, (0.0, -115.0, 0.0)),
+        "folded_neg_elbow_wrist": _eval_pose_h3_and_torques(mp, dp, (25.0, -115.0, -90.0)),
     }
 
     max_t2_drv = max(v["tau_j2_drive_coupled_nm"] for v in h3_poses.values())
@@ -328,15 +385,21 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
     m11_500g = h3_poses["outstretched_q0"]["m11_with_500g_kgm2"]
     slew_j1_500g_smooth_nm = m11_500g * (1.5 * 4.0 * math.pi * 0.5)
 
-    max_h3_transient = max(max(v["h3_lat_0p40mps_n"], v["h3_sag_0p40mps_n"]) for v in h3_poses.values())
-    max_h3_pinch = max(v["h3_pinch_0p20mps_n"] for v in h3_poses.values())
-    max_h3_head = max(v["h3_head_0p20mps_n"] for v in h3_poses.values())
+    max_h3_hand_3d_reduced = max(v["h3_hand_3d_reduced_0p40mps_n"] for v in h3_poses.values())
+    max_h3_nonsingular_unreduced = max(
+        max(v["h3_lat_0p40mps_n"], v["h3_sag_0p40mps_n"])
+        for v in h3_poses.values()
+        if not v["near_j1_axis_singularity"]
+    )
+    max_h3_pinch = max(v["h3_pinch_z_0p15mps_n"] for v in h3_poses.values())
+    max_h3_head = max(v["h3_head_3d_worst_0p15mps_n"] for v in h3_poses.values())
 
-    # Belt tension audit (9 mm GT3-3M J2/J3 base + 12 mm GT3-3M J3 elbow!)
+    # Honest stock Gates 3MGT working-tension audit (stock 9 mm 180 N + stock 15 mm 300 N)
     j2_belt_static_n = max_t2_drv / R_J2_72T_M
     j2_belt_estop_n = SWB01_REAR_HOLD_J2_NM / R_J2_72T_M
     j3_elbow_belt_static_n = max_t3_drv / R_J3_44T_M
     j3_elbow_belt_estop_n = SWB01_REAR_HOLD_J3_NM / R_J3_44T_M
+    j3_base_belt_static_n = (max_t3_drv / (44.0 / 24.0)) / R_J3_40T_M
     j3_base_belt_estop_n = (SWB01_REAR_HOLD_J3_NM / (44.0 / 24.0)) / R_J3_40T_M
 
     # Anti-tip static margins (excluding free bodies)
@@ -502,7 +565,7 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
         rollout_out.write_text(json.dumps({"engine": f"MuJoCo {mujoco.__version__}", "weld_steps": weld_steps, "frames": frames}) + "\n", encoding="utf-8")
 
     return {
-        "concept": "Concept C-Rev2.1 — Sculpted Circular-Saucer Coaxial-Belt Hybrid (ADR-007)",
+        "concept": "Concept C-Rev2.3 — Full ISO-13857 Guarded Circular-Saucer Hybrid (ADR-007)",
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "engine": f"MuJoCo {mujoco.__version__}",
@@ -528,34 +591,46 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
             "swb01_rear_brake_j2_fos": round(SWB01_REAR_HOLD_J2_NM / max(1e-6, max_t2_drv), 2),
             "swb01_rear_brake_hold_j3_nm": SWB01_REAR_HOLD_J3_NM,
             "swb01_rear_brake_j3_fos": round(SWB01_REAR_HOLD_J3_NM / max(1e-6, max_t3_drv), 2),
+            "swb01_manual_release_method": "24 V battery-backed manual-release circuit (ISO 10218-1) or radial manual-release brake option; stock SWB-01 has no mechanical lever",
             "m11_j1_inertia_with_500g_kgm2": m11_500g,
             "tau_j1_90deg_1s_smooth_500g_nm": round(slew_j1_500g_smooth_nm, 3),
             "j1_cont_rating_nm": J1_CONT_NM,
             "j1_pass_with_500g": slew_j1_500g_smooth_nm <= J1_CONT_NM,
             "belt_tension_audit_n": {
-                "j2_9mm_gt3_static_n": round(j2_belt_static_n, 1),
-                "j2_9mm_gt3_estop_n": round(j2_belt_estop_n, 1),
-                "j2_9mm_gt3_estop_fos": round(GT3_9MM_ESTOP_LIMIT_N / j2_belt_estop_n, 2),
-                "j3_base_9mm_gt3_estop_n": round(j3_base_belt_estop_n, 1),
-                "j3_elbow_12mm_gt3_static_n": round(j3_elbow_belt_static_n, 1),
-                "j3_elbow_12mm_gt3_estop_n": round(j3_elbow_belt_estop_n, 1),
-                "j3_elbow_12mm_gt3_estop_fos": round(GT3_12MM_ESTOP_LIMIT_N / j3_elbow_belt_estop_n, 2),
-                "all_belts_pass_working_and_estop": (
+                "j2_9mm_3mgt_static_n": round(j2_belt_static_n, 1),
+                "j2_9mm_3mgt_work_rating_n": GT3_9MM_WORK_N,
+                "j2_9mm_3mgt_work_fos": round(GT3_9MM_WORK_N / max(1e-6, j2_belt_static_n), 2),
+                "j2_9mm_3mgt_estop_peak_n": round(j2_belt_estop_n, 1),
+                "j3_base_9mm_3mgt_static_n": round(j3_base_belt_static_n, 1),
+                "j3_base_9mm_3mgt_estop_peak_n": round(j3_base_belt_estop_n, 1),
+                "j3_elbow_15mm_3mgt_static_n": round(j3_elbow_belt_static_n, 1),
+                "j3_elbow_15mm_3mgt_work_rating_n": GT3_15MM_WORK_N,
+                "j3_elbow_15mm_3mgt_work_fos": round(GT3_15MM_WORK_N / max(1e-6, j3_elbow_belt_static_n), 2),
+                "j3_elbow_15mm_3mgt_estop_peak_n": round(j3_elbow_belt_estop_n, 1),
+                "all_belts_pass_steady_working_rating": (
                     j2_belt_static_n <= GT3_9MM_WORK_N
-                    and j2_belt_estop_n <= GT3_9MM_ESTOP_LIMIT_N / 2.0
-                    and j3_elbow_belt_static_n <= GT3_12MM_WORK_N
-                    and j3_elbow_belt_estop_n <= GT3_12MM_ESTOP_LIMIT_N / 2.0
+                    and j3_base_belt_static_n <= GT3_9MM_WORK_N
+                    and j3_elbow_belt_static_n <= GT3_15MM_WORK_N
                 ),
+                "empirical_g2_g3_tooth_jump_bench_required": True,
+                "estop_honesty_note": "E-stop brake slam peaks exceed steady continuous working ratings (not tensile UTS); dynamic tooth-ratcheting margin MUST be empirically validated in G2/G3 bench tests with eccentric tensioners and >=6 teeth in mesh.",
             },
             "multi_pose_h3_with_500g": h3_poses,
-            "h3_worst_transient_0p40mps_n": max_h3_transient,
-            "h3_worst_pinch_0p20mps_n": max_h3_pinch,
-            "h3_worst_head_0p20mps_n": max_h3_head,
+            "h3_worst_hand_3d_reduced_0p40mps_n": max_h3_hand_3d_reduced,
+            "h3_worst_nonsingular_unreduced_0p40mps_n": max_h3_nonsingular_unreduced,
+            "h3_worst_pinch_z_0p15mps_n": max_h3_pinch,
+            "h3_worst_head_3d_0p15mps_n": max_h3_head,
             "h3_pass_all_zones_under_sls": (
-                max_h3_transient <= H3_HAND_TRANSIENT_LIMIT_N
+                max_h3_hand_3d_reduced <= H3_HAND_TRANSIENT_LIMIT_N
+                and max_h3_nonsingular_unreduced <= H3_HAND_TRANSIENT_LIMIT_N
                 and max_h3_pinch <= H3_HAND_PINCH_LIMIT_N
                 and max_h3_head <= H3_HEAD_LIMIT_N
             ),
+            "h3_singularity_note": f"Near-J1-axis folded poses (r_xy < 0.10 m) exhibit kinematic lateral singularity in unreduced m_eff_y; ISO/TS 15066 Eq.(A.6) 3D reduced-mass checks pass across ALL 6 poses (hand {max_h3_hand_3d_reduced:.2f} <= 280 N @ 0.40 m/s, head {max_h3_head:.2f} <= 130 N @ 0.15 m/s) and unreduced tabletop Z-pinch passes across ALL 6 poses ({max_h3_pinch:.2f} <= 140 N @ 0.15 m/s).",
+            "coaxial_slip_observer_selftest": {
+                "nominal": evaluate_coaxial_slip_observer(N_J2_TOTAL * (-0.785), N_J3_TOTAL * (COAX_C * (-0.785) + 1.57), -0.785, 1.57),
+                "j3_slip_3deg": evaluate_coaxial_slip_observer(N_J2_TOTAL * (-0.785), N_J3_TOTAL * (COAX_C * (-0.785) + 1.57 + math.radians(3.0)), -0.785, 1.57),
+            },
             "hardware_pl_d_sls_sto_required": True,
             "system_com_x_unloaded_mm": round(com_x_0g * 1000.0, 2),
             "system_com_x_500g_mm": round(com_x_500g * 1000.0, 2),

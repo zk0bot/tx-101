@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Regression tests for TX-101 Concept C-Rev2.1 (Sculpted Circular-Saucer Coaxial-Belt Hybrid)."""
+"""Regression tests for TX-101 Concept C-Rev2.3 (Full ISO-13857 Guarded Circular-Saucer Hybrid)."""
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -16,24 +17,33 @@ if str(SIM_DIR) not in sys.path:
     sys.path.insert(0, str(SIM_DIR))
 
 from tx101_concept_c_rev2_dome_study import run_study  # noqa: E402
-from tx101_concept_c_rev2_physics_audit import run_audit_and_rollout  # noqa: E402
+from tx101_concept_c_rev2_physics_audit import (  # noqa: E402
+    COAX_C,
+    N_J2_TOTAL,
+    N_J3_TOTAL,
+    evaluate_coaxial_slip_observer,
+    run_audit_and_rollout,
+)
 
 
-def test_concept_c_rev21_all_pairs_and_full_rom_sweeps_interference_free() -> None:
+def test_concept_c_rev23_all_pairs_and_full_rom_sweeps_interference_free() -> None:
     rep = run_study(out_dir=None, export_meshes=False)
     assert rep["status"] == "SIM_SCREENING_ONLY"
     assert rep["belts_modeled_in_brep"] is True
-    assert rep["solid_count"] >= 70
-    assert rep["all_pairs_zero_pose"]["pairs_checked"] >= 2415
+    assert rep["tensioners_and_guards_modeled"] is True
+    assert rep["output_joint_encoders_modeled"] is True
+    assert rep["solid_count"] == 89
+    assert rep["all_pairs_zero_pose"]["pairs_checked"] == 3916
     assert rep["all_pairs_zero_pose"]["clashing_pair_count"] == 0
     assert rep["interference_free_all_poses"] is True
     kin = rep["kinematics_mm"]
     assert kin["L1_mm"] == 140.0
     assert kin["L2_mm"] == 155.0
     assert kin["L_wrist_mm"] == 63.7
+    assert kin["gripper_clear_stroke_mm"] >= 84.6
 
 
-def test_concept_c_rev21_coupled_mujoco_belts_h3_and_3task_zero_weld() -> None:
+def test_concept_c_rev23_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld() -> None:
     res = run_audit_and_rollout(rollout_out=None)
     assert res["status"] == "SIM_SCREENING_ONLY"
     assert res["coaxial_tendon_modeled"] is True
@@ -45,8 +55,16 @@ def test_concept_c_rev21_coupled_mujoco_belts_h3_and_3task_zero_weld() -> None:
     assert sa["j4_pass_hot"] is True
     assert sa["swb01_rear_brake_j2_fos"] >= 2.0
     assert sa["swb01_rear_brake_j3_fos"] >= 2.0
-    assert sa["belt_tension_audit_n"]["all_belts_pass_working_and_estop"] is True
+    assert "folded_neg_elbow" in sa["multi_pose_h3_with_500g"]
+    assert "folded_neg_elbow_wrist" in sa["multi_pose_h3_with_500g"]
+    ba = sa["belt_tension_audit_n"]
+    assert ba["all_belts_pass_steady_working_rating"] is True
+    assert ba["empirical_g2_g3_tooth_jump_bench_required"] is True
     assert sa["h3_pass_all_zones_under_sls"] is True
+    assert sa["h3_worst_head_3d_0p15mps_n"] <= 130.0
+    assert sa["coaxial_slip_observer_selftest"]["nominal"]["trip"] is False
+    assert sa["coaxial_slip_observer_selftest"]["j3_slip_3deg"]["trip"] is True
+    assert sa["coaxial_slip_observer_selftest"]["j3_slip_3deg"]["fault_class"] == "j3_coax_belt_slip"
     assert sa["hardware_pl_d_sls_sto_required"] is True
     assert sa["stands_statically_unclamped_0g"] is True
     assert sa["stands_statically_unclamped_500g"] is True
@@ -65,3 +83,39 @@ def test_concept_c_rev21_coupled_mujoco_belts_h3_and_3task_zero_weld() -> None:
     assert ro["peak_tau_j4_nm"] <= sa["j4_cont_hot_nm"]
     saved = json.loads((SIM_DIR / "concept_c_rev2_physics_results.json").read_text(encoding="utf-8"))
     assert saved == res
+
+
+def test_concept_c_rev23_coaxial_belt_slip_residual_observer() -> None:
+    # 1. Nominal coupled trajectory across wide ROM: zero false trips
+    for q2_d, q3_d in ((-110.0, 115.0), (-45.0, 90.0), (0.0, -115.0), (25.0, -60.0)):
+        q2 = math.radians(q2_d)
+        q3 = math.radians(q3_d)
+        tm2 = N_J2_TOTAL * q2
+        tm3 = N_J3_TOTAL * (COAX_C * q2 + q3)
+        out = evaluate_coaxial_slip_observer(tm2, tm3, q2, q3, threshold_deg=2.5)
+        assert out["trip"] is False
+        assert out["fault_class"] == "nominal"
+
+    # 2. Injected 3.0 deg J2 base-belt slip (joint lags motor by 3.0 deg)
+    q2, q3 = math.radians(-45.0), math.radians(90.0)
+    tm2 = N_J2_TOTAL * (q2 + math.radians(3.0))
+    tm3 = N_J3_TOTAL * (COAX_C * q2 + q3)
+    out_j2 = evaluate_coaxial_slip_observer(tm2, tm3, q2, q3, threshold_deg=2.5)
+    assert out_j2["trip"] is True
+    assert out_j2["fault_class"] == "j2_base_belt_slip"
+    assert abs(out_j2["r2_deg"] - 3.0) < 1e-3
+
+    # 3. Injected 3.0 deg J3 elbow-belt slip (joint q3 lags coaxial drive by 3.0 deg)
+    tm2 = N_J2_TOTAL * q2
+    tm3 = N_J3_TOTAL * (COAX_C * q2 + q3 + math.radians(3.0))
+    out_j3 = evaluate_coaxial_slip_observer(tm2, tm3, q2, q3, threshold_deg=2.5)
+    assert out_j3["trip"] is True
+    assert out_j3["fault_class"] == "j3_coax_belt_slip"
+    assert abs(out_j3["r3_deg"] - 3.0) < 1e-3
+
+    # 4. Combined J2 + J3 slip (both belts ratchet under crash impact)
+    tm2 = N_J2_TOTAL * (q2 + math.radians(4.0))
+    tm3 = N_J3_TOTAL * (COAX_C * q2 + q3 - math.radians(3.5))
+    out_both = evaluate_coaxial_slip_observer(tm2, tm3, q2, q3, threshold_deg=2.5)
+    assert out_both["trip"] is True
+    assert out_both["fault_class"] == "combined_j2_j3_belt_slip"
