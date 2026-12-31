@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Live-bench parity tests grounded in pop-os-agy real SO-101 dataset v3.
+"""Live-bench parity tests grounded in real physical SO-101 dataset v3.
 
 Absorbs verified field notes from zk0bot/so101-popos-community-v3:
   - Exact Z0-Z3 zone map & surface_z=-0.015 m / pivot [0.0388, 0.0] m

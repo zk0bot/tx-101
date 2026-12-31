@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Concept C-Rev2.3 — Full ISO-13857 Guarded Circular-Saucer B-Rep Study.
+"""TX-101 Concept C-Rev2.5 — Pre-Metal Single-Manifold ISO-13857 Saucer B-Rep Study.
 
-Closes Round-2 blind 3-seat panel CAD/DFM/thermal/safety P1s (docs/concept_c_rev2_panel_audit.md)
-on top of Concept C-Rev2.1 while keeping Stage-1 GO_STAGE1_BENCH_ONLY unchanged:
+Closes all Round-2/3/4 blind 3-seat panel CAD/DFM/thermal/safety items
+(docs/concept_c_rev2_panel_audit.md) while keeping Stage-1 GO_STAGE1_BENCH_ONLY
+on founder HOLD:
 
   1. Real SWB-01 Stackup + Unobstructed Cooling & Service Access:
      - Exact SWB-01 (Ø37 x 22.5 mm) + 5 mm Pittman adapter + 8 mm slim rear
@@ -11,24 +12,25 @@ on top of Concept C-Rev2.1 while keeping Stage-1 GO_STAGE1_BENCH_ONLY unchanged:
        15:1 (65.5 mm) inside a Ø268->260 x 121 mm 2-piece removable aluminum
        saucer dome (38 mm clear central corridor over Ø36 mm hollow spindle).
      - Radial side service/release access ports cut directly into the dome wall
-       at X=±103.85, Y=±81.5 with captive aluminum cover plates.
+       at X=±103.85, Y=±81.5 with conformal captive aluminum cover plates.
      - Sealed -X forced-air fan + conformal fan_shroud behind five 3.5 mm ISO 13857
-       finger-safe slots + machinable 72 mm wide (8.8 mm M4 bolt-ear) 360-deg
-       split-clamp cradles/straps at Y=∓35 mm + outboard PLG52 pinion stanchions.
-  2. Standard Stock Belts, Tensioners, Guards, Output Encoders & Closed Torsion Box:
-     - J2: stock 9 mm Gates 3MGT-09 (20T->72T, 3.6:1, 54.0:1 total) + idler + guard.
-     - J3: stock 9 mm 3MGT-09 base (20T->40T, 2.0:1) + STOCK 15 mm 3MGT-15 elbow
-       (24T->44T, 1.833:1, 55.0:1 total, c=24/44=0.5455, 300 N working) + idler + guard.
-     - Explicit 6804-2RS thin-section bearing in enlarged u_spine_neg boss + full-width
-       u_cross_tie through hollow belt window + output-side AMT21 encoders (j2/j3_out_enc).
-  3. Conjugate Bevels, Standard m=1.5 J1 18T->66T Spur & True 84.6 mm Gripper Stroke:
-     - J1: standard m=1.5 18T->66T spur (R=13.5/49.5 mm, exact C=63.0 mm, 3.67:1)
-       + true 45-deg conjugate miter bevels + base-mounted j1_vert_brg_tower.
-     - J4: true conjugate m=1.0 16T->24T (1.5:1, 33.7/56.3 deg) bevels sharing
-       apex (155, 0, 0) + split-ear j4_yoke keyed to j4_axle + vented saddle + guard.
-     - J6: widened 116 mm open-slotted gripper frame (104 mm slot -> 86.4 >= 84.6 mm
-       clear stroke) + explicit j6_transfer_gear.
-  4. Exhaustive ALL-PAIRS (3,916) + 5 Full-ROM Sweeps (14,665) = 18,581 checks (89 solids).
+       finger-safe slots + capped <=Ø20 mm dome_lid umbilical collar + machinable
+       72 mm wide (8.8 mm M4 bolt-ear) split-clamp cradles/straps at Y=∓35 mm.
+  2. Standard Stock Belts, Turret-Deck-Anchored Idlers, Full ISO-13857 Guards & Encoders:
+     - J2/J3 base idlers anchored directly to turret_deck (Z=59.2), enclosed inside
+       solid tapered-hull guards staying 100% inside R=130 mm lid rim (zero rim overhang,
+       zero cheek slit, zero protruding fins).
+     - Stock 15 mm 3MGT-15 elbow belt + single-manifold cheek-walled elbow guard
+       (>=0.74 mm 24T clearance, 0.6 mm stepped +Y axle bore) + exact 7.0 mm 6804-2RS
+       in 7.0 mm u_spine_neg boss + full-width u_cross_tie + output AMT21 encoders.
+  3. Conjugate Bevels, Standard m=1.5 J1 18T->66T Spur & Guarded 84.6 mm Gripper:
+     - J1: standard m=1.5 18T->66T spur (R=13.5/49.5 mm, C=63.0 mm, 3.67:1) + 45-deg
+       conjugate miter bevels + j1_vert_brg_tower.
+     - J4: conjugate m=1.0 16T->24T bevels + split j4_yoke_pos/neg + anchored J4 drum
+       guard directly over teeth (0.6 mm stepped pinion entry bore, clears q4=±100 deg).
+     - J6: 116 mm gripper (86.4 >= 84.6 mm stroke) + motor saddle + bearing ear + open
+       j6_bumper + complete 3-gear train + snap-on j6_gear_guard.
+  4. Exhaustive ALL-PAIRS (4,278) + 5 Full-ROM Sweeps (16,130) = 20,408 checks (93 single-manifold solids).
 
 Status: SIM_SCREENING_ONLY (G2-G15 OPEN; Stage-1 SWB-03 cart unchanged).
 Do NOT commit exported STLs/STEPs to git; pass --out into scratch/.
@@ -249,9 +251,19 @@ def _build_turret_dome() -> dict[str, bd.Solid]:
     brake_port_ang = math.degrees(math.atan2(81.5, 103.85))
     port_j2 = bd.Rot(0, 0, 180.0 + brake_port_ang) * bd.Location((130.5, 0.0, J23_Z_MM)) * bd.Box(16.0, 22.0, 18.0)
     port_j3 = bd.Rot(0, 0, brake_port_ang) * bd.Location((130.5, 0.0, J23_Z_MM)) * bd.Box(16.0, 22.0, 18.0)
-    # Removable captive aluminum service cover plates sealing brake ports during normal ops (ISO 13857!)
-    port_cover_j2 = bd.Rot(0, 0, 180.0 + brake_port_ang) * bd.Location((134.4, 0.0, J23_Z_MM)) * bd.Box(2.2, 28.0, 24.0)
-    port_cover_j3 = bd.Rot(0, 0, brake_port_ang) * bd.Location((134.4, 0.0, J23_Z_MM)) * bd.Box(2.2, 28.0, 24.0)
+    # Conformal removable captive aluminum cover plates hugging dome taper (0.2 mm uniform gasket seat, ISO 13857!)
+    cover_shell = (
+        bd.Location((0, 0, 59.2)) * bd.Cone(
+            DOME_R_OUT_BOT + 2.4, DOME_R_OUT_TOP + 2.4, DOME_TOP_Z_MM - 59.2,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        - bd.Location((0, 0, 59.0)) * bd.Cone(
+            DOME_R_OUT_BOT + 0.25, DOME_R_OUT_TOP + 0.25, DOME_TOP_Z_MM - 58.5,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+    )
+    port_cover_j2 = cover_shell & (bd.Rot(0, 0, 180.0 + brake_port_ang) * bd.Location((133.5, 0.0, J23_Z_MM)) * bd.Box(12.0, 28.0, 24.0))
+    port_cover_j3 = cover_shell & (bd.Rot(0, 0, brake_port_ang) * bd.Location((133.5, 0.0, J23_Z_MM)) * bd.Box(12.0, 28.0, 24.0))
     # Dedicated -X forced-air fan intake grille: five 3.5 mm ISO 13857 finger-safe slots directly in dome_neg_x!
     for gz in (73.0, 80.5, 88.0, 95.5, 103.0):
         fan_slot = bd.Location((-132.0, 0.0, gz)) * bd.Box(20.0, 36.0, 3.5)
@@ -261,15 +273,20 @@ def _build_turret_dome() -> dict[str, bd.Solid]:
     dome_pos_x = dome_ring & (bd.Location((0.4, 0.0, 90.0)) * bd.Box(150.0, 300.0, 76.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.CENTER)))
     dome_neg_x = dome_ring & (bd.Location((-0.4, 0.0, 90.0)) * bd.Box(150.0, 300.0, 76.0, align=(bd.Align.MAX, bd.Align.CENTER, bd.Align.CENTER)))
 
-    # Sculpted 2-piece top saucer lid (Z = 121.2..125.0 mm) with tight belt-chimney + cheek slots (no oversized finger holes!)
-    lid_raw = _cyl_z(DOME_TOP_Z_MM + 0.2, DOME_TOP_Z_MM + 4.0, DOME_R_OUT_TOP) - _cyl_z(DOME_TOP_Z_MM - 0.5, DOME_TOP_Z_MM + 4.5, 36.0)
-    slot_belt_p = bd.Location((-36.0, 100.0, DOME_TOP_Z_MM + 2.0)) * bd.Box(64.0, 15.0, 10.0)
-    slot_belt_n = bd.Location((36.0, -100.0, DOME_TOP_Z_MM + 2.0)) * bd.Box(64.0, 15.0, 10.0)
+    # Sculpted 2-piece top saucer lid (Z = 121.2..125.0 mm) with CAPPED <=Ø20 mm grommeted umbilical collar (ZERO Ø72 hand hole / thermal bypass!)
+    # and tightened belt slots overlapped >=3 mm on all 4 sides by enclosed base belt guards!
+    lid_raw = (
+        _cyl_z(DOME_TOP_Z_MM + 0.2, DOME_TOP_Z_MM + 4.0, DOME_R_OUT_TOP)
+        + _cyl_z(DOME_TOP_Z_MM + 4.0, DOME_TOP_Z_MM + 10.0, 14.0)
+        - _cyl_z(DOME_TOP_Z_MM - 0.5, DOME_TOP_Z_MM + 10.5, 10.0)
+    )
+    slot_belt_p = bd.Location((-37.0, 101.25, DOME_TOP_Z_MM + 2.0)) * bd.Box(58.0, 16.5, 10.0)
+    slot_belt_n = bd.Location((37.0, -101.25, DOME_TOP_Z_MM + 2.0)) * bd.Box(58.0, 16.5, 10.0)
     slot_cheek_p = bd.Location((0.0, 116.5, DOME_TOP_Z_MM + 2.0)) * bd.Box(48.0, 9.0, 10.0)
     slot_cheek_n = bd.Location((0.0, -116.5, DOME_TOP_Z_MM + 2.0)) * bd.Box(48.0, 9.0, 10.0)
     dome_lid = lid_raw - slot_belt_p - slot_belt_n - slot_cheek_p - slot_cheek_n
-    dome_lid_pos = dome_lid & (bd.Location((0.4, 0.0, DOME_TOP_Z_MM + 2.0)) * bd.Box(150.0, 300.0, 12.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.CENTER)))
-    dome_lid_neg = dome_lid & (bd.Location((-0.4, 0.0, DOME_TOP_Z_MM + 2.0)) * bd.Box(150.0, 300.0, 12.0, align=(bd.Align.MAX, bd.Align.CENTER, bd.Align.CENTER)))
+    dome_lid_pos = dome_lid & (bd.Location((0.4, 0.0, DOME_TOP_Z_MM + 5.0)) * bd.Box(150.0, 300.0, 18.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.CENTER)))
+    dome_lid_neg = dome_lid & (bd.Location((-0.4, 0.0, DOME_TOP_Z_MM + 5.0)) * bd.Box(150.0, 300.0, 18.0, align=(bd.Align.MAX, bd.Align.CENTER, bd.Align.CENTER)))
 
     # REAL CATALOG STACKS (SWB-01 22.5 mm + 5 mm adapter + 8 mm slim enc + 94.06 Pittman 14203 + 65.5 PLG52!)
     mx = J23_X_OFF
@@ -325,9 +342,9 @@ def _build_turret_dome() -> dict[str, bd.Solid]:
     )
     fan_shroud = (
         (
-            bd.Location((-121.0, 0.0, 84.8)) * bd.Box(14.4, 46.0, 51.2)
+            bd.Location((-123.0, 0.0, 84.8)) * bd.Box(18.4, 46.0, 51.2)
             - bd.Location((-119.0, 0.0, 88.0)) * bd.Box(10.4, 40.4, 40.4)
-            - bd.Location((-120.0, 0.0, 88.0)) * bd.Box(26.0, 36.0, 36.0)
+            - bd.Location((-122.0, 0.0, 88.0)) * bd.Box(30.0, 36.0, 36.0)
         )
         & fan_shroud_env
     )
@@ -343,46 +360,67 @@ def _build_turret_dome() -> dict[str, bd.Solid]:
     j2_axle = _cyl_y(-121.0, 121.0, 6.0, x=0.0, z=J2_Z_MM)
     j2_out_enc = _cyl_y(121.3, 131.3, 14.0, x=0.0, z=J2_Z_MM)  # Output-side AMT212D-V on J2 axis!
 
-    # Explicit 9 mm GT3-3M primary base belts + grounded eccentric tensioners + full ISO 13857 enclosed belt-chimney shrouds!
+    # Explicit 9 mm GT3-3M primary base belts + belt-engaging eccentric idlers anchored directly to turret_deck (Z=59.2!)
+    # and 100% ENCLOSED inside solid tapered-hull guards staying strictly inside R=130 mm dome_lid rim (ZERO overhang, ZERO slit, ZERO fins!)
     j2_base_belt = _belt_loop_xz(-mx, mz, 9.55, 0.0, J2_Z_MM, 34.38, 95.5, 104.5, thick=2.4)
     j3_base_belt = _belt_loop_xz(mx, mz, 9.55, 0.0, J2_Z_MM, 19.10, -104.5, -95.5, thick=2.4)
-    j2_idler_arm = (
-        bd.Location((-65.0, 107.2, 138.6)) * bd.Box(10.0, 4.4, 26.8)
-        + _cyl_y(104.5, 109.4, 4.5, x=-65.0, z=152.0)
+    j2_idler = (
+        _cyl_y(95.5, 104.5, 6.5, x=-56.0, z=152.0)
+        + _cyl_y(95.5, 108.8, 3.5, x=-56.0, z=152.0)
+        + bd.Location((-58.0, 107.0, 152.0)) * bd.Box(9.0, 3.6, 7.0)
+        + bd.Location((-60.0, 107.0, 105.6)) * bd.Box(5.0, 3.6, 92.8)
     )
-    j2_idler = _cyl_y(95.5, 104.5, 7.0, x=-65.0, z=152.0) + j2_idler_arm
-    j3_idler_arm = (
-        bd.Location((62.0, -107.2, 138.6)) * bd.Box(10.0, 4.4, 26.8)
-        + bd.Location((59.5, -107.2, 152.0)) * bd.Box(11.0, 4.4, 9.0)
-        + _cyl_y(-109.4, -104.5, 4.5, x=57.0, z=152.0)
+    j3_base_idler = (
+        _cyl_y(-104.5, -95.5, 6.5, x=49.0, z=152.0)
+        + _cyl_y(-108.8, -95.5, 3.5, x=49.0, z=152.0)
+        + bd.Location((55.5, -107.0, 152.0)) * bd.Box(14.0, 3.6, 7.0)
+        + bd.Location((60.0, -107.0, 105.6)) * bd.Box(5.0, 3.6, 92.8)
     )
-    j3_base_idler = _cyl_y(-104.5, -95.5, 7.0, x=57.0, z=152.0) + j3_idler_arm
 
-    # Full-enclosure PC-ABS belt guards seated flush on dome_lid (Z=125.2) wrapping BOTH strands + 72T/40T pulley nips!
+    # Solid tapered convex hull between two XZ circles (zero centerline slit, zero oversized fins!)
+    def _solid_taper_hull_xz(
+        x1: float, z1: float, r1: float, x2: float, z2: float, r2: float, y0: float, y1: float,
+    ) -> bd.Solid:
+        dx, dz = x2 - x1, z2 - z1
+        dist = math.hypot(dx, dz)
+        ang_deg = math.degrees(math.atan2(dz, dx))
+        c1 = _cyl_y(y0, y1, r1, x=0.0, z=0.0)
+        c2 = _cyl_y(y0, y1, r2, x=dist, z=0.0)
+        pts = [(0.0, r1), (dist, r2), (dist, -r2), (0.0, -r1)]
+        with bd.BuildPart() as bp:
+            with bd.BuildSketch(bd.Plane.XZ.offset(-y0)):
+                with bd.BuildLine():
+                    bd.Polyline(*pts, close=True)
+                bd.make_face()
+            bd.extrude(amount=-(y1 - y0))
+        return bd.Location((x1, 0.0, z1)) * bd.Rot(0, -ang_deg, 0) * (c1 + c2 + bp.part.solids()[0])
+
     def _enclosed_base_guard(
         x1: float, z1: float, r1: float, x2: float, z2: float, r2: float,
-        y_in: float, y_out: float, hub_cut_r: float,
+        y_in: float, y_out: float, hub_cut_r: float, idler_x: float, stem_x: float,
     ) -> bd.Solid:
         lo_y, hi_y = min(y_in, y_out), max(y_in, y_out)
-        outer_shell = _belt_loop_xz(x1, z1, r1 + 4.5, x2, z2, r2 + 4.5, lo_y, hi_y, thick=1.8)
-        # Side cheek covers closing both inner and outer nip planes above dome_lid (Z >= 125.2)
-        side_lo = _belt_loop_xz(x1, z1, 0.0, x2, z2, 0.0, lo_y, lo_y + 1.6, thick=max(r1, r2) + 6.3)
-        side_hi = _belt_loop_xz(x1, z1, 0.0, x2, z2, 0.0, hi_y - 1.6, hi_y, thick=max(r1, r2) + 6.3)
-        raw = outer_shell + side_lo + side_hi
-        # Clip cleanly at dome_lid top (Z >= 125.2) and bore center axle/hub clearance at J2 (0, J2_Z_MM)
-        above_lid = bd.Location((0.0, 0.5 * (lo_y + hi_y), 205.2)) * bd.Box(260.0, 40.0, 160.0)
-        return (raw & above_lid) - _cyl_y(lo_y - 2.0, hi_y + 2.0, hub_cut_r, x=0.0, z=J2_Z_MM)
+        ym = 0.5 * (lo_y + hi_y)
+        yw = hi_y - lo_y
+        bx = 0.5 * (idler_x + stem_x)
+        bw = abs(stem_x - idler_x) + 9.0
+        outer_h = (
+            _solid_taper_hull_xz(x1, z1, r1 + 1.8, x2, z2, r2 + 1.8, lo_y, hi_y)
+            + _cyl_y(lo_y, hi_y, 8.8, x=idler_x, z=152.0)
+            + bd.Location((bx, ym, 140.0)) * bd.Box(bw, yw, 36.0)
+        )
+        inner_h = (
+            _solid_taper_hull_xz(x1, z1, r1, x2, z2, r2, lo_y + 1.6, hi_y - 1.6)
+            + _cyl_y(lo_y + 1.6, hi_y - 1.6, 7.2, x=idler_x, z=152.0)
+            + bd.Location((bx, ym, 138.6)) * bd.Box(bw - 3.0, yw - 3.2, 35.2)
+        )
+        # Keep guard footprint 100% INSIDE R=129.8 mm lid rim & above dome_lid (Z>=125.2)!
+        lid_env = _cyl_z(125.2, 275.0, 129.8)
+        raw = (outer_h - inner_h) & lid_env
+        return raw - _cyl_y(lo_y - 2.0, hi_y + 2.0, hub_cut_r, x=0.0, z=J2_Z_MM)
 
-    j2_belt_guard = (
-        _enclosed_base_guard(-mx, mz, 22.0, 0.0, J2_Z_MM, 36.8, 89.2, 112.2, hub_cut_r=14.2)
-        - _cyl_y(88.0, 114.0, 7.8, x=-65.0, z=152.0)
-        - bd.Location((-65.0, 107.2, 138.6)) * bd.Box(11.6, 6.4, 28.0)
-    )
-    j3_belt_guard = (
-        _enclosed_base_guard(mx, mz, 22.0, 0.0, J2_Z_MM, 21.8, -112.2, -89.2, hub_cut_r=12.5)
-        - _cyl_y(-114.0, -88.0, 7.8, x=57.0, z=152.0)
-        - bd.Location((60.8, -107.2, 141.0)) * bd.Box(14.0, 6.4, 33.0)
-    )
+    j2_belt_guard = _enclosed_base_guard(-mx, mz, 22.0, 0.0, J2_Z_MM, 37.8, 89.0, 112.4, hub_cut_r=14.2, idler_x=-56.0, stem_x=-60.0)
+    j3_belt_guard = _enclosed_base_guard(mx, mz, 22.0, 0.0, J2_Z_MM, 22.8, -112.4, -89.0, hub_cut_r=12.5, idler_x=49.0, stem_x=60.0)
 
     return {
         "spindle": spindle,
@@ -440,9 +478,13 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
         return (bar + b0 + b1) - _cyl_y(y0 - 1.0, y1 + 1.0, j2_bore_r, x=0.0) - _cyl_y(y0 - 1.0, y1 + 1.0, 5.2, x=L1_MM)
 
     u_spine_pos = _uspine(19.5, 23.0, j2_boss_r=15.0, j2_bore_r=6.2)
-    u_spine_neg = _uspine(-23.0, -19.5, j2_boss_r=19.0, j2_bore_r=16.1)  # Ø38 boss + Ø32.2 pocket for 6804-2RS!
-    # Explicit 6804-2RS thin-section bearing (Ø20 x Ø32 x 7 mm) closing elbow-belt load directly into u_spine_neg!
-    j3_coax_brg_6804 = _cyl_y(-23.0, -16.8, 16.0, x=0.0, z=0.0) - _cyl_y(-23.5, -16.3, 10.1, x=0.0, z=0.0)
+    # Enlarged 7.0 mm wide full-width boss doubler on u_spine_neg (Y=-24.0..-17.0) seating 100% of real 7.0 mm 6804-2RS!
+    u_spine_neg = (
+        _uspine(-23.0, -19.5, j2_boss_r=19.0, j2_bore_r=16.1)
+        + (_cyl_y(-24.0, -17.0, 19.0, x=0.0) - _cyl_y(-24.5, -16.5, 16.1, x=0.0))
+    )
+    # Exact 7.0 mm catalog 6804-2RS bearing (Ø20 x Ø32 x 7.0 mm, Y=-23.8..-16.8, 0.3 mm clear of j3_coax_24t at -16.5!)
+    j3_coax_brg_6804 = _cyl_y(-23.8, -16.8, 16.0, x=0.0, z=0.0) - _cyl_y(-24.2, -16.4, 10.1, x=0.0, z=0.0)
 
     # FULL-WIDTH structural u_cross_tie (Y = -19.3..+19.3 mm) passing cleanly through hollow belt window (Z=±5 mm)!
     u_cross_tie = bd.Location((68.0, 0.0, 0.0)) * bd.Box(16.0, 38.6, 10.0)
@@ -450,23 +492,41 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
     j2_hub_sleeve = _cyl_y(23.2, 93.3, 12.0, x=0.0, z=0.0) - _cyl_y(22.5, 94.0, 6.2, x=0.0, z=0.0)
     j3_coax_sleeve = _cyl_y(-93.3, -16.7, 10.0, x=0.0, z=0.0) - _cyl_y(-94.0, -16.0, 6.2, x=0.0, z=0.0)
 
-    # Explicit STOCK 15 mm Gates 3MGT-15 elbow belt (24T -> 44T @ x=140, Y = -15.5..-0.5 mm) + spine-mounted eccentric idler!
+    # Explicit STOCK 15 mm Gates 3MGT-15 elbow belt + single-manifold spine-mounted eccentric idler (with axle pin!)
     j3_upper_belt = _belt_loop_xz(0.0, 0.0, 11.46, L1_MM, 0.0, 21.01, -15.5, -0.5, thick=2.4)
     j3_elbow_idler = (
-        _cyl_y(-15.5, -0.5, 5.0, x=96.0, z=26.5)
-        + bd.Location((96.0, -17.55, 13.5)) * bd.Box(9.0, 3.5, 27.0)
+        _cyl_y(-15.5, -0.5, 4.2, x=96.0, z=25.5)
+        + _cyl_y(-19.2, -0.5, 2.4, x=96.0, z=25.5)
+        + bd.Location((96.0, -17.55, 12.75)) * bd.Box(7.0, 3.5, 25.5)
     )
-    # Snap-on ISO 13857 elbow-belt nip guard enclosing the exposed 15 mm belt & 24T/44T pulley nips (clears q3=±115 deg!)
+    # Single-manifold FULL ISO 13857 elbow-belt casing: solid outer blistered hull MINUS clean inner belt+idler cavity!
+    def _taper_hull_xz(r1: float, r2: float, y0: float, y1: float) -> bd.Solid:
+        c1 = _cyl_y(y0, y1, r1, x=0.0, z=0.0)
+        c2 = _cyl_y(y0, y1, r2, x=L1_MM, z=0.0)
+        pts = [(0.0, r1), (L1_MM, r2), (L1_MM, -r2), (0.0, -r1)]
+        with bd.BuildPart() as bp:
+            with bd.BuildSketch(bd.Plane.XZ.offset(-y0)):
+                with bd.BuildLine():
+                    bd.Polyline(*pts, close=True)
+                bd.make_face()
+            bd.extrude(amount=-(y1 - y0))
+        return c1 + c2 + bp.part.solids()[0]
+
+    elbow_outer = _taper_hull_xz(16.8, 26.2, -19.2, 2.4) + _cyl_y(-19.2, 2.4, 6.2, x=96.0, z=25.5)
+    elbow_inner = _taper_hull_xz(15.2, 24.5, -17.4, 0.8) + _cyl_y(-17.4, 0.8, 4.6, x=96.0, z=25.5)
     j3_elbow_belt_guard = (
-        _belt_loop_xz(0.0, 0.0, 15.2, L1_MM, 0.0, 24.8, -16.8, 1.5, thick=2.2)
-        & (bd.Location((115.0, -7.6, 0.0)) * bd.Box(105.0, 22.0, 56.0))
-        - (bd.Location((96.0, -8.0, 26.5)) * bd.Box(16.0, 24.0, 14.0))
+        (elbow_outer - elbow_inner)
+        - _cyl_y(-19.5, -16.8, 19.3, x=0.0, z=0.0)
+        - _cyl_y(-19.5, -16.8, 10.5, x=0.0, z=0.0)
+        - _cyl_y(0.5, 3.0, 6.6, x=0.0, z=0.0)
+        - _cyl_y(-19.5, 3.0, 5.6, x=L1_MM, z=0.0)
+        - bd.Location((68.0, -8.4, 0.0)) * bd.Box(16.6, 24.0, 10.6)
+        - bd.Location((96.0, -17.55, 14.0)) * bd.Box(7.6, 4.2, 29.0)
     )
 
-    # Trimmed PC-ABS clamshell (x = 26.0..88.0 mm -> >3.5 mm clearance at q3=±115°!)
-    # Spine corner = sqrt(23^2 + 10^2) = 25.08 mm -> inner R = 30.5..29.5, outer R = 33.0..32.0 (Ø66->64 mm)
-    outer = _cone_x(26.0, 88.0, 33.0, 32.0)
-    inner = _cone_x(25.5, 88.5, 30.5, 29.5)
+    # Trimmed PC-ABS clamshell (x = 26.0..86.5 mm, R_in = 32.0..31.5 -> clears full elbow guard & q3=±115°!)
+    outer = _cone_x(26.0, 86.5, 34.2, 33.7)
+    inner = _cone_x(25.5, 87.0, 32.0, 31.5)
     shell = outer - inner
     u_shell_hi = shell & (bd.Location((57.0, 0.0, 0.4)) * bd.Box(66.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
     u_shell_lo = shell & (bd.Location((57.0, 0.0, -0.4)) * bd.Box(66.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
@@ -519,18 +579,26 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
     inner = _cone_x(47.5, 122.5, 30.5, 30.0)
     shell = outer - inner
     for vx in (64.0, 85.0, 106.0):
-        slot = bd.Location((vx, 0.0, 0.0)) * bd.Box(10.0, 16.0, 74.0)
+        slot = bd.Location((vx, 0.0, 0.0)) * bd.Box(3.5, 16.0, 74.0)
         shell = shell - slot
     f_shell_hi = shell & (bd.Location((85.0, 0.0, 0.4)) * bd.Box(78.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
     f_shell_lo = shell & (bd.Location((85.0, 0.0, -0.4)) * bd.Box(78.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
 
-    # Snap-on PC-ABS ISO 13857 guard cowl past j4_motor (x=126) shielding J4 bevel mesh (clears wrist_collar at q4=±100 deg!)
-    j4_bevel_guard = (
-        bd.Location((129.4, 0.0, 10.5)) * bd.Box(6.0, 22.0, 2.2)
-        + bd.Location((129.4, 0.0, -10.5)) * bd.Box(6.0, 22.0, 2.2)
-        + bd.Location((129.4, 11.2, 0.0)) * bd.Box(6.0, 2.0, 23.2)
-        + bd.Location((129.4, -11.2, 0.0)) * bd.Box(6.0, 2.0, 23.2)
+    # Single-manifold J4 bevel drum guard DIRECTLY enclosing 16T/24T teeth w/ front pinion nose & 0.6 mm stepped entry bore!
+    j4_drum = (
+        (_cyl_y(-11.5, 11.5, 14.3, x=L2_MM, z=0.0) + _cyl_x(140.5, 147.0, 9.8, y=0.0, z=0.0))
+        - _cyl_y(-10.1, 10.1, 12.9, x=L2_MM, z=0.0)
+        - _cyl_x(142.3, 148.0, 8.6, y=0.0, z=0.0)
+        - _cyl_y(-12.0, 12.0, 4.4, x=L2_MM, z=0.0)
+        - _cyl_x(138.0, 142.6, 4.6, y=0.0, z=0.0)
     )
+    j4_lugs = (
+        bd.Location((133.5, 17.4, 0.0)) * bd.Box(14.0, 12.8, 10.0)
+        + bd.Location((133.5, -17.4, 0.0)) * bd.Box(14.0, 12.8, 10.0)
+        + bd.Location((141.0, 11.2, 0.0)) * bd.Box(12.0, 2.4, 10.0)
+        + bd.Location((141.0, -11.2, 0.0)) * bd.Box(12.0, 2.4, 10.0)
+    )
+    j4_bevel_guard = j4_drum + j4_lugs
 
     return {
         "j3_axle": j3_axle,
@@ -552,29 +620,45 @@ def _build_wrist_gripper_local() -> dict[str, bd.Solid]:
     j4_axle = _cyl_y(-28.0, 28.0, 4.0, x=0.0, z=0.0)
     # True conjugate m=1.0 24T bevel crown (half-angle atan(12/8)=56.31 deg, apex at (0,0,0), rotates w/ J4!)
     j4_bevel_crown = _cone_y(5.4, 8.4, 8.1, 12.6, x=0.0, z=0.0) - _cyl_y(5.0, 9.0, 4.2, x=0.0, z=0.0)
-    # Split-ear aluminum clevis yoke keyed around j4_axle in clear Y = -21..-12 & +12..+21 corridors!
-    ear_n = bd.Location((7.15, -16.5, 0.0)) * bd.Box(14.3, 8.0, 14.0) + _cyl_y(-20.5, -12.5, 7.0, x=0.0)
-    ear_p = bd.Location((7.15, 16.5, 0.0)) * bd.Box(14.3, 8.0, 14.0) + _cyl_y(12.5, 20.5, 7.0, x=0.0)
-    j4_yoke = (ear_n + ear_p) - _cyl_y(-22.0, 22.0, 4.2, x=0.0)
+    # Split-ear 2-piece aluminum clevis yoke keyed around j4_axle in clear Y = -21..-12 & +12..+21 corridors!
+    j4_yoke_neg = (bd.Location((7.15, -16.5, 0.0)) * bd.Box(14.3, 8.0, 14.0) + _cyl_y(-20.5, -12.5, 7.0, x=0.0)) - _cyl_y(-22.0, -11.0, 4.2, x=0.0)
+    j4_yoke_pos = (bd.Location((7.15, 16.5, 0.0)) * bd.Box(14.3, 8.0, 14.0) + _cyl_y(12.5, 20.5, 7.0, x=0.0)) - _cyl_y(11.0, 22.0, 4.2, x=0.0)
 
-    # Vented hollow wrist collar (x = 14.5..59.0 mm) housing EXACT Ø22 x 44.0 mm J5 motor
+    # Vented hollow wrist collar (x = 14.5..59.0 mm, 3.5 mm ISO 13857 slots) housing EXACT Ø22 x 44.0 mm J5 motor
     wrist_collar = _cone_x(14.5, 59.0, 19.5, 18.0) - _cone_x(14.0, 59.5, 16.5, 15.0)
-    wrist_collar = wrist_collar - (bd.Location((36.5, 0.0, 0.0)) * bd.Box(14.0, 10.0, 44.0))
+    wrist_collar = wrist_collar - (bd.Location((36.5, 0.0, 0.0)) * bd.Box(14.0, 3.5, 44.0))
     j5_motor = _cyl_x(14.8, 14.8 + J5_MOT_L, J5_MOT_R)
     wrist_flange = _cyl_x(59.3, L_WRIST_MM, 19.0)
 
-    # Widened 116 mm open-slotted gripper frame (104 mm front slot -> 104 - 2*8.8 = 86.4 mm >= 84.6 mm TRUE stroke!)
+    # Widened 116 mm open-slotted gripper frame w/ integral J6 motor saddle + bearing boss ear for j6_transfer_gear!
     gx = L_WRIST_MM + 15.2
     grip_outer = bd.Location((gx, 0.0, 0.0)) * bd.Box(30.0, 116.0, 28.0)
     grip_cavity = bd.Location((gx, 0.0, 0.0)) * bd.Box(22.0, 106.0, 21.0)
     front_slot = bd.Location((gx + 10.8, 0.0, 0.0)) * bd.Box(12.0, 104.0, 12.0)
     top_drive_slot = bd.Location((gx, 24.0, 12.0)) * bd.Box(18.0, 10.0, 8.0)  # open gear passage for J6 transfer!
-    grip_body = grip_outer - grip_cavity - front_slot - top_drive_slot
+    # Integral J6 motor mounting saddle (bridges Z=14.0 up to j6_bumper) + transfer-gear bearing ear (Y=29..32, Z=10..18)!
+    j6_saddle = (
+        bd.Location((gx, 0.0, 15.5)) * bd.Box(22.0, 34.0, 5.0)
+        - _cyl_y(-21.0, 21.0, J6_MOT_R + 3.0, x=gx, z=27.5)
+    )
+    j6_brg_ear = (
+        bd.Location((gx, 30.5, 14.5)) * bd.Box(12.0, 3.0, 7.0)
+        - _cyl_y(28.5, 32.5, 2.2, x=gx, z=13.8)
+    )
+    grip_body = (grip_outer - grip_cavity - front_slot - top_drive_slot) + j6_saddle + j6_brg_ear
     leadscrew = _cyl_y(-52.0, 52.0, 4.0, x=gx, z=0.0)
-    # Explicit J6 spur transfer gear coupling j6_motor (Z=27.5) cleanly down to leadscrew (Z=0.0) through top_drive_slot!
-    j6_motor = _cyl_y(-18.0, 18.0, J6_MOT_R, x=gx, z=27.5)
-    j6_bumper = _cyl_y(-21.0, 21.0, J6_MOT_R + 3.0, x=gx, z=27.5) - _cyl_y(-19.0, 19.0, J6_MOT_R + 0.6, x=gx, z=27.5)
-    j6_transfer_gear = _cyl_y(21.5, 26.5, 7.2, x=gx, z=14.1)  # spur idler bridging Z=27.5 motor to Z=0.0 leadscrew!
+    # Complete assemblable J6 drive train + snap-on ISO 13857 j6_gear_guard enclosing external spur mesh!
+    j6_motor = _cyl_y(-18.0, 18.0, J6_MOT_R, x=gx, z=27.5) + _cyl_y(18.0, 26.5, 2.0, x=gx, z=27.5)
+    j6_bumper = _cyl_y(-19.5, 19.5, J6_MOT_R + 2.8, x=gx, z=27.5) - _cyl_y(-20.5, 20.5, J6_MOT_R + 0.4, x=gx, z=27.5)
+    j6_motor_pinion = _cyl_y(21.5, 26.5, 5.5, x=gx, z=27.5) - _cyl_y(21.0, 27.0, 2.2, x=gx, z=27.5)
+    j6_transfer_gear = _cyl_y(21.5, 26.5, 8.0, x=gx, z=13.8) + _cyl_y(21.5, 28.8, 2.0, x=gx, z=13.8)
+    j6_leadscrew_gear = _cyl_y(21.5, 26.5, 5.6, x=gx, z=0.0) - _cyl_y(21.0, 27.0, 4.2, x=gx, z=0.0)
+    j6_gear_guard = (
+        bd.Location((gx, 24.3, 24.6)) * bd.Box(20.0, 9.0, 20.8)
+        - bd.Location((gx, 24.0, 23.6)) * bd.Box(17.0, 6.4, 19.8)
+        - _cyl_y(19.0, 22.0, 2.5, x=gx, z=27.5)
+        - _cyl_y(26.5, 29.5, 2.4, x=gx, z=13.8)
+    )
 
     blade_r = bd.Location((L_WRIST_MM + 59.0, 21.0, 0.0)) * bd.Box(56.0, 6.0, 22.0)
     blade_l = bd.Location((L_WRIST_MM + 59.0, -21.0, 0.0)) * bd.Box(56.0, 6.0, 22.0)
@@ -583,7 +667,8 @@ def _build_wrist_gripper_local() -> dict[str, bd.Solid]:
     return {
         "j4_axle": j4_axle,
         "j4_bevel_crown": j4_bevel_crown,
-        "j4_yoke": j4_yoke,
+        "j4_yoke_pos": j4_yoke_pos,
+        "j4_yoke_neg": j4_yoke_neg,
         "wrist_collar": wrist_collar,
         "j5_motor": j5_motor,
         "wrist_flange": wrist_flange,
@@ -591,7 +676,10 @@ def _build_wrist_gripper_local() -> dict[str, bd.Solid]:
         "leadscrew": leadscrew,
         "j6_motor": j6_motor,
         "j6_bumper": j6_bumper,
+        "j6_motor_pinion": j6_motor_pinion,
         "j6_transfer_gear": j6_transfer_gear,
+        "j6_leadscrew_gear": j6_leadscrew_gear,
+        "j6_gear_guard": j6_gear_guard,
         "blade_r": blade_r,
         "blade_l": blade_l,
         "pad_r": pad_r,
@@ -739,10 +827,11 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
         "j4_bevel_pinion": RHO_STEEL, "j4_bevel_guard": RHO_PCABS, "f_shell_hi": RHO_PCABS, "f_shell_lo": RHO_PCABS,
     }
     wrist_d = {
-        "j4_axle": RHO_STEEL, "j4_bevel_crown": RHO_STEEL, "j4_yoke": RHO_6061,
+        "j4_axle": RHO_STEEL, "j4_bevel_crown": RHO_STEEL, "j4_yoke_pos": RHO_6061, "j4_yoke_neg": RHO_6061,
         "wrist_collar": RHO_PCABS, "j5_motor": RHO_MOTOR_EFF, "wrist_flange": RHO_6061,
         "grip_body": RHO_PCABS, "leadscrew": RHO_STEEL, "j6_motor": RHO_MOTOR_EFF,
-        "j6_bumper": RHO_PCABS, "j6_transfer_gear": RHO_STEEL,
+        "j6_bumper": RHO_PCABS, "j6_motor_pinion": RHO_STEEL, "j6_transfer_gear": RHO_STEEL,
+        "j6_leadscrew_gear": RHO_STEEL, "j6_gear_guard": RHO_PCABS,
         "blade_r": RHO_6061, "blade_l": RHO_6061, "pad_r": RHO_G11_FTO, "pad_l": RHO_G11_FTO,
     }
     m_base = _mass_com_inertia(base, base_d)
@@ -763,12 +852,15 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
             for pname, solid in grp.items():
                 bd.export_stl(solid, str(gdir / f"{pname}.stl"))
 
+    multi_body_parts = {f"{g}.{k}": len(s.solids()) for g, k, s in zero_items if len(s.solids()) != 1}
     all_sweep_clear = all(len(v["clashes_mm3"]) == 0 for v in sweep_results.values())
     report = {
-        "concept": "Concept C-Rev2.3 — Full ISO-13857 Guarded Circular-Saucer Hybrid (ADR-007)",
+        "concept": "Concept C-Rev2.5 — Pre-Metal Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "solid_count": len(zero_items),
+        "all_parts_single_solid": len(multi_body_parts) == 0,
+        "multi_body_parts": multi_body_parts,
         "belts_modeled_in_brep": True,
         "tensioners_and_guards_modeled": True,
         "output_joint_encoders_modeled": True,
@@ -780,7 +872,7 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
             "base_od_mm": 2.0 * BASE_R_BOT,
             "dome_od_mm": [2.0 * DOME_R_OUT_BOT, 2.0 * DOME_R_OUT_TOP],
             "dome_height_mm": DOME_TOP_Z_MM,
-            "upper_shell_od_mm": [66.0, 64.0],
+            "upper_shell_od_mm": [68.4, 67.4],
             "fore_shell_od_mm": [66.0, 65.0],
             "gripper_frame_width_mm": 116.0,
             "gripper_clear_stroke_mm": 86.4,

@@ -282,7 +282,7 @@ def verify_zero_slam_prelock(
     torque_enabled: bool,
     max_prelock_err_rad: float = 0.005,
 ) -> tuple[bool, str]:
-    """Fail-closed pop-os Stage-0 zero-slam rule adapted for TX-101 AMT212B-V + G2 brake + DRV8873H.
+    """Fail-closed Stage-0 zero-slam rule adapted for TX-101 AMT212B-V + G2 brake + DRV8873H.
 
     Requires commanded joint targets to match live AMT212B-V positions within
     `max_prelock_err_rad` before either the 24 V passive brake releases (`brake_energized=True`)

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """TX-101 Rev 3.3f — Wegiel Royal 30 Gate 3b Pocket-Offset Sensitivity Sweep (MuJoCo 4.2.0).
 
-Directly inspired by pop-os SO-101 Sim Twin v2.1 Gate 3b (FAIL 0/15 on +1.5 mm
+Directly inspired by physical SO-101 Sim Twin v2.1 Gate 3b (FAIL 0/15 on +1.5 mm
 tape/pocket offset sensitivity). Tests TX-101's symmetric Tr8x8 parallel G11-FTO
 jaws across lateral (dy) and radial (dx) centering offsets at the FK-verified
 30.10 mm/sq Wegiel Royal 30 pitch (still tagged PROVISIONAL_ESTIMATE pending

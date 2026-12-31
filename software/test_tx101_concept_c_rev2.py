@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Regression tests for TX-101 Concept C-Rev2.3 (Full ISO-13857 Guarded Circular-Saucer Hybrid)."""
+"""Regression tests for TX-101 Concept C-Rev2.5 (Pre-Metal Single-Manifold Saucer Hybrid)."""
 from __future__ import annotations
 
 import json
@@ -26,14 +26,16 @@ from tx101_concept_c_rev2_physics_audit import (  # noqa: E402
 )
 
 
-def test_concept_c_rev23_all_pairs_and_full_rom_sweeps_interference_free() -> None:
+def test_concept_c_rev25_all_pairs_and_full_rom_sweeps_interference_free() -> None:
     rep = run_study(out_dir=None, export_meshes=False)
     assert rep["status"] == "SIM_SCREENING_ONLY"
     assert rep["belts_modeled_in_brep"] is True
     assert rep["tensioners_and_guards_modeled"] is True
     assert rep["output_joint_encoders_modeled"] is True
-    assert rep["solid_count"] == 89
-    assert rep["all_pairs_zero_pose"]["pairs_checked"] == 3916
+    assert rep["all_parts_single_solid"] is True
+    assert rep["multi_body_parts"] == {}
+    assert rep["solid_count"] == 93
+    assert rep["all_pairs_zero_pose"]["pairs_checked"] == 4278
     assert rep["all_pairs_zero_pose"]["clashing_pair_count"] == 0
     assert rep["interference_free_all_poses"] is True
     kin = rep["kinematics_mm"]
@@ -43,7 +45,7 @@ def test_concept_c_rev23_all_pairs_and_full_rom_sweeps_interference_free() -> No
     assert kin["gripper_clear_stroke_mm"] >= 84.6
 
 
-def test_concept_c_rev23_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld() -> None:
+def test_concept_c_rev25_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld() -> None:
     res = run_audit_and_rollout(rollout_out=None)
     assert res["status"] == "SIM_SCREENING_ONLY"
     assert res["coaxial_tendon_modeled"] is True
@@ -85,7 +87,7 @@ def test_concept_c_rev23_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld()
     assert saved == res
 
 
-def test_concept_c_rev23_coaxial_belt_slip_residual_observer() -> None:
+def test_concept_c_rev25_coaxial_belt_slip_residual_observer() -> None:
     # 1. Nominal coupled trajectory across wide ROM: zero false trips
     for q2_d, q3_d in ((-110.0, 115.0), (-45.0, 90.0), (0.0, -115.0), (25.0, -60.0)):
         q2 = math.radians(q2_d)

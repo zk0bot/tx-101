@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Concept C-Rev2.3 — MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout.
+"""TX-101 Concept C-Rev2.5 — MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout.
 
 Consumes exact CAD masses, COMs, and OCCT inertia tensors directly from
-cad/tx101_concept_c_rev2_dome_study.py (18,581/18,581 B-Rep checks = 0.0000 mm^3,
-89 solids including all 3 stock Gates 3MGT belts, eccentric idlers, ISO 13857
-belt/elbow/J4 guards, 6804-2RS coaxial bearing, outboard stanchions, m=1.5 J1
-18T->66T spur, conformal fan shroud, radial brake covers & output AMT21 encoders):
+cad/tx101_concept_c_rev2_dome_study.py (20,408/20,408 B-Rep checks = 0.0000 mm^3,
+93 single-manifold solids including capped <=Ø20 mm umbilical dome lid, solid
+tapered-hull base guards staying inside R=130 mm lid rim, turret-deck-anchored
+belt-engaging idlers, cheek-walled elbow guard, anchored J4 drum guard, exact
+7.0 mm 6804-2RS + doubler, guarded J6 gear train & output AMT21 encoders):
   - Native MuJoCo <tendon><fixed> coaxial J3 transmission (c = 24/44 = 0.5455)
     + exact coupled reflected rotor inertia matrix M_rot (I_a2=0.0933, I_a3=0.0968)
   - Full-workspace static torque envelope including opposite-sign folded poses
@@ -183,7 +184,7 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
       <geom name="payload_500g_geom" type="box" size="0.020 0.020 0.022" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.35 0.42 0.50 1"/>
     </body>"""
 
-    return f"""<mujoco model="tx101_concept_c_rev23">
+    return f"""<mujoco model="tx101_concept_c_rev25">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
   <contact>
@@ -565,7 +566,7 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
         rollout_out.write_text(json.dumps({"engine": f"MuJoCo {mujoco.__version__}", "weld_steps": weld_steps, "frames": frames}) + "\n", encoding="utf-8")
 
     return {
-        "concept": "Concept C-Rev2.3 — Full ISO-13857 Guarded Circular-Saucer Hybrid (ADR-007)",
+        "concept": "Concept C-Rev2.5 — Pre-Metal Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "engine": f"MuJoCo {mujoco.__version__}",

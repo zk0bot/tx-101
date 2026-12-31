@@ -52,9 +52,9 @@ SO101_KIN = {
 
 MK4S_BED_MM = (250.0, 210.0, 220.0)
 
-# Physical Wegiel Royal 30 wooden chess set measured on pop-os bench (2026-12-29 Stage 1)
+# Physical Wegiel Royal 30 wooden chess set measured on reference bench (2026-12-29 Stage 1)
 WEGIEL30_SPEC: dict[str, Any] = {
-    "name": "Wegiel Royal 30 (pop-os real bench)",
+    "name": "Wegiel Royal 30 (reference physical bench)",
     "outer_mm": 295.0,
     "grid_mm": 240.0,
     "square_mm": 30.0,
@@ -510,7 +510,7 @@ def evaluate_tabletop_capture_zones(
     board_cx_mm: float = 222.5,
     grasp_z_mm: float = 40.0,
 ) -> list[dict[str, Any]]:
-    """Filter pop-os Stage 2A tabletop no-fall capture zones for TX-101 / SO-101 reach."""
+    """Filter Stage 2A tabletop no-fall capture zones for TX-101 / SO-101 reach."""
     zones = [
         {"zone": "CAP_NR", "radius_mm": 90.0, "x_mm": 90.0, "y_mm": 0.0, "tabletop_safe": True},
         {"zone": "CAP_S", "radius_mm": 125.0, "x_mm": 0.0, "y_mm": -125.0, "tabletop_safe": True},
