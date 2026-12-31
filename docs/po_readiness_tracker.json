@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-30T21:40:00Z",
+  "updated_at_utc": "2026-12-31T03:05:00Z",
   "revision": "Rev 3.3f",
   "overall_verdict": "GO_STAGE1_BENCH_ONLY",
   "stage1_bench_ready": true,
@@ -8,6 +8,7 @@
   "simulation_status": "SIM_SCREENING_ONLY",
   "physical_gates_status": "G2-G15 OPEN",
   "next_sprint_inbox": [
+    "2026-12-31T03:05Z (Concept C-Rev2.1 Round-2 Blind 3-Seat Audit — 3/3 CONDITIONAL_PASS, 0 P0): Built and audited cad/tx101_concept_c_rev2_dome_study.py + simulation/tx101_concept_c_rev2_physics_audit.py (docs/concept_c_rev2_panel_audit.md): 70 solids incl. all 3 Gates GT3-3M belt loops, 11,825/11,825 B-Rep checks = 0.0000 mm^3 across 0-deg + 5 full-ROM sweeps, real Pittman 14203 + PLG52 15:1 + rear SWB-01 + rear enc in 2-piece Ø260->252 mm circular aluminum saucer dome, native MuJoCo <tendon><fixed> coaxial coupling c=0.5455, 61.9% J2 / 53.7% J3 hot 65 C ambient utilization, multi-pose H3 PASS under 0.40/0.20 m/s SLS, static +110.7/+90.1 mm balance (powered ops clamp required), and 3/3 zero-weld tasks incl. 500 g lift. Stage-1 GO_STAGE1_BENCH_ONLY unchanged; pre-metal G2/G3/G4/G6/G9/G14 P1 items logged.",
     "2026-12-30T21:40Z (ADR-007 / US Drives Study / Concept C v1 Blind Audit): (a) Completed primary-source US/zero-REE drive trade study (docs/us_sourced_drives_trade_study.md, 19 suppliers checked, Anaheim downgraded to PARTIAL lot COO, USMCA AMETEK Pittman VERIFIED for strict China-free Stage-2, Conifer ferrite axial-flux Stage-3 watchlist); (b) Blind 3-seat expert panel on Concept C v1 inline-link ferrite motors returned 0/3 FAIL (docs/concept_c_panel_audit.md: 12/43 B-Rep clashes, 160-170 mm stack > L1=140 mm, 11x-22x output-shaft G2 brake shortfall, J2 cold overload 6.62 > 5.90 N*m + ferrite/PETG thermal runaway, -54.23 mm unloaded tip-over); (c) Stage-1 off-the-shelf bench cart (GO_STAGE1_BENCH_ONLY, main @ ac85d38) remains UNCHANGED; Stage-2 pivots to Concept C-Rev2 (Sculpted Circular-Dome Coaxial-Belt Hybrid: base-mounted ferrite motors + high-speed SWB-03 brakes + slim Concept C tapered clamshell links, pending G6 CAD & blind re-audit).",
     "2026-12-30T16:36Z (PO-1 / PO-4 / G6 / physical SO-101 bench): (a) Panel #172 Ruling (0827) locked into docs/challenging_tasks_benchmark.md, docs/chess_bench_v1_geometry_report.md, and cad/tx101_rev33f_asset_bundle_spec.json (hf_companion_ref=596305ae, Arasan v27.0 MIT note); (b) Stage-1 pivoted to 100% off-the-shelf Add-to-Cart checkout (docs/stage1_bench_cart_verified.md §4: Anaheim BDPG-60-110-R15 + front-stage SWB-03 + 72T/20T + AMT212D-V + DRV8873H-Q1EVM + LAUNCHXL-F280049C + complete G15 thermal-cutout/gate-drive kit); Stage-2 batch RFQs (Qty 100+) decoupled to docs/g2_g3_vendor_rfq_pack.md; (c) Remediated all 4 PO-4 Round-1 P0s pending 3-seat re-audit; (d) Coordinate tx101_rev33f@1.1.0 bump on zk0bot/3t-ooda-assets once PR #5 merges; (e) Await physical SO-101 bench daylight Gate 3b D6 -12 mm retry + 2-corner a1->a8 fingertip tie-out."
   ],
