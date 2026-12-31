@@ -20,7 +20,7 @@ on founder HOLD:
      - J2/J3 base idlers anchored directly to turret_deck (Z=59.2), enclosed inside
        solid tapered-hull guards staying 100% inside R=130 mm lid rim (zero rim overhang,
        zero cheek slit, zero protruding fins) and overlapping tightened dome_lid belt slots
-       >=1.5-3.1 mm on all 4 sides (zero exposed lid slit).
+       by 1.50-9.04 mm (J2) / 1.50-4.00 mm (J3) across all 4 sides (0.0000 mm^3 exposed slot).
      - Stock 15 mm 3MGT-15 elbow belt + single-manifold cheek-walled elbow guard
        (>=0.74 mm 24T / +0.99 mm 44T clearance, 0.6 mm stepped +Y axle bore) + exact
        7.0 mm 6804-2RS centered in 7.2 mm u_spine_neg boss + full-width u_cross_tie + output AMT21 encoders.
@@ -31,7 +31,8 @@ on founder HOLD:
        guard directly over teeth (0.6 mm stepped pinion entry bore, >=0.9 mm clear at q4=±100 deg).
      - J6: 116 mm gripper (unobstructed 86.4 >= 84.6 mm jaw stroke, ZERO gears in front_slot)
        with outboard +Y 3-gear train (Y=+59.5..+64.5) dual-end supported in monolithic
-       j6_brg_ear (4.5 mm deep) & 5-sided snap-on ISO 13857 j6_gear_guard.
+       j6_brg_ear (4.5 mm deep) & enclosed ISO 13857 outboard j6_gear_guard (G6 splits
+       into >=1.5 mm extended +Y motor faceplate backplate + 5-sided outer cap).
   4. Exhaustive ALL-PAIRS (4,278) + 5 Full-ROM Sweeps (16,145) = 20,423 checks (93 single-manifold solids).
 
 Status: SIM_SCREENING_ONLY (G2-G15 OPEN; Stage-1 SWB-03 cart unchanged).
@@ -190,7 +191,7 @@ def _build_base_stationary() -> dict[str, bd.Solid]:
     brg_lower = _cyl_z(10.0, 17.0, 32.4) - _cyl_z(9.5, 17.5, 25.1)
     brg_upper = _cyl_z(34.0, 41.0, 32.4) - _cyl_z(33.5, 41.5, 25.1)
 
-    # Standard m=1.5 J1 18T->66T spur (R=13.5/49.5 mm, EXACT C=63.0 mm, 3.67:1 -> 2.57 N*m cont, 82% util w/ 500 g!)
+    # Standard m=1.5 J1 18T->66T spur (R=13.5/49.5 mm, EXACT C=63.0 mm, 3.67:1 -> 2.57 N*m cont, 83.3% peak / 48.1% RMS w/ 500 g!)
     # + true 45-deg conjugate miter bevels sharing apex (0.0, -63.0, 25.0) + base-mounted bearing tower!
     j1_y = -63.0
     j1_motor = _cyl_x(-93.9, -10.5, J1_MOT_R, y=j1_y, z=25.0)

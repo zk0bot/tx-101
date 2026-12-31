@@ -185,7 +185,7 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
       <geom name="payload_500g_geom" type="box" size="0.020 0.020 0.022" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.35 0.42 0.50 1"/>
     </body>"""
 
-    return f"""<mujoco model="tx101_concept_c_rev25">
+    return f"""<mujoco model="tx101_concept_c_rev26">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
   <contact>
@@ -596,6 +596,7 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
             "swb01_manual_release_method": "24 V battery-backed manual-release circuit (ISO 10218-1) or radial manual-release brake option; stock SWB-01 has no mechanical lever",
             "m11_j1_inertia_with_500g_kgm2": m11_500g,
             "tau_j1_90deg_1s_smooth_500g_nm": round(slew_j1_500g_smooth_nm, 3),
+            "tau_j1_90deg_1s_rms_500g_nm": round(slew_j1_500g_smooth_nm / math.sqrt(3.0), 3),
             "j1_cont_rating_nm": J1_CONT_NM,
             "j1_pass_with_500g": slew_j1_500g_smooth_nm <= J1_CONT_NM,
             "belt_tension_audit_n": {
@@ -603,6 +604,7 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
                 "j2_9mm_3mgt_work_rating_n": GT3_9MM_WORK_N,
                 "j2_9mm_3mgt_work_fos": round(GT3_9MM_WORK_N / max(1e-6, j2_belt_static_n), 2),
                 "j2_9mm_3mgt_estop_peak_n": round(j2_belt_estop_n, 1),
+                "j2_9mm_3mgt_backdrive_slip_upper_n": round(j2_belt_estop_n / (0.80 * 0.82), 1),
                 "j3_base_9mm_3mgt_static_n": round(j3_base_belt_static_n, 1),
                 "j3_base_9mm_3mgt_work_rating_n": GT3_9MM_WORK_N,
                 "j3_base_9mm_3mgt_work_fos": round(GT3_9MM_WORK_N / max(1e-6, j3_base_belt_static_n), 2),
@@ -611,13 +613,14 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
                 "j3_elbow_15mm_3mgt_work_rating_n": GT3_15MM_WORK_N,
                 "j3_elbow_15mm_3mgt_work_fos": round(GT3_15MM_WORK_N / max(1e-6, j3_elbow_belt_static_n), 2),
                 "j3_elbow_15mm_3mgt_estop_peak_n": round(j3_elbow_belt_estop_n, 1),
+                "j3_elbow_15mm_3mgt_backdrive_slip_upper_n": round(j3_elbow_belt_estop_n / (0.80 * 0.82), 1),
                 "all_belts_pass_steady_working_rating": (
                     j2_belt_static_n <= GT3_9MM_WORK_N
                     and j3_base_belt_static_n <= GT3_9MM_WORK_N
                     and j3_elbow_belt_static_n <= GT3_15MM_WORK_N
                 ),
                 "empirical_g2_g3_tooth_jump_bench_required": True,
-                "estop_honesty_note": "E-stop brake slam peaks exceed steady continuous working ratings (not tensile UTS); dynamic tooth-ratcheting margin MUST be empirically validated in G2/G3 bench tests with eccentric tensioners and >=6 teeth in mesh.",
+                "estop_honesty_note": "E-stop brake slam peaks (and back-drive brake-slip upper bounds where gearbox friction adds: ~479 N 9 mm / ~798 N 15 mm) exceed steady continuous working ratings (not tensile UTS); prefer controlled decel before brake drop and empirically validate tooth-ratcheting margin in G2/G3 bench tests with eccentric tensioners and >=6 teeth in mesh.",
             },
             "multi_pose_h3_with_500g": h3_poses,
             "h3_worst_hand_3d_reduced_0p40mps_n": max_h3_hand_3d_reduced,

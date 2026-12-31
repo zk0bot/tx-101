@@ -28,6 +28,7 @@
     "swb01_manual_release_method": "24 V battery-backed manual-release circuit (ISO 10218-1) or radial manual-release brake option; stock SWB-01 has no mechanical lever",
     "m11_j1_inertia_with_500g_kgm2": 0.22704,
     "tau_j1_90deg_1s_smooth_500g_nm": 2.14,
+    "tau_j1_90deg_1s_rms_500g_nm": 1.235,
     "j1_cont_rating_nm": 2.57,
     "j1_pass_with_500g": true,
     "belt_tension_audit_n": {
@@ -35,6 +36,7 @@
       "j2_9mm_3mgt_work_rating_n": 180.0,
       "j2_9mm_3mgt_work_fos": 1.94,
       "j2_9mm_3mgt_estop_peak_n": 314.1,
+      "j2_9mm_3mgt_backdrive_slip_upper_n": 478.9,
       "j3_base_9mm_3mgt_static_n": 73.6,
       "j3_base_9mm_3mgt_work_rating_n": 180.0,
       "j3_base_9mm_3mgt_work_fos": 2.45,
@@ -43,9 +45,10 @@
       "j3_elbow_15mm_3mgt_work_rating_n": 300.0,
       "j3_elbow_15mm_3mgt_work_fos": 2.45,
       "j3_elbow_15mm_3mgt_estop_peak_n": 523.6,
+      "j3_elbow_15mm_3mgt_backdrive_slip_upper_n": 798.1,
       "all_belts_pass_steady_working_rating": true,
       "empirical_g2_g3_tooth_jump_bench_required": true,
-      "estop_honesty_note": "E-stop brake slam peaks exceed steady continuous working ratings (not tensile UTS); dynamic tooth-ratcheting margin MUST be empirically validated in G2/G3 bench tests with eccentric tensioners and >=6 teeth in mesh."
+      "estop_honesty_note": "E-stop brake slam peaks (and back-drive brake-slip upper bounds where gearbox friction adds: ~479 N 9 mm / ~798 N 15 mm) exceed steady continuous working ratings (not tensile UTS); prefer controlled decel before brake drop and empirically validate tooth-ratcheting margin in G2/G3 bench tests with eccentric tensioners and >=6 teeth in mesh."
     },
     "multi_pose_h3_with_500g": {
       "outstretched_q0": {

@@ -26,7 +26,7 @@ from tx101_concept_c_rev2_physics_audit import (  # noqa: E402
 )
 
 
-def test_concept_c_rev25_all_pairs_and_full_rom_sweeps_interference_free() -> None:
+def test_concept_c_rev26_all_pairs_and_full_rom_sweeps_interference_free() -> None:
     rep = run_study(out_dir=None, export_meshes=False)
     assert rep["status"] == "SIM_SCREENING_ONLY"
     assert rep["belts_modeled_in_brep"] is True
@@ -48,7 +48,7 @@ def test_concept_c_rev25_all_pairs_and_full_rom_sweeps_interference_free() -> No
     assert kin["gripper_clear_stroke_mm"] >= 84.6
 
 
-def test_concept_c_rev25_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld() -> None:
+def test_concept_c_rev26_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld() -> None:
     res = run_audit_and_rollout(rollout_out=None)
     assert res["status"] == "SIM_SCREENING_ONLY"
     assert res["coaxial_tendon_modeled"] is True
@@ -67,6 +67,9 @@ def test_concept_c_rev25_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld()
     assert ba["j2_9mm_3mgt_work_fos"] >= 1.9
     assert ba["j3_base_9mm_3mgt_work_fos"] >= 2.0
     assert ba["j3_elbow_15mm_3mgt_work_fos"] >= 2.0
+    assert ba["j2_9mm_3mgt_backdrive_slip_upper_n"] > ba["j2_9mm_3mgt_estop_peak_n"]
+    assert ba["j3_elbow_15mm_3mgt_backdrive_slip_upper_n"] > ba["j3_elbow_15mm_3mgt_estop_peak_n"]
+    assert sa["tau_j1_90deg_1s_rms_500g_nm"] < sa["tau_j1_90deg_1s_smooth_500g_nm"]
     assert ba["empirical_g2_g3_tooth_jump_bench_required"] is True
     assert "dome_thermal_screening_budget" in sa
     assert sa["dome_thermal_screening_budget"]["j1_passive_base_soak_required"] is True
@@ -95,7 +98,7 @@ def test_concept_c_rev25_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld()
     assert saved == res
 
 
-def test_concept_c_rev25_coaxial_belt_slip_residual_observer() -> None:
+def test_concept_c_rev26_coaxial_belt_slip_residual_observer() -> None:
     # 1. Nominal coupled trajectory across wide ROM: zero false trips
     for q2_d, q3_d in ((-110.0, 115.0), (-45.0, 90.0), (0.0, -115.0), (25.0, -60.0)):
         q2 = math.radians(q2_d)

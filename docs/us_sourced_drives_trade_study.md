@@ -39,7 +39,8 @@ Every named supplier and claim was checked against primary manufacturer pages an
 ## 2. Joint-by-Joint Drive Architecture Comparison (`Reach = 418.7–424.7 mm`, `500 g` Payload)
 
 Required continuous / peak joint torques depend strongly on whether motors sit in the base or in the moving links (MuJoCo `4.2.0`, `SIM_SCREENING_ONLY`):
-- **Base-mounted motors (Rev 3.3f / Concept C-Rev2):** `J1` `0.68 / 4.7 N·m`, `J2` `4.28 / 17.0 N·m`, `J3` `1.8–2.2 / 17.0 N·m`, `J4` `0.8 / 2.4 N·m`, `J5` `0.4 / 2.0 N·m`, `J6` `0.60 N·m` (`10.7 N/jaw`).
+- **Base-mounted motors (`Rev 3.3f` Stage-1):** `J1` `0.68 / 4.7 N·m`, `J2` `4.28 / 17.0 N·m`, `J3` `1.8–2.2 / 17.0 N·m`, `J4` `0.8 / 2.4 N·m`, `J5` `0.4 / 2.0 N·m`, `J6` `0.60 N·m` (`10.7 N/jaw`).
+- **Base-mounted motors (`Concept C-Rev2.6` Stage-2 coupled, `c=0.5455`, `10.15 kg`):** `J1` `2.14 / 2.57 N·m` (`1.24 N·m` RMS), `J2` `3.20 / 4.62 N·m` hot, `J3` `2.58 / 4.47 N·m` hot, `J4` `0.88 / 1.13 N·m` hot, `J6` `10.7 N/jaw`.
 - **Inline link-mounted ferrite motors (Concept C v1 — FALSIFIED):** `J2` jumps to **`6.617 N·m`** and `J3` to **`2.945 N·m`** due to `+2.16 kg` of distal motor/gearbox mass!
 
 | Drive Architecture | Fit for `J1–J3` | Fit for `J4–J6` | Torque Density & Size | Backlash | Backdrivability (Safe Contact) | Mass / Joint (`J2` est.) | Est. Unit Cost (`Qty 1 / 10 / 100`) *(paper est. unless noted)* | Lead Time | US / Allied & Magnet Provenance |
