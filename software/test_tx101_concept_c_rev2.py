@@ -319,3 +319,9 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     assert kit["unmodeled_g6_fastener_count_per_arm"] >= 90
     saved_kit = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_hardware_kit.json").read_text(encoding="utf-8"))
     assert saved_kit == kit
+
+    import build_rev211_bom_explorer as EXP_HTML
+    html = EXP_HTML.build_explorer_html()
+    assert "http://" not in html.lower() and "https://" not in html.lower()
+    saved_html = (REPO_ROOT / "tools" / "rev211-bom-explorer" / "index.html").read_text(encoding="utf-8")
+    assert saved_html == html

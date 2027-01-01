@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC BTF &amp; G6 Hardware Kitting Explorer</title>
+  <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests, zero CDNs -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1318;
+      --panel: #171d25;
+      --panel2: #11161d;
+      --border: #2a3441;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin: 4px 0 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); background: #12202c; white-space: nowrap; }
+    .badge.warn { color: var(--warn); background: #261d0f; border-color: #4d3a19; }
+    .badge.ok { color: var(--ok); background: #0f2418; border-color: #1f4d32; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+    .kpi .k { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .v { font-size: 1.15rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi .s { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 14px; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: #122434; color: var(--accent); border-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 8px; font-size: 1.02rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    input[type="search"], select {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.85rem;
+    }
+    input[type="search"] { min-width: 220px; flex: 1; }
+    button.btn {
+      background: #122434; color: var(--accent); border: 1px solid var(--accent);
+      border-radius: 8px; padding: 7px 12px; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    }
+    button.btn.sec { background: var(--panel2); color: var(--text); border-color: var(--border); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #202833; vertical-align: top; }
+    th { background: var(--panel2); color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; position: sticky; top: 0; }
+    tr:hover td { background: #1c242f; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; border: 1px solid var(--border); }
+    .pill.unchanged { color: var(--muted); background: #131820; }
+    .pill.modified { color: var(--warn); background: #261d0f; border-color: #4d3a19; }
+    .pill.newpart { color: var(--ok); background: #0f2418; border-color: #1f4d32; }
+    .pill.pass { color: var(--ok); background: #0f2418; border-color: #1f4d32; }
+    .pill.highwaste { color: var(--bad); background: #2a1316; border-color: #5b2229; }
+    .bar-bg { height: 12px; background: #0b0f14; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; min-width: 90px; }
+    .bar-fill { height: 100%; background: var(--accent); }
+    .bar-fill.bad { background: var(--bad); }
+    .bar-fill.ok { background: var(--ok); }
+    .note { color: var(--muted); font-size: 0.82rem; margin: 6px 0 12px; }
+    .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    code { color: var(--accent); font-size: 0.82em; }
+    footer { margin-top: 18px; color: var(--muted); font-size: 0.78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC Buy-to-Fly &amp; G6 Kitting Explorer</h1>
+        <p class="sub">100% offline single-file browser explorer auto-generated from live OpenCASCADE B-Rep schedule &amp; G6 hardware kit JSONs (zero fabricated quotes)</p>
+      </div>
+      <div class="badges">
+        <span class="badge warn">SIM_SCREENING_ONLY · G2–G15 OPEN</span>
+        <span class="badge ok">ROUND-11 R2 3/3 PASS · 0.0000 mm³</span>
+        <span class="badge">APACHE-2.0 · ZERO-CDN</span>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpiStrip"></section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="parts">1. 99-Part Schedule &amp; Diff</button>
+      <button class="tab-btn" data-tab="cnc">2. CNC Buy-to-Fly DFM (34 Parts)</button>
+      <button class="tab-btn" data-tab="laser">3. Laser Sheets (4) &amp; Belts (3)</button>
+      <button class="tab-btn" data-tab="kit">4. G6 Hardware Kitting (46 COTS + 19 Bins)</button>
+    </nav>
+
+    <!-- Tab 1: 99-Part OpenCASCADE Schedule -->
+    <section class="tab-panel active" id="tab-parts">
+      <div class="card">
+        <h2>99/99 Single-Manifold OpenCASCADE Solids (vs. C-Rev2.10 Default)</h2>
+        <div class="toolbar">
+          <input type="search" id="partSearch" placeholder="Filter by part name, subassembly, or material..." />
+          <select id="subFilter"><option value="">All Subassemblies</option></select>
+          <select id="procFilter"><option value="">All Processes</option></select>
+          <select id="deltaFilter">
+            <option value="">All Deltas (99)</option>
+            <option value="UNCHANGED">UNCHANGED (87)</option>
+            <option value="MODIFIED">MODIFIED (11)</option>
+            <option value="NEW">NEW (1)</option>
+          </select>
+          <button class="btn" id="exportPartsCsv">Export Filtered CSV</button>
+        </div>
+        <div class="note" id="partSummaryLine"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Part (subassembly.part)</th>
+                <th>Process</th>
+                <th>Material</th>
+                <th class="num">BBox (mm)</th>
+                <th class="num">Vol (cm³)</th>
+                <th class="num">Mass (g)</th>
+                <th>vs. C-Rev2.10</th>
+              </tr>
+            </thead>
+            <tbody id="partsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: CNC Buy-to-Fly DFM -->
+    <section class="tab-panel" id="tab-cnc">
+      <div class="card">
+        <h2>34/34 CNC Billet Buy-to-Fly &amp; Process-Migration Simulator</h2>
+        <p class="note">Toggle the checkboxes below to simulate migrating the 8 high-waste shell/contoured parts from naive solid-billet 3-axis CNC to rolled/spun sheet or laser-plate-with-collar (zero CAD/physics geometry change).</p>
+        <div class="toolbar">
+          <button class="btn" id="migrateTop8Btn">Migrate Top 8 Shell Parts (Recommended)</button>
+          <button class="btn sec" id="resetCncBtn">Reset to Naive Solid Billet</button>
+          <span class="badge ok" id="cncSavingsBadge"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Migrate?</th>
+                <th>Part</th>
+                <th class="num">Part Vol (cm³)</th>
+                <th class="num">Naive Billet (cm³)</th>
+                <th class="num">Naive Waste (cm³)</th>
+                <th class="num">BTF</th>
+                <th>Recommended Q100 Process &amp; DFM Action</th>
+              </tr>
+            </thead>
+            <tbody id="cncBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Laser Nesting & Live ISO 13050 Belts -->
+    <section class="tab-panel" id="tab-laser">
+      <div class="split-grid">
+        <div class="card">
+          <h2>9 Flat 6061-T6 Plates → 4 Zero-Overlap Gauge-Nested Sheets</h2>
+          <p class="note">Exported via <code>cad/tx101_concept_c_rev211_laser_dxfs.py</code> (R2010 mm-unit DXF, 0.0000% 2D-area-vs-3D-volume parity, 5.0 mm kerf/border, ezdxf-verified).</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Gauge</th>
+                  <th class="num">Plates</th>
+                  <th>Parts on Sheet</th>
+                  <th class="num">Sheet Size (mm)</th>
+                  <th class="num">Util</th>
+                  <th>Overlap</th>
+                </tr>
+              </thead>
+              <tbody id="laserBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>3/3 Gates PowerGrip GT3 Belts (ISO 13050 ±0.50 mm Verified)</h2>
+          <p class="note">Computed live from <code>cad/tx101_concept_c_rev2_dome_study.py</code> center distances. Every belt clears worst-case -0.50 mm short-belt tolerance.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Belt</th>
+                  <th>Pulleys</th>
+                  <th class="num">Open (mm)</th>
+                  <th>Stock GT3</th>
+                  <th class="num">-0.50 Min Slack</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="beltBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: G6 Hardware Kitting -->
+    <section class="tab-panel" id="tab-kit">
+      <div class="card">
+        <h2>Unmodeled G6 Assembly Hardware Kitting Bins (19 Unique Bins)</h2>
+        <div class="toolbar">
+          <label><input type="checkbox" id="includeSpares" checked /> Include prototype bench spares (182 pcs vs 123 net pcs/arm)</label>
+          <button class="btn" id="exportKitCsv">Export Kitting CSV</button>
+          <button class="btn sec" id="clearChecksBtn">Reset Checkboxes</button>
+          <span class="badge" id="kitProgressBadge"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Picked</th>
+                <th>Category</th>
+                <th>Hardware Item</th>
+                <th class="num">Qty/Arm</th>
+                <th class="num">Spares</th>
+                <th class="num">Kit Qty</th>
+                <th>Subassembly Joint Assignments</th>
+              </tr>
+            </thead>
+            <tbody id="binsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>46/46 Modeled COTS &amp; Tactile-Pad B-Rep Solids (5,511.68 g)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Part</th>
+                <th>Bucket</th>
+                <th class="num">Mass (g)</th>
+                <th>Specification</th>
+                <th>COO / Bench Gate</th>
+              </tr>
+            </thead>
+            <tbody id="cotsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>TX-101 Stage-2 Concept C-Rev2.11 (`L1=161.3 / L2=182.0 mm, R=473.8 mm`) · Zero binary blobs · Zero external requests</span>
+      <span>Honesty Fence: <code>SIM_SCREENING_ONLY</code> · <code>G2–G15 OPEN</code> · <code>stage2_full_metal_ready = false</code></span>
+    </footer>
+  </div>
+
+  <script>
+    const SCHED = {"status":"SIM_SCREENING_ONLY","open_gates":"G2-G15 OPEN","stage2_full_metal_ready":false,"variant":"Concept C-Rev2.11 (L1=161.3/L2=182.0 mm, R=473.8 mm, Primary 426-3MGT-15)","baseline":"Concept C-Rev2.10 (L1=140.0/L2=155.0 mm, R=425.5 mm)","part_count_c_rev210":98,"part_count_c_rev211":99,"total_mass_c_rev210_kg":10.1573,"total_mass_c_rev211_kg":10.2441,"mass_delta_g":86.8,"delta_counts":{"UNCHANGED":87,"MODIFIED":11,"NEW":1},"summary_by_process":{"COTS Steel Drive / Bearing / Brake":{"count":26,"mass_g":2637.08},"COTS Motor / Gearmotor":{"count":6,"mass_g":2544.82},"3-Axis CNC 6061-T6":{"count":32,"mass_g":2371.99},"Laser-Cut 6061-T6 Plate":{"count":9,"mass_g":2029.92},"PC-ABS Print / Mold":{"count":10,"mass_g":245.87},"COTS Timing Pulley (Al)":{"count":4,"mass_g":235.23},"3-Axis CNC Delrin/POM":{"count":2,"mass_g":84.61},"COTS Sensor / Fan":{"count":5,"mass_g":45.78},"COTS Gates GT3-3M Belt":{"count":3,"mass_g":44.25},"Custom G11-FTO Tactile Pad":{"count":2,"mass_g":4.52}},"summary_by_subassembly":{"base":{"count":12,"mass_g":1953.83,"unchanged":12,"modified":0,"new":0},"turret":{"count":37,"mass_g":6831.52,"unchanged":37,"modified":0,"new":0},"upper":{"count":14,"mass_g":527.5,"unchanged":7,"modified":7,"new":0},"fore":{"count":12,"mass_g":553.5,"unchanged":7,"modified":4,"new":1},"wrist":{"count":24,"mass_g":377.72,"unchanged":24,"modified":0,"new":0}},"cnc_billet_dfm_audit":{"cnc_part_count":34,"total_part_volume_cm3":938.51,"total_naive_billet_cm3":9542.45,"total_naive_waste_cm3":8603.94,"high_waste_migration_part_count":8,"high_waste_migration_cm3":8049.23,"high_waste_share_of_total_pct":93.6,"parts_by_waste":[{"part_fq":"base.base_shell","process":"3-Axis CNC 6061-T6","bbox_mm":[271.0,271.0,46.5],"volume_cm3":152.989,"billet_cm3":3415.01,"waste_cm3":3262.02,"buy_to_fly":22.32,"chip_removal_pct":95.5,"recommended_q100_process":"Sheet-Roll / Extruded Tube","dfm_note":"Roll-form 3.5 mm 6061/5052 sheet ring or part off \u00d8273 mm extruded tube (cuts 22.3x billet waste -> ~1.3x)"},{"part_fq":"turret.dome_neg_x","process":"3-Axis CNC 6061-T6","bbox_mm":[133.6,268.0,61.8],"volume_cm3":82.913,"billet_cm3":2212.74,"waste_cm3":2129.83,"buy_to_fly":26.69,"chip_removal_pct":96.3,"recommended_q100_process":"Spun / Rolled Frustum -> Die-Cast Q100","dfm_note":"Spin 3.5 mm frustum + laser-split & cut ports (Q1-10) or die-cast A380 (Q100); never hog from solid billet"},{"part_fq":"turret.dome_pos_x","process":"3-Axis CNC 6061-T6","bbox_mm":[133.6,268.0,61.8],"volume_cm3":84.582,"billet_cm3":2212.74,"waste_cm3":2128.16,"buy_to_fly":26.16,"chip_removal_pct":96.2,"recommended_q100_process":"Spun / Rolled Frustum -> Die-Cast Q100","dfm_note":"Spin 3.5 mm frustum + laser-split & cut ports (Q1-10) or die-cast A380 (Q100); never hog from solid billet"},{"part_fq":"turret.dome_lid_pos","process":"3-Axis CNC 6061-T6","bbox_mm":[129.6,260.0,9.8],"volume_cm3":95.894,"billet_cm3":330.22,"waste_cm3":234.33,"buy_to_fly":3.44,"chip_removal_pct":71.0,"recommended_q100_process":"Laser 3.5 mm Plate + Pressed Collar","dfm_note":"Split raised \u00d820 mm umbilical collar into turned press-in/bolted ring -> 100% 2D flat laser lid"},{"part_fq":"turret.dome_lid_neg","process":"3-Axis CNC 6061-T6","bbox_mm":[129.6,260.0,9.8],"volume_cm3":95.894,"billet_cm3":330.22,"waste_cm3":234.33,"buy_to_fly":3.44,"chip_removal_pct":71.0,"recommended_q100_process":"Laser 3.5 mm Plate + Pressed Collar","dfm_note":"Split raised \u00d820 mm umbilical collar into turned press-in/bolted ring -> 100% 2D flat laser lid"},{"part_fq":"base.brg_housing","process":"3-Axis CNC 6061-T6","bbox_mm":[76.0,76.0,37.0],"volume_cm3":44.315,"billet_cm3":213.71,"waste_cm3":169.4,"buy_to_fly":4.82,"chip_removal_pct":79.3,"recommended_q100_process":"Lathe from \u00d880 mm 6061 Bar/Tube","dfm_note":"Turn concentric \u00d865 H7 bearing bores on 2-axis CNC lathe from thick-wall tube"},{"part_fq":"turret.spindle","process":"3-Axis CNC 6061-T6","bbox_mm":[49.8,49.8,45.8],"volume_cm3":42.591,"billet_cm3":113.59,"waste_cm3":71.0,"buy_to_fly":2.67,"chip_removal_pct":62.5,"recommended_q100_process":"Lathe from \u00d855 mm 6061 Bar/Tube","dfm_note":"Turn \u00d850 js6 bearing journals & \u00d836 hollow bore on 2-axis CNC lathe from bar/tube"},{"part_fq":"upper.u_spine_neg","process":"3-Axis CNC 6061-T6","bbox_mm":[194.3,7.2,38.0],"volume_cm3":13.297,"billet_cm3":53.16,"waste_cm3":39.86,"buy_to_fly":4.0,"chip_removal_pct":75.0,"recommended_q100_process":"Laser 3.5 mm Plate + Bolted Boss","dfm_note":"Laser-cut flat 3.5 mm spine + press/bolt turned 6804-2RS boss ring (eliminates 194 mm 2.5D hogging)"},{"part_fq":"wrist.j6_motor_sleeve","process":"3-Axis CNC 6061-T6","bbox_mm":[41.3,37.6,23.7],"volume_cm3":6.343,"billet_cm3":36.8,"waste_cm3":30.46,"buy_to_fly":5.8,"chip_removal_pct":82.8,"recommended_q100_process":"Lathe + 3-Axis Mill from \u00d845 mm Bar","dfm_note":"Turn \u00d820.3 motor bore & 1.70 mm wall, then mill symmetric \u00b1X M2 bolt ears & thermal bridge tab"},{"part_fq":"fore.j4_thermal_saddle","process":"3-Axis CNC 6061-T6","bbox_mm":[48.0,47.6,32.0],"volume_cm3":42.707,"billet_cm3":73.11,"waste_cm3":30.4,"buy_to_fly":1.71,"chip_removal_pct":41.6,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"turret.cradle_j2","process":"3-Axis CNC 6061-T6","bbox_mm":[72.0,26.0,30.6],"volume_cm3":27.35,"billet_cm3":57.28,"waste_cm3":29.93,"buy_to_fly":2.09,"chip_removal_pct":52.3,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"turret.strap_j2","process":"3-Axis CNC 6061-T6","bbox_mm":[72.0,26.0,29.3],"volume_cm3":24.917,"billet_cm3":54.85,"waste_cm3":29.93,"buy_to_fly":2.2,"chip_removal_pct":54.6,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"turret.cradle_j3","process":"3-Axis CNC 6061-T6","bbox_mm":[72.0,26.0,30.6],"volume_cm3":27.35,"billet_cm3":57.28,"waste_cm3":29.93,"buy_to_fly":2.09,"chip_removal_pct":52.3,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"turret.strap_j3","process":"3-Axis CNC 6061-T6","bbox_mm":[72.0,26.0,29.3],"volume_cm3":24.917,"billet_cm3":54.85,"waste_cm3":29.93,"buy_to_fly":2.2,"chip_removal_pct":54.6,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"wrist.grip_body_rear","process":"3-Axis CNC Delrin/POM","bbox_mm":[10.55,90.0,55.4],"volume_cm3":23.048,"billet_cm3":52.6,"waste_cm3":29.55,"buy_to_fly":2.28,"chip_removal_pct":56.2,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"turret.fan_shroud","process":"3-Axis CNC 6061-T6","bbox_mm":[16.4,46.0,51.2],"volume_cm3":11.312,"billet_cm3":38.63,"waste_cm3":27.32,"buy_to_fly":3.41,"chip_removal_pct":70.7,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"upper.j2_hub_sleeve","process":"3-Axis CNC 6061-T6","bbox_mm":[24.0,70.1,24.0],"volume_cm3":23.247,"billet_cm3":40.38,"waste_cm3":17.13,"buy_to_fly":1.74,"chip_removal_pct":42.4,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"upper.j3_coax_sleeve","process":"3-Axis CNC 6061-T6","bbox_mm":[20.0,76.6,20.0],"volume_cm3":14.814,"billet_cm3":30.64,"waste_cm3":15.83,"buy_to_fly":2.07,"chip_removal_pct":51.7,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"base.j1_vert_brg_tower","process":"3-Axis CNC 6061-T6","bbox_mm":[29.5,20.0,36.4],"volume_cm3":10.065,"billet_cm3":21.48,"waste_cm3":11.42,"buy_to_fly":2.13,"chip_removal_pct":53.1,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"turret.port_cover_j2","process":"3-Axis CNC 6061-T6","bbox_mm":[20.2,24.31,24.0],"volume_cm3":1.441,"billet_cm3":11.79,"waste_cm3":10.35,"buy_to_fly":8.18,"chip_removal_pct":87.8,"recommended_q100_process":"Laser 2.0 mm Sheet + R134 Roll","dfm_note":"Laser-cut flat 5052 blank + simple single-axis cylindrical roll (cuts 8.2x curved CNC waste)"},{"part_fq":"turret.port_cover_j3","process":"3-Axis CNC 6061-T6","bbox_mm":[20.2,24.31,24.0],"volume_cm3":1.441,"billet_cm3":11.79,"waste_cm3":10.35,"buy_to_fly":8.18,"chip_removal_pct":87.8,"recommended_q100_process":"Laser 2.0 mm Sheet + R134 Roll","dfm_note":"Laser-cut flat 5052 blank + simple single-axis cylindrical roll (cuts 8.2x curved CNC waste)"},{"part_fq":"wrist.rack_r","process":"3-Axis CNC 6061-T6","bbox_mm":[31.0,49.0,6.2],"volume_cm3":2.1,"billet_cm3":9.42,"waste_cm3":7.32,"buy_to_fly":4.49,"chip_removal_pct":77.7,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"wrist.rack_l","process":"3-Axis CNC 6061-T6","bbox_mm":[31.0,49.0,6.2],"volume_cm3":2.1,"billet_cm3":9.42,"waste_cm3":7.32,"buy_to_fly":4.49,"chip_removal_pct":77.7,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"wrist.j6_gear_base","process":"3-Axis CNC 6061-T6","bbox_mm":[8.9,26.8,50.4],"volume_cm3":6.971,"billet_cm3":12.02,"waste_cm3":5.05,"buy_to_fly":1.72,"chip_removal_pct":42.0,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"wrist.grip_body_front","process":"3-Axis CNC Delrin/POM","bbox_mm":[14.25,90.0,32.0],"volume_cm3":36.956,"billet_cm3":41.04,"waste_cm3":4.08,"buy_to_fly":1.11,"chip_removal_pct":10.0,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"base.j1_cradle","process":"3-Axis CNC 6061-T6","bbox_mm":[54.0,28.0,7.0],"volume_cm3":8.107,"billet_cm3":10.58,"waste_cm3":2.47,"buy_to_fly":1.31,"chip_removal_pct":23.4,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"wrist.wrist_flange","process":"3-Axis CNC 6061-T6","bbox_mm":[4.4,38.0,38.0],"volume_cm3":4.99,"billet_cm3":6.35,"waste_cm3":1.36,"buy_to_fly":1.27,"chip_removal_pct":21.4,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"turret.j2_outboard_stanchion","process":"3-Axis CNC 6061-T6","bbox_mm":[20.0,5.0,40.8],"volume_cm3":2.906,"billet_cm3":4.08,"waste_cm3":1.17,"buy_to_fly":1.4,"chip_removal_pct":28.8,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"turret.j3_outboard_stanchion","process":"3-Axis CNC 6061-T6","bbox_mm":[20.0,5.0,40.8],"volume_cm3":2.906,"billet_cm3":4.08,"waste_cm3":1.17,"buy_to_fly":1.4,"chip_removal_pct":28.8,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"wrist.blade_r","process":"3-Axis CNC 6061-T6","bbox_mm":[53.3,4.0,17.6],"volume_cm3":2.746,"billet_cm3":3.75,"waste_cm3":1.0,"buy_to_fly":1.37,"chip_removal_pct":26.8,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"wrist.blade_l","process":"3-Axis CNC 6061-T6","bbox_mm":[53.3,4.0,17.6],"volume_cm3":2.746,"billet_cm3":3.75,"waste_cm3":1.0,"buy_to_fly":1.37,"chip_removal_pct":26.8,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"wrist.j6_motor_endcap","process":"3-Axis CNC 6061-T6","bbox_mm":[34.0,1.6,23.7],"volume_cm3":0.767,"billet_cm3":1.29,"waste_cm3":0.52,"buy_to_fly":1.68,"chip_removal_pct":40.5,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"upper.u_cross_tie","process":"3-Axis CNC 6061-T6","bbox_mm":[16.0,38.6,10.0],"volume_cm3":6.176,"billet_cm3":6.18,"waste_cm3":0.0,"buy_to_fly":1.0,"chip_removal_pct":0.1,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"},{"part_fq":"fore.f_cross_tie","process":"3-Axis CNC 6061-T6","bbox_mm":[16.0,47.6,10.0],"volume_cm3":7.616,"billet_cm3":7.62,"waste_cm3":0.0,"buy_to_fly":1.0,"chip_removal_pct":0.1,"recommended_q100_process":"Lean 3-Axis CNC / Lathe Bar Stock","dfm_note":"Already lean BTF from standard bar/plate stock; keep 3-axis CNC"}]},"parts":[{"subassembly":"base","part":"base_plate","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[272.0,272.0,6.0],"volume_cm3":345.589,"mass_g":933.09,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"base_shell","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[271.0,271.0,46.5],"volume_cm3":152.989,"mass_g":413.07,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"brg_housing","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[76.0,76.0,37.0],"volume_cm3":44.315,"mass_g":119.65,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"brg_lower","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[64.8,64.8,7.0],"volume_cm3":9.231,"mass_g":56.52,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"brg_upper","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[64.8,64.8,7.0],"volume_cm3":9.231,"mass_g":56.52,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"j1_motor","process":"COTS Motor / Gearmotor","material":"USMCA Ferrite / COTS","bbox_mm":[83.4,30.5,30.5],"volume_cm3":60.933,"mass_g":277.25,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"j1_cradle","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[54.0,28.0,7.0],"volume_cm3":8.107,"mass_g":21.89,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"j1_bevel_in","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[5.0,19.6,19.6],"volume_cm3":0.87,"mass_g":6.83,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"j1_bevel_out","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[19.6,19.6,5.0],"volume_cm3":0.87,"mass_g":6.83,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"j1_vert_shaft","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[9.0,9.0,8.5],"volume_cm3":0.541,"mass_g":4.24,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"j1_vert_brg_tower","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[29.5,20.0,36.4],"volume_cm3":10.065,"mass_g":27.17,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"base","part":"j1_spur_18t","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[26.7,26.7,7.0],"volume_cm3":3.919,"mass_g":30.77,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"spindle","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[49.8,49.8,45.8],"volume_cm3":42.591,"mass_g":115.0,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j1_spur_66t","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[98.7,98.7,7.0],"volume_cm3":39.592,"mass_g":310.8,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"turret_deck","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[268.0,268.0,5.0],"volume_cm3":276.963,"mass_g":747.8,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"dome_pos_x","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[133.6,268.0,61.8],"volume_cm3":84.582,"mass_g":228.37,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"dome_neg_x","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[133.6,268.0,61.8],"volume_cm3":82.913,"mass_g":223.87,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"port_cover_j2","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[20.2,24.31,24.0],"volume_cm3":1.441,"mass_g":3.89,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"port_cover_j3","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[20.2,24.31,24.0],"volume_cm3":1.441,"mass_g":3.89,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"dome_lid_pos","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[129.6,260.0,9.8],"volume_cm3":95.894,"mass_g":258.91,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"dome_lid_neg","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[129.6,260.0,9.8],"volume_cm3":95.894,"mass_g":258.91,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_enc","process":"COTS Sensor / Fan","material":"COTS Electro-Mech","bbox_mm":[32.0,8.0,32.0],"volume_cm3":6.434,"mass_g":7.4,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_brake","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[37.0,27.5,37.0],"volume_cm3":29.568,"mass_g":167.12,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_motor","process":"COTS Motor / Gearmotor","material":"USMCA Ferrite / COTS","bbox_mm":[54.0,94.06,54.0],"volume_cm3":215.418,"mass_g":980.15,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_gb","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[52.0,65.5,52.0],"volume_cm3":139.103,"mass_g":677.02,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_pinion","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[19.1,13.0,19.1],"volume_cm3":3.725,"mass_g":29.24,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_enc","process":"COTS Sensor / Fan","material":"COTS Electro-Mech","bbox_mm":[32.0,8.0,32.0],"volume_cm3":6.434,"mass_g":7.4,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_brake","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[37.0,27.5,37.0],"volume_cm3":29.568,"mass_g":167.12,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_motor","process":"COTS Motor / Gearmotor","material":"USMCA Ferrite / COTS","bbox_mm":[54.0,94.06,54.0],"volume_cm3":215.418,"mass_g":980.15,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_gb","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[52.0,65.5,52.0],"volume_cm3":139.103,"mass_g":677.02,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_pinion","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[19.1,13.0,19.1],"volume_cm3":3.725,"mass_g":29.24,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"cradle_j2","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[72.0,26.0,30.6],"volume_cm3":27.35,"mass_g":73.85,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"strap_j2","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[72.0,26.0,29.3],"volume_cm3":24.917,"mass_g":67.28,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"cradle_j3","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[72.0,26.0,30.6],"volume_cm3":27.35,"mass_g":73.85,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"strap_j3","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[72.0,26.0,29.3],"volume_cm3":24.917,"mass_g":67.28,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_outboard_stanchion","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[20.0,5.0,40.8],"volume_cm3":2.906,"mass_g":7.85,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_outboard_stanchion","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[20.0,5.0,40.8],"volume_cm3":2.906,"mass_g":7.85,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"cooling_fan","process":"COTS Sensor / Fan","material":"COTS Electro-Mech","bbox_mm":[10.0,40.0,40.0],"volume_cm3":16.0,"mass_g":18.4,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"fan_shroud","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[16.4,46.0,51.2],"volume_cm3":11.312,"mass_g":30.54,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"cheek_pos","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[44.0,6.0,176.8],"volume_cm3":44.441,"mass_g":119.99,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"cheek_neg","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[44.0,6.0,176.8],"volume_cm3":44.441,"mass_g":119.99,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_axle","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[12.0,242.0,12.0],"volume_cm3":27.37,"mass_g":214.85,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_out_enc","process":"COTS Sensor / Fan","material":"COTS Electro-Mech","bbox_mm":[28.0,10.0,28.0],"volume_cm3":6.158,"mass_g":7.08,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_base_belt","process":"COTS Gates GT3-3M Belt","material":"HNBR / Fiberglass","bbox_mm":[95.93,9.0,175.93],"volume_cm3":9.033,"mass_g":12.19,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_base_belt","process":"COTS Gates GT3-3M Belt","material":"HNBR / Fiberglass","bbox_mm":[80.65,9.0,160.65],"volume_cm3":7.983,"mass_g":10.78,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_idler","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[13.0,13.3,99.3],"volume_cm3":3.068,"mass_g":24.08,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_base_idler","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[20.0,13.3,99.3],"volume_cm3":3.238,"mass_g":25.42,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j2_belt_guard","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[104.4,23.4,130.4],"volume_cm3":39.06,"mass_g":44.92,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"turret","part":"j3_belt_guard","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[89.1,23.4,115.4],"volume_cm3":27.845,"mass_g":32.02,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"upper","part":"j2_pulley_72t","process":"COTS Timing Pulley (Al)","material":"6061-T6 / COTS","bbox_mm":[68.76,13.0,68.76],"volume_cm3":46.703,"mass_g":126.1,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"upper","part":"j3_in_40t","process":"COTS Timing Pulley (Al)","material":"6061-T6 / COTS","bbox_mm":[38.2,13.0,38.2],"volume_cm3":13.329,"mass_g":35.99,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"upper","part":"j3_coax_24t","process":"COTS Timing Pulley (Al)","material":"6061-T6 / COTS","bbox_mm":[22.92,17.0,22.92],"volume_cm3":4.961,"mass_g":13.39,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"upper","part":"j3_coax_brg_6804","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[32.0,7.0,32.0],"volume_cm3":3.386,"mass_g":20.74,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"upper","part":"j2_hub_sleeve","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[24.0,70.1,24.0],"volume_cm3":23.247,"mass_g":62.77,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"upper","part":"j3_coax_sleeve","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[20.0,76.6,20.0],"volume_cm3":14.814,"mass_g":40.0,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"upper","part":"u_spine_pos","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[190.3,3.5,30.0],"volume_cm3":13.345,"mass_g":36.03,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":4.02},{"subassembly":"upper","part":"u_spine_neg","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[194.3,7.2,38.0],"volume_cm3":13.297,"mass_g":35.9,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":4.02},{"subassembly":"upper","part":"u_cross_tie","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[16.0,38.6,10.0],"volume_cm3":6.176,"mass_g":16.68,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"upper","part":"j3_upper_belt","process":"COTS Gates GT3-3M Belt","material":"HNBR / Fiberglass","bbox_mm":[199.72,15.0,47.95],"volume_cm3":15.762,"mass_g":21.28,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":2.16},{"subassembly":"upper","part":"j3_elbow_idler","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[18.0,18.7,26.1],"volume_cm3":4.274,"mass_g":33.55,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":21.84},{"subassembly":"upper","part":"j3_elbow_belt_guard","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[204.9,21.6,56.7],"volume_cm3":40.405,"mass_g":46.47,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":4.94},{"subassembly":"upper","part":"u_shell_hi","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[74.5,68.4,33.8],"volume_cm3":16.784,"mass_g":19.3,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":3.63},{"subassembly":"upper","part":"u_shell_lo","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[74.5,68.4,33.8],"volume_cm3":16.784,"mass_g":19.3,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":3.63},{"subassembly":"fore","part":"j3_axle","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[10.0,56.0,10.0],"volume_cm3":4.398,"mass_g":34.53,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"fore","part":"j3_out_enc","process":"COTS Sensor / Fan","material":"COTS Electro-Mech","bbox_mm":[26.0,9.0,26.0],"volume_cm3":4.778,"mass_g":5.5,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"fore","part":"j3_pulley_44t","process":"COTS Timing Pulley (Al)","material":"6061-T6 / COTS","bbox_mm":[42.02,17.0,42.02],"volume_cm3":22.131,"mass_g":59.75,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"fore","part":"f_spine_pos","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[206.5,3.5,26.0],"volume_cm3":11.747,"mass_g":31.72,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":4.09},{"subassembly":"fore","part":"f_spine_neg","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[206.5,3.5,26.0],"volume_cm3":11.747,"mass_g":31.72,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":4.09},{"subassembly":"fore","part":"j4_motor","process":"COTS Motor / Gearmotor","material":"USMCA Ferrite / COTS","bbox_mm":[64.0,28.0,28.0],"volume_cm3":39.408,"mass_g":179.31,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"fore","part":"j4_thermal_saddle","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[48.0,47.6,32.0],"volume_cm3":42.707,"mass_g":115.31,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"fore","part":"j4_bevel_pinion","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[21.1,16.26,16.26],"volume_cm3":1.466,"mass_g":11.51,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"fore","part":"j4_bevel_guard","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[42.8,47.6,28.6],"volume_cm3":7.799,"mass_g":8.97,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"fore","part":"f_shell_hi","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[98.5,66.0,32.6],"volume_cm3":23.747,"mass_g":27.31,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":6.91},{"subassembly":"fore","part":"f_shell_lo","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[98.5,66.0,32.6],"volume_cm3":23.747,"mass_g":27.31,"delta_vs_c_rev210":"MODIFIED","mass_delta_g":6.91},{"subassembly":"fore","part":"f_cross_tie","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[16.0,47.6,10.0],"volume_cm3":7.616,"mass_g":20.56,"delta_vs_c_rev210":"NEW","mass_delta_g":20.56},{"subassembly":"wrist","part":"j4_axle","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[8.0,56.0,8.0],"volume_cm3":2.815,"mass_g":22.1,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j4_bevel_crown","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[24.0,3.0,24.0],"volume_cm3":0.789,"mass_g":6.19,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j4_yoke_pos","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[21.3,8.0,14.0],"volume_cm3":1.774,"mass_g":4.79,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j4_yoke_neg","process":"Laser-Cut 6061-T6 Plate","material":"6061-T6 Aluminum","bbox_mm":[21.3,8.0,14.0],"volume_cm3":1.774,"mass_g":4.79,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"wrist_collar","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[44.5,39.0,39.0],"volume_cm3":14.176,"mass_g":16.3,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j5_motor","process":"COTS Motor / Gearmotor","material":"USMCA Ferrite / COTS","bbox_mm":[44.0,22.0,22.0],"volume_cm3":16.726,"mass_g":76.1,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"wrist_flange","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[4.4,38.0,38.0],"volume_cm3":4.99,"mass_g":13.47,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_gear_base","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[8.9,26.8,50.4],"volume_cm3":6.971,"mass_g":18.82,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"grip_body_rear","process":"3-Axis CNC Delrin/POM","material":"Acetal / Delrin POM","bbox_mm":[10.55,90.0,55.4],"volume_cm3":23.048,"mass_g":32.5,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"grip_body_front","process":"3-Axis CNC Delrin/POM","material":"Acetal / Delrin POM","bbox_mm":[14.25,90.0,32.0],"volume_cm3":36.956,"mass_g":52.11,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_motor_sleeve","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[41.3,37.6,23.7],"volume_cm3":6.343,"mass_g":17.13,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_motor_endcap","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[34.0,1.6,23.7],"volume_cm3":0.767,"mass_g":2.07,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_bevel_cap","process":"PC-ABS Print / Mold","material":"PC-ABS (FR)","bbox_mm":[21.2,18.9,21.2],"volume_cm3":3.456,"mass_g":3.97,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_motor","process":"COTS Motor / Gearmotor","material":"USMCA Ferrite / COTS","bbox_mm":[20.0,43.09,20.0],"volume_cm3":11.399,"mass_g":51.86,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_bevel_in","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[9.36,4.84,9.36],"volume_cm3":0.156,"mass_g":1.22,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_input_pinion","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[19.24,12.5,12.5],"volume_cm3":0.903,"mass_g":7.09,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_transfer_gear","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[8.8,15.7,15.7],"volume_cm3":0.925,"mass_g":7.26,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"j6_rack_pinion","process":"COTS Steel Drive / Bearing / Brake","material":"Alloy Steel / COTS","bbox_mm":[26.5,10.9,10.9],"volume_cm3":1.181,"mass_g":9.27,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"rack_r","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[31.0,49.0,6.2],"volume_cm3":2.1,"mass_g":5.67,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"rack_l","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[31.0,49.0,6.2],"volume_cm3":2.1,"mass_g":5.67,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"blade_r","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[53.3,4.0,17.6],"volume_cm3":2.746,"mass_g":7.41,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"blade_l","process":"3-Axis CNC 6061-T6","material":"6061-T6 Aluminum","bbox_mm":[53.3,4.0,17.6],"volume_cm3":2.746,"mass_g":7.41,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"pad_r","process":"Custom G11-FTO Tactile Pad","material":"FR4/G11 + Silicone","bbox_mm":[40.0,2.35,13.0],"volume_cm3":1.222,"mass_g":2.26,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0},{"subassembly":"wrist","part":"pad_l","process":"Custom G11-FTO Tactile Pad","material":"FR4/G11 + Silicone","bbox_mm":[40.0,2.35,13.0],"volume_cm3":1.222,"mass_g":2.26,"delta_vs_c_rev210":"UNCHANGED","mass_delta_g":0.0}]};
+    const KIT = {"status":"SIM_SCREENING_ONLY","open_gates":"G2-G15 OPEN","stage2_full_metal_ready":false,"variant":"c_rev211","zero_fabricated_pricing":true,"modeled_cots_part_count":46,"modeled_cots_total_mass_g":5511.68,"modeled_cots_buckets":{"A. Motors, Gearboxes & Brakes":{"count":10,"mass_g":4233.1},"B. Encoders, Thermal Fan & Tactile Pads":{"count":7,"mass_g":50.3},"C. Belts, Timing Pulleys, Gears, Axles & Idlers":{"count":26,"mass_g":1094.5},"D. Modeled Structural Bearings":{"count":3,"mass_g":133.78}},"belt_iso13050_verification":[{"part_fq":"turret.j2_base_belt","center_dist_mm":134.134,"pulley_teeth":"20T -> 72T","width_mm":9,"open_pitch_mm":410.877,"recommended_gates_gt3":"414-3MGT-09","nominal_pitch_mm":414,"nominal_takeup_mm":3.123,"iso13050_short_min_slack_mm":2.623,"iso13050_short_mountable":true,"engineering_note":"Preferred over 411-3MGT-09 (+0.12 mm < 0.50 mm ISO 13050 tol); +3.12 mm take-up absorbed by +-3.0 mm turret-deck eccentric idler"},{"part_fq":"turret.j3_base_belt","center_dist_mm":134.134,"pulley_teeth":"20T -> 40T","width_mm":9,"open_pitch_mm":358.949,"recommended_gates_gt3":"360-3MGT-09","nominal_pitch_mm":360,"nominal_takeup_mm":1.051,"iso13050_short_min_slack_mm":0.551,"iso13050_short_mountable":true,"engineering_note":"Clears ISO 13050 -0.50 mm short-belt extreme (+0.55 mm min slack); 363-3MGT-09 (+4.05 mm) optional alternate"},{"part_fq":"upper.j3_upper_belt","center_dist_mm":161.3,"pulley_teeth":"24T -> 44T","width_mm":15,"open_pitch_mm":425.166,"recommended_gates_gt3":"426-3MGT-15","nominal_pitch_mm":426,"nominal_takeup_mm":0.834,"iso13050_short_min_slack_mm":0.334,"iso13050_short_mountable":true,"engineering_note":"Primary stock Gates GT3; \u00d818.0 mm backside roller absorbs full ISO 13050 +-0.50 mm (425.5..426.5 mm) in 2.84 mm travel"}],"all_belts_iso13050_short_mountable":true,"modeled_cots_parts":[{"part_fq":"base.brg_lower","bucket":"D. Modeled Structural Bearings","process":"COTS Steel Drive / Bearing / Brake","mass_g":56.52,"bbox_mm":[64.8,64.8,7.0],"delta_vs_c_rev210":"UNCHANGED","spec":"6810-2RS thin-section deep-groove ball bearing (\u00d850\u00d7\u00d865\u00d77.0 mm, lower turret spindle)","coo_or_bench_gate":"Housing \u00d865 H7 / spindle \u00d850 js6 (24 mm axial spacing)"},{"part_fq":"base.brg_upper","bucket":"D. Modeled Structural Bearings","process":"COTS Steel Drive / Bearing / Brake","mass_g":56.52,"bbox_mm":[64.8,64.8,7.0],"delta_vs_c_rev210":"UNCHANGED","spec":"6810-2RS thin-section deep-groove ball bearing (\u00d850\u00d7\u00d865\u00d77.0 mm, upper turret spindle)","coo_or_bench_gate":"Housing \u00d865 H7 / spindle \u00d850 js6 (24 mm axial spacing)"},{"part_fq":"base.j1_motor","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Motor / Gearmotor","mass_g":277.25,"bbox_mm":[83.4,30.5,30.5],"delta_vs_c_rev210":"UNCHANGED","spec":"AMETEK Pittman GM8724 brushed DC gearmotor (24 V, \u00d830.5\u00d783.4 mm)","coo_or_bench_gate":"USMCA PA/MX \u2014 written factory COO verification OPEN"},{"part_fq":"base.j1_bevel_in","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":6.83,"bbox_mm":[5.0,19.6,19.6],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel 45-deg conjugate miter bevel gear (\u00d819.6 mm heel, J1 input)","coo_or_bench_gate":"COTS stock steel miter pair (G6 shaft keying)"},{"part_fq":"base.j1_bevel_out","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":6.83,"bbox_mm":[19.6,19.6,5.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel 45-deg conjugate miter bevel gear (\u00d819.6 mm heel, J1 vertical pinion shaft)","coo_or_bench_gate":"COTS stock steel miter pair (G6 shaft keying)"},{"part_fq":"base.j1_vert_shaft","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":4.24,"bbox_mm":[9.0,9.0,8.5],"delta_vs_c_rev210":"UNCHANGED","spec":"Precision ground \u00d89 mm alloy steel vertical intermediate shaft (8.5 mm exposed + tower journal)","coo_or_bench_gate":"G6 bushing/bearing journal fit in j1_vert_brg_tower"},{"part_fq":"base.j1_spur_18t","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":30.77,"bbox_mm":[26.7,26.7,7.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel m=1.5 18T spur pinion (\u00d827.0 mm pitch, 7.0 mm face)","coo_or_bench_gate":"COTS stock m=1.5 steel spur (C=63.0 mm w/ 66T)"},{"part_fq":"turret.j1_spur_66t","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":310.8,"bbox_mm":[98.7,98.7,7.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel m=1.5 66T spur bull gear (\u00d899.0 mm pitch, 7.0 mm face, 3.67:1 J1 stage)","coo_or_bench_gate":"COTS stock m=1.5 steel spur bored/bolted to spindle"},{"part_fq":"turret.j2_enc","bucket":"B. Encoders, Thermal Fan & Tactile Pads","process":"COTS Sensor / Fan","mass_g":7.4,"bbox_mm":[32.0,8.0,32.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Same Sky AMT212D-V capacitive modular encoder (motor rear shaft, RS-485)","coo_or_bench_gate":"SKU / COO verification OPEN"},{"part_fq":"turret.j2_brake","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Steel Drive / Bearing / Brake","mass_g":167.12,"bbox_mm":[37.0,27.5,37.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Ogura / Thomson SWB-01 24 V spring-set rear holding brake (\u00d837.0\u00d727.5 mm, 12 V PWM hold)","coo_or_bench_gate":"SKU / COO & 24 V battery-backed manual release (ISO 10218-1) OPEN"},{"part_fq":"turret.j2_motor","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Motor / Gearmotor","mass_g":980.15,"bbox_mm":[54.0,94.06,54.0],"delta_vs_c_rev210":"UNCHANGED","spec":"AMETEK Pittman 14203 brushed DC motor (24 V, \u00d854.0\u00d794.1 mm, custom >=32 mm rear shaft)","coo_or_bench_gate":"USMCA PA/MX \u2014 custom rear-shaft drawing & COO OPEN"},{"part_fq":"turret.j2_gb","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Steel Drive / Bearing / Brake","mass_g":677.02,"bbox_mm":[52.0,65.5,52.0],"delta_vs_c_rev210":"UNCHANGED","spec":"PLG52 planetary gearbox mated to Pittman 14203 (\u00d852.0\u00d765.5 mm)","coo_or_bench_gate":"Paired USMCA factory assembly \u2014 COO & backlash spec OPEN"},{"part_fq":"turret.j2_pinion","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":29.24,"bbox_mm":[19.1,13.0,19.1],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel GT3-3M 20T flanged motor pinion (for 9 mm belt, \u00d819.10 mm pitch)","coo_or_bench_gate":"Keyed / D-shaft fit to PLG52 output shaft (G6 detail)"},{"part_fq":"turret.j3_enc","bucket":"B. Encoders, Thermal Fan & Tactile Pads","process":"COTS Sensor / Fan","mass_g":7.4,"bbox_mm":[32.0,8.0,32.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Same Sky AMT212D-V capacitive modular encoder (motor rear shaft, RS-485)","coo_or_bench_gate":"SKU / COO verification OPEN"},{"part_fq":"turret.j3_brake","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Steel Drive / Bearing / Brake","mass_g":167.12,"bbox_mm":[37.0,27.5,37.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Ogura / Thomson SWB-01 24 V spring-set rear holding brake (\u00d837.0\u00d727.5 mm, 12 V PWM hold)","coo_or_bench_gate":"SKU / COO & 24 V battery-backed manual release (ISO 10218-1) OPEN"},{"part_fq":"turret.j3_motor","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Motor / Gearmotor","mass_g":980.15,"bbox_mm":[54.0,94.06,54.0],"delta_vs_c_rev210":"UNCHANGED","spec":"AMETEK Pittman 14203 brushed DC motor (24 V, \u00d854.0\u00d794.1 mm, custom >=32 mm rear shaft)","coo_or_bench_gate":"USMCA PA/MX \u2014 custom rear-shaft drawing & COO OPEN"},{"part_fq":"turret.j3_gb","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Steel Drive / Bearing / Brake","mass_g":677.02,"bbox_mm":[52.0,65.5,52.0],"delta_vs_c_rev210":"UNCHANGED","spec":"PLG52 planetary gearbox mated to Pittman 14203 (\u00d852.0\u00d765.5 mm)","coo_or_bench_gate":"Paired USMCA factory assembly \u2014 COO & backlash spec OPEN"},{"part_fq":"turret.j3_pinion","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":29.24,"bbox_mm":[19.1,13.0,19.1],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel GT3-3M 20T flanged motor pinion (for 9 mm belt, \u00d819.10 mm pitch)","coo_or_bench_gate":"Keyed / D-shaft fit to PLG52 output shaft (G6 detail)"},{"part_fq":"turret.cooling_fan","bucket":"B. Encoders, Thermal Fan & Tactile Pads","process":"COTS Sensor / Fan","mass_g":18.4,"bbox_mm":[10.0,40.0,40.0],"delta_vs_c_rev210":"UNCHANGED","spec":"40\u00d740\u00d710 mm 24 V DC axial dome cooling fan (40\u00d720 mm high-SP fallback if G5 >30 C amb hot spot)","coo_or_bench_gate":"G5 dome thermal soak at 34.3 W I^2R screening load OPEN"},{"part_fq":"turret.j2_axle","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":214.85,"bbox_mm":[12.0,242.0,12.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Precision ground \u00d812\u00d7242 mm hardened alloy steel main shoulder axle","coo_or_bench_gate":"js6 bearing/cheek fit + AMT212D-V output-encoder stub"},{"part_fq":"turret.j2_out_enc","bucket":"B. Encoders, Thermal Fan & Tactile Pads","process":"COTS Sensor / Fan","mass_g":7.08,"bbox_mm":[28.0,10.0,28.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Same Sky AMT212D-V output-side encoder on J2 axle (coaxial 2.5 deg slip observer)","coo_or_bench_gate":"Dual-channel SLS/STO slip-observer bench check (G4/G9 OPEN)"},{"part_fq":"turret.j2_base_belt","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Gates GT3-3M Belt","mass_g":12.19,"bbox_mm":[95.93,9.0,175.93],"delta_vs_c_rev210":"UNCHANGED","spec":"Gates PowerGrip GT3 414-3MGT-09 (138T, 9 mm wide, +3.12 mm take-up over 410.88 mm open pitch)","coo_or_bench_gate":"G2/G3 dynamic tooth-jump & E-stop slam test OPEN"},{"part_fq":"turret.j3_base_belt","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Gates GT3-3M Belt","mass_g":10.78,"bbox_mm":[80.65,9.0,160.65],"delta_vs_c_rev210":"UNCHANGED","spec":"Gates PowerGrip GT3 360-3MGT-09 (120T, 9 mm wide, +1.05 mm take-up over 358.95 mm open pitch)","coo_or_bench_gate":"G2/G3 dynamic tooth-jump & E-stop slam test OPEN"},{"part_fq":"turret.j2_idler","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":24.08,"bbox_mm":[13.0,13.3,99.3],"delta_vs_c_rev210":"UNCHANGED","spec":"Turret-deck eccentric backside belt idler assembly (\u00d813.0\u00d79.0 mm roller + stanchion)","coo_or_bench_gate":"\u00b13.0 mm eccentric tensioner slot on turret_deck (G6 detail)"},{"part_fq":"turret.j3_base_idler","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":25.42,"bbox_mm":[20.0,13.3,99.3],"delta_vs_c_rev210":"UNCHANGED","spec":"Turret-deck eccentric backside belt idler assembly (\u00d813.0\u00d79.0 mm roller + stanchion)","coo_or_bench_gate":"\u00b13.0 mm eccentric tensioner slot on turret_deck (G6 detail)"},{"part_fq":"upper.j2_pulley_72t","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Timing Pulley (Al)","mass_g":126.1,"bbox_mm":[68.76,13.0,68.76],"delta_vs_c_rev210":"UNCHANGED","spec":"6061-T6 GT3-3M 72T flanged timing pulley (for 9 mm belt, \u00d868.76 mm pitch)","coo_or_bench_gate":"Pinned/bolted to u_spine_pos hub (G6 detail)"},{"part_fq":"upper.j3_in_40t","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Timing Pulley (Al)","mass_g":35.99,"bbox_mm":[38.2,13.0,38.2],"delta_vs_c_rev210":"UNCHANGED","spec":"6061-T6 GT3-3M 40T flanged timing pulley (for 9 mm belt, \u00d838.20 mm pitch)","coo_or_bench_gate":"Coaxial input on j3_coax_sleeve (G6 detail)"},{"part_fq":"upper.j3_coax_24t","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Timing Pulley (Al)","mass_g":13.39,"bbox_mm":[22.92,17.0,22.92],"delta_vs_c_rev210":"UNCHANGED","spec":"6061-T6 GT3-3M 24T flanged timing pulley (for 15 mm belt, \u00d822.92 mm pitch)","coo_or_bench_gate":"Coaxial output on j3_coax_sleeve (G6 detail)"},{"part_fq":"upper.j3_coax_brg_6804","bucket":"D. Modeled Structural Bearings","process":"COTS Steel Drive / Bearing / Brake","mass_g":20.74,"bbox_mm":[32.0,7.0,32.0],"delta_vs_c_rev210":"UNCHANGED","spec":"6804-2RS deep-groove ball bearing (\u00d820\u00d7\u00d832\u00d77.0 mm, coaxial J3 elbow hub)","coo_or_bench_gate":"Centered in 7.2 mm u_spine_neg boss (\u00d832 H7 / \u00d820 js6)"},{"part_fq":"upper.j3_upper_belt","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Gates GT3-3M Belt","mass_g":21.28,"bbox_mm":[199.72,15.0,47.95],"delta_vs_c_rev210":"MODIFIED","spec":"Gates PowerGrip GT3 426-3MGT-15 (142T, 15 mm wide, +0.834 mm take-up over 425.17 mm open pitch)","coo_or_bench_gate":"G2/G3 tooth-jump, E-stop slam & \u00d818 mm backside flex fatigue OPEN"},{"part_fq":"upper.j3_elbow_idler","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":33.55,"bbox_mm":[18.0,18.7,26.1],"delta_vs_c_rev210":"MODIFIED","spec":"C-Rev2.11 Gates-compliant \u00d818.0 mm smooth flat backside roller + hardened slotted bracket (2.84 mm travel)","coo_or_bench_gate":"Class 10.9 M5 shoulder bolt / straddle pin; TIR <= 0.05 mm (G2/G6 OPEN)"},{"part_fq":"fore.j3_axle","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":34.53,"bbox_mm":[10.0,56.0,10.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Precision ground \u00d810\u00d756 mm hardened alloy steel elbow axle","coo_or_bench_gate":"js6 fit + AMT212D-V output-encoder stub"},{"part_fq":"fore.j3_out_enc","bucket":"B. Encoders, Thermal Fan & Tactile Pads","process":"COTS Sensor / Fan","mass_g":5.5,"bbox_mm":[26.0,9.0,26.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Same Sky AMT212D-V output-side encoder on J3 elbow axle (coaxial 2.5 deg slip observer)","coo_or_bench_gate":"Dual-channel SLS/STO slip-observer bench check (G4/G9 OPEN)"},{"part_fq":"fore.j3_pulley_44t","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Timing Pulley (Al)","mass_g":59.75,"bbox_mm":[42.02,17.0,42.02],"delta_vs_c_rev210":"UNCHANGED","spec":"6061-T6 GT3-3M 44T flanged timing pulley (for 15 mm belt, \u00d842.02 mm pitch)","coo_or_bench_gate":"Pinned/keyed to j3_axle & f_spine (G6 detail)"},{"part_fq":"fore.j4_motor","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Motor / Gearmotor","mass_g":179.31,"bbox_mm":[64.0,28.0,28.0],"delta_vs_c_rev210":"UNCHANGED","spec":"24 V compact DC planetary gearmotor (\u00d828.0\u00d764.0 mm, >=1.13 N\u00b7m hot cont. output)","coo_or_bench_gate":"SKU / COO & unbraked power-loss droop bench check OPEN"},{"part_fq":"fore.j4_bevel_pinion","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":11.51,"bbox_mm":[21.1,16.26,16.26],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel m=1.0 16T conjugate bevel pinion (33.69 deg pitch half-angle)","coo_or_bench_gate":"COTS stock m=1.0 16T/24T bevel set (1.5:1)"},{"part_fq":"wrist.j4_axle","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":22.1,"bbox_mm":[8.0,56.0,8.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Precision ground \u00d88\u00d756 mm hardened alloy steel wrist pitch axle","coo_or_bench_gate":"js6 fit + keyed j4_bevel_crown seat"},{"part_fq":"wrist.j4_bevel_crown","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":6.19,"bbox_mm":[24.0,3.0,24.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel m=1.0 24T conjugate bevel crown (R_heel=12.00 mm, 1.5:1 J4 stage)","coo_or_bench_gate":"COTS stock m=1.0 16T/24T bevel set (G6 drum clearance >=0.8 mm)"},{"part_fq":"wrist.j5_motor","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Motor / Gearmotor","mass_g":76.1,"bbox_mm":[44.0,22.0,22.0],"delta_vs_c_rev210":"UNCHANGED","spec":"24 V compact DC planetary gearmotor (\u00d822.0\u00d744.0 mm, >=0.45 N\u00b7m hot cont. output)","coo_or_bench_gate":"SKU / COO verification OPEN"},{"part_fq":"wrist.j6_motor","bucket":"A. Motors, Gearboxes & Brakes","process":"COTS Motor / Gearmotor","mass_g":51.86,"bbox_mm":[20.0,43.09,20.0],"delta_vs_c_rev210":"UNCHANGED","spec":"24 V compact DC planetary gearmotor (\u00d820.0\u00d736 mm body / 43.1 mm OAL, 1.2 W foldback = 10.7 N grip)","coo_or_bench_gate":"Lock exact winding R & gear ratio proving 1.2 W sustains 10.7 N (G10 soak OPEN)"},{"part_fq":"wrist.j6_bevel_in","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":1.22,"bbox_mm":[9.36,4.84,9.36],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel AGMA m=0.6 16T miter bevel input w/ \u00d87.6\u00d73.4 mm COTS hub (b/R_e=30.0%)","coo_or_bench_gate":"COTS stock m=0.6 16T/16T miter set (3.57 mm MD room verified)"},{"part_fq":"wrist.j6_input_pinion","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":7.09,"bbox_mm":[19.24,12.5,12.5],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel multi-piece keyed \u00d84 mm shaft w/ m=0.6 16T bevel_out + m=0.8 16T spur pinion","coo_or_bench_gate":"Keyed/pinned stock gears + E-clip grooves + 2\u00d7 F684ZZ bearings"},{"part_fq":"wrist.j6_transfer_gear","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":7.26,"bbox_mm":[8.8,15.7,15.7],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel m=0.8 20T transfer spur gear on \u00d84 mm shaft","coo_or_bench_gate":"Keyed/pinned stock gear + E-clip grooves + 2\u00d7 F684ZZ bearings"},{"part_fq":"wrist.j6_rack_pinion","bucket":"C. Belts, Timing Pulleys, Gears, Axles & Idlers","process":"COTS Steel Drive / Bearing / Brake","mass_g":9.27,"bbox_mm":[26.5,10.9,10.9],"delta_vs_c_rev210":"UNCHANGED","spec":"Steel m=0.8 14T rack-drive spur pinion (x=+0.18 profile shift) on \u00d84 mm shaft","coo_or_bench_gate":"Keyed/pinned stock gear + E-clip grooves + 2\u00d7 F684ZZ bearings"},{"part_fq":"wrist.pad_r","bucket":"B. Encoders, Thermal Fan & Tactile Pads","process":"Custom G11-FTO Tactile Pad","mass_g":2.26,"bbox_mm":[40.0,2.35,13.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Custom G11-FTO strain-gauge tactile finger pad (40.0\u00d713.0\u00d72.35 mm, FR4/G11 + silicone)","coo_or_bench_gate":"G11-FTO strain-gauge production default (LPS28DFW strictly lab-only)"},{"part_fq":"wrist.pad_l","bucket":"B. Encoders, Thermal Fan & Tactile Pads","process":"Custom G11-FTO Tactile Pad","mass_g":2.26,"bbox_mm":[40.0,2.35,13.0],"delta_vs_c_rev210":"UNCHANGED","spec":"Custom G11-FTO strain-gauge tactile finger pad (40.0\u00d713.0\u00d72.35 mm, FR4/G11 + silicone)","coo_or_bench_gate":"G11-FTO strain-gauge production default (LPS28DFW strictly lab-only)"}],"unmodeled_g6_line_item_count":25,"unmodeled_g6_fastener_count_per_arm":99,"unmodeled_g6_total_pcs_per_arm":123,"unmodeled_g6_total_pcs_with_spares":182,"unmodeled_g6_consolidated_bins":[{"category":"Fastener (SHCS / Shoulder)","item":"M6\u00d720 Class 10.9 SHCS + hardened washer","qty_per_arm":4,"recommended_bench_spares":2,"total_bench_kit_qty":6,"locations":["base: 4\u00d7 (4\u00d7 base_plate clamp ears to rigid bench (mandatory for powered ops))"]},{"category":"Fastener (SHCS / Shoulder)","item":"M5 Class 10.9 precision shoulder bolt (w/ locknut or straddle pin option)","qty_per_arm":1,"recommended_bench_spares":1,"total_bench_kit_qty":2,"locations":["upper: 1\u00d7 (C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler axle (50.4 N steady / 187.9 N E-stop))"]},{"category":"Fastener (SHCS / Shoulder)","item":"M4\u00d725 Class 12.9 SHCS","qty_per_arm":8,"recommended_bench_spares":4,"total_bench_kit_qty":12,"locations":["turret: 8\u00d7 (4\u00d7 per Pittman 14203 split-clamp cradle/strap (cradle_j2/strap_j2 & cradle_j3/strap_j3))"]},{"category":"Fastener (SHCS / Shoulder)","item":"M4\u00d716 Class 12.9 SHCS + nylon-insert locknut","qty_per_arm":4,"recommended_bench_spares":2,"total_bench_kit_qty":6,"locations":["turret: 4\u00d7 (2\u00d7 eccentric tensioner slot bolts per turret-deck base idler (j2_idler, j3_base_idler))"]},{"category":"Fastener (SHCS / Shoulder)","item":"M4\u00d712 Class 12.9 SHCS","qty_per_arm":18,"recommended_bench_spares":6,"total_bench_kit_qty":24,"locations":["base: 6\u00d7 (brg_housing bolted to base_plate)","turret: 8\u00d7 (4\u00d7 per motor cradle (cradle_j2, cradle_j3) bolted to turret_deck)","upper: 4\u00d7 (u_cross_tie bolted to u_spine_pos/neg (2\u00d7 per side))"]},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d720 Class 12.9 SHCS","qty_per_arm":4,"recommended_bench_spares":2,"total_bench_kit_qty":6,"locations":["wrist: 4\u00d7 (grip_body_front bolted to grip_body_rear (Delrin/POM split palm))"]},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d716 Stainless SHCS","qty_per_arm":4,"recommended_bench_spares":2,"total_bench_kit_qty":6,"locations":["turret: 4\u00d7 (40\u00d740\u00d710 mm dome cooling fan + fan_shroud mounting)"]},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d710 Class 12.9 SHCS","qty_per_arm":12,"recommended_bench_spares":6,"total_bench_kit_qty":18,"locations":["fore: 4\u00d7 (C-Rev2.11 proximal f_cross_tie bolted to f_spine_pos/neg (2\u00d7 per side))","fore: 4\u00d7 (j4_thermal_saddle bolted to f_spine_pos/neg)","wrist: 4\u00d7 (j6_gear_base bolted to wrist_flange)"]},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d78 Stainless SHCS (captive / clamshell / pinch)","qty_per_arm":26,"recommended_bench_spares":8,"total_bench_kit_qty":34,"locations":["turret: 16\u00d7 (8\u00d7 dome-to-deck captive screws + 4\u00d7 j2_belt_guard clamshell + 4\u00d7 j3_belt_guard clamshell)","upper: 4\u00d7 (4\u00d7 split j3_elbow_belt_guard clamshell screws)","fore: 6\u00d7 (4\u00d7 split j4_bevel_guard clamshell + 2\u00d7 j4_thermal_saddle pinch-clamp screws)"]},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d76 Stainless captive screw","qty_per_arm":8,"recommended_bench_spares":2,"total_bench_kit_qty":10,"locations":["turret: 8\u00d7 (4\u00d7 captive screws per radial SWB-01 brake service cover (port_cover_j2, port_cover_j3))"]},{"category":"Fastener (SHCS / Shoulder)","item":"M2.5\u00d78 Class 12.9 SHCS","qty_per_arm":4,"recommended_bench_spares":2,"total_bench_kit_qty":6,"locations":["wrist: 4\u00d7 (4\u00d7 removable j6_bevel_cap retention screws)"]},{"category":"Fastener (SHCS / Shoulder)","item":"M2\u00d78 Class 12.9 SHCS","qty_per_arm":6,"recommended_bench_spares":4,"total_bench_kit_qty":10,"locations":["wrist: 6\u00d7 (4\u00d7 interlocking 9.5\u00d74.0 mm Z-lap blade-to-rack screws (2\u00d7 per jaw) + 2\u00d7 symmetric \u00b1X j6_motor_endcap ear screws)"]},{"category":"Dowel, Miniature Bearing & Retention","item":"\u00d83\u00d712 mm hardened alloy steel dowel pin (ISO 2338 m6)","qty_per_arm":6,"recommended_bench_spares":4,"total_bench_kit_qty":10,"locations":["upper/fore/wrist: 6\u00d7 (2\u00d7 u_cross_tie + 2\u00d7 C-Rev2.11 f_cross_tie + 2\u00d7 grip_body_rear/front split palm alignment)"]},{"category":"Dowel, Miniature Bearing & Retention","item":"F684ZZ flanged miniature ball bearing (\u00d84\u00d7\u00d89\u00d74 mm, \u00d89 H7 pocket)","qty_per_arm":6,"recommended_bench_spares":2,"total_bench_kit_qty":8,"locations":["wrist: 6\u00d7 (2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion))"]},{"category":"Dowel, Miniature Bearing & Retention","item":"625-2RS miniature bearing (\u00d85\u00d7\u00d816\u00d75 mm) \u00d7 2 + ground \u00d818.0 mm smooth steel sleeve","qty_per_arm":2,"recommended_bench_spares":2,"total_bench_kit_qty":4,"locations":["upper: 2\u00d7 (Dual shielded bearings inside C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler roller (TIR <= 0.05 mm))"]},{"category":"Dowel, Miniature Bearing & Retention","item":"\u00d84 mm retaining E-clip (DIN 6799, carbon spring steel)","qty_per_arm":6,"recommended_bench_spares":6,"total_bench_kit_qty":12,"locations":["wrist: 6\u00d7 (2\u00d7 axial retention grooves per \u00d84 mm J6 gear shaft (3 shafts total))"]},{"category":"Thermal, Sealing & Cable Protection","item":"0.5 mm silicone thermally conductive TIM pad (>= 3.0 W/m\u00b7K)","qty_per_arm":2,"recommended_bench_spares":2,"total_bench_kit_qty":4,"locations":["fore/wrist: 2\u00d7 (1\u00d7 j4_thermal_saddle pinch bore + 1\u00d7 j6_motor_sleeve 0.15 mm motor bore & 0.40 mm thermal-bridge lap)"]},{"category":"Thermal, Sealing & Cable Protection","item":"Closed-cell silicone foam sealing strip (0.8\u20131.0 mm thick, adhesive-backed)","qty_per_arm":1,"recommended_bench_spares":1,"total_bench_kit_qty":2,"locations":["turret: 1\u00d7 (X=0 dome_pos/neg_x & dome_lid_pos/neg overlapping lap seams + fan_shroud 0.30 mm gasket seat (1 m kit))"]},{"category":"Thermal, Sealing & Cable Protection","item":"Elastomeric split umbilical grommet (\u00d820 mm panel bore, Shore 60A EPDM/silicone)","qty_per_arm":1,"recommended_bench_spares":1,"total_bench_kit_qty":2,"locations":["turret: 1\u00d7 (dome_lid \u00d820 mm top umbilical collar (zero thermal bypass / cable chafe))"]}],"unmodeled_g6_by_subassembly":[{"category":"Fastener (SHCS / Shoulder)","item":"M6\u00d720 Class 10.9 SHCS + hardened washer","subassembly":"base","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"4\u00d7 base_plate clamp ears to rigid bench (mandatory for powered ops)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M5 Class 10.9 precision shoulder bolt (w/ locknut or straddle pin option)","subassembly":"upper","qty_per_arm":1,"recommended_bench_spares":1,"joint_location":"C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler axle (50.4 N steady / 187.9 N E-stop)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a73"},{"category":"Fastener (SHCS / Shoulder)","item":"M4\u00d725 Class 12.9 SHCS","subassembly":"turret","qty_per_arm":8,"recommended_bench_spares":4,"joint_location":"4\u00d7 per Pittman 14203 split-clamp cradle/strap (cradle_j2/strap_j2 & cradle_j3/strap_j3)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M4\u00d716 Class 12.9 SHCS + nylon-insert locknut","subassembly":"turret","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"2\u00d7 eccentric tensioner slot bolts per turret-deck base idler (j2_idler, j3_base_idler)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M4\u00d712 Class 12.9 SHCS","subassembly":"base","qty_per_arm":6,"recommended_bench_spares":2,"joint_location":"brg_housing bolted to base_plate","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M4\u00d712 Class 12.9 SHCS","subassembly":"turret","qty_per_arm":8,"recommended_bench_spares":2,"joint_location":"4\u00d7 per motor cradle (cradle_j2, cradle_j3) bolted to turret_deck","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M4\u00d712 Class 12.9 SHCS","subassembly":"upper","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"u_cross_tie bolted to u_spine_pos/neg (2\u00d7 per side)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d720 Class 12.9 SHCS","subassembly":"wrist","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"grip_body_front bolted to grip_body_rear (Delrin/POM split palm)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d716 Stainless SHCS","subassembly":"turret","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"40\u00d740\u00d710 mm dome cooling fan + fan_shroud mounting","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d710 Class 12.9 SHCS","subassembly":"fore","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"C-Rev2.11 proximal f_cross_tie bolted to f_spine_pos/neg (2\u00d7 per side)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a73"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d710 Class 12.9 SHCS","subassembly":"fore","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"j4_thermal_saddle bolted to f_spine_pos/neg","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d710 Class 12.9 SHCS","subassembly":"wrist","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"j6_gear_base bolted to wrist_flange","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d78 Stainless SHCS (captive / clamshell / pinch)","subassembly":"turret","qty_per_arm":16,"recommended_bench_spares":4,"joint_location":"8\u00d7 dome-to-deck captive screws + 4\u00d7 j2_belt_guard clamshell + 4\u00d7 j3_belt_guard clamshell","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d78 Stainless SHCS (captive / clamshell / pinch)","subassembly":"upper","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"4\u00d7 split j3_elbow_belt_guard clamshell screws","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d78 Stainless SHCS (captive / clamshell / pinch)","subassembly":"fore","qty_per_arm":6,"recommended_bench_spares":2,"joint_location":"4\u00d7 split j4_bevel_guard clamshell + 2\u00d7 j4_thermal_saddle pinch-clamp screws","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M3\u00d76 Stainless captive screw","subassembly":"turret","qty_per_arm":8,"recommended_bench_spares":2,"joint_location":"4\u00d7 captive screws per radial SWB-01 brake service cover (port_cover_j2, port_cover_j3)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M2.5\u00d78 Class 12.9 SHCS","subassembly":"wrist","qty_per_arm":4,"recommended_bench_spares":2,"joint_location":"4\u00d7 removable j6_bevel_cap retention screws","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Fastener (SHCS / Shoulder)","item":"M2\u00d78 Class 12.9 SHCS","subassembly":"wrist","qty_per_arm":6,"recommended_bench_spares":4,"joint_location":"4\u00d7 interlocking 9.5\u00d74.0 mm Z-lap blade-to-rack screws (2\u00d7 per jaw) + 2\u00d7 symmetric \u00b1X j6_motor_endcap ear screws","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Dowel, Miniature Bearing & Retention","item":"\u00d83\u00d712 mm hardened alloy steel dowel pin (ISO 2338 m6)","subassembly":"upper/fore/wrist","qty_per_arm":6,"recommended_bench_spares":4,"joint_location":"2\u00d7 u_cross_tie + 2\u00d7 C-Rev2.11 f_cross_tie + 2\u00d7 grip_body_rear/front split palm alignment","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71 & \u00a73"},{"category":"Dowel, Miniature Bearing & Retention","item":"F684ZZ flanged miniature ball bearing (\u00d84\u00d7\u00d89\u00d74 mm, \u00d89 H7 pocket)","subassembly":"wrist","qty_per_arm":6,"recommended_bench_spares":2,"joint_location":"2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Dowel, Miniature Bearing & Retention","item":"625-2RS miniature bearing (\u00d85\u00d7\u00d816\u00d75 mm) \u00d7 2 + ground \u00d818.0 mm smooth steel sleeve","subassembly":"upper","qty_per_arm":2,"recommended_bench_spares":2,"joint_location":"Dual shielded bearings inside C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler roller (TIR <= 0.05 mm)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a73"},{"category":"Dowel, Miniature Bearing & Retention","item":"\u00d84 mm retaining E-clip (DIN 6799, carbon spring steel)","subassembly":"wrist","qty_per_arm":6,"recommended_bench_spares":6,"joint_location":"2\u00d7 axial retention grooves per \u00d84 mm J6 gear shaft (3 shafts total)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Thermal, Sealing & Cable Protection","item":"0.5 mm silicone thermally conductive TIM pad (>= 3.0 W/m\u00b7K)","subassembly":"fore/wrist","qty_per_arm":2,"recommended_bench_spares":2,"joint_location":"1\u00d7 j4_thermal_saddle pinch bore + 1\u00d7 j6_motor_sleeve 0.15 mm motor bore & 0.40 mm thermal-bridge lap","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Thermal, Sealing & Cable Protection","item":"Closed-cell silicone foam sealing strip (0.8\u20131.0 mm thick, adhesive-backed)","subassembly":"turret","qty_per_arm":1,"recommended_bench_spares":1,"joint_location":"X=0 dome_pos/neg_x & dome_lid_pos/neg overlapping lap seams + fan_shroud 0.30 mm gasket seat (1 m kit)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"},{"category":"Thermal, Sealing & Cable Protection","item":"Elastomeric split umbilical grommet (\u00d820 mm panel bore, Shore 60A EPDM/silicone)","subassembly":"turret","qty_per_arm":1,"recommended_bench_spares":1,"joint_location":"dome_lid \u00d820 mm top umbilical collar (zero thermal bypass / cable chafe)","source_ref":"docs/concept_c_rev26_g6_detail_pack.md \u00a71"}]};
+    const LASER_SHEETS = [{"gauge_mm":"3.5 mm","plates":3,"names":"u_spine_pos, f_spine_pos, f_spine_neg","sheet_mm":"623.3 \u00d7 40.0","util_pct":42.2,"overlaps":0},{"gauge_mm":"5.0 mm","plates":1,"names":"turret_deck","sheet_mm":"278.0 \u00d7 278.0","util_pct":71.7,"overlaps":0},{"gauge_mm":"6.0 mm","plates":3,"names":"base_plate, cheek_pos, cheek_neg","sheet_mm":"380.0 \u00d7 282.0","util_pct":67.6,"overlaps":0},{"gauge_mm":"8.0 mm","plates":2,"names":"j4_yoke_pos, j4_yoke_neg","sheet_mm":"57.6 \u00d7 24.0","util_pct":32.1,"overlaps":0}];
+
+    const HIGH_WASTE_SET = new Set([
+      "base.base_shell", "turret.dome_pos_x", "turret.dome_neg_x",
+      "turret.dome_lid_pos", "turret.dome_lid_neg",
+      "turret.port_cover_j2", "turret.port_cover_j3", "upper.u_spine_neg"
+    ]);
+    const migrated = new Set(HIGH_WASTE_SET);
+    const STORAGE_KEY = "tx101_rev211_kit_checks_v1";
+    let checkedBins = {};
+    try { checkedBins = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { checkedBins = {}; }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n") + "\n";
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    // KPI strip
+    const ca = SCHED.cnc_billet_dfm_audit;
+    const kpis = [
+      { k: "Total OCCT Solids", v: SCHED.part_count_c_rev211 + " / 99", s: SCHED.delta_counts.UNCHANGED + " unchanged · " + SCHED.delta_counts.MODIFIED + " mod · " + SCHED.delta_counts.NEW + " new" },
+      { k: "Exact Robot Mass", v: SCHED.total_mass_c_rev211_kg.toFixed(4) + " kg", s: "+" + SCHED.mass_delta_g.toFixed(2) + " g vs C-Rev2.10" },
+      { k: "CNC Billet Waste", v: ca.high_waste_share_of_total_pct.toFixed(1) + "% in 8 shells", s: ca.high_waste_migration_cm3.toFixed(1) + " / " + ca.total_naive_waste_cm3.toFixed(1) + " cm³" },
+      { k: "Flat Laser Plates", v: "9 plates → 4 sheets", s: "0.0000% vol err · 0 overlaps" },
+      { k: "Modeled COTS Solids", v: KIT.modeled_cots_part_count + " / 46", s: KIT.modeled_cots_total_mass_g.toFixed(2) + " g · 3/3 belts ISO 13050 PASS" },
+      { k: "G6 Assembly Hardware", v: KIT.unmodeled_g6_total_pcs_per_arm + " pcs / arm", s: KIT.unmodeled_g6_fastener_count_per_arm + " fasteners · " + KIT.unmodeled_g6_total_pcs_with_spares + " w/ spares" }
+    ];
+    document.getElementById("kpiStrip").innerHTML = kpis.map(x =>
+      `<div class="kpi"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`
+    ).join("");
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Populate filters
+    const subs = [...new Set(SCHED.parts.map(p => p.subassembly))];
+    const procs = [...new Set(SCHED.parts.map(p => p.process))].sort();
+    const subSel = document.getElementById("subFilter");
+    const procSel = document.getElementById("procFilter");
+    subs.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; subSel.appendChild(o); });
+    procs.forEach(p => { const o = document.createElement("option"); o.value = p; o.textContent = p; procSel.appendChild(o); });
+
+    function filteredParts() {
+      const q = document.getElementById("partSearch").value.trim().toLowerCase();
+      const sf = subSel.value;
+      const pf = procSel.value;
+      const df = document.getElementById("deltaFilter").value;
+      return SCHED.parts.filter(p => {
+        if (sf && p.subassembly !== sf) return false;
+        if (pf && p.process !== pf) return false;
+        if (df && p.delta_vs_c_rev210 !== df) return false;
+        if (q) {
+          const hay = (p.subassembly + "." + p.part + " " + p.process + " " + p.material).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderParts() {
+      const list = filteredParts();
+      const mass = list.reduce((a, p) => a + p.mass_g, 0);
+      document.getElementById("partSummaryLine").textContent =
+        `Showing ${list.length} of ${SCHED.parts.length} solids · Filtered mass: ${mass.toFixed(2)} g (${(mass / 1000).toFixed(4)} kg)`;
+      document.getElementById("partsBody").innerHTML = list.map(p => {
+        const cls = p.delta_vs_c_rev210 === "NEW" ? "newpart" : (p.delta_vs_c_rev210 === "MODIFIED" ? "modified" : "unchanged");
+        const dm = p.mass_delta_g ? ` (${p.mass_delta_g > 0 ? "+" : ""}${p.mass_delta_g.toFixed(2)} g)` : "";
+        return `<tr>
+          <td><code>${esc(p.subassembly + "." + p.part)}</code></td>
+          <td>${esc(p.process)}</td>
+          <td>${esc(p.material)}</td>
+          <td class="num">${p.bbox_mm.map(v => v.toFixed(1)).join(" × ")}</td>
+          <td class="num">${p.volume_cm3.toFixed(2)}</td>
+          <td class="num">${p.mass_g.toFixed(2)}</td>
+          <td><span class="pill ${cls}">${esc(p.delta_vs_c_rev210)}${esc(dm)}</span></td>
+        </tr>`;
+      }).join("");
+    }
+    ["partSearch", "subFilter", "procFilter", "deltaFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderParts);
+      document.getElementById(id).addEventListener("change", renderParts);
+    });
+    document.getElementById("exportPartsCsv").addEventListener("click", () => {
+      const rows = [["part_fq", "subassembly", "part", "process", "material", "bbox_x_mm", "bbox_y_mm", "bbox_z_mm", "volume_cm3", "mass_g", "delta_vs_c_rev210"]];
+      filteredParts().forEach(p => rows.push([
+        p.subassembly + "." + p.part, p.subassembly, p.part, p.process, p.material,
+        p.bbox_mm[0], p.bbox_mm[1], p.bbox_mm[2], p.volume_cm3, p.mass_g, p.delta_vs_c_rev210
+      ]));
+      downloadCsv("tx101_c_rev211_parts_filtered.csv", rows);
+    });
+    renderParts();
+
+    // Tab 2: CNC BTF
+    function renderCnc() {
+      let remWaste = 0;
+      const totWaste = ca.total_naive_waste_cm3;
+      const html = ca.parts_by_waste.map(p => {
+        const isMig = migrated.has(p.part_fq);
+        const effWaste = isMig ? Math.round(p.volume_cm3 * 0.30 * 100) / 100 : p.waste_cm3;
+        remWaste += effWaste;
+        const pctBar = Math.min(100, (p.waste_cm3 / ca.parts_by_waste[0].waste_cm3) * 100);
+        const isHigh = HIGH_WASTE_SET.has(p.part_fq);
+        return `<tr>
+          <td><input type="checkbox" data-fq="${esc(p.part_fq)}" ${isMig ? "checked" : ""} /></td>
+          <td><code>${esc(p.part_fq)}</code> ${isHigh ? '<span class="pill highwaste">Top-8 Shell</span>' : ''}</td>
+          <td class="num">${p.volume_cm3.toFixed(2)}</td>
+          <td class="num">${p.billet_cm3.toFixed(1)}</td>
+          <td class="num">${p.waste_cm3.toFixed(1)}<div class="bar-bg"><div class="bar-fill ${isMig ? 'ok' : (isHigh ? 'bad' : '')}" style="width:${pctBar.toFixed(1)}%"></div></div></td>
+          <td class="num">${p.buy_to_fly.toFixed(2)}×</td>
+          <td><strong>${esc(p.recommended_q100_process)}</strong><br /><span class="note">${esc(p.dfm_note)}</span></td>
+        </tr>`;
+      }).join("");
+      document.getElementById("cncBody").innerHTML = html;
+      const saved = Math.max(0, totWaste - remWaste);
+      const pct = totWaste > 0 ? (saved / totWaste) * 100 : 0;
+      document.getElementById("cncSavingsBadge").textContent =
+        `Remaining Est. Waste: ${remWaste.toFixed(1)} cm³ (Saved ${saved.toFixed(1)} cm³ / -${pct.toFixed(1)}%)`;
+      document.querySelectorAll('#cncBody input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) migrated.add(cb.dataset.fq); else migrated.delete(cb.dataset.fq);
+          renderCnc();
+        });
+      });
+    }
+    document.getElementById("migrateTop8Btn").addEventListener("click", () => {
+      migrated.clear(); HIGH_WASTE_SET.forEach(x => migrated.add(x)); renderCnc();
+    });
+    document.getElementById("resetCncBtn").addEventListener("click", () => {
+      migrated.clear(); renderCnc();
+    });
+    renderCnc();
+
+    // Tab 3: Laser & Belts
+    document.getElementById("laserBody").innerHTML = LASER_SHEETS.map(s => `<tr>
+      <td><strong>${esc(s.gauge_mm)}</strong></td>
+      <td class="num">${s.plates}</td>
+      <td><code>${esc(s.names)}</code></td>
+      <td class="num">${esc(s.sheet_mm)}</td>
+      <td class="num">${s.util_pct.toFixed(1)}%</td>
+      <td><span class="pill pass">${s.overlaps} overlaps</span></td>
+    </tr>`).join("");
+
+    document.getElementById("beltBody").innerHTML = KIT.belt_iso13050_verification.map(b => `<tr>
+      <td><code>${esc(b.part_fq)}</code></td>
+      <td>${esc(b.pulley_teeth)}</td>
+      <td class="num">${b.open_pitch_mm.toFixed(2)}</td>
+      <td><strong>${esc(b.recommended_gates_gt3)}</strong></td>
+      <td class="num">+${b.iso13050_short_min_slack_mm.toFixed(3)} mm</td>
+      <td><span class="pill pass">${b.iso13050_short_mountable ? "PASS" : "FAIL"}</span></td>
+    </tr>`).join("");
+
+    // Tab 4: Kitting Bins & COTS
+    function renderKit() {
+      const incSpares = document.getElementById("includeSpares").checked;
+      let picked = 0;
+      document.getElementById("binsBody").innerHTML = KIT.unmodeled_g6_consolidated_bins.map((b, idx) => {
+        const isChk = !!checkedBins[b.item];
+        if (isChk) picked++;
+        const qty = incSpares ? b.total_bench_kit_qty : b.qty_per_arm;
+        return `<tr>
+          <td><input type="checkbox" data-item="${esc(b.item)}" ${isChk ? "checked" : ""} /></td>
+          <td>${esc(b.category)}</td>
+          <td><strong>${esc(b.item)}</strong></td>
+          <td class="num">${b.qty_per_arm}</td>
+          <td class="num">+${b.recommended_bench_spares}</td>
+          <td class="num"><strong>${qty}</strong></td>
+          <td>${esc(b.locations.join("; "))}</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("kitProgressBadge").textContent =
+        `Picked ${picked} / ${KIT.unmodeled_g6_consolidated_bins.length} bins`;
+      document.querySelectorAll('#binsBody input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", () => {
+          checkedBins[cb.dataset.item] = cb.checked;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedBins)); } catch (e) {}
+          renderKit();
+        });
+      });
+    }
+    document.getElementById("includeSpares").addEventListener("change", renderKit);
+    document.getElementById("clearChecksBtn").addEventListener("click", () => {
+      checkedBins = {};
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      renderKit();
+    });
+    document.getElementById("exportKitCsv").addEventListener("click", () => {
+      const incSpares = document.getElementById("includeSpares").checked;
+      const rows = [["category", "item", "qty_per_arm", "bench_spares", "selected_kit_qty", "picked", "locations"]];
+      KIT.unmodeled_g6_consolidated_bins.forEach(b => rows.push([
+        b.category, b.item, b.qty_per_arm, b.recommended_bench_spares,
+        incSpares ? b.total_bench_kit_qty : b.qty_per_arm,
+        checkedBins[b.item] ? "YES" : "NO",
+        b.locations.join("; ")
+      ]));
+      downloadCsv("tx101_c_rev211_g6_hardware_kit.csv", rows);
+    });
+    renderKit();
+
+    document.getElementById("cotsBody").innerHTML = KIT.modeled_cots_parts.map(c => `<tr>
+      <td><code>${esc(c.part_fq)}</code></td>
+      <td>${esc(c.bucket.split(".")[0])}</td>
+      <td class="num">${c.mass_g.toFixed(2)}</td>
+      <td>${esc(c.spec)}</td>
+      <td>${esc(c.coo_or_bench_gate)}</td>
+    </tr>`).join("");
+  </script>
+</body>
+</html>
