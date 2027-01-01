@@ -365,3 +365,13 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     assert saved_ha == ha
     saved_ha_md = (REPO_ROOT / "docs" / "concept_c_rev211_harness_and_umbilical_spec.md").read_text(encoding="utf-8")
     assert saved_ha_md == HA211.render_markdown(ha, hi)
+
+    maint_md = (REPO_ROOT / "docs" / "concept_c_rev211_maintenance_and_spares.md").read_text(encoding="utf-8")
+    assert "SIM_SCREENING_ONLY" in maint_md and "G2–G15 OPEN" in maint_md
+    assert "stage2_full_metal_ready = false" in maint_md and "$" not in maint_md
+    assert "BENCH_TBD" in maint_md
+    for b in kit["unmodeled_g6_consolidated_bins"]:
+        expected_row = f"| `{b['item']}` | `{b['qty_per_arm']}` | `+{b['recommended_bench_spares']}` | **`{b['total_bench_kit_qty']}`** |"
+        assert expected_row in maint_md, f"Maintenance spares table drift on bin: {b['item']}"
+    total_spares = kit["unmodeled_g6_total_pcs_with_spares"] - kit["unmodeled_g6_total_pcs_per_arm"]
+    assert f"| **`{kit['unmodeled_g6_total_pcs_per_arm']}`** | **`+{total_spares}`** | **`{kit['unmodeled_g6_total_pcs_with_spares']}`** |" in maint_md
