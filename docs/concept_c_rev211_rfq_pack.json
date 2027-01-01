@@ -15,12 +15,12 @@
   "high_btf_shell_part_count": 8,
   "high_btf_shell_parts": [
     "base.base_shell",
-    "base.brg_housing",
     "turret.dome_lid_neg",
     "turret.dome_lid_pos",
     "turret.dome_neg_x",
     "turret.dome_pos_x",
-    "turret.spindle",
+    "turret.port_cover_j2",
+    "turret.port_cover_j3",
     "upper.u_spine_neg"
   ],
   "summary_by_rfq_bucket": {
@@ -81,7 +81,7 @@
     {
       "id": "CMM-03",
       "part_id": "upper.u_spine_neg",
-      "spec": "CMM-03: \u00d832 H7 bore size, C = 161.30 +/-0.05 mm center distance, flush -19.20 mm idler face flatness <= 0.05 mm, 2.84 mm vertical slot width"
+      "spec": "CMM-03: \u00d832 H7 bore size, C = 161.30 +/-0.05 mm center distance, Y = -19.50 mm idler-bracket mating face flatness <= 0.05 mm (mating j3_elbow_idler bracket M5 5.6 mm slot w/ 2.84 mm vertical travel z_i = 15.74..18.58 mm)"
     },
     {
       "id": "CMM-04",
@@ -90,18 +90,18 @@
     },
     {
       "id": "CMM-05",
-      "part_id": "wrist.j6_gear_base",
-      "spec": "CMM-05: All 6x \u00d89 H7 pockets, shaft center-to-center pitch +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm"
+      "part_id": "wrist.j6_gear_base / wrist.grip_body_rear",
+      "spec": "CMM-05: Mated pair 6x \u00d89 H7 F684ZZ pockets (3x in j6_gear_base rear wall + 3x opposing in grip_body_rear), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm"
     },
     {
       "id": "CMM-06",
       "part_id": "wrist.grip_body_rear",
-      "spec": "CMM-06: \u00d83 H7 dowel alignment, T-slot channel width +/-0.03 mm, 3.60 mm roof thickness"
+      "spec": "CMM-06: 3x opposing \u00d89 H7 pockets & 2x \u00d83 H7 dowel alignment, T-slot channel width +/-0.03 mm, 3.60 mm roof thickness"
     },
     {
       "id": "CMM-07",
       "part_id": "wrist.grip_body_front",
-      "spec": "CMM-07: ISO 13857 slot width 3.40 +/-0.10 mm & depth >= 14.5 mm, flush split mating flatness <= 0.05 mm"
+      "spec": "CMM-07: ISO 13857 slot height 3.40 +/-0.10 mm, standalone plate thickness 14.25 +/-0.05 mm (>= 14.50 mm assembled distance to 14T pinion), flush split mating flatness <= 0.05 mm"
     },
     {
       "id": "CMM-08",
@@ -111,22 +111,22 @@
     {
       "id": "CMM-09",
       "part_id": "wrist.rack_r / wrist.rack_l",
-      "spec": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm"
+      "spec": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm, 2x \u00d82.20 mm clearance bores at X=101.5, 106.0 mm"
     },
     {
       "id": "CMM-10",
       "part_id": "wrist.blade_r / wrist.blade_l",
-      "spec": "CMM-10: Z-lap fit to rack_r, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm"
+      "spec": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm"
     },
     {
       "id": "CMM-11",
       "part_id": "upper.u_cross_tie / fore.f_cross_tie",
-      "spec": "CMM-11: Spine-to-spine width 47.60 +/-0.05 mm & end perpendicularity <= 0.03 mm"
+      "spec": "CMM-11: Spine-to-spine width 38.60 +/-0.05 mm (u_cross_tie) / 47.60 +/-0.05 mm (f_cross_tie) & end perpendicularity <= 0.03 mm"
     },
     {
       "id": "CMM-12",
       "part_id": "fore.j4_thermal_saddle",
-      "spec": "CMM-12: \u00d828.0 mm split bore concentricity & 47.60 +/-0.05 mm flange parallelism"
+      "spec": "CMM-12: \u00d828.80 mm split TIM-bore concentricity & 47.60 +/-0.05 mm flange parallelism"
     }
   ],
   "rfq_parts": [
@@ -209,7 +209,7 @@
       "surface_finish_ra_um": 0.8,
       "finish_spec": "Raw / masked on \u00d865 H7 bores; Type II clear anodize optional exterior",
       "cmm_checkpoint": "CMM-01: Dual \u00d865 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm shoulder spacing",
-      "btf_flag": "HIGH_BTF_MIGRATION_CANDIDATE (Qty 1 CNC prototype; migrate to rolled/spun sheet or laser-plate+collar at volume)"
+      "btf_flag": "STANDARD"
     },
     {
       "part_id": "base.j1_cradle",
@@ -232,9 +232,9 @@
         13.0
       ],
       "stock_volume_cm3": 26.52,
-      "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); split motor-clamp bore +0.10/-0.00 mm",
+      "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); single-piece half-saddle \u00d854.0 mm motor cradle bore (passive thermal conduction into base_plate)",
       "surface_finish_ra_um": 1.6,
-      "finish_spec": "Raw deburred 6061-T6 (un-anodized bore for motor thermal conduction)",
+      "finish_spec": "Raw deburred 6061-T6 (un-anodized half-saddle for J1 motor conduction)",
       "cmm_checkpoint": "Standard caliper/bore-gauge FAI check",
       "btf_flag": "STANDARD"
     },
@@ -259,10 +259,10 @@
         42.4
       ],
       "stock_volume_cm3": 39.14,
-      "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); split motor-clamp bore +0.10/-0.00 mm",
+      "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); vertical bearing/bushing journal bore concentric to \u00d89.0 mm steel j1_vert_shaft",
       "surface_finish_ra_um": 1.6,
-      "finish_spec": "Raw deburred 6061-T6 (un-anodized bore for motor thermal conduction)",
-      "cmm_checkpoint": "Standard caliper/bore-gauge FAI check",
+      "finish_spec": "Raw deburred 6061-T6 (or Type II clear anodize masking shaft bore)",
+      "cmm_checkpoint": "Standard bore-gauge & base-squareness FAI check",
       "btf_flag": "STANDARD"
     },
     {
@@ -290,7 +290,7 @@
       "surface_finish_ra_um": 0.8,
       "finish_spec": "Raw precision-ground/turned \u00d850 js6 journals (mask if anodized)",
       "cmm_checkpoint": "CMM-02: Dual \u00d850 js6 journal OD, runout <= 0.015 mm to \u00d836.0 mm through-bore",
-      "btf_flag": "HIGH_BTF_MIGRATION_CANDIDATE (Qty 1 CNC prototype; migrate to rolled/spun sheet or laser-plate+collar at volume)"
+      "btf_flag": "STANDARD"
     },
     {
       "part_id": "turret.turret_deck",
@@ -398,7 +398,7 @@
       "surface_finish_ra_um": 1.6,
       "finish_spec": "MIL-A-8625 Type II matte anodize (mask mating dowel/datum faces)",
       "cmm_checkpoint": "Standard FAI dimensional check against STEP solid",
-      "btf_flag": "STANDARD"
+      "btf_flag": "HIGH_BTF_MIGRATION_CANDIDATE (Qty 1 CNC prototype; migrate to rolled/spun sheet or laser-plate+collar at volume)"
     },
     {
       "part_id": "turret.port_cover_j3",
@@ -425,7 +425,7 @@
       "surface_finish_ra_um": 1.6,
       "finish_spec": "MIL-A-8625 Type II matte anodize (mask mating dowel/datum faces)",
       "cmm_checkpoint": "Standard FAI dimensional check against STEP solid",
-      "btf_flag": "STANDARD"
+      "btf_flag": "HIGH_BTF_MIGRATION_CANDIDATE (Qty 1 CNC prototype; migrate to rolled/spun sheet or laser-plate+collar at volume)"
     },
     {
       "part_id": "turret.dome_lid_pos",
@@ -664,10 +664,10 @@
         57.2
       ],
       "stock_volume_cm3": 66.63,
-      "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); split motor-clamp bore +0.10/-0.00 mm",
+      "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); rectangular 40x40x10 mm axial fan mounting pocket + 0.30 mm gasket seat to dome_neg_x",
       "surface_finish_ra_um": 1.6,
-      "finish_spec": "Raw deburred 6061-T6 (un-anodized bore for motor thermal conduction)",
-      "cmm_checkpoint": "Standard caliper/bore-gauge FAI check",
+      "finish_spec": "Type II matte anodize exterior (or raw deburred internal plenum shroud)",
+      "cmm_checkpoint": "Standard caliper & 40x40 mm fan dry-fit check",
       "btf_flag": "STANDARD"
     },
     {
@@ -880,10 +880,10 @@
         44.0
       ],
       "stock_volume_cm3": 116.33,
-      "iso_fit_callout": "6804-2RS coaxial elbow bore \u00d832.000 +0.025/-0.000 mm (H7) in 7.2 mm boss; C = 161.30 +/-0.05 mm; flush -19.20 mm idler face + 2.84 mm vertical stadium slot",
+      "iso_fit_callout": "6804-2RS coaxial elbow bore \u00d832.000 +0.025/-0.000 mm (H7) in 7.2 mm boss; C = 161.30 +/-0.05 mm; inboard idler-bracket mating face Y = -19.50 mm (mates hardened steel j3_elbow_idler bracket w/ M5 \u00d85.0 mm / 5.6 mm slot across 2.84 mm vertical travel z_i = 15.74..18.58 mm)",
       "surface_finish_ra_um": 0.8,
-      "finish_spec": "Type II matte anodize exterior; mask \u00d832 H7 bearing bore & idler slot face",
-      "cmm_checkpoint": "CMM-03: \u00d832 H7 bore size, C = 161.30 +/-0.05 mm center distance, flush -19.20 mm idler face flatness <= 0.05 mm, 2.84 mm vertical slot width",
+      "finish_spec": "Type II matte anodize exterior; mask \u00d832 H7 bearing bore & Y = -19.50 mm idler-bracket face",
+      "cmm_checkpoint": "CMM-03: \u00d832 H7 bore size, C = 161.30 +/-0.05 mm center distance, Y = -19.50 mm idler-bracket mating face flatness <= 0.05 mm (mating j3_elbow_idler bracket M5 5.6 mm slot w/ 2.84 mm vertical travel z_i = 15.74..18.58 mm)",
       "btf_flag": "HIGH_BTF_MIGRATION_CANDIDATE (Qty 1 CNC prototype; migrate to rolled/spun sheet or laser-plate+collar at volume)"
     },
     {
@@ -910,7 +910,7 @@
       "iso_fit_callout": "2x \u00d83.000 H7 dowel holes + 4x M4 tapped ends; 38.60 +/-0.05 mm spine-to-spine width",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "Raw deburred 6061-T6 (or Type II clear anodize masking \u00d83 H7)",
-      "cmm_checkpoint": "CMM-11: Spine-to-spine width 38.60 +/-0.05 mm & end perpendicularity <= 0.03 mm",
+      "cmm_checkpoint": "CMM-11: Spine-to-spine width 38.60 +/-0.05 mm (u_cross_tie) / 47.60 +/-0.05 mm (f_cross_tie) & end perpendicularity <= 0.03 mm",
       "btf_flag": "STANDARD"
     },
     {
@@ -1069,10 +1069,10 @@
         38.0
       ],
       "stock_volume_cm3": 109.99,
-      "iso_fit_callout": "Split pinch bore \u00d828.00 +0.10/-0.00 mm (for 0.5 mm TIM pad); 47.60 +/-0.05 mm spine mounting span",
+      "iso_fit_callout": "Split pinch bore \u00d828.80 +0.10/-0.00 mm (allows ~20% compression of 0.5 mm TIM pad on \u00d828.0 mm j4_motor; confirm final bore to selected TIM datasheet at G6 drawing release); 47.60 +/-0.05 mm spine mounting span",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "Raw un-anodized 6061-T6 (maximum thermal conduction to f_spine_pos/neg)",
-      "cmm_checkpoint": "CMM-12: \u00d828.0 mm split bore concentricity & 47.60 +/-0.05 mm flange parallelism",
+      "cmm_checkpoint": "CMM-12: \u00d828.80 mm split TIM-bore concentricity & 47.60 +/-0.05 mm flange parallelism",
       "btf_flag": "STANDARD"
     },
     {
@@ -1180,7 +1180,7 @@
       "iso_fit_callout": "2x \u00d83.000 H7 dowel holes + 4x M3 tapped ends; 47.60 +/-0.05 mm spine-to-spine width (C-Rev2.11 NEW part)",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "Raw deburred 6061-T6 (or Type II clear anodize masking \u00d83 H7)",
-      "cmm_checkpoint": "CMM-11: Spine-to-spine width 47.60 +/-0.05 mm & end perpendicularity <= 0.03 mm",
+      "cmm_checkpoint": "CMM-11: Spine-to-spine width 38.60 +/-0.05 mm (u_cross_tie) / 47.60 +/-0.05 mm (f_cross_tie) & end perpendicularity <= 0.03 mm",
       "btf_flag": "STANDARD"
     },
     {
@@ -1312,10 +1312,10 @@
         56.4
       ],
       "stock_volume_cm3": 27.56,
-      "iso_fit_callout": "6x F684ZZ bearing pockets \u00d89.000 +0.015/-0.000 mm (H7); 16T->20T->14T gear center true position +/-0.025 mm",
+      "iso_fit_callout": "3x rear-wall F684ZZ bearing pockets \u00d89.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm (mates 3x opposing pockets in wrist.grip_body_rear = 6x total; note 4.0 mm F684ZZ depth vs 3.60 mm rear wall); 16T->20T->14T gear center true position +/-0.025 mm",
       "surface_finish_ra_um": 0.8,
       "finish_spec": "Raw 6061-T6 (preserves H7 pockets & direct thermal-bridge pad to j6_motor_sleeve)",
-      "cmm_checkpoint": "CMM-05: All 6x \u00d89 H7 pockets, shaft center-to-center pitch +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
+      "cmm_checkpoint": "CMM-05: Mated pair 6x \u00d89 H7 F684ZZ pockets (3x in j6_gear_base rear wall + 3x opposing in grip_body_rear), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
       "btf_flag": "STANDARD"
     },
     {
@@ -1339,10 +1339,10 @@
         61.4
       ],
       "stock_volume_cm3": 97.55,
-      "iso_fit_callout": "2x \u00d83.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track axial clearance 0.20-0.25 mm; built-in 0.60/69.60 mm end stops",
+      "iso_fit_callout": "3x opposing F684ZZ bearing pockets \u00d89.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm; 2x \u00d83.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track axial clearance 0.20-0.25 mm; built-in 0.60/69.60 mm end stops",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, zero coolant crazing)",
-      "cmm_checkpoint": "CMM-06: \u00d83 H7 dowel alignment, T-slot channel width +/-0.03 mm, 3.60 mm roof thickness",
+      "cmm_checkpoint": "CMM-06: 3x opposing \u00d89 H7 pockets & 2x \u00d83 H7 dowel alignment, T-slot channel width +/-0.03 mm, 3.60 mm roof thickness",
       "btf_flag": "STANDARD"
     },
     {
@@ -1366,10 +1366,10 @@
         38.0
       ],
       "stock_volume_cm3": 73.87,
-      "iso_fit_callout": "2x \u00d83.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; 3.40 +/-0.10 mm ISO 13857 front slots >= 14.5 mm ahead of 14T pinion",
+      "iso_fit_callout": "2x \u00d83.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; 3.40 +/-0.10 mm ISO 13857 front slots; standalone thickness 14.25 +/-0.05 mm (>= 14.50 mm assembled distance from X=98.00 front face to 14T pinion incl. 0.25 mm axial gap)",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, flush split at X=83.55/83.75 mm)",
-      "cmm_checkpoint": "CMM-07: ISO 13857 slot width 3.40 +/-0.10 mm & depth >= 14.5 mm, flush split mating flatness <= 0.05 mm",
+      "cmm_checkpoint": "CMM-07: ISO 13857 slot height 3.40 +/-0.10 mm, standalone plate thickness 14.25 +/-0.05 mm (>= 14.50 mm assembled distance to 14T pinion), flush split mating flatness <= 0.05 mm",
       "btf_flag": "STANDARD"
     },
     {
@@ -1474,10 +1474,10 @@
         12.2
       ],
       "stock_volume_cm3": 24.83,
-      "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x M2 tapped holes",
+      "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x \u00d82.20 mm M2 clearance holes at X=101.5, 106.0 mm",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "Type III Hard Anodize (low-friction wear surface) or raw w/ PTFE dry film",
-      "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm",
+      "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm, 2x \u00d82.20 mm clearance bores at X=101.5, 106.0 mm",
       "btf_flag": "STANDARD"
     },
     {
@@ -1501,10 +1501,10 @@
         12.2
       ],
       "stock_volume_cm3": 24.83,
-      "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x M2 tapped holes",
+      "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x \u00d82.20 mm M2 clearance holes at X=101.5, 106.0 mm",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "Type III Hard Anodize (low-friction wear surface) or raw w/ PTFE dry film",
-      "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm",
+      "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm, 2x \u00d82.20 mm clearance bores at X=101.5, 106.0 mm",
       "btf_flag": "STANDARD"
     },
     {
@@ -1528,10 +1528,10 @@
         23.6
       ],
       "stock_volume_cm3": 13.99,
-      "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
+      "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm w/ 2x M2x0.4 tapped holes (\u00d81.60 mm pilot) at X=101.5, 106.0 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "Type II matte dark anodize (deburred edges)",
-      "cmm_checkpoint": "CMM-10: Z-lap fit to rack_r, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
+      "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
       "btf_flag": "STANDARD"
     },
     {
@@ -1555,10 +1555,10 @@
         23.6
       ],
       "stock_volume_cm3": 13.99,
-      "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
+      "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm w/ 2x M2x0.4 tapped holes (\u00d81.60 mm pilot) at X=101.5, 106.0 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "Type II matte dark anodize (deburred edges)",
-      "cmm_checkpoint": "CMM-10: Z-lap fit to rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
+      "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
       "btf_flag": "STANDARD"
     },
     {

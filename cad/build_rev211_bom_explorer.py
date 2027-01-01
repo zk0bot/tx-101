@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Auto-generates the 100% offline zero-CDN Stage-2 Concept C-Rev2.11 BOM, CNC BTF & Kitting Explorer.
+"""Auto-generates the 100% offline zero-CDN Stage-2 Concept C-Rev2.11 BOM, CNC BTF, Kitting & RFQ Explorer.
 
-Reads docs/concept_c_rev211_part_schedule.json and docs/concept_c_rev211_hardware_kit.json
-and embeds them deterministically into tools/rev211-bom-explorer/index.html with zero
-external URLs, zero CDNs, and zero fabricated distributor pricing.
+Reads docs/concept_c_rev211_part_schedule.json, docs/concept_c_rev211_hardware_kit.json,
+and docs/concept_c_rev211_rfq_pack.json and embeds them deterministically into
+tools/rev211-bom-explorer/index.html with zero external URLs, zero CDNs, and zero
+fabricated distributor or machine-shop quotes.
 
 Status: SIM_SCREENING_ONLY (G2-G15 OPEN; stage2_full_metal_ready = false).
 """

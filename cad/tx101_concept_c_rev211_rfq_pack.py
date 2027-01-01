@@ -55,10 +55,10 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-02: Dual Ø50 js6 journal OD, runout <= 0.015 mm to Ø36.0 mm through-bore",
     },
     "upper.u_spine_neg": {
-        "iso_fit_callout": "6804-2RS coaxial elbow bore Ø32.000 +0.025/-0.000 mm (H7) in 7.2 mm boss; C = 161.30 +/-0.05 mm; flush -19.20 mm idler face + 2.84 mm vertical stadium slot",
+        "iso_fit_callout": "6804-2RS coaxial elbow bore Ø32.000 +0.025/-0.000 mm (H7) in 7.2 mm boss; C = 161.30 +/-0.05 mm; inboard idler-bracket mating face Y = -19.50 mm (mates hardened steel j3_elbow_idler bracket w/ M5 Ø5.0 mm / 5.6 mm slot across 2.84 mm vertical travel z_i = 15.74..18.58 mm)",
         "surface_finish_ra_um": 0.8,
-        "finish_spec": "Type II matte anodize exterior; mask Ø32 H7 bearing bore & idler slot face",
-        "cmm_checkpoint": "CMM-03: Ø32 H7 bore size, C = 161.30 +/-0.05 mm center distance, flush -19.20 mm idler face flatness <= 0.05 mm, 2.84 mm vertical slot width",
+        "finish_spec": "Type II matte anodize exterior; mask Ø32 H7 bearing bore & Y = -19.50 mm idler-bracket face",
+        "cmm_checkpoint": "CMM-03: Ø32 H7 bore size, C = 161.30 +/-0.05 mm center distance, Y = -19.50 mm idler-bracket mating face flatness <= 0.05 mm (mating j3_elbow_idler bracket M5 5.6 mm slot w/ 2.84 mm vertical travel z_i = 15.74..18.58 mm)",
     },
     "upper.j3_coax_sleeve": {
         "iso_fit_callout": "6804-2RS inner bearing journal Ø20.000 +/-0.0065 mm (js6); concentricity <= 0.020 mm",
@@ -67,22 +67,22 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-04: Ø20 js6 OD, wall concentricity <= 0.020 mm across full 76.6 mm length",
     },
     "wrist.j6_gear_base": {
-        "iso_fit_callout": "6x F684ZZ bearing pockets Ø9.000 +0.015/-0.000 mm (H7); 16T->20T->14T gear center true position +/-0.025 mm",
+        "iso_fit_callout": "3x rear-wall F684ZZ bearing pockets Ø9.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm (mates 3x opposing pockets in wrist.grip_body_rear = 6x total; note 4.0 mm F684ZZ depth vs 3.60 mm rear wall); 16T->20T->14T gear center true position +/-0.025 mm",
         "surface_finish_ra_um": 0.8,
         "finish_spec": "Raw 6061-T6 (preserves H7 pockets & direct thermal-bridge pad to j6_motor_sleeve)",
-        "cmm_checkpoint": "CMM-05: All 6x Ø9 H7 pockets, shaft center-to-center pitch +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
+        "cmm_checkpoint": "CMM-05: Mated pair 6x Ø9 H7 F684ZZ pockets (3x in j6_gear_base rear wall + 3x opposing in grip_body_rear), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
     },
     "wrist.grip_body_rear": {
-        "iso_fit_callout": "2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track axial clearance 0.20-0.25 mm; built-in 0.60/69.60 mm end stops",
+        "iso_fit_callout": "3x opposing F684ZZ bearing pockets Ø9.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm; 2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track axial clearance 0.20-0.25 mm; built-in 0.60/69.60 mm end stops",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, zero coolant crazing)",
-        "cmm_checkpoint": "CMM-06: Ø3 H7 dowel alignment, T-slot channel width +/-0.03 mm, 3.60 mm roof thickness",
+        "cmm_checkpoint": "CMM-06: 3x opposing Ø9 H7 pockets & 2x Ø3 H7 dowel alignment, T-slot channel width +/-0.03 mm, 3.60 mm roof thickness",
     },
     "wrist.grip_body_front": {
-        "iso_fit_callout": "2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; 3.40 +/-0.10 mm ISO 13857 front slots >= 14.5 mm ahead of 14T pinion",
+        "iso_fit_callout": "2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; 3.40 +/-0.10 mm ISO 13857 front slots; standalone thickness 14.25 +/-0.05 mm (>= 14.50 mm assembled distance from X=98.00 front face to 14T pinion incl. 0.25 mm axial gap)",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, flush split at X=83.55/83.75 mm)",
-        "cmm_checkpoint": "CMM-07: ISO 13857 slot width 3.40 +/-0.10 mm & depth >= 14.5 mm, flush split mating flatness <= 0.05 mm",
+        "cmm_checkpoint": "CMM-07: ISO 13857 slot height 3.40 +/-0.10 mm, standalone plate thickness 14.25 +/-0.05 mm (>= 14.50 mm assembled distance to 14T pinion), flush split mating flatness <= 0.05 mm",
     },
     "wrist.j6_motor_sleeve": {
         "iso_fit_callout": "Ø20.30 +/-0.05 mm motor thermal-grease bore (0.15 mm radial gap on Ø20.0 mm motor); 1.70 mm wall + 1.50 mm bulkhead; symmetric +/-X M2 bolt ears",
@@ -91,53 +91,82 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-08: Ø20.30 +/-0.05 mm bore, 1.50 mm bulkhead thickness, thermal-bridge lap step flatness <= 0.05 mm",
     },
     "wrist.rack_r": {
-        "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x M2 tapped holes",
+        "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x Ø2.20 mm M2 clearance holes at X=101.5, 106.0 mm",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Type III Hard Anodize (low-friction wear surface) or raw w/ PTFE dry film",
-        "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm",
+        "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm, 2x Ø2.20 mm clearance bores at X=101.5, 106.0 mm",
     },
     "wrist.rack_l": {
-        "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x M2 tapped holes",
+        "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x Ø2.20 mm M2 clearance holes at X=101.5, 106.0 mm",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Type III Hard Anodize (low-friction wear surface) or raw w/ PTFE dry film",
-        "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm",
+        "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm, 2x Ø2.20 mm clearance bores at X=101.5, 106.0 mm",
     },
     "wrist.blade_r": {
-        "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
+        "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm w/ 2x M2x0.4 tapped holes (Ø1.60 mm pilot) at X=101.5, 106.0 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Type II matte dark anodize (deburred edges)",
-        "cmm_checkpoint": "CMM-10: Z-lap fit to rack_r, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
+        "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
     },
     "wrist.blade_l": {
-        "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
+        "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm w/ 2x M2x0.4 tapped holes (Ø1.60 mm pilot) at X=101.5, 106.0 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Type II matte dark anodize (deburred edges)",
-        "cmm_checkpoint": "CMM-10: Z-lap fit to rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
+        "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
     },
     "upper.u_cross_tie": {
         "iso_fit_callout": "2x Ø3.000 H7 dowel holes + 4x M4 tapped ends; 38.60 +/-0.05 mm spine-to-spine width",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Raw deburred 6061-T6 (or Type II clear anodize masking Ø3 H7)",
-        "cmm_checkpoint": "CMM-11: Spine-to-spine width 38.60 +/-0.05 mm & end perpendicularity <= 0.03 mm",
+        "cmm_checkpoint": "CMM-11: Spine-to-spine width 38.60 +/-0.05 mm (u_cross_tie) / 47.60 +/-0.05 mm (f_cross_tie) & end perpendicularity <= 0.03 mm",
     },
     "fore.f_cross_tie": {
         "iso_fit_callout": "2x Ø3.000 H7 dowel holes + 4x M3 tapped ends; 47.60 +/-0.05 mm spine-to-spine width (C-Rev2.11 NEW part)",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Raw deburred 6061-T6 (or Type II clear anodize masking Ø3 H7)",
-        "cmm_checkpoint": "CMM-11: Spine-to-spine width 47.60 +/-0.05 mm & end perpendicularity <= 0.03 mm",
+        "cmm_checkpoint": "CMM-11: Spine-to-spine width 38.60 +/-0.05 mm (u_cross_tie) / 47.60 +/-0.05 mm (f_cross_tie) & end perpendicularity <= 0.03 mm",
     },
     "fore.j4_thermal_saddle": {
-        "iso_fit_callout": "Split pinch bore Ø28.00 +0.10/-0.00 mm (for 0.5 mm TIM pad); 47.60 +/-0.05 mm spine mounting span",
+        "iso_fit_callout": "Split pinch bore Ø28.80 +0.10/-0.00 mm (allows ~20% compression of 0.5 mm TIM pad on Ø28.0 mm j4_motor; confirm final bore to selected TIM datasheet at G6 drawing release); 47.60 +/-0.05 mm spine mounting span",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Raw un-anodized 6061-T6 (maximum thermal conduction to f_spine_pos/neg)",
-        "cmm_checkpoint": "CMM-12: Ø28.0 mm split bore concentricity & 47.60 +/-0.05 mm flange parallelism",
+        "cmm_checkpoint": "CMM-12: Ø28.80 mm split TIM-bore concentricity & 47.60 +/-0.05 mm flange parallelism",
+    },
+    "base.j1_cradle": {
+        "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); single-piece half-saddle Ø54.0 mm motor cradle bore (passive thermal conduction into base_plate)",
+        "surface_finish_ra_um": 1.6,
+        "finish_spec": "Raw deburred 6061-T6 (un-anodized half-saddle for J1 motor conduction)",
+        "cmm_checkpoint": "Standard caliper/bore-gauge FAI check",
+    },
+    "base.j1_vert_brg_tower": {
+        "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); vertical bearing/bushing journal bore concentric to Ø9.0 mm steel j1_vert_shaft",
+        "surface_finish_ra_um": 1.6,
+        "finish_spec": "Raw deburred 6061-T6 (or Type II clear anodize masking shaft bore)",
+        "cmm_checkpoint": "Standard bore-gauge & base-squareness FAI check",
+    },
+    "turret.fan_shroud": {
+        "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); rectangular 40x40x10 mm axial fan mounting pocket + 0.30 mm gasket seat to dome_neg_x",
+        "surface_finish_ra_um": 1.6,
+        "finish_spec": "Type II matte anodize exterior (or raw deburred internal plenum shroud)",
+        "cmm_checkpoint": "Standard caliper & 40x40 mm fan dry-fit check",
     },
 }
 
 RAW_THERMAL_CLAMPS = {
     "turret.cradle_j2", "turret.strap_j2", "turret.cradle_j3", "turret.strap_j3",
-    "base.j1_cradle", "base.j1_vert_brg_tower", "turret.fan_shroud",
 }
+
+# Canonical 8 high-BTF sheet/shell migration parts matching cad/tx101_concept_c_rev211_bom_manifest.py
+CANONICAL_HIGH_BTF_SHELL_PARTS: frozenset[str] = frozenset({
+    "base.base_shell",
+    "turret.dome_pos_x",
+    "turret.dome_neg_x",
+    "turret.dome_lid_pos",
+    "turret.dome_lid_neg",
+    "turret.port_cover_j2",
+    "turret.port_cover_j3",
+    "upper.u_spine_neg",
+})
 
 MATERIAL_CERTS: dict[str, dict[str, str]] = {
     "6061-T6 Aluminum": {
@@ -228,10 +257,7 @@ def build_rfq_pack() -> dict[str, Any]:
     live_bboxes = _live_occt_bboxes()
 
     cnc_audit = sched["cnc_billet_dfm_audit"]
-    high_waste_set = {
-        p["part_fq"]
-        for p in cnc_audit["parts_by_waste"][: cnc_audit["high_waste_migration_part_count"]]
-    }
+    high_waste_set = set(CANONICAL_HIGH_BTF_SHELL_PARTS)
 
     rfq_parts: list[dict[str, Any]] = []
     cots_accounted = 0
@@ -322,7 +348,7 @@ def build_rfq_pack() -> dict[str, Any]:
         {"id": "CMM-02", "part_id": "turret.spindle", "spec": CRITICAL_FIT_SPECS["turret.spindle"]["cmm_checkpoint"]},
         {"id": "CMM-03", "part_id": "upper.u_spine_neg", "spec": CRITICAL_FIT_SPECS["upper.u_spine_neg"]["cmm_checkpoint"]},
         {"id": "CMM-04", "part_id": "upper.j3_coax_sleeve", "spec": CRITICAL_FIT_SPECS["upper.j3_coax_sleeve"]["cmm_checkpoint"]},
-        {"id": "CMM-05", "part_id": "wrist.j6_gear_base", "spec": CRITICAL_FIT_SPECS["wrist.j6_gear_base"]["cmm_checkpoint"]},
+        {"id": "CMM-05", "part_id": "wrist.j6_gear_base / wrist.grip_body_rear", "spec": CRITICAL_FIT_SPECS["wrist.j6_gear_base"]["cmm_checkpoint"]},
         {"id": "CMM-06", "part_id": "wrist.grip_body_rear", "spec": CRITICAL_FIT_SPECS["wrist.grip_body_rear"]["cmm_checkpoint"]},
         {"id": "CMM-07", "part_id": "wrist.grip_body_front", "spec": CRITICAL_FIT_SPECS["wrist.grip_body_front"]["cmm_checkpoint"]},
         {"id": "CMM-08", "part_id": "wrist.j6_motor_sleeve", "spec": CRITICAL_FIT_SPECS["wrist.j6_motor_sleeve"]["cmm_checkpoint"]},
@@ -373,18 +399,28 @@ def verify_rfq_invariants(pack: dict[str, Any]) -> dict[str, Any]:
         all(s >= b + 5.99 for s, b in zip(p["stock_envelope_mm"], p["part_bbox_mm"]))
         for p in cnc_parts
     )
+    laser_stock_ok = all(
+        sorted(p["stock_envelope_mm"])[0] == sorted(p["part_bbox_mm"])[0]
+        and sorted(p["stock_envelope_mm"])[1] >= sorted(p["part_bbox_mm"])[1] + 9.99
+        and sorted(p["stock_envelope_mm"])[2] >= sorted(p["part_bbox_mm"])[2] + 9.99
+        for p in laser_parts
+    )
     h7_js6_required = (
-        "base.brg_housing",
-        "turret.spindle",
-        "upper.u_spine_neg",
-        "upper.j3_coax_sleeve",
-        "wrist.j6_gear_base",
+        ("base.brg_housing", "H7"),
+        ("turret.spindle", "js6"),
+        ("upper.u_spine_neg", "H7"),
+        ("upper.j3_coax_sleeve", "js6"),
+        ("wrist.j6_gear_base", "H7"),
+        ("wrist.grip_body_rear", "H7"),
     )
     h7_js6_ok = all(
-        pid in by_id and ("H7" in by_id[pid]["iso_fit_callout"] or "js6" in by_id[pid]["iso_fit_callout"])
-        for pid in h7_js6_required
+        pid in by_id and fit_tok in by_id[pid]["iso_fit_callout"]
+        for pid, fit_tok in h7_js6_required
     )
+    waste_by_fq = {p["part_fq"]: float(p["waste_cm3"]) for p in sched["cnc_billet_dfm_audit"]["parts_by_waste"]}
+    proc_by_fq = {p["part_fq"]: p["recommended_q100_process"] for p in sched["cnc_billet_dfm_audit"]["parts_by_waste"]}
     high_btf_flagged = [p["part_id"] for p in parts if p["btf_flag"].startswith("HIGH_BTF")]
+    high_btf_waste_sum = sum(waste_by_fq.get(pid, 0.0) for pid in high_btf_flagged)
     json_str = json.dumps(pack)
 
     checks = {
@@ -398,9 +434,19 @@ def verify_rfq_invariants(pack: dict[str, Any]) -> dict[str, Any]:
         ),
         "live_occt_bbox_zero_drift": pack["live_occt_max_bbox_drift_mm"] <= 0.01,
         "cnc_stock_envelopes_exceed_part_bbox": cnc_stock_ok and len(cnc_parts) == 34,
-        "all_5_critical_h7_js6_bearing_parts_called_out": h7_js6_ok,
-        "high_btf_8_shells_match_schedule": (
-            len(high_btf_flagged) == sched["cnc_billet_dfm_audit"]["high_waste_migration_part_count"] == 8
+        "laser_stock_envelopes_exact_gauge_and_kerf": laser_stock_ok and len(laser_parts) == 9,
+        "all_6_critical_h7_js6_bearing_parts_polarity_ok": h7_js6_ok,
+        "high_btf_8_shells_match_schedule_and_waste_sum": (
+            set(high_btf_flagged) == set(CANONICAL_HIGH_BTF_SHELL_PARTS)
+            and len(high_btf_flagged) == sched["cnc_billet_dfm_audit"]["high_waste_migration_part_count"] == 8
+            and abs(high_btf_waste_sum - float(sched["cnc_billet_dfm_audit"]["high_waste_migration_cm3"])) <= 0.05
+            and all("Lathe" not in proc_by_fq.get(pid, "") for pid in high_btf_flagged)
+        ),
+        "rack_clearance_and_blade_tapped_polarity_ok": (
+            "Ø2.20 mm M2 clearance" in by_id["wrist.rack_r"]["iso_fit_callout"]
+            and "Ø2.20 mm M2 clearance" in by_id["wrist.rack_l"]["iso_fit_callout"]
+            and "M2x0.4 tapped" in by_id["wrist.blade_r"]["iso_fit_callout"]
+            and "M2x0.4 tapped" in by_id["wrist.blade_l"]["iso_fit_callout"]
         ),
         "cmm_12_checkpoints_present": len(pack["cmm_first_article_checkpoints"]) == 12,
         "honesty_and_zero_quote_fences": (
@@ -428,7 +474,7 @@ def render_markdown(pack: dict[str, Any], inv: dict[str, Any]) -> str:
         "",
         "> **Status:** `SIM_SCREENING_ONLY` · **Physical Bench Gates:** `G2–G15 OPEN` · **`stage2_full_metal_ready = false`** · **Stage-1 Bench Order:** `GO_STAGE1_BENCH_ONLY` *(Founder `HOLD`, zero spend)*",
         "> **Zero-Quote & Zero-Outreach Fence:** **Zero fabricated machine-shop or vendor quotes** (zero currency figures) and **zero supplier outreach executed**. All STEP/STL/DXF deliverables are generated on demand outside git (`0` binary blobs in repo).",
-        f"> **Live OpenCASCADE Parity:** `{pack['total_cad_solids_accounted']}/99` solids accounted (`{pack['custom_fabricated_part_count']}` custom-fabricated shop RFQ parts + `{pack['cots_part_count_excluded_from_shop_rfq']}` modeled COTS tracked in [`docs/concept_c_rev211_hardware_kit.md`](concept_c_rev211_hardware_kit.md); max live OCCT bbox drift `{pack['live_occt_max_bbox_drift_mm']:.4f} mm`; `{inv['checks_passed']}/{inv['checks_total']}` automated invariants PASS).",
+        f"> **Live OpenCASCADE Parity:** `{pack['total_cad_solids_accounted']}/99` unique solids accounted (`{pack['custom_fabricated_part_count']}` custom-fabricated shop RFQ parts + `{pack['cots_part_count_excluded_from_shop_rfq']}` pure COTS = `99/99`; note that the `2` custom `G11-FTO` tactile pads `wrist.pad_l/r` appear both here and in [`docs/concept_c_rev211_hardware_kit.md`](concept_c_rev211_hardware_kit.md)'s `46` modeled COTS+tactile list; max live OCCT bbox drift `{pack['live_occt_max_bbox_drift_mm']:.4f} mm`; `{inv['checks_passed']}/{inv['checks_total']}` automated invariants PASS).",
         "",
         "---",
         "",
@@ -481,6 +527,8 @@ def render_markdown(pack: dict[str, Any], inv: dict[str, Any]) -> str:
         "---",
         "",
         "## 4. Complete `55/55` Custom-Part RFQ Schedule (Live OCCT Stock Envelopes & Callouts)",
+        "",
+        "> **Machinist Drawing-Precedence Note (STEP B-Rep Clearance Offsets):** Exported `.step` solids intentionally carry `0.1–0.2 mm` radial clash-verification clearance offsets (e.g., `turret.spindle` `49.8 mm` vs `Ø50.000 js6`; `base.brg_housing` `Ø65.2 mm` vs `Ø65 H7`; `upper.u_spine_neg` `Ø32.2 mm` vs `Ø32 H7`). Machine **all `H7`/`js6`/TIM bores and journals strictly to the G6 2D drawing callouts below**, never by scaling STEP mesh clearances.",
         "",
         "| Part (`sub.part`) | Process | Material | Live Part BBox (mm) | Raw Stock Envelope (mm) | `Ra` (µm) | Critical Fit / Tolerance Callout | Finish & BTF Note |",
         "| :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |",

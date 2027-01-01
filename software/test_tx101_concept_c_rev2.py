@@ -458,7 +458,7 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     import tx101_concept_c_rev211_rfq_pack as RFQ
     rfq = RFQ.build_rfq_pack()
     rfq_inv = RFQ.verify_rfq_invariants(rfq)
-    assert rfq_inv["passed"] is True and rfq_inv["checks_passed"] == rfq_inv["checks_total"] == 8
+    assert rfq_inv["passed"] is True and rfq_inv["checks_passed"] == rfq_inv["checks_total"] == 10
     saved_rfq = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_rfq_pack.json").read_text(encoding="utf-8"))
     assert saved_rfq == rfq
     saved_rfq_md = (REPO_ROOT / "docs" / "concept_c_rev211_rfq_pack.md").read_text(encoding="utf-8")
