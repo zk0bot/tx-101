@@ -354,3 +354,12 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
         assert f"`{p['part']}`" in runbook_md, f"Assembly runbook missing part {p['subassembly']}.{p['part']}"
     for token in ("414-3MGT-09", "360-3MGT-09", "426-3MGT-15", "6810-2RS", "6804-2RS", "F684ZZ", "625-2RS"):
         assert token in runbook_md, f"Assembly runbook missing hardware token {token}"
+
+    import tx101_concept_c_rev211_harness_audit as HA211
+    ha = HA211.build_harness_audit()
+    hi = HA211.verify_harness_invariants(ha)
+    assert hi["passed"] is True and hi["checks_passed"] == hi["checks_total"] == 6
+    saved_ha = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_harness_and_umbilical_spec.json").read_text(encoding="utf-8"))
+    assert saved_ha == ha
+    saved_ha_md = (REPO_ROOT / "docs" / "concept_c_rev211_harness_and_umbilical_spec.md").read_text(encoding="utf-8")
+    assert saved_ha_md == HA211.render_markdown(ha, hi)

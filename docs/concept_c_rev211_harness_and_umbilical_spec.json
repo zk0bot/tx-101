@@ -1,0 +1,264 @@
+{
+  "schema": "tx101_stage2_harness_umbilical_audit_v1",
+  "variant": "c_rev211",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "zero_fabricated_skus_or_quotes": true,
+  "corridors": {
+    "corridor_a_hollow_spindle": {
+      "corridor": "Hollow Turret Spindle (\u00d836.0 mm ID)",
+      "clear_bore_id_mm": 36.0,
+      "bore_area_mm2": 1017.88,
+      "circuit_count": 10,
+      "discrete_wire_or_cable_count": 19,
+      "wire_area_mm2": 103.23,
+      "conduit_fill_pct": 10.14,
+      "max_allowed_fill_pct": 40.0,
+      "est_packed_bundle_od_mm": 14.33,
+      "radial_clearance_mm": 10.83,
+      "min_dynamic_bend_radius_mm": 41.6,
+      "passes_40pct_fill_and_clearance": true
+    },
+    "corridor_b_lid_umbilical_grommet": {
+      "corridor": "Dome Lid \u00d820.0 mm Collar w/ 2.0 mm EPDM Grommet (\u00d816.0 mm clear ID)",
+      "clear_bore_id_mm": 16.0,
+      "bore_area_mm2": 201.06,
+      "circuit_count": 6,
+      "discrete_wire_or_cable_count": 9,
+      "wire_area_mm2": 63.84,
+      "conduit_fill_pct": 31.75,
+      "max_allowed_fill_pct": 40.0,
+      "est_packed_bundle_od_mm": 11.27,
+      "radial_clearance_mm": 2.37,
+      "min_dynamic_bend_radius_mm": 41.6,
+      "passes_40pct_fill_and_clearance": true
+    }
+  },
+  "power_voltage_drop_65c_24v": [
+    {
+      "circuit": "J2 Pittman 14203 Motor Power",
+      "awg": 16,
+      "run_len_m": 0.45,
+      "cont_current_a": 4.5,
+      "roundtrip_r_65c_ohm": 0.014,
+      "v_drop_65c_v": 0.063,
+      "v_drop_24v_pct": 0.26,
+      "passes_3pct_drop": true
+    },
+    {
+      "circuit": "J3 Pittman 14203 Motor Power",
+      "awg": 16,
+      "run_len_m": 0.45,
+      "cont_current_a": 4.5,
+      "roundtrip_r_65c_ohm": 0.014,
+      "v_drop_65c_v": 0.063,
+      "v_drop_24v_pct": 0.26,
+      "passes_3pct_drop": true
+    },
+    {
+      "circuit": "J2 & J3 SWB-01 Rear Holding Brakes",
+      "awg": 22,
+      "run_len_m": 0.5,
+      "cont_current_a": 0.5,
+      "roundtrip_r_65c_ohm": 0.0623,
+      "v_drop_65c_v": 0.031,
+      "v_drop_24v_pct": 0.13,
+      "passes_3pct_drop": true
+    },
+    {
+      "circuit": "J4 Wrist Pitch Gearmotor Power",
+      "awg": 20,
+      "run_len_m": 0.9,
+      "cont_current_a": 1.5,
+      "roundtrip_r_65c_ohm": 0.0706,
+      "v_drop_65c_v": 0.106,
+      "v_drop_24v_pct": 0.44,
+      "passes_3pct_drop": true
+    },
+    {
+      "circuit": "J5 Wrist Roll Gearmotor Power",
+      "awg": 22,
+      "run_len_m": 1.05,
+      "cont_current_a": 0.8,
+      "roundtrip_r_65c_ohm": 0.1309,
+      "v_drop_65c_v": 0.105,
+      "v_drop_24v_pct": 0.44,
+      "passes_3pct_drop": true
+    },
+    {
+      "circuit": "J6 Gripper Gearmotor Power (1.2 W Foldback)",
+      "awg": 22,
+      "run_len_m": 1.15,
+      "cont_current_a": 0.35,
+      "roundtrip_r_65c_ohm": 0.1433,
+      "v_drop_65c_v": 0.05,
+      "v_drop_24v_pct": 0.21,
+      "passes_3pct_drop": true
+    }
+  ],
+  "rs485_2mbaud_1khz_audit": {
+    "active_4_encoder_bus": {
+      "n_encoders": 4,
+      "poll_total_us": 360.05,
+      "bus_util_pct": 36.0,
+      "max_retries_within_80pct": 4,
+      "passes_80pct_budget": true
+    },
+    "expansion_6_encoder_bus": {
+      "n_encoders": 6,
+      "poll_total_us": 540.09,
+      "bus_util_pct": 54.01,
+      "max_retries_within_80pct": 2,
+      "passes_80pct_budget": true
+    }
+  },
+  "harness_circuits": [
+    {
+      "circuit": "J2 Pittman 14203 Motor Power",
+      "conductors": 2,
+      "awg": 16,
+      "jacket_od_mm": 3.0,
+      "is_jacketed_cable": false,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": false,
+      "run_len_m": 0.45,
+      "cont_current_a": 4.5,
+      "shielded": false,
+      "emi_class": "PWM Power (twisted pair)",
+      "pinout_note": "M2+, M2- (DRV8873H ch2; 24 V PWM)"
+    },
+    {
+      "circuit": "J3 Pittman 14203 Motor Power",
+      "conductors": 2,
+      "awg": 16,
+      "jacket_od_mm": 3.0,
+      "is_jacketed_cable": false,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": false,
+      "run_len_m": 0.45,
+      "cont_current_a": 4.5,
+      "shielded": false,
+      "emi_class": "PWM Power (twisted pair)",
+      "pinout_note": "M3+, M3- (DRV8873H ch3; 24 V PWM)"
+    },
+    {
+      "circuit": "J2 & J3 SWB-01 Rear Holding Brakes",
+      "conductors": 4,
+      "awg": 22,
+      "jacket_od_mm": 1.6,
+      "is_jacketed_cable": false,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": false,
+      "run_len_m": 0.5,
+      "cont_current_a": 0.5,
+      "shielded": false,
+      "emi_class": "DC Brake / 12 V PWM Economizer",
+      "pinout_note": "BRK2+, BRK2-, BRK3+, BRK3- (24 V pull-in / 12 V hold; battery manual-release bus)"
+    },
+    {
+      "circuit": "Dome 40\u00d710 mm 24 V Cooling Fan",
+      "conductors": 2,
+      "awg": 24,
+      "jacket_od_mm": 1.4,
+      "is_jacketed_cable": false,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": false,
+      "run_len_m": 0.45,
+      "cont_current_a": 0.15,
+      "shielded": false,
+      "emi_class": "24 V Aux DC",
+      "pinout_note": "FAN_24V, FAN_GND (optional tach sense on 3-wire fan)"
+    },
+    {
+      "circuit": "J4 Wrist Pitch Gearmotor Power",
+      "conductors": 2,
+      "awg": 20,
+      "jacket_od_mm": 2.0,
+      "is_jacketed_cable": false,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": true,
+      "run_len_m": 0.9,
+      "cont_current_a": 1.5,
+      "shielded": false,
+      "emi_class": "PWM Power (twisted pair)",
+      "pinout_note": "M4+, M4- (routed through \u00d820 mm grommet & 19 mm f_cross_tie clearance)"
+    },
+    {
+      "circuit": "J5 Wrist Roll Gearmotor Power",
+      "conductors": 2,
+      "awg": 22,
+      "jacket_od_mm": 1.6,
+      "is_jacketed_cable": false,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": true,
+      "run_len_m": 1.05,
+      "cont_current_a": 0.8,
+      "shielded": false,
+      "emi_class": "PWM Power (twisted pair)",
+      "pinout_note": "M5+, M5- (wrist_collar pass-through)"
+    },
+    {
+      "circuit": "J6 Gripper Gearmotor Power (1.2 W Foldback)",
+      "conductors": 2,
+      "awg": 22,
+      "jacket_od_mm": 1.6,
+      "is_jacketed_cable": false,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": true,
+      "run_len_m": 1.15,
+      "cont_current_a": 0.35,
+      "shielded": false,
+      "emi_class": "PWM Power (current-limited <=10.7 N)",
+      "pinout_note": "M6+, M6- (hardware peak & continuous current limit mandatory)"
+    },
+    {
+      "circuit": "AMT212D-V RS-485 Daisy-Chain Trunk (4 Encoders)",
+      "conductors": 4,
+      "awg": 24,
+      "jacket_od_mm": 5.2,
+      "is_jacketed_cable": true,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": true,
+      "run_len_m": 1.2,
+      "cont_current_a": 0.12,
+      "shielded": true,
+      "emi_class": "Shielded Diff. Data (120 ohm term)",
+      "pinout_note": "5V, GND, RS485_A, RS485_B + braid shield (single-point controller star GND); j2_enc, j3_enc, j2_out_enc, j3_out_enc"
+    },
+    {
+      "circuit": "G11-FTO Dual Strain-Gauge Tactile Bridge Cable",
+      "conductors": 6,
+      "awg": 26,
+      "jacket_od_mm": 4.8,
+      "is_jacketed_cable": true,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": true,
+      "run_len_m": 1.2,
+      "cont_current_a": 0.05,
+      "shielded": true,
+      "emi_class": "Shielded Low-Level Analog Bridge",
+      "pinout_note": "EXC+, EXC-, SG_R+, SG_R-, SG_L+, SG_L- + foil/braid shield (G11-FTO default; LPS28DFW strictly lab-only)"
+    },
+    {
+      "circuit": "J6 Sleeve NTC Thermistor / Spare Shielded Pair",
+      "conductors": 2,
+      "awg": 26,
+      "jacket_od_mm": 3.6,
+      "is_jacketed_cable": true,
+      "corridor_a_spindle": true,
+      "corridor_b_lid_grommet": true,
+      "run_len_m": 1.15,
+      "cont_current_a": 0.01,
+      "shielded": true,
+      "emi_class": "Shielded Thermal Telemetry (G10)",
+      "pinout_note": "NTC_J6, AGND + shield (validates <=51 C ISO 13732-1 sleeve soak)"
+    }
+  ],
+  "emi_and_routing_rules": [
+    "Keep PWM motor pairs (J2-J6) twisted (>=1 twist per 25 mm) and routed opposite shielded RS-485 & G11-FTO cables inside the \u00d836 mm spindle and \u00d816 mm lid grommet.",
+    "Terminate RS-485 and G11-FTO shields single-point at the controller star ground (float distal ends to prevent ground loops through 6061-T6 chassis).",
+    "Maintain >=42 mm bend radius on the \u00d85.2 mm RS-485 trunk and verify 19.0 mm axial harness clearance behind C-Rev2.11 proximal f_cross_tie (X=62.0 mm).",
+    "Validate RS-485 eye diagram, G11-FTO PWM noise floor, and 28-30 V G15 brake-chopper clamping on live oscilloscope at G8/G10/G15 bench gates."
+  ]
+}
