@@ -35,7 +35,7 @@
 
 **Modeled Parts (`37/99`):** `spindle`, `j1_spur_66t`, `turret_deck`, `dome_pos_x`, `dome_neg_x`, `port_cover_j2`, `port_cover_j3`, `dome_lid_pos`, `dome_lid_neg`, `j2_enc`, `j2_brake`, `j2_motor`, `j2_gb`, `j2_pinion`, `j3_enc`, `j3_brake`, `j3_motor`, `j3_gb`, `j3_pinion`, `cradle_j2`, `strap_j2`, `cradle_j3`, `strap_j3`, `j2_outboard_stanchion`, `j3_outboard_stanchion`, `cooling_fan`, `fan_shroud`, `cheek_pos`, `cheek_neg`, `j2_axle`, `j2_out_enc`, `j2_base_belt`, `j3_base_belt`, `j2_idler`, `j3_base_idler`, `j2_belt_guard`, `j3_belt_guard`.
 
-1. **Mate Turret Spindle to Base:** Attach `j1_spur_66t` to `spindle`, slide `spindle` cleanly through `brg_upper` and `brg_lower` (`Ø50 js6`), and verify smooth `360°` hand rotation with `j1_spur_18t` (`0` tight spots). Bolt `turret_deck` onto `spindle` keeping the `Ø36 mm` hollow umbilical corridor clear.
+1. **Mate Turret Spindle to Base & Finalize `base_shell`:** Attach `j1_spur_66t` to `spindle`, slide `spindle` cleanly through `brg_upper` and `brg_lower` (`Ø50 js6`), and verify smooth `360°` hand rotation with `j1_spur_18t` (`0` tight spots); seat and secure Stage 1's `base_shell` once `J1` spur mesh is verified. Bolt `turret_deck` onto `spindle` keeping the `Ø36 mm` hollow umbilical corridor clear.
 2. **Mount Twin `J2/J3` USMCA Drives:**
    - Pre-assemble rear `SWB-01` brakes (`j2_brake`, `j3_brake`) and `AMT212D-V` motor encoders (`j2_enc`, `j3_enc`) onto the `>= 32 mm` rear shafts of `j2_motor`/`j3_motor` (`Pittman 14203`) mated to `j2_gb`/`j3_gb` (`PLG52`).
    - Fit steel `20T` flanged pinions (`j2_pinion`, `j3_pinion`) to `PLG52` output shafts.
@@ -46,7 +46,8 @@
 4. **Loop `9 mm` Gates GT3 Base Belts (Before Closing Upper Arm):**
    - Pre-loop **`j2_base_belt` (`414-3MGT-09`, `138T`, `+3.123 mm` nominal / `+2.623 mm` min ISO 13050 slack over `410.877 mm` open pitch)** on `j2_pinion` and **`j3_base_belt` (`360-3MGT-09`, `120T`, `+1.051 mm` nominal / `+0.551 mm` min slack over `358.949 mm` open pitch)** on `j3_pinion`.
    - Slide `j2_axle` (`Ø12×242 mm`) through `cheek_pos`/`cheek_neg` when mating Stage 3, then mount output-side `AMT212D-V` (`j2_out_enc`) on `+Y`.
-5. **Close Saucer Dome, Lid & Split Base Guards (After Stage 3 Belt Tensioning):**
+5. **Route Umbilical Harness & Close Saucer Dome, Lid & Split Base Guards (After Stage 3 Belt Tensioning & Stage 4–5 Arm Harness Pull):**
+   - Pull all `10` turret/arm circuits (`19` elements, `10.14%` fill) up through the `Ø36.0 mm` hollow spindle and route the `6` arm circuits (`9` elements, `31.75%` fill) out through the `Ø20 mm` elastomeric split umbilical grommet (`Ø16.0 mm` clear ID) per [`docs/concept_c_rev211_harness_and_umbilical_spec.md`](concept_c_rev211_harness_and_umbilical_spec.md) (`J1` stays in the stationary base).
    - Apply `0.8–1.0 mm` closed-cell silicone foam strip along the `X = 0` lap seams of `dome_pos_x`, `dome_neg_x`, `dome_lid_pos`, and `dome_lid_neg`, and seat the `Ø20 mm` elastomeric split umbilical grommet in the top lid collar.
    - Fasten dome halves to `turret_deck` (**`8× M3×8` stainless SHCS**), close split `j2_belt_guard` & `j3_belt_guard` (**`8× M3×8`**, `4×` per clamshell — verify zero lid-slot slit), and close radial brake service covers `port_cover_j2` & `port_cover_j3` (**`8× M3×6` captive stainless screws**, `4×` per cover).
 
@@ -64,11 +65,11 @@
 2. **Mount onto `j2_axle` & Tension `9 mm` Base Belts:**
    - Engage `j2_base_belt` (`414-3MGT-09`) over `j2_pulley_72t` and `j3_base_belt` (`360-3MGT-09`) over `j3_in_40t` while sliding `j2_axle` through `cheek_pos`/`cheek_neg`.
    - Set `j2_idler` and `j3_base_idler` eccentric slots so both belts run true with `>= 6` teeth in mesh on the `20T` pinions, lock the `M4×16` locknuts, and verify pluck frequency via [`tools/belt-tuner/index.html`](../tools/belt-tuner/index.html).
-3. **Install `C-Rev2.11` Primary `426-3MGT-15` Belt & `Ø18.0 mm` Smooth Flat Backside Idler:**
+3. **Install `C-Rev2.11` Primary `426-3MGT-15` Belt & `Ø18.0 mm` Smooth Flat Backside Idler *(After Stage 4 Step 1 Forearm & `j3_pulley_44t`/`j3_axle` Mating)*:**
    - Press **`2× 625-2RS` (`Ø5×Ø16×5 mm`)** into the ground `Ø18.0 mm` smooth steel roller sleeve of `j3_elbow_idler` (`TIR <= 0.05 mm`).
-   - Loop primary stock Gates PowerGrip GT3 **`j3_upper_belt` (`426-3MGT-15`, `142T`, `+0.834 mm` nominal / `+0.334 mm` min ISO 13050 slack over `425.166 mm` open pitch at `C = 161.3 mm`)** across `j3_coax_24t` and Stage 4's `j3_pulley_44t`.
+   - Once Stage 4 Step 1 mates `j3_pulley_44t` and `j3_axle` into `u_spine_pos/neg`, loop primary stock Gates PowerGrip GT3 **`j3_upper_belt` (`426-3MGT-15`, `142T`, `+0.834 mm` nominal / `+0.334 mm` min ISO 13050 slack over `425.166 mm` open pitch at `C = 161.3 mm`)** across `j3_coax_24t` and `j3_pulley_44t`.
    - Install `j3_elbow_idler` at `(X = 115.0 mm, z_i = 15.74..18.58 mm)` on its flush `-19.20 mm` hardened slotted spine bracket using the **Class 10.9 `M5` precision shoulder bolt** (or straddle pin option into `+Y` guard cheek). Adjust vertical slot position (`2.84 mm` travel covers full ISO 13050 `±0.50 mm` `425.5..426.5 mm` lot variation) for smooth flange-free tracking (`20.7°` wrap, `12.37T` mesh on `24T`) and torque firmly (`50.4 N` steady / `187.9 N` E-stop radial load).
-4. **Close Elbow Guard & Upper Clamshells:**
+4. **Close Elbow Guard & Upper Clamshells *(After Stage 4 Step 1 Belt Tensioning & Harness Routing)*:**
    - Close 2-piece split `j3_elbow_belt_guard` (`+1.6 mm` elongated vertical stadium blister `z = 17.1..18.7 mm`) with **`4× M3×8` stainless clamshell SHCS** and verify zero rub across `q3 = -115°..+120°`.
    - Snap/fasten `u_shell_hi` & `u_shell_lo` (`X = 26.0..100.5 mm`, `+3.3 mm` clear of stadium blister).
 

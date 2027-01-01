@@ -37,6 +37,16 @@
   },
   "power_voltage_drop_65c_24v": [
     {
+      "circuit": "J1 Pittman GM8724 Motor Power (Stationary Base)",
+      "awg": 18,
+      "run_len_m": 0.35,
+      "cont_current_a": 2.0,
+      "roundtrip_r_65c_ohm": 0.0173,
+      "v_drop_65c_v": 0.035,
+      "v_drop_24v_pct": 0.14,
+      "passes_3pct_drop": true
+    },
+    {
       "circuit": "J2 Pittman 14203 Motor Power",
       "awg": 16,
       "run_len_m": 0.45,
@@ -64,6 +74,17 @@
       "roundtrip_r_65c_ohm": 0.0623,
       "v_drop_65c_v": 0.031,
       "v_drop_24v_pct": 0.13,
+      "passes_3pct_drop": true,
+      "v_drop_12v_hold_pct": 0.26
+    },
+    {
+      "circuit": "Dome 40\u00d710 mm 24 V Cooling Fan",
+      "awg": 24,
+      "run_len_m": 0.45,
+      "cont_current_a": 0.15,
+      "roundtrip_r_65c_ohm": 0.0892,
+      "v_drop_65c_v": 0.013,
+      "v_drop_24v_pct": 0.06,
       "passes_3pct_drop": true
     },
     {
@@ -114,6 +135,20 @@
     }
   },
   "harness_circuits": [
+    {
+      "circuit": "J1 Pittman GM8724 Motor Power (Stationary Base)",
+      "conductors": 2,
+      "awg": 18,
+      "jacket_od_mm": 2.4,
+      "is_jacketed_cable": false,
+      "corridor_a_spindle": false,
+      "corridor_b_lid_grommet": false,
+      "run_len_m": 0.35,
+      "cont_current_a": 2.0,
+      "shielded": false,
+      "emi_class": "PWM Power (stationary base; excluded from rotating corridors)",
+      "pinout_note": "M1+, M1- (DRV8873H ch1; terminates inside stationary base_shell)"
+    },
     {
       "circuit": "J2 Pittman 14203 Motor Power",
       "conductors": 2,

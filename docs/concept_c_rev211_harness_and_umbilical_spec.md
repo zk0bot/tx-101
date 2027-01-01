@@ -1,7 +1,7 @@
 # TX-101 Stage-2 `Concept C-Rev2.11` Cable Harness, Pinout & `Ø36 / Ø20 mm` Umbilical Fill Audit
 
 > **Status:** `SIM_SCREENING_ONLY` · Physical Bench Gates **`G2–G15 OPEN`** · `stage2_full_metal_ready = false` · **Zero fabricated connector SKUs or vendor quotes.**
-> **Auto-Generated From:** [`software/tx101_concept_c_rev211_harness_audit.py`](../software/tx101_concept_c_rev211_harness_audit.py) (`6/6` deterministic conduit-fill, voltage-drop, shielding & RS-485 invariants PASS; JSON at [`docs/concept_c_rev211_harness_and_umbilical_spec.json`](concept_c_rev211_harness_and_umbilical_spec.json)).
+> **Auto-Generated From:** [`software/tx101_concept_c_rev211_harness_audit.py`](../software/tx101_concept_c_rev211_harness_audit.py) (`7/7` deterministic conduit-fill, voltage-drop, shielding & RS-485 invariants PASS; JSON at [`docs/concept_c_rev211_harness_and_umbilical_spec.json`](concept_c_rev211_harness_and_umbilical_spec.json)).
 
 ---
 
@@ -18,9 +18,11 @@
 
 | Circuit | Gauge | One-Way Run (`m`) | Cont. Current (`A`) | Round-Trip `R @ 65 °C` (`Ω`) | Voltage Drop (`V`) | Drop (`% of 24 V`) | Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **J1 Pittman GM8724 Motor Power (Stationary Base)** | `18 AWG` | `0.35` | `2.00` | `0.0173` | `0.035` | **`0.14%`** | **PASS** |
 | **J2 Pittman 14203 Motor Power** | `16 AWG` | `0.45` | `4.50` | `0.0140` | `0.063` | **`0.26%`** | **PASS** |
 | **J3 Pittman 14203 Motor Power** | `16 AWG` | `0.45` | `4.50` | `0.0140` | `0.063` | **`0.26%`** | **PASS** |
-| **J2 & J3 SWB-01 Rear Holding Brakes** | `22 AWG` | `0.50` | `0.50` | `0.0623` | `0.031` | **`0.13%`** | **PASS** |
+| **J2 & J3 SWB-01 Rear Holding Brakes** | `22 AWG` | `0.50` | `0.50` | `0.0623` | `0.031` | **`0.13%`** (`0.26%` @ `12 V` hold) | **PASS** |
+| **Dome 40×10 mm 24 V Cooling Fan** | `24 AWG` | `0.45` | `0.15` | `0.0892` | `0.013` | **`0.06%`** | **PASS** |
 | **J4 Wrist Pitch Gearmotor Power** | `20 AWG` | `0.90` | `1.50` | `0.0706` | `0.106` | **`0.44%`** | **PASS** |
 | **J5 Wrist Roll Gearmotor Power** | `22 AWG` | `1.05` | `0.80` | `0.1309` | `0.105` | **`0.44%`** | **PASS** |
 | **J6 Gripper Gearmotor Power (1.2 W Foldback)** | `22 AWG` | `1.15` | `0.35` | `0.1433` | `0.050` | **`0.21%`** | **PASS** |
@@ -34,10 +36,11 @@
 
 ---
 
-## 4. Complete Harness Circuit & Pinout Table (`10` Circuits)
+## 4. Complete Harness Circuit & Pinout Table (`11` Circuits)
 
 | Circuit | Cond × AWG | OD (`mm`) | Spindle (`Ø36`) | Lid Grommet (`Ø16`) | Shielded | EMI Class & Pinout |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **J1 Pittman GM8724 Motor Power (Stationary Base)** | `2× 18 AWG` | `2.4` | `NO` | `NO` | `NO` | PWM Power (stationary base; excluded from rotating corridors) — M1+, M1- (DRV8873H ch1; terminates inside stationary base_shell) |
 | **J2 Pittman 14203 Motor Power** | `2× 16 AWG` | `3.0` | `YES` | `NO` | `NO` | PWM Power (twisted pair) — M2+, M2- (DRV8873H ch2; 24 V PWM) |
 | **J3 Pittman 14203 Motor Power** | `2× 16 AWG` | `3.0` | `YES` | `NO` | `NO` | PWM Power (twisted pair) — M3+, M3- (DRV8873H ch3; 24 V PWM) |
 | **J2 & J3 SWB-01 Rear Holding Brakes** | `4× 22 AWG` | `1.6` | `YES` | `NO` | `NO` | DC Brake / 12 V PWM Economizer — BRK2+, BRK2-, BRK3+, BRK3- (24 V pull-in / 12 V hold; battery manual-release bus) |

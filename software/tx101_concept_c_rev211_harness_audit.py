@@ -34,6 +34,7 @@ OUT_MD = REPO_ROOT / "docs" / "concept_c_rev211_harness_and_umbilical_spec.md"
 # Copper resistance at 20 C (ohm/m) scaled to 65 C internal dome ambient (alpha = 0.00393/K)
 R_20C_OHM_PER_M: dict[int, float] = {
     16: 0.01318,
+    18: 0.02095,
     20: 0.03331,
     22: 0.05296,
     24: 0.08422,
@@ -43,8 +44,22 @@ TEMP_FACTOR_65C = 1.0 + 0.00393 * (65.0 - 20.0)
 MAX_CONDUIT_FILL_PCT = 40.0  # NEC / dynamic robotics flex conduit fill ceiling
 MAX_VOLTAGE_DROP_PCT = 3.0   # 24 V bus steady drop limit
 
-# Complete Concept C-Rev2.11 harness bundle manifest
+# Complete Concept C-Rev2.11 harness bundle manifest (11 circuits incl. stationary-base J1)
 HARNESS_LINES: list[dict[str, Any]] = [
+    {
+        "circuit": "J1 Pittman GM8724 Motor Power (Stationary Base)",
+        "conductors": 2,
+        "awg": 18,
+        "jacket_od_mm": 2.4,
+        "is_jacketed_cable": False,
+        "corridor_a_spindle": False,
+        "corridor_b_lid_grommet": False,
+        "run_len_m": 0.35,
+        "cont_current_a": 2.0,
+        "shielded": False,
+        "emi_class": "PWM Power (stationary base; excluded from rotating corridors)",
+        "pinout_note": "M1+, M1- (DRV8873H ch1; terminates inside stationary base_shell)",
+    },
     {
         "circuit": "J2 Pittman 14203 Motor Power",
         "conductors": 2,
@@ -233,12 +248,12 @@ def build_harness_audit() -> dict[str, Any]:
 
     vdrop_rows: list[dict[str, Any]] = []
     for h in HARNESS_LINES:
-        if h["cont_current_a"] < 0.30:
+        if h["shielded"]:
             continue
         r_rt = 2.0 * float(h["run_len_m"]) * R_20C_OHM_PER_M[int(h["awg"])] * TEMP_FACTOR_65C
         v_drop = float(h["cont_current_a"]) * r_rt
         v_drop_pct = 100.0 * v_drop / 24.0
-        vdrop_rows.append({
+        row = {
             "circuit": h["circuit"],
             "awg": h["awg"],
             "run_len_m": h["run_len_m"],
@@ -247,7 +262,10 @@ def build_harness_audit() -> dict[str, Any]:
             "v_drop_65c_v": round(v_drop, 3),
             "v_drop_24v_pct": round(v_drop_pct, 2),
             "passes_3pct_drop": bool(v_drop_pct <= MAX_VOLTAGE_DROP_PCT),
-        })
+        }
+        if "SWB-01" in h["circuit"]:
+            row["v_drop_12v_hold_pct"] = round(100.0 * v_drop / 12.0, 2)
+        vdrop_rows.append(row)
 
     rs4 = evaluate_rs485_poll(
         n_encoders=4, baud=2_000_000, loop_hz=1_000, turnaround_us=50.0, interframe_us=25.0, harness_len_m=1.2
@@ -296,6 +314,11 @@ def verify_harness_invariants(audit: dict[str, Any]) -> dict[str, Any]:
     cb = audit["corridors"]["corridor_b_lid_umbilical_grommet"]
     vd = audit["power_voltage_drop_65c_24v"]
     rs = audit["rs485_2mbaud_1khz_audit"]
+    circuits = audit["harness_circuits"]
+    sig_circuits = [
+        h for h in circuits if "RS-485" in h["circuit"] or "G11-FTO" in h["circuit"] or "NTC" in h["circuit"]
+    ]
+    j1_circuits = [h for h in circuits if h["circuit"].startswith("J1 ")]
     checks = {
         "honesty_fences_intact": (
             audit["status"] == "SIM_SCREENING_ONLY"
@@ -303,16 +326,27 @@ def verify_harness_invariants(audit: dict[str, Any]) -> dict[str, Any]:
             and audit["stage2_full_metal_ready"] is False
             and audit["zero_fabricated_skus_or_quotes"] is True
         ),
-        "spindle_corridor_under_40pct_fill": ca["passes_40pct_fill_and_clearance"] is True,
-        "lid_grommet_corridor_under_40pct_fill": cb["passes_40pct_fill_and_clearance"] is True,
-        "all_power_trunks_under_3pct_drop_65c": len(vd) >= 6 and all(r["passes_3pct_drop"] for r in vd),
+        "spindle_corridor_under_40pct_fill": (
+            ca["circuit_count"] == 10
+            and ca["discrete_wire_or_cable_count"] == 19
+            and ca["passes_40pct_fill_and_clearance"] is True
+        ),
+        "lid_grommet_corridor_under_40pct_fill": (
+            cb["circuit_count"] == 6
+            and cb["discrete_wire_or_cable_count"] == 9
+            and cb["passes_40pct_fill_and_clearance"] is True
+        ),
+        "j1_excluded_from_rotating_corridors": (
+            len(j1_circuits) == 1
+            and j1_circuits[0]["corridor_a_spindle"] is False
+            and j1_circuits[0]["corridor_b_lid_grommet"] is False
+        ),
+        "all_power_trunks_under_3pct_drop_65c": len(vd) == 8 and all(r["passes_3pct_drop"] for r in vd),
         "rs485_4enc_and_6enc_under_80pct_budget": (
             rs["active_4_encoder_bus"]["passes_80pct_budget"] is True
             and rs["expansion_6_encoder_bus"]["passes_80pct_budget"] is True
         ),
-        "all_signal_cables_shielded": all(
-            h["shielded"] is True for h in audit["harness_circuits"] if "RS-485" in h["circuit"] or "G11-FTO" in h["circuit"] or "NTC" in h["circuit"]
-        ),
+        "all_signal_cables_shielded": len(sig_circuits) >= 3 and all(h["shielded"] is True for h in sig_circuits),
     }
     return {
         "passed": all(checks.values()),
@@ -356,8 +390,11 @@ def render_markdown(audit: dict[str, Any], inv: dict[str, Any]) -> str:
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ])
     for r in audit["power_voltage_drop_65c_24v"]:
+        pct_txt = f"**`{r['v_drop_24v_pct']:.2f}%`**"
+        if "v_drop_12v_hold_pct" in r:
+            pct_txt += f" (`{r['v_drop_12v_hold_pct']:.2f}%` @ `12 V` hold)"
         lines.append(
-            f"| **{r['circuit']}** | `{r['awg']} AWG` | `{r['run_len_m']:.2f}` | `{r['cont_current_a']:.2f}` | `{r['roundtrip_r_65c_ohm']:.4f}` | `{r['v_drop_65c_v']:.3f}` | **`{r['v_drop_24v_pct']:.2f}%`** | **{'PASS' if r['passes_3pct_drop'] else 'FAIL'}** |"
+            f"| **{r['circuit']}** | `{r['awg']} AWG` | `{r['run_len_m']:.2f}` | `{r['cont_current_a']:.2f}` | `{r['roundtrip_r_65c_ohm']:.4f}` | `{r['v_drop_65c_v']:.3f}` | {pct_txt} | **{'PASS' if r['passes_3pct_drop'] else 'FAIL'}** |"
         )
 
     lines.extend([
@@ -371,7 +408,7 @@ def render_markdown(audit: dict[str, Any], inv: dict[str, Any]) -> str:
         "",
         "---",
         "",
-        "## 4. Complete Harness Circuit & Pinout Table (`10` Circuits)",
+        f"## 4. Complete Harness Circuit & Pinout Table (`{len(audit['harness_circuits'])}` Circuits)",
         "",
         "| Circuit | Cond × AWG | OD (`mm`) | Spindle (`Ø36`) | Lid Grommet (`Ø16`) | Shielded | EMI Class & Pinout |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :--- |",

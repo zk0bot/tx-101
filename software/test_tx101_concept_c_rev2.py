@@ -350,6 +350,8 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
 
     runbook_md = (REPO_ROOT / "docs" / "concept_c_rev211_assembly_runbook.md").read_text(encoding="utf-8")
     assert "SIM_SCREENING_ONLY" in runbook_md and "G2–G15 OPEN" in runbook_md
+    for stage_hdr in ("(`12/99`)", "(`37/99`)", "(`14/99`)", "(`12/99`)", "(`24/99`)", "`123` unmodeled pcs/arm"):
+        assert stage_hdr in runbook_md, f"Assembly runbook missing stage/kit count token {stage_hdr}"
     for p in sched["parts"]:
         assert f"`{p['part']}`" in runbook_md, f"Assembly runbook missing part {p['subassembly']}.{p['part']}"
     for token in ("414-3MGT-09", "360-3MGT-09", "426-3MGT-15", "6810-2RS", "6804-2RS", "F684ZZ", "625-2RS"):
@@ -358,7 +360,7 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     import tx101_concept_c_rev211_harness_audit as HA211
     ha = HA211.build_harness_audit()
     hi = HA211.verify_harness_invariants(ha)
-    assert hi["passed"] is True and hi["checks_passed"] == hi["checks_total"] == 6
+    assert hi["passed"] is True and hi["checks_passed"] == hi["checks_total"] == 7
     saved_ha = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_harness_and_umbilical_spec.json").read_text(encoding="utf-8"))
     assert saved_ha == ha
     saved_ha_md = (REPO_ROOT / "docs" / "concept_c_rev211_harness_and_umbilical_spec.md").read_text(encoding="utf-8")
