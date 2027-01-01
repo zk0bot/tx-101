@@ -506,7 +506,10 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
     j3_coax_brg_6804 = _cyl_y(-23.8, -16.8, 16.0, x=0.0, z=0.0) - _cyl_y(-24.2, -16.4, 10.1, x=0.0, z=0.0)
 
     # FULL-WIDTH structural u_cross_tie (Y = -19.3..+19.3 mm) passing cleanly through hollow belt window (Z=±5 mm)!
-    u_cross_tie = bd.Location((68.0, 0.0, 0.0)) * bd.Box(16.0, 38.6, 10.0)
+    u_tie_x = 0.5 * L1_MM - 2.0
+    u_idler_x = L1_MM - 44.0
+    u_idler_z = 25.5 + (0.6 if L1_MM > 145.0 else 0.0)
+    u_cross_tie = bd.Location((u_tie_x, 0.0, 0.0)) * bd.Box(16.0, 38.6, 10.0)
 
     j2_hub_sleeve = _cyl_y(23.2, 93.3, 12.0, x=0.0, z=0.0) - _cyl_y(22.5, 94.0, 6.2, x=0.0, z=0.0)
     j3_coax_sleeve = _cyl_y(-93.3, -16.7, 10.0, x=0.0, z=0.0) - _cyl_y(-94.0, -16.0, 6.2, x=0.0, z=0.0)
@@ -514,9 +517,9 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
     # Explicit STOCK 15 mm Gates 3MGT-15 elbow belt + single-manifold spine-mounted eccentric idler (with axle pin!)
     j3_upper_belt = _belt_loop_xz(0.0, 0.0, 11.46, L1_MM, 0.0, 21.01, -15.5, -0.5, thick=2.4)
     j3_elbow_idler = (
-        _cyl_y(-15.5, -0.5, 4.2, x=96.0, z=25.5)
-        + _cyl_y(-19.2, -0.5, 2.4, x=96.0, z=25.5)
-        + bd.Location((96.0, -17.55, 12.75)) * bd.Box(7.0, 3.5, 25.5)
+        _cyl_y(-15.5, -0.5, 4.2, x=u_idler_x, z=u_idler_z)
+        + _cyl_y(-19.2, -0.5, 2.4, x=u_idler_x, z=u_idler_z)
+        + bd.Location((u_idler_x, -17.55, 0.5 * u_idler_z)) * bd.Box(7.0, 3.5, u_idler_z)
     )
     # Single-manifold FULL ISO 13857 elbow-belt casing: solid outer blistered hull MINUS clean inner belt+idler cavity!
     def _taper_hull_xz(r1: float, r2: float, y0: float, y1: float) -> bd.Solid:
@@ -531,25 +534,28 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
             bd.extrude(amount=-(y1 - y0))
         return c1 + c2 + bp.part.solids()[0]
 
-    elbow_outer = _taper_hull_xz(16.8, 26.8, -19.2, 2.4) + _cyl_y(-19.2, 2.4, 6.2, x=96.0, z=25.5)
-    elbow_inner = _taper_hull_xz(15.2, 25.0, -17.4, 0.8) + _cyl_y(-17.4, 0.8, 4.6, x=96.0, z=25.5)
+    elbow_outer = _taper_hull_xz(16.8, 26.8, -19.2, 2.4) + _cyl_y(-19.2, 2.4, 6.2, x=u_idler_x, z=u_idler_z)
+    elbow_inner = _taper_hull_xz(15.2, 25.0, -17.4, 0.8) + _cyl_y(-17.4, 0.8, 4.6, x=u_idler_x, z=u_idler_z)
     j3_elbow_belt_guard = (
         (elbow_outer - elbow_inner)
         - _cyl_y(-19.5, -16.5, 19.3, x=0.0, z=0.0)
         - _cyl_y(-19.5, -16.5, 10.5, x=0.0, z=0.0)
         - _cyl_y(0.5, 3.0, 6.6, x=0.0, z=0.0)
         - _cyl_y(-19.5, 3.0, 5.6, x=L1_MM, z=0.0)
-        - bd.Location((68.0, -8.4, 0.0)) * bd.Box(16.6, 24.0, 10.6)
-        - bd.Location((96.0, -17.55, 12.65)) * bd.Box(7.6, 4.2, 26.3)
-        - _cyl_y(-19.5, -16.5, 2.7, x=96.0, z=25.5)
+        - bd.Location((u_tie_x, -8.4, 0.0)) * bd.Box(16.6, 24.0, 10.6)
+        - bd.Location((u_idler_x, -17.55, 0.5 * u_idler_z - 0.10)) * bd.Box(7.6, 4.2, u_idler_z + 0.80)
+        - _cyl_y(-19.5, -16.5, 2.7, x=u_idler_x, z=u_idler_z)
     )
 
-    # Trimmed PC-ABS clamshell (x = 26.0..86.5 mm, R_in = 32.0..31.5 -> clears full elbow guard & q3=±115°!)
-    outer = _cone_x(26.0, 86.5, 34.2, 33.7)
-    inner = _cone_x(25.5, 87.0, 32.0, 31.5)
+    # Trimmed PC-ABS clamshell (x = 26.0..u_idler_x-9.5 mm, R_in = 32.0..31.5 -> clears full elbow guard & q3=±115°!)
+    u_sh_x1 = u_idler_x - 9.5
+    u_sh_cx = 0.5 * (26.0 + u_sh_x1) + 0.75
+    u_sh_len = (u_sh_x1 - 26.0) + 5.5
+    outer = _cone_x(26.0, u_sh_x1, 34.2, 33.7)
+    inner = _cone_x(25.5, u_sh_x1 + 0.5, 32.0, 31.5)
     shell = outer - inner
-    u_shell_hi = shell & (bd.Location((57.0, 0.0, 0.4)) * bd.Box(66.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
-    u_shell_lo = shell & (bd.Location((57.0, 0.0, -0.4)) * bd.Box(66.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
+    u_shell_hi = shell & (bd.Location((u_sh_cx, 0.0, 0.4)) * bd.Box(u_sh_len, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
+    u_shell_lo = shell & (bd.Location((u_sh_cx, 0.0, -0.4)) * bd.Box(u_sh_len, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
 
     return {
         "j2_pulley_72t": j2_pulley_72t,
@@ -585,38 +591,43 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
     f_spine_neg = _fspine(-27.5, -24.0)
 
     # J4 Ø28 x 64 mm motor clamped in full-width 6061 thermal bridge bolted to both f_spines!
-    j4_motor = _cyl_x(62.0, 62.0 + J4_MOT_L, J4_MOT_R)
+    dx2 = L2_MM - 155.0
+    j4_motor = _cyl_x(62.0 + dx2, 62.0 + dx2 + J4_MOT_L, J4_MOT_R)
     j4_thermal_saddle = (
-        bd.Location((94.0, 0.0, 0.0)) * bd.Box(48.0, 47.6, 32.0)
-        - _cyl_x(60.0, 128.0, J4_MOT_R + 0.2)
+        bd.Location((94.0 + dx2, 0.0, 0.0)) * bd.Box(48.0, 47.6, 32.0)
+        - _cyl_x(60.0 + dx2, 128.0 + dx2, J4_MOT_R + 0.2)
     )
-    # True conjugate m=1.0 16T bevel pinion (half-angle atan(8/12)=33.69 deg, apex at X=155.0!)
-    j4_bevel_pinion = _cyl_x(126.2, 142.8, 4.0) + _cone_x(142.8, 147.3, 8.13, 5.13)
+    # True conjugate m=1.0 16T bevel pinion (half-angle atan(8/12)=33.69 deg, apex at X=L2_MM!)
+    j4_bevel_pinion = _cyl_x(126.2 + dx2, 142.8 + dx2, 4.0) + _cone_x(142.8 + dx2, 147.3 + dx2, 8.13, 5.13)
 
-    # Vented trimmed forearm clamshell (x = 48.0..122.0 mm -> >3.5 mm clearance at q3=±115°!)
+    # Vented trimmed forearm clamshell (x = f_sh_x0..122.0+dx2 mm -> >3.5 mm clearance at q3=±115°!)
     # Spine corner = sqrt(27.5^2 + 8^2) = 28.64 mm -> inner R = 30.5..30.0, outer R = 33.0..32.5
-    outer = _cone_x(48.0, 122.0, 33.0, 32.5)
-    inner = _cone_x(47.5, 122.5, 30.5, 30.0)
+    f_sh_x0 = 48.0 + (2.5 if L1_MM > 145.0 else 0.0)
+    f_sh_x1 = 122.0 + dx2
+    f_sh_cx = 0.5 * (f_sh_x0 + f_sh_x1)
+    f_sh_len = (f_sh_x1 - f_sh_x0) + 4.0
+    outer = _cone_x(f_sh_x0, f_sh_x1, 33.0, 32.5)
+    inner = _cone_x(f_sh_x0 - 0.5, f_sh_x1 + 0.5, 30.5, 30.0)
     shell = outer - inner
-    for vx in (64.0, 85.0, 106.0):
+    for vx in (64.0, 85.0 + 0.5 * dx2, 106.0 + dx2):
         slot = bd.Location((vx, 0.0, 0.0)) * bd.Box(3.5, 16.0, 74.0)
         shell = shell - slot
-    f_shell_hi = shell & (bd.Location((85.0, 0.0, 0.4)) * bd.Box(78.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
-    f_shell_lo = shell & (bd.Location((85.0, 0.0, -0.4)) * bd.Box(78.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
+    f_shell_hi = shell & (bd.Location((f_sh_cx, 0.0, 0.4)) * bd.Box(f_sh_len, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
+    f_shell_lo = shell & (bd.Location((f_sh_cx, 0.0, -0.4)) * bd.Box(f_sh_len, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
 
-    # Single-manifold J4 bevel drum guard DIRECTLY enclosing 16T/24T teeth w/ front pinion nose (R_in=9.4 clears real R_tip=8.96 by +0.44 mm; -X cavity stepped to 140.8 clearing back-cone root + COTS hub!) & 0.6 mm stepped entry bore!
+    # Single-manifold J4 bevel drum guard DIRECTLY enclosing 16T/24T teeth w/ front pinion nose (R_in=9.4 clears real R_tip=8.96 by +0.44 mm; -X cavity stepped to 140.8+dx2 clearing back-cone root + COTS hub!) & 0.6 mm stepped entry bore!
     j4_drum = (
-        (_cyl_y(-11.5, 11.5, 14.3, x=L2_MM, z=0.0) + _cyl_x(139.0, 147.0, 10.6, y=0.0, z=0.0))
+        (_cyl_y(-11.5, 11.5, 14.3, x=L2_MM, z=0.0) + _cyl_x(139.0 + dx2, 147.0 + dx2, 10.6, y=0.0, z=0.0))
         - _cyl_y(-10.1, 10.1, 13.1, x=L2_MM, z=0.0)
-        - _cyl_x(140.8, 148.0, 9.4, y=0.0, z=0.0)
+        - _cyl_x(140.8 + dx2, 148.0 + dx2, 9.4, y=0.0, z=0.0)
         - _cyl_y(-12.0, 12.0, 4.4, x=L2_MM, z=0.0)
-        - _cyl_x(137.0, 141.2, 4.6, y=0.0, z=0.0)
+        - _cyl_x(137.0 + dx2, 141.2 + dx2, 4.6, y=0.0, z=0.0)
     )
     j4_lugs = (
-        bd.Location((133.5, 17.4, 0.0)) * bd.Box(14.0, 12.8, 10.0)
-        + bd.Location((133.5, -17.4, 0.0)) * bd.Box(14.0, 12.8, 10.0)
-        + bd.Location((139.8, 11.2, 0.0)) * bd.Box(10.0, 2.4, 10.0)
-        + bd.Location((139.8, -11.2, 0.0)) * bd.Box(10.0, 2.4, 10.0)
+        bd.Location((133.5 + dx2, 17.4, 0.0)) * bd.Box(14.0, 12.8, 10.0)
+        + bd.Location((133.5 + dx2, -17.4, 0.0)) * bd.Box(14.0, 12.8, 10.0)
+        + bd.Location((139.8 + dx2, 11.2, 0.0)) * bd.Box(10.0, 2.4, 10.0)
+        + bd.Location((139.8 + dx2, -11.2, 0.0)) * bd.Box(10.0, 2.4, 10.0)
     )
     j4_bevel_guard = j4_drum + j4_lugs
 
@@ -925,7 +936,25 @@ def _all_pairs_check(items: list[tuple[str, str, bd.Solid]]) -> tuple[int, dict[
     return pairs, clashes
 
 
-def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[str, Any]:
+def run_study(
+    out_dir: Path | None = None,
+    export_meshes: bool = False,
+    l1_mm: float | None = None,
+    l2_mm: float | None = None,
+) -> dict[str, Any]:
+    global L1_MM, L2_MM
+    prev_l1, prev_l2 = L1_MM, L2_MM
+    if l1_mm is not None:
+        L1_MM = float(l1_mm)
+    if l2_mm is not None:
+        L2_MM = float(l2_mm)
+    try:
+        return _run_study_impl(out_dir=out_dir, export_meshes=export_meshes)
+    finally:
+        L1_MM, L2_MM = prev_l1, prev_l2
+
+
+def _run_study_impl(out_dir: Path | None = None, export_meshes: bool = False) -> dict[str, Any]:
     base = _build_base_stationary()
     turret = _build_turret_dome()
     upper = _build_upper_arm_local()
@@ -1092,8 +1121,14 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
         len(v["clashes_mm3"]) == 0 and v["pinion_center_mesh_and_enclosed_ok"]
         for v in stroke_results.values()
     )
+    is_c211 = abs(L1_MM - 165.0) < 1e-6 and abs(L2_MM - 180.0) < 1e-6
+    concept_label = (
+        "Concept C-Rev2.11 (L1=165/L2=180 Extended-Reach Candidate) — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)"
+        if is_c211
+        else "Concept C-Rev2.10 — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)"
+    )
     report = {
-        "concept": "Concept C-Rev2.10 — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
+        "concept": concept_label,
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "solid_count": len(zero_items),
@@ -1174,8 +1209,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--export-meshes", action="store_true")
+    ap.add_argument("--variant", choices=("c_rev210", "c_rev211"), default="c_rev210")
     args = ap.parse_args()
-    rep = run_study(out_dir=args.out, export_meshes=args.export_meshes)
+    l1, l2 = (165.0, 180.0) if args.variant == "c_rev211" else (140.0, 155.0)
+    rep = run_study(out_dir=args.out, export_meshes=args.export_meshes, l1_mm=l1, l2_mm=l2)
     print(json.dumps(rep, indent=2))
     return 0 if rep["interference_free_all_poses"] else 1
 

@@ -47,6 +47,7 @@ CAD_DIR = SIM_DIR.parent / "cad"
 if str(CAD_DIR) not in sys.path:
     sys.path.insert(0, str(CAD_DIR))
 
+import tx101_concept_c_rev2_dome_study as _cad_mod  # noqa: E402
 from tx101_concept_c_rev2_dome_study import (  # noqa: E402
     BASE_R_BOT,
     J2_Z_MM,
@@ -149,8 +150,8 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
     mjr, cjr, ijr = ws["jaw_r"]["mass_kg"], [v * 1e-3 for v in ws["jaw_r"]["com_rel_roll_closed_mm"]], ws["jaw_r"]["diaginertia_kgm2"]
     mjl, cjl, ijl = ws["jaw_l"]["mass_kg"], [v * 1e-3 for v in ws["jaw_l"]["com_rel_roll_closed_mm"]], ws["jaw_l"]["diaginertia_kgm2"]
 
-    l1 = L1_MM * 1e-3
-    l2 = L2_MM * 1e-3
+    l1 = float(_cad_mod.L1_MM) * 1e-3
+    l2 = float(_cad_mod.L2_MM) * 1e-3
     jz = J2_Z_MM * 1e-3
     lw = L_WRIST_MM * 1e-3
 
@@ -284,8 +285,8 @@ def _solve_ik(p_tgt: np.ndarray, pitch_rad: float, q5: float) -> np.ndarray:
     r_tcp = math.hypot(x, y)
     r_j4 = r_tcp - PAD_OFFSET_X * math.cos(pitch_rad)
     z_j4 = z + PAD_OFFSET_X * math.sin(pitch_rad) - (J2_Z_MM * 1e-3)
-    l1 = L1_MM * 1e-3
-    l2 = L2_MM * 1e-3
+    l1 = float(_cad_mod.L1_MM) * 1e-3
+    l2 = float(_cad_mod.L2_MM) * 1e-3
     dist2 = r_j4 * r_j4 + z_j4 * z_j4
     cos_q3 = max(-0.995, min(0.995, (dist2 - l1 * l1 - l2 * l2) / (2.0 * l1 * l2)))
     q3 = math.acos(cos_q3)
@@ -373,7 +374,23 @@ def _eval_pose_h3_and_torques(ms: mujoco.MjModel, ds: mujoco.MjData, q_deg: tupl
     }
 
 
-def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
+def run_audit_and_rollout(
+    rollout_out: Path | None = None,
+    l1_mm: float | None = None,
+    l2_mm: float | None = None,
+) -> dict[str, Any]:
+    prev_l1, prev_l2 = _cad_mod.L1_MM, _cad_mod.L2_MM
+    if l1_mm is not None:
+        _cad_mod.L1_MM = float(l1_mm)
+    if l2_mm is not None:
+        _cad_mod.L2_MM = float(l2_mm)
+    try:
+        return _run_audit_and_rollout_impl(rollout_out=rollout_out)
+    finally:
+        _cad_mod.L1_MM, _cad_mod.L2_MM = prev_l1, prev_l2
+
+
+def _run_audit_and_rollout_impl(rollout_out: Path | None = None) -> dict[str, Any]:
     cad = run_study(out_dir=None, export_meshes=False)
     assert cad["interference_free_all_poses"] is True, "CAD must be 100% interference-free across all poses"
 
@@ -579,8 +596,8 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
         rollout_out.parent.mkdir(parents=True, exist_ok=True)
         rollout_out.write_text(json.dumps({"engine": f"MuJoCo {mujoco.__version__}", "weld_steps": weld_steps, "frames": frames}) + "\n", encoding="utf-8")
 
-    return {
-        "concept": "Concept C-Rev2.10 — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
+    out = {
+        "concept": cad["concept"],
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "engine": f"MuJoCo {mujoco.__version__}",
@@ -718,16 +735,33 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
             "task3_500g_peak_z_mm": round(pay_peak_z_mm, 2),
         },
     }
+    if abs(float(_cad_mod.L1_MM) - 140.0) > 1e-6 or abs(float(_cad_mod.L2_MM) - 155.0) > 1e-6:
+        sa = out["static_and_safety_audit"]
+        reach_m = float(sa["full_reach_mm"]) * 1e-3
+        tau_1p10s = m11_500g * (1.5 * 4.0 * math.pi * 0.5 / (1.10 ** 2))
+        t_sls_s = (0.5 * math.pi * reach_m) / V_SLS_WORK_MPS
+        tau_sls = m11_500g * (1.5 * 4.0 * math.pi * 0.5 / (t_sls_s ** 2))
+        sa["tau_j1_90deg_1p10s_smooth_500g_nm"] = round(tau_1p10s, 3)
+        sa["j1_pass_1p10s_slew_cap_500g"] = tau_1p10s <= J1_CONT_NM
+        sa["j1_sls_0p40mps_min_slew_s"] = round(t_sls_s, 2)
+        sa["tau_j1_sls_0p40mps_500g_nm"] = round(tau_sls, 3)
+        sa["j1_pass_under_sls_0p40mps_500g"] = tau_sls <= J1_CONT_NM
+    return out
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--json-out", type=Path, default=SIM_DIR / "concept_c_rev2_physics_results.json")
+    ap.add_argument("--json-out", type=Path, default=None)
     ap.add_argument("--rollout-out", type=Path, default=None)
+    ap.add_argument("--variant", choices=("c_rev210", "c_rev211"), default="c_rev210")
     args = ap.parse_args()
-    res = run_audit_and_rollout(rollout_out=args.rollout_out)
-    args.json_out.parent.mkdir(parents=True, exist_ok=True)
-    args.json_out.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    l1, l2 = (165.0, 180.0) if args.variant == "c_rev211" else (140.0, 155.0)
+    json_out = args.json_out or (
+        SIM_DIR / ("concept_c_rev211_physics_results.json" if args.variant == "c_rev211" else "concept_c_rev2_physics_results.json")
+    )
+    res = run_audit_and_rollout(rollout_out=args.rollout_out, l1_mm=l1, l2_mm=l2)
+    json_out.parent.mkdir(parents=True, exist_ok=True)
+    json_out.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(res, indent=2))
     return 0
 

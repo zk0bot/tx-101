@@ -167,3 +167,31 @@ def test_concept_c_rev210_coaxial_belt_slip_residual_observer() -> None:
     out_both = evaluate_coaxial_slip_observer(tm2, tm3, q2, q3, threshold_deg=2.5)
     assert out_both["trip"] is True
     assert out_both["fault_class"] == "combined_j2_j3_belt_slip"
+
+
+def test_concept_c_rev211_stretched_165_180_brep_and_coupled_physics() -> None:
+    res = run_audit_and_rollout(rollout_out=None, l1_mm=165.0, l2_mm=180.0)
+    assert res["status"] == "SIM_SCREENING_ONLY"
+    assert res["cad_solid_count"] == 98
+    assert res["cad_all_poses_interference_free"] is True
+    sa = res["static_and_safety_audit"]
+    assert sa["full_reach_mm"] == 475.5
+    assert sa["j2_pass_hot_65c_amb"] is True
+    assert sa["j3_pass_hot_65c_amb"] is True
+    assert sa["j4_pass_hot"] is True
+    assert sa["swb01_rear_brake_j2_fos"] >= 2.5
+    assert sa["swb01_rear_brake_j3_fos"] >= 3.0
+    assert sa["belt_tension_audit_n"]["all_belts_pass_steady_working_rating"] is True
+    assert sa["h3_pass_all_zones_under_sls"] is True
+    assert sa["h3_worst_head_3d_0p15mps_n"] <= 130.0
+    assert sa["stands_statically_unclamped_500g"] is True
+    assert sa["j1_pass_1p10s_slew_cap_500g"] is True
+    assert sa["j1_pass_under_sls_0p40mps_500g"] is True
+    ro = res["zero_weld_3task_rollout"]
+    assert ro["mjEQ_WELD_active"] == 0
+    assert ro["arm_illegal_contact_steps"] == 0
+    assert ro["task1_cube_stack_pass"] is True
+    assert ro["task2_pin_insert_pass"] is True
+    assert ro["task3_500g_lift_pass"] is True
+    saved = json.loads((SIM_DIR / "concept_c_rev211_physics_results.json").read_text(encoding="utf-8"))
+    assert saved == res
