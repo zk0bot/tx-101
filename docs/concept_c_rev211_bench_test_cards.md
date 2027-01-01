@@ -88,6 +88,7 @@ The grader **strictly refuses** to flip `stage2_full_metal_ready = true` unless 
 
 ## 3. Related Stage-2 Artifacts
 
+- Offline interactive bench entry & JSON exporter: [`tools/rev211-bench-dashboard/index.html`](../tools/rev211-bench-dashboard/index.html)
 - Single-hub navigation: [`docs/concept_c_rev211_release_index.md`](concept_c_rev211_release_index.md)
 - Firmware limits & commissioning contract: [`docs/concept_c_rev211_commissioning_contract.md`](concept_c_rev211_commissioning_contract.md) & [`docs/concept_c_rev211_commissioning_contract.json`](concept_c_rev211_commissioning_contract.json)
 - Step-by-step `99/99`-part build sequence: [`docs/concept_c_rev211_assembly_runbook.md`](concept_c_rev211_assembly_runbook.md)

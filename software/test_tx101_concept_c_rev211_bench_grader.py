@@ -167,3 +167,21 @@ def test_bench_test_cards_markdown_parity_and_links() -> None:
     for rel in links:
         assert not rel.startswith(("http://", "https://", "/")), f"Unexpected external/abs link: {rel}"
         assert (BG.OUT_CARDS_MD.parent / rel.split("#")[0]).resolve().exists(), f"Broken link: {rel}"
+
+
+def test_offline_bench_dashboard_html_parity_and_zero_cdn() -> None:
+    cad_dir = REPO_ROOT / "cad"
+    if str(cad_dir) not in sys.path:
+        sys.path.insert(0, str(cad_dir))
+    import build_rev211_bench_dashboard as BD
+
+    expected_html = BD.build_bench_dashboard_html()
+    saved_html = BD.OUT_HTML.read_text(encoding="utf-8")
+    assert saved_html == expected_html
+    assert "http://" not in saved_html.lower() and "https://" not in saved_html.lower()
+    assert "//cdn." not in saved_html.lower()
+    assert "SIM_SCREENING_ONLY" in saved_html
+    assert "G2–G15 OPEN" in saved_html
+    assert "tx101_stage2_bench_submission_v1" in saved_html
+    assert "is_synthetic" in saved_html
+
