@@ -75,6 +75,8 @@
 | **Clamshells & Stadium Elbow Guard** | `u_shell` `60.5 mm`, `f_shell` `74.0 mm`, circular blister | `u_shell` `74.5 mm`, `f_shell` `98.5 mm` (`+1.6 mm` stadium blister, `+12 g` PC-ABS) | `+$0.50 to +$1.50` | `+$0.15 to +$0.40` |
 | **Total Incremental BOM Delta** | **Baseline (`$1,050–$1,480` Qty 1 / `$680–$940` Qty 100)** | **`Concept C-Rev2.11` (`+86.9 g` exact OCCT mass)** | **`+$7.80 to +$18.00`** (`~+0.8%–1.2%`) | **`+$2.85 to +$6.00`** (`~+0.4%–0.6%`) |
 
+> **Full 99-Part OpenCASCADE Manufacturing Schedule & Carry-Over Diff:** See [`docs/concept_c_rev211_manufacturing_schedule.md`](concept_c_rev211_manufacturing_schedule.md) & [`docs/concept_c_rev211_part_schedule.json`](concept_c_rev211_part_schedule.json) (`87/99` parts `UNCHANGED`, `11` `MODIFIED`, `1` `NEW` `f_cross_tie`; zero silent omissions).
+
 ---
 
 ## 6. Live `8/8` Challenging Zero-Weld Physics Benchmark on `Concept C-Rev2.11` (`Wave 30`)

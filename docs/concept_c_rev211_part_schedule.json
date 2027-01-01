@@ -1,0 +1,1583 @@
+{
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "variant": "Concept C-Rev2.11 (L1=161.3/L2=182.0 mm, R=473.8 mm, Primary 426-3MGT-15)",
+  "baseline": "Concept C-Rev2.10 (L1=140.0/L2=155.0 mm, R=425.5 mm)",
+  "part_count_c_rev210": 98,
+  "part_count_c_rev211": 99,
+  "total_mass_c_rev210_kg": 10.1573,
+  "total_mass_c_rev211_kg": 10.2441,
+  "mass_delta_g": 86.8,
+  "delta_counts": {
+    "UNCHANGED": 87,
+    "MODIFIED": 11,
+    "NEW": 1
+  },
+  "summary_by_process": {
+    "COTS Steel Drive / Bearing / Brake": {
+      "count": 26,
+      "mass_g": 2637.08
+    },
+    "Laser-Cut 6061-T6 Plate": {
+      "count": 16,
+      "mass_g": 2606.24
+    },
+    "COTS Motor / Gearmotor": {
+      "count": 6,
+      "mass_g": 2544.82
+    },
+    "3-Axis CNC 6061-T6": {
+      "count": 25,
+      "mass_g": 1795.67
+    },
+    "PC-ABS Print / Mold": {
+      "count": 10,
+      "mass_g": 245.87
+    },
+    "COTS Timing Pulley (Al)": {
+      "count": 4,
+      "mass_g": 235.23
+    },
+    "3-Axis CNC Delrin/POM": {
+      "count": 2,
+      "mass_g": 84.61
+    },
+    "COTS Sensor / Fan": {
+      "count": 5,
+      "mass_g": 45.78
+    },
+    "COTS Gates GT3-3M Belt": {
+      "count": 3,
+      "mass_g": 44.25
+    },
+    "Custom G11-FTO Tactile Pad": {
+      "count": 2,
+      "mass_g": 4.52
+    }
+  },
+  "summary_by_subassembly": {
+    "base": {
+      "count": 12,
+      "mass_g": 1953.83,
+      "unchanged": 12,
+      "modified": 0,
+      "new": 0
+    },
+    "turret": {
+      "count": 37,
+      "mass_g": 6831.52,
+      "unchanged": 37,
+      "modified": 0,
+      "new": 0
+    },
+    "upper": {
+      "count": 14,
+      "mass_g": 527.5,
+      "unchanged": 7,
+      "modified": 7,
+      "new": 0
+    },
+    "fore": {
+      "count": 12,
+      "mass_g": 553.5,
+      "unchanged": 7,
+      "modified": 4,
+      "new": 1
+    },
+    "wrist": {
+      "count": 24,
+      "mass_g": 377.72,
+      "unchanged": 24,
+      "modified": 0,
+      "new": 0
+    }
+  },
+  "parts": [
+    {
+      "subassembly": "base",
+      "part": "base_plate",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        272.0,
+        272.0,
+        6.0
+      ],
+      "volume_cm3": 345.589,
+      "mass_g": 933.09,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "base_shell",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        271.0,
+        271.0,
+        46.5
+      ],
+      "volume_cm3": 152.989,
+      "mass_g": 413.07,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "brg_housing",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        76.0,
+        76.0,
+        37.0
+      ],
+      "volume_cm3": 44.315,
+      "mass_g": 119.65,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "brg_lower",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        64.8,
+        64.8,
+        7.0
+      ],
+      "volume_cm3": 9.231,
+      "mass_g": 56.52,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "brg_upper",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        64.8,
+        64.8,
+        7.0
+      ],
+      "volume_cm3": 9.231,
+      "mass_g": 56.52,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "j1_motor",
+      "process": "COTS Motor / Gearmotor",
+      "material": "USMCA Ferrite / COTS",
+      "bbox_mm": [
+        83.4,
+        30.5,
+        30.5
+      ],
+      "volume_cm3": 60.933,
+      "mass_g": 277.25,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "j1_cradle",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        54.0,
+        28.0,
+        7.0
+      ],
+      "volume_cm3": 8.107,
+      "mass_g": 21.89,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "j1_bevel_in",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        5.0,
+        19.6,
+        19.6
+      ],
+      "volume_cm3": 0.87,
+      "mass_g": 6.83,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "j1_bevel_out",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        19.6,
+        19.6,
+        5.0
+      ],
+      "volume_cm3": 0.87,
+      "mass_g": 6.83,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "j1_vert_shaft",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        9.0,
+        9.0,
+        8.5
+      ],
+      "volume_cm3": 0.541,
+      "mass_g": 4.24,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "j1_vert_brg_tower",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        29.5,
+        20.0,
+        36.4
+      ],
+      "volume_cm3": 10.065,
+      "mass_g": 27.17,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "base",
+      "part": "j1_spur_18t",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        26.7,
+        26.7,
+        7.0
+      ],
+      "volume_cm3": 3.919,
+      "mass_g": 30.77,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "spindle",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        49.8,
+        49.8,
+        45.8
+      ],
+      "volume_cm3": 42.591,
+      "mass_g": 115.0,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j1_spur_66t",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        98.7,
+        98.7,
+        7.0
+      ],
+      "volume_cm3": 39.592,
+      "mass_g": 310.8,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "turret_deck",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        268.0,
+        268.0,
+        5.0
+      ],
+      "volume_cm3": 276.963,
+      "mass_g": 747.8,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "dome_pos_x",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        133.6,
+        268.0,
+        61.8
+      ],
+      "volume_cm3": 84.582,
+      "mass_g": 228.37,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "dome_neg_x",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        133.6,
+        268.0,
+        61.8
+      ],
+      "volume_cm3": 82.913,
+      "mass_g": 223.87,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "port_cover_j2",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        20.2,
+        24.31,
+        24.0
+      ],
+      "volume_cm3": 1.441,
+      "mass_g": 3.89,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "port_cover_j3",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        20.2,
+        24.31,
+        24.0
+      ],
+      "volume_cm3": 1.441,
+      "mass_g": 3.89,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "dome_lid_pos",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        129.6,
+        260.0,
+        9.8
+      ],
+      "volume_cm3": 95.894,
+      "mass_g": 258.91,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "dome_lid_neg",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        129.6,
+        260.0,
+        9.8
+      ],
+      "volume_cm3": 95.894,
+      "mass_g": 258.91,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_enc",
+      "process": "COTS Sensor / Fan",
+      "material": "COTS Electro-Mech",
+      "bbox_mm": [
+        32.0,
+        8.0,
+        32.0
+      ],
+      "volume_cm3": 6.434,
+      "mass_g": 7.4,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_brake",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        37.0,
+        27.5,
+        37.0
+      ],
+      "volume_cm3": 29.568,
+      "mass_g": 167.12,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_motor",
+      "process": "COTS Motor / Gearmotor",
+      "material": "USMCA Ferrite / COTS",
+      "bbox_mm": [
+        54.0,
+        94.06,
+        54.0
+      ],
+      "volume_cm3": 215.418,
+      "mass_g": 980.15,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_gb",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        52.0,
+        65.5,
+        52.0
+      ],
+      "volume_cm3": 139.103,
+      "mass_g": 677.02,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_pinion",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        19.1,
+        13.0,
+        19.1
+      ],
+      "volume_cm3": 3.725,
+      "mass_g": 29.24,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_enc",
+      "process": "COTS Sensor / Fan",
+      "material": "COTS Electro-Mech",
+      "bbox_mm": [
+        32.0,
+        8.0,
+        32.0
+      ],
+      "volume_cm3": 6.434,
+      "mass_g": 7.4,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_brake",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        37.0,
+        27.5,
+        37.0
+      ],
+      "volume_cm3": 29.568,
+      "mass_g": 167.12,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_motor",
+      "process": "COTS Motor / Gearmotor",
+      "material": "USMCA Ferrite / COTS",
+      "bbox_mm": [
+        54.0,
+        94.06,
+        54.0
+      ],
+      "volume_cm3": 215.418,
+      "mass_g": 980.15,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_gb",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        52.0,
+        65.5,
+        52.0
+      ],
+      "volume_cm3": 139.103,
+      "mass_g": 677.02,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_pinion",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        19.1,
+        13.0,
+        19.1
+      ],
+      "volume_cm3": 3.725,
+      "mass_g": 29.24,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "cradle_j2",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        72.0,
+        26.0,
+        30.6
+      ],
+      "volume_cm3": 27.35,
+      "mass_g": 73.85,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "strap_j2",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        72.0,
+        26.0,
+        29.3
+      ],
+      "volume_cm3": 24.917,
+      "mass_g": 67.28,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "cradle_j3",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        72.0,
+        26.0,
+        30.6
+      ],
+      "volume_cm3": 27.35,
+      "mass_g": 73.85,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "strap_j3",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        72.0,
+        26.0,
+        29.3
+      ],
+      "volume_cm3": 24.917,
+      "mass_g": 67.28,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_outboard_stanchion",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        20.0,
+        5.0,
+        40.8
+      ],
+      "volume_cm3": 2.906,
+      "mass_g": 7.85,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_outboard_stanchion",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        20.0,
+        5.0,
+        40.8
+      ],
+      "volume_cm3": 2.906,
+      "mass_g": 7.85,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "cooling_fan",
+      "process": "COTS Sensor / Fan",
+      "material": "COTS Electro-Mech",
+      "bbox_mm": [
+        10.0,
+        40.0,
+        40.0
+      ],
+      "volume_cm3": 16.0,
+      "mass_g": 18.4,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "fan_shroud",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        16.4,
+        46.0,
+        51.2
+      ],
+      "volume_cm3": 11.312,
+      "mass_g": 30.54,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "cheek_pos",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        44.0,
+        6.0,
+        176.8
+      ],
+      "volume_cm3": 44.441,
+      "mass_g": 119.99,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "cheek_neg",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        44.0,
+        6.0,
+        176.8
+      ],
+      "volume_cm3": 44.441,
+      "mass_g": 119.99,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_axle",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        12.0,
+        242.0,
+        12.0
+      ],
+      "volume_cm3": 27.37,
+      "mass_g": 214.85,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_out_enc",
+      "process": "COTS Sensor / Fan",
+      "material": "COTS Electro-Mech",
+      "bbox_mm": [
+        28.0,
+        10.0,
+        28.0
+      ],
+      "volume_cm3": 6.158,
+      "mass_g": 7.08,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_base_belt",
+      "process": "COTS Gates GT3-3M Belt",
+      "material": "HNBR / Fiberglass",
+      "bbox_mm": [
+        95.93,
+        9.0,
+        175.93
+      ],
+      "volume_cm3": 9.033,
+      "mass_g": 12.19,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_base_belt",
+      "process": "COTS Gates GT3-3M Belt",
+      "material": "HNBR / Fiberglass",
+      "bbox_mm": [
+        80.65,
+        9.0,
+        160.65
+      ],
+      "volume_cm3": 7.983,
+      "mass_g": 10.78,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_idler",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        13.0,
+        13.3,
+        99.3
+      ],
+      "volume_cm3": 3.068,
+      "mass_g": 24.08,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_base_idler",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        20.0,
+        13.3,
+        99.3
+      ],
+      "volume_cm3": 3.238,
+      "mass_g": 25.42,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j2_belt_guard",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        104.4,
+        23.4,
+        130.4
+      ],
+      "volume_cm3": 39.06,
+      "mass_g": 44.92,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "turret",
+      "part": "j3_belt_guard",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        89.1,
+        23.4,
+        115.4
+      ],
+      "volume_cm3": 27.845,
+      "mass_g": 32.02,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "upper",
+      "part": "j2_pulley_72t",
+      "process": "COTS Timing Pulley (Al)",
+      "material": "6061-T6 / COTS",
+      "bbox_mm": [
+        68.76,
+        13.0,
+        68.76
+      ],
+      "volume_cm3": 46.703,
+      "mass_g": 126.1,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "upper",
+      "part": "j3_in_40t",
+      "process": "COTS Timing Pulley (Al)",
+      "material": "6061-T6 / COTS",
+      "bbox_mm": [
+        38.2,
+        13.0,
+        38.2
+      ],
+      "volume_cm3": 13.329,
+      "mass_g": 35.99,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "upper",
+      "part": "j3_coax_24t",
+      "process": "COTS Timing Pulley (Al)",
+      "material": "6061-T6 / COTS",
+      "bbox_mm": [
+        22.92,
+        17.0,
+        22.92
+      ],
+      "volume_cm3": 4.961,
+      "mass_g": 13.39,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "upper",
+      "part": "j3_coax_brg_6804",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        32.0,
+        7.0,
+        32.0
+      ],
+      "volume_cm3": 3.386,
+      "mass_g": 20.74,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "upper",
+      "part": "j2_hub_sleeve",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        24.0,
+        70.1,
+        24.0
+      ],
+      "volume_cm3": 23.247,
+      "mass_g": 62.77,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "upper",
+      "part": "j3_coax_sleeve",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        20.0,
+        76.6,
+        20.0
+      ],
+      "volume_cm3": 14.814,
+      "mass_g": 40.0,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "upper",
+      "part": "u_spine_pos",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        190.3,
+        3.5,
+        30.0
+      ],
+      "volume_cm3": 13.345,
+      "mass_g": 36.03,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 4.02
+    },
+    {
+      "subassembly": "upper",
+      "part": "u_spine_neg",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        194.3,
+        7.2,
+        38.0
+      ],
+      "volume_cm3": 13.297,
+      "mass_g": 35.9,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 4.02
+    },
+    {
+      "subassembly": "upper",
+      "part": "u_cross_tie",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        16.0,
+        38.6,
+        10.0
+      ],
+      "volume_cm3": 6.176,
+      "mass_g": 16.68,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "upper",
+      "part": "j3_upper_belt",
+      "process": "COTS Gates GT3-3M Belt",
+      "material": "HNBR / Fiberglass",
+      "bbox_mm": [
+        199.72,
+        15.0,
+        47.95
+      ],
+      "volume_cm3": 15.762,
+      "mass_g": 21.28,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 2.16
+    },
+    {
+      "subassembly": "upper",
+      "part": "j3_elbow_idler",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        18.0,
+        18.7,
+        26.1
+      ],
+      "volume_cm3": 4.274,
+      "mass_g": 33.55,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 21.84
+    },
+    {
+      "subassembly": "upper",
+      "part": "j3_elbow_belt_guard",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        204.9,
+        21.6,
+        56.7
+      ],
+      "volume_cm3": 40.405,
+      "mass_g": 46.47,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 4.94
+    },
+    {
+      "subassembly": "upper",
+      "part": "u_shell_hi",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        74.5,
+        68.4,
+        33.8
+      ],
+      "volume_cm3": 16.784,
+      "mass_g": 19.3,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 3.63
+    },
+    {
+      "subassembly": "upper",
+      "part": "u_shell_lo",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        74.5,
+        68.4,
+        33.8
+      ],
+      "volume_cm3": 16.784,
+      "mass_g": 19.3,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 3.63
+    },
+    {
+      "subassembly": "fore",
+      "part": "j3_axle",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        10.0,
+        56.0,
+        10.0
+      ],
+      "volume_cm3": 4.398,
+      "mass_g": 34.53,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "fore",
+      "part": "j3_out_enc",
+      "process": "COTS Sensor / Fan",
+      "material": "COTS Electro-Mech",
+      "bbox_mm": [
+        26.0,
+        9.0,
+        26.0
+      ],
+      "volume_cm3": 4.778,
+      "mass_g": 5.5,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "fore",
+      "part": "j3_pulley_44t",
+      "process": "COTS Timing Pulley (Al)",
+      "material": "6061-T6 / COTS",
+      "bbox_mm": [
+        42.02,
+        17.0,
+        42.02
+      ],
+      "volume_cm3": 22.131,
+      "mass_g": 59.75,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "fore",
+      "part": "f_spine_pos",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        206.5,
+        3.5,
+        26.0
+      ],
+      "volume_cm3": 11.747,
+      "mass_g": 31.72,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 4.09
+    },
+    {
+      "subassembly": "fore",
+      "part": "f_spine_neg",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        206.5,
+        3.5,
+        26.0
+      ],
+      "volume_cm3": 11.747,
+      "mass_g": 31.72,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 4.09
+    },
+    {
+      "subassembly": "fore",
+      "part": "j4_motor",
+      "process": "COTS Motor / Gearmotor",
+      "material": "USMCA Ferrite / COTS",
+      "bbox_mm": [
+        64.0,
+        28.0,
+        28.0
+      ],
+      "volume_cm3": 39.408,
+      "mass_g": 179.31,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "fore",
+      "part": "j4_thermal_saddle",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        48.0,
+        47.6,
+        32.0
+      ],
+      "volume_cm3": 42.707,
+      "mass_g": 115.31,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "fore",
+      "part": "j4_bevel_pinion",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        21.1,
+        16.26,
+        16.26
+      ],
+      "volume_cm3": 1.466,
+      "mass_g": 11.51,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "fore",
+      "part": "j4_bevel_guard",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        42.8,
+        47.6,
+        28.6
+      ],
+      "volume_cm3": 7.799,
+      "mass_g": 8.97,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "fore",
+      "part": "f_shell_hi",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        98.5,
+        66.0,
+        32.6
+      ],
+      "volume_cm3": 23.747,
+      "mass_g": 27.31,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 6.91
+    },
+    {
+      "subassembly": "fore",
+      "part": "f_shell_lo",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        98.5,
+        66.0,
+        32.6
+      ],
+      "volume_cm3": 23.747,
+      "mass_g": 27.31,
+      "delta_vs_c_rev210": "MODIFIED",
+      "mass_delta_g": 6.91
+    },
+    {
+      "subassembly": "fore",
+      "part": "f_cross_tie",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        16.0,
+        47.6,
+        10.0
+      ],
+      "volume_cm3": 7.616,
+      "mass_g": 20.56,
+      "delta_vs_c_rev210": "NEW",
+      "mass_delta_g": 20.56
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j4_axle",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        8.0,
+        56.0,
+        8.0
+      ],
+      "volume_cm3": 2.815,
+      "mass_g": 22.1,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j4_bevel_crown",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        24.0,
+        3.0,
+        24.0
+      ],
+      "volume_cm3": 0.789,
+      "mass_g": 6.19,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j4_yoke_pos",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        21.3,
+        8.0,
+        14.0
+      ],
+      "volume_cm3": 1.774,
+      "mass_g": 4.79,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j4_yoke_neg",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        21.3,
+        8.0,
+        14.0
+      ],
+      "volume_cm3": 1.774,
+      "mass_g": 4.79,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "wrist_collar",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        44.5,
+        39.0,
+        39.0
+      ],
+      "volume_cm3": 14.176,
+      "mass_g": 16.3,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j5_motor",
+      "process": "COTS Motor / Gearmotor",
+      "material": "USMCA Ferrite / COTS",
+      "bbox_mm": [
+        44.0,
+        22.0,
+        22.0
+      ],
+      "volume_cm3": 16.726,
+      "mass_g": 76.1,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "wrist_flange",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        4.4,
+        38.0,
+        38.0
+      ],
+      "volume_cm3": 4.99,
+      "mass_g": 13.47,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_gear_base",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        8.9,
+        26.8,
+        50.4
+      ],
+      "volume_cm3": 6.971,
+      "mass_g": 18.82,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "grip_body_rear",
+      "process": "3-Axis CNC Delrin/POM",
+      "material": "Acetal / Delrin POM",
+      "bbox_mm": [
+        10.55,
+        90.0,
+        55.4
+      ],
+      "volume_cm3": 23.048,
+      "mass_g": 32.5,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "grip_body_front",
+      "process": "3-Axis CNC Delrin/POM",
+      "material": "Acetal / Delrin POM",
+      "bbox_mm": [
+        14.25,
+        90.0,
+        32.0
+      ],
+      "volume_cm3": 36.956,
+      "mass_g": 52.11,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_motor_sleeve",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        41.3,
+        37.6,
+        23.7
+      ],
+      "volume_cm3": 6.343,
+      "mass_g": 17.13,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_motor_endcap",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        34.0,
+        1.6,
+        23.7
+      ],
+      "volume_cm3": 0.767,
+      "mass_g": 2.07,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_bevel_cap",
+      "process": "PC-ABS Print / Mold",
+      "material": "PC-ABS (FR)",
+      "bbox_mm": [
+        21.2,
+        18.9,
+        21.2
+      ],
+      "volume_cm3": 3.456,
+      "mass_g": 3.97,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_motor",
+      "process": "COTS Motor / Gearmotor",
+      "material": "USMCA Ferrite / COTS",
+      "bbox_mm": [
+        20.0,
+        43.09,
+        20.0
+      ],
+      "volume_cm3": 11.399,
+      "mass_g": 51.86,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_bevel_in",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        9.36,
+        4.84,
+        9.36
+      ],
+      "volume_cm3": 0.156,
+      "mass_g": 1.22,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_input_pinion",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        19.24,
+        12.5,
+        12.5
+      ],
+      "volume_cm3": 0.903,
+      "mass_g": 7.09,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_transfer_gear",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        8.8,
+        15.7,
+        15.7
+      ],
+      "volume_cm3": 0.925,
+      "mass_g": 7.26,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "j6_rack_pinion",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "material": "Alloy Steel / COTS",
+      "bbox_mm": [
+        26.5,
+        10.9,
+        10.9
+      ],
+      "volume_cm3": 1.181,
+      "mass_g": 9.27,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "rack_r",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        31.0,
+        49.0,
+        6.2
+      ],
+      "volume_cm3": 2.1,
+      "mass_g": 5.67,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "rack_l",
+      "process": "3-Axis CNC 6061-T6",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        31.0,
+        49.0,
+        6.2
+      ],
+      "volume_cm3": 2.1,
+      "mass_g": 5.67,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "blade_r",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        53.3,
+        4.0,
+        17.6
+      ],
+      "volume_cm3": 2.746,
+      "mass_g": 7.41,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "blade_l",
+      "process": "Laser-Cut 6061-T6 Plate",
+      "material": "6061-T6 Aluminum",
+      "bbox_mm": [
+        53.3,
+        4.0,
+        17.6
+      ],
+      "volume_cm3": 2.746,
+      "mass_g": 7.41,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "pad_r",
+      "process": "Custom G11-FTO Tactile Pad",
+      "material": "FR4/G11 + Silicone",
+      "bbox_mm": [
+        40.0,
+        2.35,
+        13.0
+      ],
+      "volume_cm3": 1.222,
+      "mass_g": 2.26,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    },
+    {
+      "subassembly": "wrist",
+      "part": "pad_l",
+      "process": "Custom G11-FTO Tactile Pad",
+      "material": "FR4/G11 + Silicone",
+      "bbox_mm": [
+        40.0,
+        2.35,
+        13.0
+      ],
+      "volume_cm3": 1.222,
+      "mass_g": 2.26,
+      "delta_vs_c_rev210": "UNCHANGED",
+      "mass_delta_g": 0.0
+    }
+  ]
+}

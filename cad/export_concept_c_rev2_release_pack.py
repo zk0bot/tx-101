@@ -348,18 +348,32 @@ def export_release_pack(
         l2_mm=l2,
     )
 
+    exported_files: list[Path] = []
+    if export_part_stls or export_step:
+        exported_files.append(out_dir / "concept_c_rev2_cad_report.json")
+    if export_part_stls:
+        for gname in ("base", "turret", "upper", "fore", "wrist"):
+            gdir = out_dir / gname
+            if gdir.exists():
+                exported_files.extend(sorted(gdir.glob("*.stl")))
+    if export_step:
+        asm_name = "tx101_concept_c_rev2_11_assembly.step" if variant == "c_rev211" else "tx101_concept_c_rev2_10_assembly.step"
+        exported_files.append(out_dir / asm_name)
+
     if export_link_meshes:
-        _export_merged_link_stls(out_dir / "meshes", l1, l2)
+        exported_files.extend(_export_merged_link_stls(out_dir / "meshes", l1, l2))
 
     urdf_path = out_dir / f"{tag}.urdf"
     urdf_path.write_text(build_urdf_string(cad_report, use_mesh_visuals=export_link_meshes), encoding="utf-8")
+    exported_files.append(urdf_path)
 
     mjcf_path = out_dir / f"{tag}.xml"
     mjcf_path.write_text(PHYS._build_xml(cad_report, with_tasks=False, with_static_payload=False), encoding="utf-8")
+    exported_files.append(mjcf_path)
 
     files_sha: dict[str, str] = {}
-    for f in sorted(out_dir.rglob("*")):
-        if f.is_file() and f.name != "release_manifest.json":
+    for f in sorted(set(exported_files)):
+        if f.is_file():
             files_sha[str(f.relative_to(out_dir))] = _sha256_file(f)
 
     manifest = {
