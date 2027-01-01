@@ -126,9 +126,10 @@ def test_concept_c_rev210_chess_parity_and_stretch_tradeoff():
     # Chess Bench v1 (206.4 mm outer @ wood_near=145 mm): full 64/64 reach @ <=35 deg
     assert cp["c_rev210_v1_full_64_at_35deg"] is True
     # Honest Wegiel Royal 30 (295 mm outer @ wood_near=145 mm): stock L1=140/L2=155 reaches 52/64 @ 45 deg,
-    # whereas +25/+25 mm stretch candidate (L1=165/L2=180, R=475.5 mm) achieves 64/64 @ <=35 deg!
+    # whereas UNANIMOUS Round-11 R2 Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, 426-3MGT-15) achieves 64/64 @ <=40 deg & 45 deg!
     assert cp["c_rev210_wegiel30"]["tilt_45deg"]["grasp_pass"] == 52
-    assert cp["c_rev211_stretch_wegiel30_full_64_at_35deg"] is True
+    assert cp["c_rev211_stretch_wegiel30_full_64_at_40deg"] is True
+    assert cp["c_rev211_stretch_wegiel30_full_64_at_45deg"] is True
 
     # Verify committed MuJoCo 4.2.0 8-task Wegiel30 zero-weld hot-continuous benchmark artifact
     res_p = REPO_ROOT / "simulation" / "concept_c_rev210_wegiel30_parity_results.json"

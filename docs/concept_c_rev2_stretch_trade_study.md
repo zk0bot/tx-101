@@ -1,6 +1,6 @@
 # TX-101 Stage-2 `Concept C-Rev2.11` (`L1 = 161.3 / L2 = 182.0 mm`, Primary `426-3MGT-15`) Full B-Rep & Coupled MuJoCo Verification
 
-> **Date:** 2027-01-01 (`Wave 28.1` — Round-11 Remediation Complete, Ready for Round-11 R2 Blind Sign-Off) · **Status:** `SIM_SCREENING_ONLY` · Physical Bench Gates **`G2–G15 OPEN`** · `stage2_full_metal_ready = false` · `mjEQ_WELD = 0`
+> **Date:** 2027-01-01 (`Wave 28.2` — **UNANIMOUS Round-11 R2 `3/3 PASS (0 P0)`**) · **Status:** `SIM_SCREENING_ONLY` · Physical Bench Gates **`G2–G15 OPEN`** · `stage2_full_metal_ready = false` · `mjEQ_WELD = 0`
 > **Baseline (Current Default `--variant c_rev210`):** Signed-off Stage-2 [`Concept C-Rev2.10`](concept_c_rev2_panel_audit.md) (`L1 = 140.0 mm, L2 = 155.0 mm, R = 425.5 mm`, UNANIMOUS Round-10 `3/3 PASS`, [`concept_c_rev2_physics_results.json`](../simulation/concept_c_rev2_physics_results.json)).
 > **Candidate (`--variant c_rev211`):** **`Concept C-Rev2.11`** (`L1 = 161.3 mm, L2 = 182.0 mm, R = 473.8 mm`, `+21.3 / +27.0 mm` link stretch; primary stock Gates PowerGrip GT3 **`426-3MGT-15`** elbow belt + Gates-compliant `Ø18.0 mm` smooth flat backside roller + proximal 6061 `f_cross_tie`; identical `Ø272/Ø268 mm` circular saucer, identical USMCA `Pittman 14203 + PLG52 + SWB-01` drives, identical `90×32 mm` 3-axis CNC open-front split-palm captured-rack gripper; primary artifacts: [`concept_c_rev211_physics_results.json`](../simulation/concept_c_rev211_physics_results.json), [`concept_c_rev211_wegiel30_parity_results.json`](../simulation/concept_c_rev211_wegiel30_parity_results.json), [`concept_c_rev211_hf_truecol_summary.json`](../simulation/concept_c_rev211_hf_truecol_summary.json)).
 
@@ -49,3 +49,13 @@
 - **Forearm (`L2_MM = 182.0 mm`, `+27.0 mm`):** `f_sh_x0 = 50.5 mm` (`+2.5 mm` proximal trim clearing elbow guard at `q3 = -115°`), `f_sh_x1 = 149.0 mm`; all 3 cooling vent slots centered over `j4_motor` (`vx = 96.0, 118.0, 140.0 mm`); new 6061-T6 proximal **`f_cross_tie`** (`X = 62.0 mm`, `16.0 × 47.6 × 10.0 mm`, bolted between `f_spine_pos/neg` at `Y = ±24.0 mm`) restoring `>2.5×` lateral Vierendeel stiffness; `J4` motor / thermal saddle / bevel pinion / bevel drum guard shifted `+27.0 mm` along `+X`.
 - **Zero changes** to `Ø272/Ø268 mm` base/turret saucer, `Pittman 14203 + PLG52 + SWB-01` motors/brakes, `J2/J3` base `3MGT-09` belts, `J4/J5/J6` wrist, or the `90×32 mm` 3-axis CNC split-palm captured-rack gripper (`[0.60, 69.60] mm` stroke).
 - **Physical Bench Gates Still `OPEN` (`G2–G15`):** All results above are `SIM_SCREENING_ONLY`. Hardware `PL d` SLS/STO supervision (`G4/G9`), `3MGT` tooth-ratcheting E-stop bench verification (`G2/G3`), `65 °C` dome (`34.3 W` screening budget) + `J6` thermal soaks (`G5/G10`), and Stage-1 Founder `HOLD` remain strictly enforced.
+
+---
+
+## 4. Independent Blind 3-Seat Expert Panel Sign-Off (`Round-11 R2` — UNANIMOUS `3/3 PASS`, `0 P0`)
+
+| Blind Seat | Scope | Round-11 R1 | Round-11 R2 Verdict | Non-Blocking `G2–G6` Detail-Drawing / Bench Watch Items |
+| :--- | :--- | :---: | :---: | :--- |
+| **Seat 1** | Mechanical CAD, DFM, Belt Geometry & ROM Clearance | `FAIL` (`1 P0`: `C=165` belt pitch) | **`PASS` (`0 P0`, `3 P1`)** | Elongate circular idler blister & `-Y` axle slot `+1.6 mm` into stadium (`z=17.1..18.7 mm`) in `G6` to cover full short-side `425.5 mm` ISO 13050 tolerance (`+2.7 mm` ROM margin remains); specify ≥Class 10.9 M5 shoulder bolt + hardened steel slotted bracket (or straddle support) & validate `Ø18 mm` backside flex life in `G2/G3`. |
+| **Seat 2** | Coupled Dynamics, Thermal, Brake, Belt & ISO/TS 15066 Safety | `FAIL` (`1 P0`: static capsules) | **`PASS` (`0 P0`, `3 P1`)** | Verify worst-case hot-spot margin at `34.3 W` in `G5` dome soak (step to higher-static-pressure 40×20 mm fan if hot spots approach `65 °C`); validate `3MGT` E-stop tooth-ratcheting & backside-idler flex in `G2/G3`; round firmware cubic SLS slew cap up (`>= 2.80 s`). |
+| **Seat 3** | Sim-Parity, Wegiel-30 Chess, HF Corpus & Repo Hygiene | `FAIL` (`2 P0`: doc parity & scratch Wegiel-30) | **`PASS` (`0 P0`, `4 P1`)** | `100%` exact parity across all 17 table rows & all 4 primary JSONs; live `4/4` pytest verified; repo Wegiel-30 `--variant c_rev211` (`8/8 PASS`) & CAD right-handed `-0.0093/-0.0191` hood verified; chess bench audit synced to `161.3/182.0` (`40°/45°` `64/64`). |

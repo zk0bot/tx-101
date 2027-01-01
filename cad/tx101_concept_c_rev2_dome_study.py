@@ -718,7 +718,7 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
     }
     if L2_MM > 160.0:
         # Lightweight 6061 proximal forearm cross-tie bolted between f_spine_pos/neg (Y = ±23.8 mm)
-        # restoring >2.5x Vierendeel lateral/torsional stiffness on stretched L2=183.7 mm forearm!
+        # restoring >2.5x Vierendeel lateral/torsional stiffness on stretched L2=182.0 mm forearm!
         fore_parts["f_cross_tie"] = bd.Location((62.0, 0.0, 0.0)) * bd.Box(16.0, 47.6, 10.0)
     return fore_parts
 

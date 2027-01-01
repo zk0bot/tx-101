@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Concept C-Rev2.10 — Full 6-Piece Wegiel Royal 30 Zero-Weld Physics Benchmark (MuJoCo 4.2.0).
+"""TX-101 Concept C-Rev2.10 & C-Rev2.11 — Full 6-Piece Wegiel Royal 30 Zero-Weld Physics Benchmark (MuJoCo 4.2.0).
 
-Tests signed-off Stage-2 Concept C-Rev2.10 (UNANIMOUS Round-10 3/3 PASS; Ø272/Ø268 mm
-full-saucer collision, J2_Z = 216.0 mm, L1 = 140.0, L2 = 155.0, L_wrist = 63.7 mm,
-stock 14.0x6.4 mm 2xM2 Z-lap blades, [0.60, 69.60] mm captured-rack parallel jaws,
-hard-clamped at exact hot 65 C-ambient continuous torque caps +-2.57/4.62/4.47/1.13/0.45/0.60 N*m)
-across all 8 Wegiel Royal 30 manipulation primitives (mjEQ_WELD = 0, 0 shims):
+Supports `--variant c_rev210` (default; L1=140.0, L2=155.0, R=425.5 mm, UNANIMOUS Round-10 3/3 PASS)
+and `--variant c_rev211` (L1=161.3, L2=182.0, R=473.8 mm, primary 426-3MGT-15, UNANIMOUS Round-11 R2 3/3 PASS),
+with TRUE Ø272/Ø268 mm full-saucer collision, CAD right-handed -0.0093/-0.0191 hood, stock 14.0x6.4 mm
+2xM2 Z-lap blades, [0.60, 69.60] mm captured-rack parallel jaws, and exact hot 65 C-ambient continuous
+torque caps +-2.57/4.62/4.47/1.13/0.45/0.60 N*m across all 8 Wegiel Royal 30 manipulation primitives
+(mjEQ_WELD = 0, 0 shims):
   1-6. Crowded-rank 45-deg pick-lift-place for all 6 piece classes (Pawn, Rook, Knight,
        Bishop, Queen, King; 3 adjacent neighbors at 30.10 mm pitch; r_board >= 215 mm >> 136 mm saucer).
-  7.   Fallen 65.0 mm King grasped lengthwise inside C-Rev2.10's native 69.60 mm jaw stroke (0 shims!).
-  8.   Far reachable square (r = 355 mm w/ 28-deg wrist tilt) -> open-bench capture zone (r = 180 mm,
-       clearing the Ø272 mm circular saucer by +44 mm).
+  7.   Fallen 65.0 mm King grasped lengthwise inside native 69.60 mm jaw stroke (0 shims!).
+  8.   c_rev210: far reachable square (r = 319 mm w/ 16-deg wrist tilt) -> open capture (r = 196 mm);
+       c_rev211: extreme a8 far-corner roundtrip (400, -105 mm, r = 413.55 mm conservative 300 mm
+       envelope > 295 mm WEGIEL30_SPEC 411.13 mm) <-> open capture (215, -175 mm, r = 277.22 mm)
+       using 40-deg tangential vertical pads (R_zz = 1.0000 upright on both legs).
 
 Status: SIM_SCREENING_ONLY (G2-G15 OPEN, stage2_full_metal_ready = false).
 """

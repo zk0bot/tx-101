@@ -62,13 +62,13 @@ CONCEPT_C_REV210_KIN = {
 }
 
 CONCEPT_C_REV211_STRETCH_KIN = {
-    "name": "TX-101 Concept C-Rev2.11 +25/+25 Stretch Candidate",
-    "L1_mm": 165.0,
-    "L2_mm": 180.0,
+    "name": "TX-101 Concept C-Rev2.11 Pareto Extended-Reach (161.3/182.0, 426-3MGT-15)",
+    "L1_mm": 161.3,
+    "L2_mm": 182.0,
     "J2_x_mm": 0.0,
     "J2_z_mm": 216.0,
     "pad_below_j4_mm": 63.7 + 66.8,
-    "max_horiz_reach_mm": 475.5,
+    "max_horiz_reach_mm": 473.8,
     "saucer_keepout_mm": 145.0,
 }
 
@@ -605,7 +605,7 @@ def compute_concept_c_rev210_chess_parity() -> dict[str, Any]:
         gz = bh + 16.0
         tz = bh + kh + 18.0
         res: dict[str, Any] = {"board_center_x_mm": round(cx, 1), "wood_near_mm": wn}
-        for tilt in (0.0, 20.0, 35.0, 45.0):
+        for tilt in (0.0, 20.0, 35.0, 40.0, 45.0):
             gp = tp = 0
             gm = tm = 1e9
             for r in range(8):
@@ -643,7 +643,8 @@ def compute_concept_c_rev210_chess_parity() -> dict[str, Any]:
         "c_rev210_stock_14mm_45deg_passes_all_v1": all(r["pass_crowded_rank"] for r in clr_v1 if r["angle_deg"] == 45.0),
         "c_rev210_stock_14mm_0deg_and_45deg_pass_all_wegiel30": all(r["pass_crowded_rank"] for r in clr_w30),
         "c_rev210_v1_full_64_at_35deg": c210_v1["tilt_35deg"]["grasp_pass"] == 64 and c210_v1["tilt_35deg"]["transit_pass"] == 64,
-        "c_rev211_stretch_wegiel30_full_64_at_35deg": c211_w30["tilt_35deg"]["grasp_pass"] == 64 and c211_w30["tilt_35deg"]["transit_pass"] == 64,
+        "c_rev211_stretch_wegiel30_full_64_at_40deg": c211_w30["tilt_40deg"]["grasp_pass"] == 64 and c211_w30["tilt_40deg"]["transit_pass"] == 64,
+        "c_rev211_stretch_wegiel30_full_64_at_45deg": c211_w30["tilt_45deg"]["grasp_pass"] == 64 and c211_w30["tilt_45deg"]["transit_pass"] == 64,
     }
 
 
