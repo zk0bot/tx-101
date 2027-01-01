@@ -10,9 +10,9 @@
 | Manufacturing Process | Parts | Exact OCCT Mass (`g`) | Share (`%`) |
 | :--- | ---: | ---: | ---: |
 | **COTS Steel Drive / Bearing / Brake** | `26` | `2637.08` | `25.7%` |
-| **Laser-Cut 6061-T6 Plate** | `16` | `2606.24` | `25.4%` |
 | **COTS Motor / Gearmotor** | `6` | `2544.82` | `24.8%` |
-| **3-Axis CNC 6061-T6** | `25` | `1795.67` | `17.5%` |
+| **3-Axis CNC 6061-T6** | `32` | `2371.99` | `23.2%` |
+| **Laser-Cut 6061-T6 Plate** | `9` | `2029.92` | `19.8%` |
 | **PC-ABS Print / Mold** | `10` | `245.87` | `2.4%` |
 | **COTS Timing Pulley (Al)** | `4` | `235.23` | `2.3%` |
 | **3-Axis CNC Delrin/POM** | `2` | `84.61` | `0.8%` |
@@ -56,10 +56,10 @@
 | 15 | `turret` | `turret_deck` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `268.0×268.0×5.0` | `276.963` | `747.80` | `UNCHANGED` | `0.00` |
 | 16 | `turret` | `dome_pos_x` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `133.6×268.0×61.8` | `84.582` | `228.37` | `UNCHANGED` | `0.00` |
 | 17 | `turret` | `dome_neg_x` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `133.6×268.0×61.8` | `82.913` | `223.87` | `UNCHANGED` | `0.00` |
-| 18 | `turret` | `port_cover_j2` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `20.2×24.3×24.0` | `1.441` | `3.89` | `UNCHANGED` | `0.00` |
-| 19 | `turret` | `port_cover_j3` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `20.2×24.3×24.0` | `1.441` | `3.89` | `UNCHANGED` | `0.00` |
-| 20 | `turret` | `dome_lid_pos` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `129.6×260.0×9.8` | `95.894` | `258.91` | `UNCHANGED` | `0.00` |
-| 21 | `turret` | `dome_lid_neg` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `129.6×260.0×9.8` | `95.894` | `258.91` | `UNCHANGED` | `0.00` |
+| 18 | `turret` | `port_cover_j2` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `20.2×24.3×24.0` | `1.441` | `3.89` | `UNCHANGED` | `0.00` |
+| 19 | `turret` | `port_cover_j3` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `20.2×24.3×24.0` | `1.441` | `3.89` | `UNCHANGED` | `0.00` |
+| 20 | `turret` | `dome_lid_pos` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `129.6×260.0×9.8` | `95.894` | `258.91` | `UNCHANGED` | `0.00` |
+| 21 | `turret` | `dome_lid_neg` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `129.6×260.0×9.8` | `95.894` | `258.91` | `UNCHANGED` | `0.00` |
 | 22 | `turret` | `j2_enc` | COTS Sensor / Fan | COTS Electro-Mech | `32.0×8.0×32.0` | `6.434` | `7.40` | `UNCHANGED` | `0.00` |
 | 23 | `turret` | `j2_brake` | COTS Steel Drive / Bearing / Brake | Alloy Steel / COTS | `37.0×27.5×37.0` | `29.568` | `167.12` | `UNCHANGED` | `0.00` |
 | 24 | `turret` | `j2_motor` | COTS Motor / Gearmotor | USMCA Ferrite / COTS | `54.0×94.1×54.0` | `215.418` | `980.15` | `UNCHANGED` | `0.00` |
@@ -95,7 +95,7 @@
 | 54 | `upper` | `j2_hub_sleeve` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `24.0×70.1×24.0` | `23.247` | `62.77` | `UNCHANGED` | `0.00` |
 | 55 | `upper` | `j3_coax_sleeve` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `20.0×76.6×20.0` | `14.814` | `40.00` | `UNCHANGED` | `0.00` |
 | 56 | `upper` | `u_spine_pos` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `190.3×3.5×30.0` | `13.345` | `36.03` | **`MODIFIED`** | `+4.02` |
-| 57 | `upper` | `u_spine_neg` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `194.3×7.2×38.0` | `13.297` | `35.90` | **`MODIFIED`** | `+4.02` |
+| 57 | `upper` | `u_spine_neg` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `194.3×7.2×38.0` | `13.297` | `35.90` | **`MODIFIED`** | `+4.02` |
 | 58 | `upper` | `u_cross_tie` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `16.0×38.6×10.0` | `6.176` | `16.68` | `UNCHANGED` | `0.00` |
 | 59 | `upper` | `j3_upper_belt` | COTS Gates GT3-3M Belt | HNBR / Fiberglass | `199.7×15.0×48.0` | `15.762` | `21.28` | **`MODIFIED`** | `+2.16` |
 | 60 | `upper` | `j3_elbow_idler` | COTS Steel Drive / Bearing / Brake | Alloy Steel / COTS | `18.0×18.7×26.1` | `4.274` | `33.55` | **`MODIFIED`** | `+21.84` |
@@ -134,7 +134,7 @@
 | 93 | `wrist` | `j6_rack_pinion` | COTS Steel Drive / Bearing / Brake | Alloy Steel / COTS | `26.5×10.9×10.9` | `1.181` | `9.27` | `UNCHANGED` | `0.00` |
 | 94 | `wrist` | `rack_r` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `31.0×49.0×6.2` | `2.100` | `5.67` | `UNCHANGED` | `0.00` |
 | 95 | `wrist` | `rack_l` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `31.0×49.0×6.2` | `2.100` | `5.67` | `UNCHANGED` | `0.00` |
-| 96 | `wrist` | `blade_r` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `53.3×4.0×17.6` | `2.746` | `7.41` | `UNCHANGED` | `0.00` |
-| 97 | `wrist` | `blade_l` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `53.3×4.0×17.6` | `2.746` | `7.41` | `UNCHANGED` | `0.00` |
+| 96 | `wrist` | `blade_r` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `53.3×4.0×17.6` | `2.746` | `7.41` | `UNCHANGED` | `0.00` |
+| 97 | `wrist` | `blade_l` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `53.3×4.0×17.6` | `2.746` | `7.41` | `UNCHANGED` | `0.00` |
 | 98 | `wrist` | `pad_r` | Custom G11-FTO Tactile Pad | FR4/G11 + Silicone | `40.0×2.4×13.0` | `1.222` | `2.26` | `UNCHANGED` | `0.00` |
 | 99 | `wrist` | `pad_l` | Custom G11-FTO Tactile Pad | FR4/G11 + Silicone | `40.0×2.4×13.0` | `1.222` | `2.26` | `UNCHANGED` | `0.00` |

@@ -19,17 +19,17 @@
       "count": 26,
       "mass_g": 2637.08
     },
-    "Laser-Cut 6061-T6 Plate": {
-      "count": 16,
-      "mass_g": 2606.24
-    },
     "COTS Motor / Gearmotor": {
       "count": 6,
       "mass_g": 2544.82
     },
     "3-Axis CNC 6061-T6": {
-      "count": 25,
-      "mass_g": 1795.67
+      "count": 32,
+      "mass_g": 2371.99
+    },
+    "Laser-Cut 6061-T6 Plate": {
+      "count": 9,
+      "mass_g": 2029.92
     },
     "PC-ABS Print / Mold": {
       "count": 10,
@@ -352,7 +352,7 @@
     {
       "subassembly": "turret",
       "part": "port_cover_j2",
-      "process": "Laser-Cut 6061-T6 Plate",
+      "process": "3-Axis CNC 6061-T6",
       "material": "6061-T6 Aluminum",
       "bbox_mm": [
         20.2,
@@ -367,7 +367,7 @@
     {
       "subassembly": "turret",
       "part": "port_cover_j3",
-      "process": "Laser-Cut 6061-T6 Plate",
+      "process": "3-Axis CNC 6061-T6",
       "material": "6061-T6 Aluminum",
       "bbox_mm": [
         20.2,
@@ -382,7 +382,7 @@
     {
       "subassembly": "turret",
       "part": "dome_lid_pos",
-      "process": "Laser-Cut 6061-T6 Plate",
+      "process": "3-Axis CNC 6061-T6",
       "material": "6061-T6 Aluminum",
       "bbox_mm": [
         129.6,
@@ -397,7 +397,7 @@
     {
       "subassembly": "turret",
       "part": "dome_lid_neg",
-      "process": "Laser-Cut 6061-T6 Plate",
+      "process": "3-Axis CNC 6061-T6",
       "material": "6061-T6 Aluminum",
       "bbox_mm": [
         129.6,
@@ -937,7 +937,7 @@
     {
       "subassembly": "upper",
       "part": "u_spine_neg",
-      "process": "Laser-Cut 6061-T6 Plate",
+      "process": "3-Axis CNC 6061-T6",
       "material": "6061-T6 Aluminum",
       "bbox_mm": [
         194.3,
@@ -1522,7 +1522,7 @@
     {
       "subassembly": "wrist",
       "part": "blade_r",
-      "process": "Laser-Cut 6061-T6 Plate",
+      "process": "3-Axis CNC 6061-T6",
       "material": "6061-T6 Aluminum",
       "bbox_mm": [
         53.3,
@@ -1537,7 +1537,7 @@
     {
       "subassembly": "wrist",
       "part": "blade_l",
-      "process": "Laser-Cut 6061-T6 Plate",
+      "process": "3-Axis CNC 6061-T6",
       "material": "6061-T6 Aluminum",
       "bbox_mm": [
         53.3,

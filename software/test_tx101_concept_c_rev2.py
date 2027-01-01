@@ -286,13 +286,20 @@ def test_concept_c_rev2_urdf_and_mjcf_release_pack_export(tmp_path: Path) -> Non
         assert m_m.ntendon == 2
 
 
-def test_concept_c_rev211_99part_manufacturing_schedule_parity() -> None:
+def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -> None:
     import tx101_concept_c_rev211_bom_manifest as BOM
+    import tx101_concept_c_rev211_laser_dxfs as DXF
 
     sched = BOM.build_schedule()
     assert sched["status"] == "SIM_SCREENING_ONLY"
     assert sched["part_count_c_rev211"] == 99
     assert sched["part_count_c_rev210"] == 98
     assert sched["delta_counts"] == {"UNCHANGED": 87, "MODIFIED": 11, "NEW": 1}
+    assert sched["summary_by_process"]["Laser-Cut 6061-T6 Plate"]["count"] == 9
     saved = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_part_schedule.json").read_text(encoding="utf-8"))
     assert saved == sched
+
+    dxf_man = DXF.export_laser_dxfs(out_dir=tmp_path / "dxfs", variant="c_rev211")
+    assert dxf_man["flat_plate_count"] == 9
+    assert dxf_man["all_plates_zero_error_constant_thickness"] is True
+    assert dxf_man["max_vol_parity_err_pct"] < 0.01

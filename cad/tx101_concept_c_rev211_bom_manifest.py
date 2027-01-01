@@ -74,10 +74,10 @@ PART_DENSITIES: dict[str, dict[str, float]] = {
 }
 
 LASER_PLATE_PARTS = {
-    "base_plate", "turret_deck", "dome_lid_pos", "dome_lid_neg",
-    "port_cover_j2", "port_cover_j3", "cheek_pos", "cheek_neg",
-    "u_spine_pos", "u_spine_neg", "f_spine_pos", "f_spine_neg",
-    "j4_yoke_pos", "j4_yoke_neg", "blade_r", "blade_l",
+    "base_plate", "turret_deck",
+    "cheek_pos", "cheek_neg",
+    "u_spine_pos", "f_spine_pos", "f_spine_neg",
+    "j4_yoke_pos", "j4_yoke_neg",
 }
 COTS_AL_PULLEYS = {"j2_pulley_72t", "j3_in_40t", "j3_coax_24t", "j3_pulley_44t"}
 COTS_ELEC_PLASTIC = {"j2_enc", "j3_enc", "j2_out_enc", "j3_out_enc", "cooling_fan"}
