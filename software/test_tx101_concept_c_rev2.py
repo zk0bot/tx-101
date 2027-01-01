@@ -301,5 +301,7 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
 
     dxf_man = DXF.export_laser_dxfs(out_dir=tmp_path / "dxfs", variant="c_rev211")
     assert dxf_man["flat_plate_count"] == 9
+    assert dxf_man["nested_sheet_count"] == 4
     assert dxf_man["all_plates_zero_error_constant_thickness"] is True
+    assert dxf_man["all_nested_sheets_zero_overlap"] is True
     assert dxf_man["max_vol_parity_err_pct"] < 0.01

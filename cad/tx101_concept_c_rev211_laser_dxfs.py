@@ -58,6 +58,7 @@ def export_laser_dxfs(out_dir: Path, variant: str = "c_rev211") -> dict[str, Any
     prev_l1, prev_l2 = CAD.L1_MM, CAD.L2_MM
     records: list[dict[str, Any]] = []
     by_gauge: dict[str, dict[str, Any]] = defaultdict(lambda: {"part_count": 0, "total_area_cm2": 0.0, "parts": []})
+    gauge_shapes: dict[str, list[tuple[str, bd.Face, float, float]]] = defaultdict(list)
     try:
         CAD.L1_MM, CAD.L2_MM = float(l1), float(l2)
         groups = {
@@ -122,8 +123,62 @@ def export_laser_dxfs(out_dir: Path, variant: str = "c_rev211") -> dict[str, Any
             by_gauge[gk]["part_count"] += 1
             by_gauge[gk]["total_area_cm2"] = round(by_gauge[gk]["total_area_cm2"] + float(face.area) * 1e-2, 2)
             by_gauge[gk]["parts"].append(f"{sub}.{pname}")
+            gauge_shapes[gk].append((f"{sub}.{pname}", flat, w_mm, h_mm))
     finally:
         CAD.L1_MM, CAD.L2_MM = prev_l1, prev_l2
+
+    # Export 1 combined zero-overlap nested sheet DXF per stock gauge (5.0 mm kerf + 5.0 mm border)
+    kerf_mm = 5.0
+    border_mm = 5.0
+    nested_sheets: dict[str, Any] = {}
+    for gk, items in sorted(gauge_shapes.items()):
+        placed_boxes: list[tuple[float, float, float, float]] = []
+        placed_faces: list[bd.Face] = []
+        # Pack tallest-first along +X (single strip with >=5 mm kerf; guaranteed compact for 1-3 plates)
+        cur_x = border_mm
+        max_h = 0.0
+        for _lbl, face_xy, w_mm, h_mm in sorted(items, key=lambda t: (-t[3], -t[2])):
+            placed_faces.append(bd.Pos(cur_x, border_mm, 0.0) * face_xy)
+            placed_boxes.append((cur_x, border_mm, cur_x + w_mm, border_mm + h_mm))
+            cur_x += w_mm + kerf_mm
+            max_h = max(max_h, h_mm)
+        sheet_w = round(cur_x - kerf_mm + border_mm, 2)
+        sheet_h = round(max_h + 2.0 * border_mm, 2)
+        # Assert strictly zero bbox overlap across all nested plates on sheet
+        overlaps = 0
+        for i in range(len(placed_boxes)):
+            ax0, ay0, ax1, ay1 = placed_boxes[i]
+            for j in range(i + 1, len(placed_boxes)):
+                bx0, by0, bx1, by1 = placed_boxes[j]
+                if ax0 < bx1 - 1e-4 and bx0 < ax1 - 1e-4 and ay0 < by1 - 1e-4 and by0 < ay1 - 1e-4:
+                    overlaps += 1
+        if overlaps != 0:
+            raise RuntimeError(f"Nested sheet overlap detected on {gk}: {overlaps}")
+        gtag = gk.split()[0].replace(".", "p") + "mm"
+        n_name = f"{variant}_nested_sheet_{gtag}.dxf"
+        n_path = out_dir / n_name
+        exp_n = bd.ExportDXF(version="AC1024", unit=bd.Unit.MM)
+        exp_n.add_layer("CUT")
+        for pf in placed_faces:
+            exp_n.add_shape(pf, layer="CUT")
+        exp_n.write(str(n_path))
+        ndoc = ezdxf.readfile(str(n_path))
+        n_ents = len(list(ndoc.modelspace()))
+        blank_area_cm2 = round((sheet_w * sheet_h) * 1e-2, 2)
+        util_pct = round(100.0 * by_gauge[gk]["total_area_cm2"] / max(1e-6, blank_area_cm2), 1)
+        nested_sheets[gk] = {
+            "dxf_file": n_name,
+            "part_count": len(items),
+            "kerf_mm": kerf_mm,
+            "border_mm": border_mm,
+            "blank_mm": [sheet_w, sheet_h],
+            "blank_area_cm2": blank_area_cm2,
+            "part_area_cm2": by_gauge[gk]["total_area_cm2"],
+            "utilization_pct": util_pct,
+            "bbox_overlaps": overlaps,
+            "dxf_entity_count": n_ents,
+            "sha256": _sha256_file(n_path),
+        }
 
     manifest = {
         "status": "SIM_SCREENING_ONLY",
@@ -131,9 +186,12 @@ def export_laser_dxfs(out_dir: Path, variant: str = "c_rev211") -> dict[str, Any
         "stage2_full_metal_ready": False,
         "variant": variant,
         "flat_plate_count": len(records),
+        "nested_sheet_count": len(nested_sheets),
         "max_vol_parity_err_pct": max(r["vol_parity_err_pct"] for r in records),
         "all_plates_zero_error_constant_thickness": all(r["vol_parity_err_pct"] < 0.01 for r in records),
+        "all_nested_sheets_zero_overlap": all(v["bbox_overlaps"] == 0 for v in nested_sheets.values()),
         "summary_by_gauge": dict(sorted(by_gauge.items())),
+        "nested_sheets": nested_sheets,
         "plates": records,
     }
     (out_dir / "laser_dxf_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
