@@ -1,0 +1,125 @@
+{
+  "schema": "tx101_stage2_commissioning_contract_v1",
+  "variant": "c_rev211",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "physical_bench_signoff_complete": false,
+  "kinematics_and_mass": {
+    "L1_mm": 161.3,
+    "L2_mm": 182.0,
+    "L3_mm": 130.5,
+    "J2_z_mm": 216.0,
+    "full_reach_mm": 473.8,
+    "saucer_base_od_mm": 272.0,
+    "recommended_tabletop_keepout_radius_mm": 145.0,
+    "coaxial_coupling_ratio_c": 0.5455,
+    "cad_solid_count": 99,
+    "cad_total_robot_kg": 10.244,
+    "modeled_cots_count": 46,
+    "unmodeled_g6_hardware_pcs_per_arm": 123
+  },
+  "firmware_torque_and_slew_limits": {
+    "assumed_dome_ambient_c": 65.0,
+    "hot_continuous_caps_nm": {
+      "J1": 2.57,
+      "J2_coupled_drive": 4.62,
+      "J3_drive": 4.47,
+      "J4": 1.13,
+      "J5": 0.45,
+      "J6_motor_pinch_cap_n_per_jaw": 10.7
+    },
+    "worst_case_500g_screening_utilization_pct": {
+      "J2_coupled_drive": 82.3,
+      "J3_drive": 66.1,
+      "J4": 78.1,
+      "J5_eccentric_25mm": 34.7
+    },
+    "j1_90deg_cubic_slew_policy": {
+      "m11_with_500g_kgm2": 0.27672,
+      "unconstrained_1p00s_tau_nm": 2.608,
+      "unconstrained_1p00s_allowed": false,
+      "motor_torque_floor_s": 1.1,
+      "motor_torque_floor_tau_nm": 2.155,
+      "sls_0p40mps_min_slew_s": 2.8,
+      "sls_0p40mps_peak_tcp_speed_mps": 0.3987,
+      "sls_0p40mps_peak_tau_nm": 0.333
+    },
+    "j6_gripper_limits": {
+      "hold_power_foldback_w": 1.2,
+      "max_pinch_force_per_jaw_n": 10.7,
+      "iso15066_hand_pinch_limit_n": 140.0,
+      "max_pad_pressure_ncm2": 2.06,
+      "iso13732_touch_temp_limit_c": 51.0,
+      "hardware_current_limit_required": true,
+      "tactile_default": "G11-FTO strain-gauge (LPS28DFW strictly lab-only)"
+    }
+  },
+  "safety_supervision_and_brakes": {
+    "hardware_pl_d_sls_sto_required": true,
+    "coaxial_slip_observer_trip_deg": 2.5,
+    "estop_decel_policy": "Controlled active decel (DRV8873H + 28-30 V brake chopper) prior to passive SWB-01 brake drop on non-catastrophic stops",
+    "swb01_brake_hold_nm": {
+      "J2": 10.8,
+      "J3": 11.0
+    },
+    "swb01_brake_fos_500g": {
+      "J2": 2.84,
+      "J3": 3.72
+    },
+    "swb01_pwm_hold_w_each": 1.25,
+    "swb01_manual_release_requirement": "24 V battery-backed manual-release circuit (ISO 10218-1) or radial manual-release brake option; stock SWB-01 has no mechanical lever",
+    "iso15066_sls_zones": {
+      "general_work_max_tcp_mps": 0.4,
+      "tabletop_z_pinch_and_skull_max_tcp_mps": 0.15,
+      "recommended_head_margin_max_tcp_mps": 0.13,
+      "excluded_zones": [
+        "ISO/TS 15066 Face zone (65 N limit, requires <=0.113 m/s)",
+        "Rigid vertical-fixture clamping corridors"
+      ],
+      "screening_worst_forces_n": {
+        "hand_3d_reduced_0p40mps": 84.85,
+        "nonsingular_unreduced_0p40mps": 248.85,
+        "tabletop_z_pinch_0p15mps": 98.08,
+        "skull_3d_worst_0p15mps": 121.86
+      }
+    },
+    "bench_clamping": {
+      "requires_4x_m6_bench_clamp_for_powered_ops": true,
+      "unclamped_static_tip_margin_0g_mm": 107.28,
+      "unclamped_static_tip_margin_500g_mm": 86.57
+    }
+  },
+  "physical_bench_acceptance_gates": [
+    {
+      "gate": "G2 / G3",
+      "status": "OPEN",
+      "subsystem": "Gates PowerGrip GT3 Belts & \u00d818 mm Elbow Backside Idler",
+      "pass_criterion": "Zero tooth-jump across steady loads (110.6/84.4/140.6 N), forward E-stop slams (314.1/523.6 N), and back-drive slip upper bounds (478.9/798.1 N) on 414-3MGT-09 / 360-3MGT-09 / 426-3MGT-15 with >=6 teeth in mesh, \u00d818.0 mm smooth flat roller TIR <= 0.05 mm (2\u00d7 625-2RS + Class 10.9 M5 shoulder bolt), and zero bolt slip."
+    },
+    {
+      "gate": "G4 / G9",
+      "status": "OPEN",
+      "subsystem": "PL d Dual-Channel SLS/STO, Coaxial Slip Observer & SWB-01 Release",
+      "pass_criterion": "Hardware dual-channel SLS/STO enforces <=0.40 m/s work / <=0.15 m/s pinch-skull caps (J1 cubic slew >=2.80 s); coaxial AMT212D-V slip observer trips deterministically at >=2.5 deg; 24 V battery-backed SWB-01 manual release verified per ISO 10218-1; unbraked J4 (0.882 N\u00b7m w/ 500 g) power-loss droop measured and bounded."
+    },
+    {
+      "gate": "G5 / G10",
+      "status": "OPEN",
+      "subsystem": "Full-Load 500 g Thermal Soak (Dome, Passive J1 Base & J6 Sleeve)",
+      "pass_criterion": "Under continuous 500 g duty cycle in 25-35 C room ambient: (a) forced-air dome at 34.3 W I^2R load stays <=65 C internal air / <=85 C ferrite (escalate 40\u00d710 -> 40\u00d720 mm high-SP fan if hot spots approach 65 C); (b) unventilated base_shell J1 GM8724 stays within insulation class; (c) 2-piece 6061-T6 j6_motor_sleeve + TIM/grease bridge stays <= 51.0 C (ISO 13732-1) at 1.2 W hold foldback."
+    },
+    {
+      "gate": "G6",
+      "status": "OPEN",
+      "subsystem": "Machining Tolerances, Fits & Assembly Verification",
+      "pass_criterion": "All 99 parts conform to H7/js6 bearing fits (6810-2RS \u00d865 H7/\u00d850 js6, 6804-2RS \u00d832 H7/\u00d820 js6, F684ZZ \u00d89 H7), 9/9 flat laser plates match 0.0000% DXF parity, split clamshell guards assemble tool-free with ISO 13857 Table 4 slot depth (14.5 mm ahead of 14T pinion), and all 4\u00d7 M6 bench clamp bolts + 6\u00d7 \u00d83 mm dowel pins engage cleanly."
+    },
+    {
+      "gate": "G11 / G15 / COO",
+      "status": "OPEN",
+      "subsystem": "Tactile Calibration, Active Brake Chopper & Written USMCA COO",
+      "pass_criterion": "G11-FTO strain-gauge pads calibrated (dead-weight + zero-crush egg <=2.5 N/jaw; LPS28DFW strictly lab-only); G15 28-30 V active brake chopper bounds regen bus below 33.5 V overvoltage latch; written factory COO & custom >=32 mm rear-shaft drawings obtained for Pittman 14203+PLG52, SWB-01, J4-J6 gearmotors (locking J6 winding R for 1.2 W -> 10.7 N), and AMT212D-V."
+    }
+  ]
+}

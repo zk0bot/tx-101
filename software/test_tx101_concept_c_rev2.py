@@ -338,3 +338,10 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     assert "http://" not in coax_html.lower() and "https://" not in coax_html.lower()
     saved_coax = (REPO_ROOT / "tools" / "rev211-coax-inspector" / "index.html").read_text(encoding="utf-8")
     assert saved_coax == coax_html
+
+    import tx101_concept_c_rev211_commissioning_contract as CC211
+    cc = CC211.build_commissioning_contract()
+    sc = CC211.verify_contract_selfcheck(cc)
+    assert sc["passed"] is True and sc["checks_passed"] == sc["checks_total"] == 8
+    saved_cc = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_commissioning_contract.json").read_text(encoding="utf-8"))
+    assert saved_cc == cc
