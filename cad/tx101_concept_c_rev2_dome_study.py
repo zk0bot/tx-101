@@ -604,13 +604,13 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
     f_shell_hi = shell & (bd.Location((85.0, 0.0, 0.4)) * bd.Box(78.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
     f_shell_lo = shell & (bd.Location((85.0, 0.0, -0.4)) * bd.Box(78.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
 
-    # Single-manifold J4 bevel drum guard DIRECTLY enclosing 16T/24T teeth w/ front pinion nose (R_in=9.4 clears real R_tip=8.96 by +0.44 mm!) & 0.6 mm stepped entry bore!
+    # Single-manifold J4 bevel drum guard DIRECTLY enclosing 16T/24T teeth w/ front pinion nose (R_in=9.4 clears real R_tip=8.96 by +0.44 mm; -X cavity stepped to 140.8 clearing back-cone root + COTS hub!) & 0.6 mm stepped entry bore!
     j4_drum = (
-        (_cyl_y(-11.5, 11.5, 14.3, x=L2_MM, z=0.0) + _cyl_x(140.5, 147.0, 10.6, y=0.0, z=0.0))
+        (_cyl_y(-11.5, 11.5, 14.3, x=L2_MM, z=0.0) + _cyl_x(139.0, 147.0, 10.6, y=0.0, z=0.0))
         - _cyl_y(-10.1, 10.1, 13.1, x=L2_MM, z=0.0)
-        - _cyl_x(142.3, 148.0, 9.4, y=0.0, z=0.0)
+        - _cyl_x(140.8, 148.0, 9.4, y=0.0, z=0.0)
         - _cyl_y(-12.0, 12.0, 4.4, x=L2_MM, z=0.0)
-        - _cyl_x(138.0, 142.6, 4.6, y=0.0, z=0.0)
+        - _cyl_x(137.0, 141.2, 4.6, y=0.0, z=0.0)
     )
     j4_lugs = (
         bd.Location((133.5, 17.4, 0.0)) * bd.Box(14.0, 12.8, 10.0)
@@ -683,14 +683,15 @@ def _build_wrist_gripper_local(jaw_half_open_mm: float = 17.7) -> dict[str, bd.S
     )
 
     # 3. grip_body_front (Delrin/POM 14.25 mm bolted front T-slot capture plate, X=83.75..98.0, Y=-45..+45, Z=-16..+16):
-    #    Flat -X face at X=83.75 provides +0.25 mm axial rack guidance against rack X=83.50 (+0.20 mm clear to rear_palm).
-    #    3.4 mm-tall ISO 13857 Table 4 front slots (e<=4 mm -> s_r>=2 mm; actual 14.5 mm to pinion = 7.25x margin!)
-    #    slide cleanly over both 3.0x4.0 mm protruding rack stub necks BEFORE bolting blade_l/r on from +X!
-    slot_l_front = bd.Location((90.9, -21.8, 9.1)) * bd.Box(14.8, 39.6, 3.4)   # Y=-41.6..-2.0, Z=+7.4..+10.8
-    slot_r_front = bd.Location((90.9, 21.8, -9.1)) * bd.Box(14.8, 39.6, 3.4)   # Y=+2.0..+41.6, Z=-10.8..-7.4
+    #    Flat -X face at X=83.75 provides +0.25 mm axial rack guidance against rack X=83.50 (+0.20 mm clear to rear_palm),
+    #    plus 0.35 mm R=6.8 thrust recess so 14T pinion retains +0.60 mm axial clearance even when bolted flush POM-to-POM!
+    #    3.4 mm-tall ISO 13857 Table 4 front slots (Y=±[2.0,42.1] w/ +0.5 mm CNC endmill corner clearance; 14.5 mm = 7.25x depth!)
+    slot_l_front = bd.Location((90.9, -22.05, 9.1)) * bd.Box(14.8, 40.1, 3.4)  # Y=-42.1..-2.0, Z=+7.4..+10.8
+    slot_r_front = bd.Location((90.9, 22.05, -9.1)) * bd.Box(14.8, 40.1, 3.4)  # Y=+2.0..+42.1, Z=-10.8..-7.4
     grip_body_front = (
         bd.Location((90.875, 0.0, 0.0)) * bd.Box(14.25, 90.0, 32.0)
         - slot_l_front - slot_r_front
+        - _cyl_x(83.5, 84.1, 6.8, y=0.0, z=0.0)
         - _cyl_x(83.5, 93.0, 2.3, y=0.0, z=0.0)
     )
 
@@ -699,8 +700,8 @@ def _build_wrist_gripper_local(jaw_half_open_mm: float = 17.7) -> dict[str, bd.S
     x_mot = 88.6
     z_mot = 28.0
     sleeve_cyl = _cyl_y(-46.5, -8.9, J6_MOT_R + 1.85, x=x_mot, z=z_mot)
-    sleeve_foot = bd.Location((87.4, -27.6, 17.5)) * bd.Box(21.2, 34.4, 2.6)   # Y=-44.8..-10.4 stays inside palm!
-    sleeve_flange = bd.Location((87.4, -9.65, 28.0)) * bd.Box(21.2, 1.5, 18.0) # 1.50 mm exact bulkhead sealing bevel cap!
+    sleeve_foot = bd.Location((87.4, -27.6, 17.475)) * bd.Box(21.2, 34.4, 2.65) # Z_min=16.15 flush w/ sleeve_cyl bottom!
+    sleeve_flange = bd.Location((87.4, -9.65, 28.0)) * bd.Box(21.2, 1.5, 18.0)  # 1.50 mm exact bulkhead sealing bevel cap!
     sleeve_ear_pos = (
         bd.Location((x_mot + 12.2, -44.5, z_mot)) * bd.Box(4.0, 4.0, 6.0)
         + _cyl_y(-46.5, -42.5, 3.0, x=x_mot + 14.0, z=z_mot)
@@ -714,8 +715,8 @@ def _build_wrist_gripper_local(jaw_half_open_mm: float = 17.7) -> dict[str, bd.S
         (sleeve_cyl + sleeve_foot + sleeve_flange + sleeve_ear_pos + sleeve_ear_neg + thermal_strap)
         - _cyl_y(-47.0, -10.40, J6_MOT_R + 0.15, x=x_mot, z=z_mot)
         - _cyl_y(-10.8, -8.5, 2.3, x=x_mot, z=z_mot)
-        - _cyl_y(-47.0, -42.2, 0.85, x=x_mot + 14.0, z=z_mot)  # M2 tap pilot bore (+X ear)
-        - _cyl_y(-47.0, -42.2, 0.85, x=x_mot - 14.0, z=z_mot)  # M2 tap pilot bore (-X ear)
+        - _cyl_y(-47.0, -42.2, 0.80, x=x_mot + 14.0, z=z_mot)  # Ø1.60 mm exact ISO M2x0.4 tap pilot (+X ear)
+        - _cyl_y(-47.0, -42.2, 0.80, x=x_mot - 14.0, z=z_mot)  # Ø1.60 mm exact ISO M2x0.4 tap pilot (-X ear)
     )
     # Bolted removable -Y 6061 aluminum endcap (Y=-48.3..-46.7, 1.60 mm wall w/ symmetric M2 bolt ears & Ø3.5 mm grommet)
     endcap_ears = (
@@ -753,6 +754,7 @@ def _build_wrist_gripper_local(jaw_half_open_mm: float = 17.7) -> dict[str, bd.S
     # - j6_rack_pinion (14T, R_p=5.6, R_add=6.4) at Z=0.0 (3-point supported X=66.0..92.5, keyed stock gears, drives BOTH racks!)
     j6_input_pinion = (
         _cyl_x(68.0, 72.5, 6.25, y=0.0, z=z_mot)
+        + _cyl_x(x_mot - 8.20, x_mot - 4.80, 3.80, y=0.0, z=z_mot)   # matching Ø7.6x3.4 mm steel COTS bevel hub!
         + _cone_x(x_mot - 4.80, x_mot - 3.36, 4.68, 3.24, y=0.0, z=z_mot)
         + _cyl_x(66.0, x_mot - 3.36, 2.0, y=0.0, z=z_mot)
     )
@@ -775,26 +777,42 @@ def _build_wrist_gripper_local(jaw_half_open_mm: float = 17.7) -> dict[str, bd.S
     rack_r_y1 = 7.5 + jaw_half_open_mm     # [-41.5, +7.5] at closed; [-7.0, +42.0] at 69.6 mm max open!
     rack_r_yc = rack_r_y1 - 0.5 * rack_len
 
-    # Captured T-slot racks + 25.0 mm protruding 3.0x4.0 mm stub necks (X=83.5..108.5 mm = 10.5 mm protrusion past palm!)
+    # Captured T-slot racks + 25.0 mm protruding 3.0x4.0 mm stub necks (X=83.5..108.5 mm) w/ Boolean-cut 2xM2 Ø2.2 clearance bores (X=101.5, 106.0)!
     rack_l = (
-        bd.Location((80.5, rack_l_yc, 8.9)) * bd.Box(6.0, rack_len, 6.2)
-        + bd.Location((96.0, -y_blade_ctr, 9.1)) * bd.Box(25.0, 4.0, 3.0)
+        (
+            bd.Location((80.5, rack_l_yc, 8.9)) * bd.Box(6.0, rack_len, 6.2)
+            + bd.Location((96.0, -y_blade_ctr, 9.1)) * bd.Box(25.0, 4.0, 3.0)
+        )
+        - _cyl_z(7.3, 10.9, 1.10, x=101.5, y=-y_blade_ctr)
+        - _cyl_z(7.3, 10.9, 1.10, x=106.0, y=-y_blade_ctr)
     )
     rack_r = (
-        bd.Location((80.5, rack_r_yc, -8.9)) * bd.Box(6.0, rack_len, 6.2)
-        + bd.Location((96.0, y_blade_ctr, -9.1)) * bd.Box(25.0, 4.0, 3.0)
+        (
+            bd.Location((80.5, rack_r_yc, -8.9)) * bd.Box(6.0, rack_len, 6.2)
+            + bd.Location((96.0, y_blade_ctr, -9.1)) * bd.Box(25.0, 4.0, 3.0)
+        )
+        - _cyl_z(-10.9, -7.3, 1.10, x=101.5, y=y_blade_ctr)
+        - _cyl_z(-10.9, -7.3, 1.10, x=106.0, y=y_blade_ctr)
     )
     # Replaceable bolted 4.0 x 14.0 mm 6061 finger blades w/ 9.5x4.0 mm interlocking Z-lap tongue (X=99.0..108.5,
-    # Z=±[0..7.4], 0.20 mm clear below stub) + shear shoulder (X=108.7..111.5) for 2 vertical M2 bolts (X=101.5, 106.5)!
+    # Z=±[0..7.4], 0.20 mm clear below stub) + shear shoulder (X=108.7..111.5) + Boolean-cut 2xM2 Ø1.60 tap pilots (X=101.5, 106.0)!
     blade_l = (
-        bd.Location((104.1, -y_blade_ctr, 3.6)) * bd.Box(10.2, 4.0, 7.6)
-        + bd.Location((110.1, -y_blade_ctr, 5.2)) * bd.Box(2.8, 4.0, 10.8)
-        + bd.Location((130.5, -y_blade_ctr, 0.0)) * bd.Box(43.6, 4.0, 14.0)
+        (
+            bd.Location((104.1, -y_blade_ctr, 3.6)) * bd.Box(10.2, 4.0, 7.6)
+            + bd.Location((110.1, -y_blade_ctr, 5.2)) * bd.Box(2.8, 4.0, 10.8)
+            + bd.Location((130.5, -y_blade_ctr, 0.0)) * bd.Box(43.6, 4.0, 14.0)
+        )
+        - _cyl_z(-0.4, 7.6, 0.80, x=101.5, y=-y_blade_ctr)
+        - _cyl_z(-0.4, 7.6, 0.80, x=106.0, y=-y_blade_ctr)
     )
     blade_r = (
-        bd.Location((104.1, y_blade_ctr, -3.6)) * bd.Box(10.2, 4.0, 7.6)
-        + bd.Location((110.1, y_blade_ctr, -5.2)) * bd.Box(2.8, 4.0, 10.8)
-        + bd.Location((130.5, y_blade_ctr, 0.0)) * bd.Box(43.6, 4.0, 14.0)
+        (
+            bd.Location((104.1, y_blade_ctr, -3.6)) * bd.Box(10.2, 4.0, 7.6)
+            + bd.Location((110.1, y_blade_ctr, -5.2)) * bd.Box(2.8, 4.0, 10.8)
+            + bd.Location((130.5, y_blade_ctr, 0.0)) * bd.Box(43.6, 4.0, 14.0)
+        )
+        - _cyl_z(-7.6, 0.4, 0.80, x=101.5, y=y_blade_ctr)
+        - _cyl_z(-7.6, 0.4, 0.80, x=106.0, y=y_blade_ctr)
     )
     # Exact pad center X = 130.50 mm = L_WRIST_MM (63.7) + 66.8 mm; inner face = ±(0.3 + half_open) EXACT!
     pad_l = bd.Location((130.5, -(y_pad_in + 1.175), 0.0)) * bd.Box(40.0, 2.35, 13.0)

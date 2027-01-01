@@ -71,6 +71,7 @@ def test_concept_c_rev210_all_pairs_stroke_and_full_rom_sweeps_interference_free
     xml = _build_xml(rep, with_tasks=True)
     for gname in ("grip_col", "grip_rear_col", "grip_motor_col", "blade_r_col", "blade_l_col"):
         assert f'name="{gname}"' in xml
+    assert 'name="grip_motor_col" type="box" pos="0.0249 -0.0191 0.028" size="0.0170 0.0293 0.0120"' in xml
 
 
 def test_concept_c_rev210_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld() -> None:
@@ -94,6 +95,7 @@ def test_concept_c_rev210_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld(
     assert ba["j3_base_9mm_3mgt_work_fos"] >= 2.0
     assert ba["j3_elbow_15mm_3mgt_work_fos"] >= 2.0
     assert ba["j2_9mm_3mgt_backdrive_slip_upper_n"] > ba["j2_9mm_3mgt_estop_peak_n"]
+    assert ba["j3_base_9mm_3mgt_backdrive_slip_upper_n"] > ba["j3_base_9mm_3mgt_estop_peak_n"]
     assert ba["j3_elbow_15mm_3mgt_backdrive_slip_upper_n"] > ba["j3_elbow_15mm_3mgt_estop_peak_n"]
     assert sa["tau_j1_90deg_1s_rms_500g_nm"] < sa["tau_j1_90deg_1s_smooth_500g_nm"]
     assert ba["empirical_g2_g3_tooth_jump_bench_required"] is True

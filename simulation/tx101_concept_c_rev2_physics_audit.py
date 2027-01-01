@@ -227,10 +227,10 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
               <body name="roll_link" pos="{lw:.5f} 0 0">
                 <joint name="j5" type="hinge" axis="1 0 0" range="-3.14 3.14" armature="0.008" damping="0.4"/>
                 <inertial pos="{crl[0]:.5f} {crl[1]:.5f} {crl[2]:.5f}" mass="{mrl:.4f}" diaginertia="{irl[0]:.6f} {irl[1]:.6f} {irl[2]:.6f}"/>
-                <!-- Exact 3-box composite C-Rev2.10 roll_link envelope: 90x32 mm split palm + rear 3-gear housing + upper 6061 motor/endcap/bevel hood -->
+                <!-- Exact 3-box composite C-Rev2.10 roll_link envelope: 90x32 mm split palm + rear 3-gear housing + upper 6061 motor/M2-ears/endcap/bevel hood -->
                 <geom name="grip_col" type="box" pos="0.0218 0 0" size="0.0125 0.045 0.016"/>
                 <geom name="grip_rear_col" type="box" pos="0.0047 0 0.0142" size="0.0045 0.0134 0.0252"/>
-                <geom name="grip_motor_col" type="box" pos="0.0249 -0.0191 0.028" size="0.0125 0.0293 0.0120"/>
+                <geom name="grip_motor_col" type="box" pos="0.0249 -0.0191 0.028" size="0.0170 0.0293 0.0120"/>
                 <site name="pad_tcp" pos="0.0668 0 0" size="0.005"/>
                 {pay_site_body}
                 <body name="jaw_r" pos="0 0 0">
@@ -622,6 +622,7 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
                 "j3_base_9mm_3mgt_work_rating_n": GT3_9MM_WORK_N,
                 "j3_base_9mm_3mgt_work_fos": round(GT3_9MM_WORK_N / max(1e-6, j3_base_belt_static_n), 2),
                 "j3_base_9mm_3mgt_estop_peak_n": round(j3_base_belt_estop_n, 1),
+                "j3_base_9mm_3mgt_backdrive_slip_upper_n": round(j3_base_belt_estop_n / (0.80 * 0.82), 1),
                 "j3_elbow_15mm_3mgt_static_n": round(j3_elbow_belt_static_n, 1),
                 "j3_elbow_15mm_3mgt_work_rating_n": GT3_15MM_WORK_N,
                 "j3_elbow_15mm_3mgt_work_fos": round(GT3_15MM_WORK_N / max(1e-6, j3_elbow_belt_static_n), 2),
