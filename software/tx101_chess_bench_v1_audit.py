@@ -50,6 +50,28 @@ SO101_KIN = {
     "max_horiz_reach_mm": 314.7,
 }
 
+CONCEPT_C_REV210_KIN = {
+    "name": "TX-101 Concept C-Rev2.10 (Ø272 mm saucer)",
+    "L1_mm": 140.0,
+    "L2_mm": 155.0,
+    "J2_x_mm": 0.0,
+    "J2_z_mm": 216.0,
+    "pad_below_j4_mm": 63.7 + 66.8,  # L_wrist + CAD pad center = 130.5 mm -> 425.5 mm max reach
+    "max_horiz_reach_mm": 425.5,
+    "saucer_keepout_mm": 145.0,
+}
+
+CONCEPT_C_REV211_STRETCH_KIN = {
+    "name": "TX-101 Concept C-Rev2.11 +25/+25 Stretch Candidate",
+    "L1_mm": 165.0,
+    "L2_mm": 180.0,
+    "J2_x_mm": 0.0,
+    "J2_z_mm": 216.0,
+    "pad_below_j4_mm": 63.7 + 66.8,
+    "max_horiz_reach_mm": 475.5,
+    "saucer_keepout_mm": 145.0,
+}
+
 MK4S_BED_MM = (250.0, 210.0, 220.0)
 
 # Physical Wegiel Royal 30 wooden chess set measured on reference bench (2026-12-29 Stage 1)
@@ -80,6 +102,8 @@ def compute_clearance_matrix(
         ("TX-101 12mm slim @ 45° (nom 5.0mm)", 12.0, 5.0, 45.0),
         ("TX-101 12mm slim @ 45° (VHB 5.8mm)", 12.0, 5.8, 45.0),
         ("TX-101 12mm slim @ 0°  (nom 5.0mm)", 12.0, 5.0, 0.0),
+        ("TX-101 C-Rev2.10 stock 14mm @ 45° (6.4mm)", 14.0, 6.4, 45.0),
+        ("TX-101 C-Rev2.10 stock 14mm @ 0°  (6.4mm)", 14.0, 6.4, 0.0),
         ("TX-101 22mm stock @ 0° (11.44mm)",   22.0, 11.44, 0.0),
         ("TX-101 22mm stock @ 45° (11.44mm)",  22.0, 11.44, 45.0),
         ("SO-101 std jaw @ 0° (~20×7mm est.)", 20.0, 7.0, 0.0),
@@ -570,6 +594,56 @@ def estimate_a8_lift_current_margin(
         "within_cont_limit": i_motor_a < 2.0,
         "cont_margin_pct": round((1.0 - i_motor_a / 2.0) * 100.0, 1),
         "so101_ref_abort_ma": 455,
+    }
+
+
+def compute_concept_c_rev210_chess_parity() -> dict[str, Any]:
+    """Evaluate Concept C-Rev2.10 (Ø272 mm saucer keep-out wood_near=145 mm) vs +25/+25 mm stretch
+    candidate across both Chess Bench v1 (23.8 mm) and Wegiel Royal 30 (30.0 mm) boards."""
+    def _sweep(kin: dict[str, Any], sq: float, outer: float, bh: float, kh: float, wn: float) -> dict[str, Any]:
+        cx = wn + outer / 2.0
+        gz = bh + 16.0
+        tz = bh + kh + 18.0
+        res: dict[str, Any] = {"board_center_x_mm": round(cx, 1), "wood_near_mm": wn}
+        for tilt in (0.0, 20.0, 35.0, 45.0):
+            gp = tp = 0
+            gm = tm = 1e9
+            for r in range(8):
+                for f in range(8):
+                    sx = cx + (r - 3.5) * sq
+                    sy = (f - 3.5) * sq
+                    okg, mg = check_tilted_reach(kin, sx, sy, gz, tilt)
+                    okt, mt = check_tilted_reach(kin, sx, sy, tz, tilt)
+                    gp += int(okg)
+                    tp += int(okt)
+                    gm = min(gm, mg)
+                    tm = min(tm, mt)
+            res[f"tilt_{int(tilt)}deg"] = {
+                "grasp_pass": gp,
+                "grasp_min_margin_mm": round(gm, 2),
+                "transit_pass": tp,
+                "transit_min_margin_mm": round(tm, 2),
+            }
+        return res
+
+    c210_v1 = _sweep(CONCEPT_C_REV210_KIN, 23.8, 206.4, 12.0, 52.0, 145.0)
+    c210_w30 = _sweep(CONCEPT_C_REV210_KIN, 30.0, 295.0, 24.0, 65.0, 145.0)
+    c211_w30 = _sweep(CONCEPT_C_REV211_STRETCH_KIN, 30.0, 295.0, 24.0, 65.0, 145.0)
+
+    clr_v1 = [r for r in compute_clearance_matrix(23.8, (14.0, 16.0, 18.0)) if "C-Rev2.10 stock 14mm" in r["variant"]]
+    clr_w30 = [r for r in compute_clearance_matrix(30.0, (12.0, 15.0, 18.0)) if "C-Rev2.10 stock 14mm" in r["variant"]]
+    return {
+        "status": "SIM_SCREENING_ONLY",
+        "saucer_keepout_mm": 145.0,
+        "c_rev210_chess_bench_v1": c210_v1,
+        "c_rev210_wegiel30": c210_w30,
+        "c_rev211_stretch_wegiel30": c211_w30,
+        "c_rev210_stock_14mm_clearance_v1": clr_v1,
+        "c_rev210_stock_14mm_clearance_wegiel30": clr_w30,
+        "c_rev210_stock_14mm_45deg_passes_all_v1": all(r["pass_crowded_rank"] for r in clr_v1 if r["angle_deg"] == 45.0),
+        "c_rev210_stock_14mm_0deg_and_45deg_pass_all_wegiel30": all(r["pass_crowded_rank"] for r in clr_w30),
+        "c_rev210_v1_full_64_at_35deg": c210_v1["tilt_35deg"]["grasp_pass"] == 64 and c210_v1["tilt_35deg"]["transit_pass"] == 64,
+        "c_rev211_stretch_wegiel30_full_64_at_35deg": c211_w30["tilt_35deg"]["grasp_pass"] == 64 and c211_w30["tilt_35deg"]["transit_pass"] == 64,
     }
 
 

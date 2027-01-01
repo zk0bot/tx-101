@@ -64,3 +64,22 @@ Two-half folding board split across `rank 4↔5`, step height `Δz ∈ [0.0..3.0
 - **Prusa MK4S flat-bed fit:** **`PASS`** (`103.2 ≤ 210 mm`, `216.8 ≤ 250 mm`).
 - **Standing-upright alternative:** `113.6 mm` folded thickness (**rejected** — `2.1×` bulkier).
 - **Reach-envelope conflict check:** Self-contained flat storage does **not** widen the X reach axis (`190.4 mm` active, `206.4 mm` outer). However, **SO-101's tight `a8/h8` reach (`cx ≤ 177 mm` for strict vertical `64/64`) and outer capture-tray corners (`6/8` at `±121.2 mm`)** are flagged for the panel regardless of storage.
+
+---
+
+## 5. Stage-2 `Concept C-Rev2.10` Chess Parity & `+25/+25 mm` Reach Trade-Off (`Wave 26`, `SIM_SCREENING_ONLY`)
+
+Evaluated signed-off Stage-2 **`Concept C-Rev2.10`** (`Ø272 mm` saucer keep-out `wood_near = 145 mm`, `J2_Z = 216.0 mm`, `L1 = 140.0`, `L2 = 155.0`, `pad_below_j4 = 130.5 mm`, `425.5 mm` max reach, stock `14.0 × 6.4 mm` `2×M2` Z-lap blades, `[0.60, 69.60] mm` jaw stroke) across BOTH kinematic 64-square envelopes (`software/tx101_chess_bench_v1_audit.py`) and live MuJoCo `4.2.0` zero-weld manipulation (`simulation/tx101_concept_c_rev210_wegiel30_parity.py` -> [`simulation/concept_c_rev210_wegiel30_parity_results.json`](../simulation/concept_c_rev210_wegiel30_parity_results.json)):
+
+- **Stock `14.0 × 6.4 mm` Z-Lap Blades Clear Crowded Ranks Out-of-the-Box (No Slim Swap Required):**
+  - **`Wegiel Royal 30` (`30.0 mm` sq, `12 / 15 / 18 mm` necks):** PASS at **BOTH `0°`** (`+5.60..+11.60 mm` blade margin) **AND `45°`** (`+18.03..+24.03 mm` blade margin, `+6.36..+10.72 mm` neighbor corner margin).
+  - **`Chess Bench v1` (`23.8 mm` sq, `14 / 16 / 18 mm` necks):** PASS all 3 at **`45°`** (`+9.26..+13.26 mm` blade margin, `+0.93..+3.41 mm` neighbor corner margin).
+- **Live MuJoCo `4.2.0` 8-Task Wegiel Royal 30 Zero-Weld Benchmark (`mjEQ_WELD = 0`, TRUE `Ø272/Ø268 mm` saucer collision, exact hot `65 °C` continuous torque caps `±2.57/4.62/4.47/1.13/0.45/0.60 N·m`):** **`8 / 8 PASS`**, **`0` saucer hits**, **`0.00 mm` max neighbor shift** across all 6 crowded-rank pieces (`pawn 2.06 mm`, `rook 3.25 mm`, `knight 3.25 mm`, `bishop 3.27 mm`, `queen 3.27 mm`, `king 3.29 mm`), **fallen `65.0 mm` King grasped lengthwise inside native `69.60 mm` stroke (`2.32 mm` err, `0` shims!)**, and `16°`-tilted far square (`r = 319 mm`) → open-bench capture zone (`r = 196 mm`, `+60 mm` clear of saucer, `5.06 mm` err, max `J2 = 87.6%` hot continuous).
+- **Honest 64-Square Board Reach Trade-Off (`wood_near = 145 mm` to clear `Ø272 mm` saucer):**
+
+| Stage-2 Configuration (`wood_near = 145 mm`, `J2_Z = 216 mm`) | `Chess Bench v1` (`206.4 mm`, `cx=248.2 mm`) | `Wegiel Royal 30` (`295 mm`, `cx=292.5 mm`) `<=35°` | `Wegiel Royal 30` `<=45°` | Est. `500 g` Horiz. `J2` Hot Util. |
+| :--- | :---: | :---: | :---: | :---: |
+| **`Concept C-Rev2.10` stock (`L1=140, L2=155, R=425.5 mm`)** | **`64/64` (`+16.0 mm` @ `35°`)** | `48/64` (`-48.3 mm`) | `52/64` (`-35.8 mm` on `a8/h8`) | `69.6%` (verified) |
+| **`Concept C-Rev2.11` `+25/+25 mm` stretch (`L1=165, L2=180, R=475.5 mm`)** | **`64/64` (`+66.0 mm` @ `35°`)** | **`64/64` (`+1.7 mm` grasp / `+8.7 mm` transit)** | **`64/64` (`+14.2 mm` grasp / `+24.2 mm` transit)** | `~77.8%` *(screening est.)* |
+
+- **Engineering Takeaway:** Stock `Concept C-Rev2.10` (`425.5 mm` reach) covers **`64/64` of `Chess Bench v1`** and passes **`8/8` live Wegiel-30 piece primitives**, while full `64/64` corner-to-corner `Wegiel Royal 30` coverage outside the `Ø272 mm` saucer (`r_a8/h8 = 411.1 mm`) is cleanly unlocked by a **`+25/+25 mm` link stretch (`L1 = 165, L2 = 180 mm`, `R = 475.5 mm`)** — logged as the top Stage-2 `Concept C-Rev2.11` trade candidate (preserving the exact signed-off saucer & split-palm gripper while also recovering full `-80 mm` open-bench HF reach).
