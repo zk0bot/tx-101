@@ -309,3 +309,13 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     assert dxf_man["all_plates_zero_error_constant_thickness"] is True
     assert dxf_man["all_nested_sheets_zero_overlap"] is True
     assert dxf_man["max_vol_parity_err_pct"] < 0.01
+
+    import tx101_concept_c_rev211_hardware_kit as HK
+    kit = HK.build_hardware_kit()
+    assert kit["status"] == "SIM_SCREENING_ONLY"
+    assert kit["zero_fabricated_pricing"] is True
+    assert kit["modeled_cots_part_count"] == 46
+    assert kit["all_belts_iso13050_short_mountable"] is True
+    assert kit["unmodeled_g6_fastener_count_per_arm"] >= 90
+    saved_kit = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_hardware_kit.json").read_text(encoding="utf-8"))
+    assert saved_kit == kit

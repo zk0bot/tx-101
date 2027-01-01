@@ -1,7 +1,7 @@
 # TX-101 Concept C-Rev2.6 → C-Rev2.11 — Stage-2 G6 Detail-Drawing, Fastener & Bench-Protocol Pack
 
 > **Status:** `SIM_SCREENING_ONLY` · Round-6 `C-Rev2.6` **`3/3 PASS`** → Round-10 **`Concept C-Rev2.10` UNANIMOUS `3/3 PASS (0 P0, 0 P1)`** ([`docs/concept_c_rev2_panel_audit.md`](concept_c_rev2_panel_audit.md)) → **Round-11 R2 `Concept C-Rev2.11` (`161.3 / 182.0 mm`, Primary `426-3MGT-15`) UNANIMOUS `3/3 PASS (0 P0)`** ([`docs/concept_c_rev2_stretch_trade_study.md`](concept_c_rev2_stretch_trade_study.md)) · Physical Bench Gates **`G2–G15 OPEN`** · `stage2_full_metal_ready = false`
-> **Purpose:** Consolidates every Round-6 through Round-9 G6 detail-drawing carry-forward and every 83-scene HF drop-in ablation action ([`docs/concept_c_rev26_hf_dropin_screening.md`](concept_c_rev26_hf_dropin_screening.md)) into a single machinist- and test-engineer-ready specification before cutting Stage-2 metal.
+> **Purpose:** Consolidates every Round-6 through Round-9 G6 detail-drawing carry-forward and every 83-scene HF drop-in ablation action ([`docs/concept_c_rev26_hf_dropin_screening.md`](concept_c_rev26_hf_dropin_screening.md)) into a single machinist- and test-engineer-ready specification before cutting Stage-2 metal. For the complete machine-readable `46/46` modeled COTS + ISO 13050 belt + `G6` fastener/dowel/bearing kitting rollup, see [`docs/concept_c_rev211_hardware_kit.md`](concept_c_rev211_hardware_kit.md) & [`docs/concept_c_rev211_hardware_kit.json`](concept_c_rev211_hardware_kit.json).
 
 ---
 

@@ -1,0 +1,1144 @@
+{
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "variant": "c_rev211",
+  "zero_fabricated_pricing": true,
+  "modeled_cots_part_count": 46,
+  "modeled_cots_total_mass_g": 5511.68,
+  "modeled_cots_buckets": {
+    "A. Motors, Gearboxes & Brakes": {
+      "count": 10,
+      "mass_g": 4233.1
+    },
+    "B. Encoders, Thermal Fan & Tactile Pads": {
+      "count": 7,
+      "mass_g": 50.3
+    },
+    "C. Belts, Timing Pulleys, Gears, Axles & Idlers": {
+      "count": 26,
+      "mass_g": 1094.5
+    },
+    "D. Modeled Structural Bearings": {
+      "count": 3,
+      "mass_g": 133.78
+    }
+  },
+  "belt_iso13050_verification": [
+    {
+      "part_fq": "turret.j2_base_belt",
+      "center_dist_mm": 134.134,
+      "pulley_teeth": "20T -> 72T",
+      "width_mm": 9,
+      "open_pitch_mm": 410.877,
+      "recommended_gates_gt3": "414-3MGT-09",
+      "nominal_pitch_mm": 414,
+      "nominal_takeup_mm": 3.123,
+      "iso13050_short_min_slack_mm": 2.623,
+      "iso13050_short_mountable": true,
+      "engineering_note": "Preferred over 411-3MGT-09 (+0.12 mm < 0.50 mm ISO 13050 tol); +3.12 mm take-up absorbed by +-3.0 mm turret-deck eccentric idler"
+    },
+    {
+      "part_fq": "turret.j3_base_belt",
+      "center_dist_mm": 134.134,
+      "pulley_teeth": "20T -> 40T",
+      "width_mm": 9,
+      "open_pitch_mm": 358.949,
+      "recommended_gates_gt3": "360-3MGT-09",
+      "nominal_pitch_mm": 360,
+      "nominal_takeup_mm": 1.051,
+      "iso13050_short_min_slack_mm": 0.551,
+      "iso13050_short_mountable": true,
+      "engineering_note": "Clears ISO 13050 -0.50 mm short-belt extreme (+0.55 mm min slack); 363-3MGT-09 (+4.05 mm) optional alternate"
+    },
+    {
+      "part_fq": "upper.j3_upper_belt",
+      "center_dist_mm": 161.3,
+      "pulley_teeth": "24T -> 44T",
+      "width_mm": 15,
+      "open_pitch_mm": 425.166,
+      "recommended_gates_gt3": "426-3MGT-15",
+      "nominal_pitch_mm": 426,
+      "nominal_takeup_mm": 0.834,
+      "iso13050_short_min_slack_mm": 0.334,
+      "iso13050_short_mountable": true,
+      "engineering_note": "Primary stock Gates GT3; \u00d818.0 mm backside roller absorbs full ISO 13050 +-0.50 mm (425.5..426.5 mm) in 2.84 mm travel"
+    }
+  ],
+  "all_belts_iso13050_short_mountable": true,
+  "modeled_cots_parts": [
+    {
+      "part_fq": "base.brg_lower",
+      "bucket": "D. Modeled Structural Bearings",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 56.52,
+      "bbox_mm": [
+        64.8,
+        64.8,
+        7.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "6810-2RS thin-section deep-groove ball bearing (\u00d850\u00d7\u00d865\u00d77.0 mm, lower turret spindle)",
+      "coo_or_bench_gate": "Housing \u00d865 H7 / spindle \u00d850 js6 (24 mm axial spacing)"
+    },
+    {
+      "part_fq": "base.brg_upper",
+      "bucket": "D. Modeled Structural Bearings",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 56.52,
+      "bbox_mm": [
+        64.8,
+        64.8,
+        7.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "6810-2RS thin-section deep-groove ball bearing (\u00d850\u00d7\u00d865\u00d77.0 mm, upper turret spindle)",
+      "coo_or_bench_gate": "Housing \u00d865 H7 / spindle \u00d850 js6 (24 mm axial spacing)"
+    },
+    {
+      "part_fq": "base.j1_motor",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Motor / Gearmotor",
+      "mass_g": 277.25,
+      "bbox_mm": [
+        83.4,
+        30.5,
+        30.5
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "AMETEK Pittman GM8724 brushed DC gearmotor (24 V, \u00d830.5\u00d783.4 mm)",
+      "coo_or_bench_gate": "USMCA PA/MX \u2014 written factory COO verification OPEN"
+    },
+    {
+      "part_fq": "base.j1_bevel_in",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 6.83,
+      "bbox_mm": [
+        5.0,
+        19.6,
+        19.6
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel 45-deg conjugate miter bevel gear (\u00d819.6 mm heel, J1 input)",
+      "coo_or_bench_gate": "COTS stock steel miter pair (G6 shaft keying)"
+    },
+    {
+      "part_fq": "base.j1_bevel_out",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 6.83,
+      "bbox_mm": [
+        19.6,
+        19.6,
+        5.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel 45-deg conjugate miter bevel gear (\u00d819.6 mm heel, J1 vertical pinion shaft)",
+      "coo_or_bench_gate": "COTS stock steel miter pair (G6 shaft keying)"
+    },
+    {
+      "part_fq": "base.j1_vert_shaft",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 4.24,
+      "bbox_mm": [
+        9.0,
+        9.0,
+        8.5
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Precision ground \u00d89 mm alloy steel vertical intermediate shaft (8.5 mm exposed + tower journal)",
+      "coo_or_bench_gate": "G6 bushing/bearing journal fit in j1_vert_brg_tower"
+    },
+    {
+      "part_fq": "base.j1_spur_18t",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 30.77,
+      "bbox_mm": [
+        26.7,
+        26.7,
+        7.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel m=1.5 18T spur pinion (\u00d827.0 mm pitch, 7.0 mm face)",
+      "coo_or_bench_gate": "COTS stock m=1.5 steel spur (C=63.0 mm w/ 66T)"
+    },
+    {
+      "part_fq": "turret.j1_spur_66t",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 310.8,
+      "bbox_mm": [
+        98.7,
+        98.7,
+        7.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel m=1.5 66T spur bull gear (\u00d899.0 mm pitch, 7.0 mm face, 3.67:1 J1 stage)",
+      "coo_or_bench_gate": "COTS stock m=1.5 steel spur bored/bolted to spindle"
+    },
+    {
+      "part_fq": "turret.j2_enc",
+      "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+      "process": "COTS Sensor / Fan",
+      "mass_g": 7.4,
+      "bbox_mm": [
+        32.0,
+        8.0,
+        32.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Same Sky AMT212D-V capacitive modular encoder (motor rear shaft, RS-485)",
+      "coo_or_bench_gate": "SKU / COO verification OPEN"
+    },
+    {
+      "part_fq": "turret.j2_brake",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 167.12,
+      "bbox_mm": [
+        37.0,
+        27.5,
+        37.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Ogura / Thomson SWB-01 24 V spring-set rear holding brake (\u00d837.0\u00d727.5 mm, 12 V PWM hold)",
+      "coo_or_bench_gate": "SKU / COO & 24 V battery-backed manual release (ISO 10218-1) OPEN"
+    },
+    {
+      "part_fq": "turret.j2_motor",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Motor / Gearmotor",
+      "mass_g": 980.15,
+      "bbox_mm": [
+        54.0,
+        94.06,
+        54.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "AMETEK Pittman 14203 brushed DC motor (24 V, \u00d854.0\u00d794.1 mm, custom >=32 mm rear shaft)",
+      "coo_or_bench_gate": "USMCA PA/MX \u2014 custom rear-shaft drawing & COO OPEN"
+    },
+    {
+      "part_fq": "turret.j2_gb",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 677.02,
+      "bbox_mm": [
+        52.0,
+        65.5,
+        52.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "PLG52 planetary gearbox mated to Pittman 14203 (\u00d852.0\u00d765.5 mm)",
+      "coo_or_bench_gate": "Paired USMCA factory assembly \u2014 COO & backlash spec OPEN"
+    },
+    {
+      "part_fq": "turret.j2_pinion",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 29.24,
+      "bbox_mm": [
+        19.1,
+        13.0,
+        19.1
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel GT3-3M 20T flanged motor pinion (for 9 mm belt, \u00d819.10 mm pitch)",
+      "coo_or_bench_gate": "Keyed / D-shaft fit to PLG52 output shaft (G6 detail)"
+    },
+    {
+      "part_fq": "turret.j3_enc",
+      "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+      "process": "COTS Sensor / Fan",
+      "mass_g": 7.4,
+      "bbox_mm": [
+        32.0,
+        8.0,
+        32.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Same Sky AMT212D-V capacitive modular encoder (motor rear shaft, RS-485)",
+      "coo_or_bench_gate": "SKU / COO verification OPEN"
+    },
+    {
+      "part_fq": "turret.j3_brake",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 167.12,
+      "bbox_mm": [
+        37.0,
+        27.5,
+        37.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Ogura / Thomson SWB-01 24 V spring-set rear holding brake (\u00d837.0\u00d727.5 mm, 12 V PWM hold)",
+      "coo_or_bench_gate": "SKU / COO & 24 V battery-backed manual release (ISO 10218-1) OPEN"
+    },
+    {
+      "part_fq": "turret.j3_motor",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Motor / Gearmotor",
+      "mass_g": 980.15,
+      "bbox_mm": [
+        54.0,
+        94.06,
+        54.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "AMETEK Pittman 14203 brushed DC motor (24 V, \u00d854.0\u00d794.1 mm, custom >=32 mm rear shaft)",
+      "coo_or_bench_gate": "USMCA PA/MX \u2014 custom rear-shaft drawing & COO OPEN"
+    },
+    {
+      "part_fq": "turret.j3_gb",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 677.02,
+      "bbox_mm": [
+        52.0,
+        65.5,
+        52.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "PLG52 planetary gearbox mated to Pittman 14203 (\u00d852.0\u00d765.5 mm)",
+      "coo_or_bench_gate": "Paired USMCA factory assembly \u2014 COO & backlash spec OPEN"
+    },
+    {
+      "part_fq": "turret.j3_pinion",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 29.24,
+      "bbox_mm": [
+        19.1,
+        13.0,
+        19.1
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel GT3-3M 20T flanged motor pinion (for 9 mm belt, \u00d819.10 mm pitch)",
+      "coo_or_bench_gate": "Keyed / D-shaft fit to PLG52 output shaft (G6 detail)"
+    },
+    {
+      "part_fq": "turret.cooling_fan",
+      "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+      "process": "COTS Sensor / Fan",
+      "mass_g": 18.4,
+      "bbox_mm": [
+        10.0,
+        40.0,
+        40.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "40\u00d740\u00d710 mm 24 V DC axial dome cooling fan (40\u00d720 mm high-SP fallback if G5 >30 C amb hot spot)",
+      "coo_or_bench_gate": "G5 dome thermal soak at 34.3 W I^2R screening load OPEN"
+    },
+    {
+      "part_fq": "turret.j2_axle",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 214.85,
+      "bbox_mm": [
+        12.0,
+        242.0,
+        12.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Precision ground \u00d812\u00d7242 mm hardened alloy steel main shoulder axle",
+      "coo_or_bench_gate": "js6 bearing/cheek fit + AMT212D-V output-encoder stub"
+    },
+    {
+      "part_fq": "turret.j2_out_enc",
+      "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+      "process": "COTS Sensor / Fan",
+      "mass_g": 7.08,
+      "bbox_mm": [
+        28.0,
+        10.0,
+        28.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Same Sky AMT212D-V output-side encoder on J2 axle (coaxial 2.5 deg slip observer)",
+      "coo_or_bench_gate": "Dual-channel SLS/STO slip-observer bench check (G4/G9 OPEN)"
+    },
+    {
+      "part_fq": "turret.j2_base_belt",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Gates GT3-3M Belt",
+      "mass_g": 12.19,
+      "bbox_mm": [
+        95.93,
+        9.0,
+        175.93
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Gates PowerGrip GT3 414-3MGT-09 (138T, 9 mm wide, +3.12 mm take-up over 410.88 mm open pitch)",
+      "coo_or_bench_gate": "G2/G3 dynamic tooth-jump & E-stop slam test OPEN"
+    },
+    {
+      "part_fq": "turret.j3_base_belt",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Gates GT3-3M Belt",
+      "mass_g": 10.78,
+      "bbox_mm": [
+        80.65,
+        9.0,
+        160.65
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Gates PowerGrip GT3 360-3MGT-09 (120T, 9 mm wide, +1.05 mm take-up over 358.95 mm open pitch)",
+      "coo_or_bench_gate": "G2/G3 dynamic tooth-jump & E-stop slam test OPEN"
+    },
+    {
+      "part_fq": "turret.j2_idler",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 24.08,
+      "bbox_mm": [
+        13.0,
+        13.3,
+        99.3
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Turret-deck eccentric backside belt idler assembly (\u00d813.0\u00d79.0 mm roller + stanchion)",
+      "coo_or_bench_gate": "\u00b13.0 mm eccentric tensioner slot on turret_deck (G6 detail)"
+    },
+    {
+      "part_fq": "turret.j3_base_idler",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 25.42,
+      "bbox_mm": [
+        20.0,
+        13.3,
+        99.3
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Turret-deck eccentric backside belt idler assembly (\u00d813.0\u00d79.0 mm roller + stanchion)",
+      "coo_or_bench_gate": "\u00b13.0 mm eccentric tensioner slot on turret_deck (G6 detail)"
+    },
+    {
+      "part_fq": "upper.j2_pulley_72t",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Timing Pulley (Al)",
+      "mass_g": 126.1,
+      "bbox_mm": [
+        68.76,
+        13.0,
+        68.76
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "6061-T6 GT3-3M 72T flanged timing pulley (for 9 mm belt, \u00d868.76 mm pitch)",
+      "coo_or_bench_gate": "Pinned/bolted to u_spine_pos hub (G6 detail)"
+    },
+    {
+      "part_fq": "upper.j3_in_40t",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Timing Pulley (Al)",
+      "mass_g": 35.99,
+      "bbox_mm": [
+        38.2,
+        13.0,
+        38.2
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "6061-T6 GT3-3M 40T flanged timing pulley (for 9 mm belt, \u00d838.20 mm pitch)",
+      "coo_or_bench_gate": "Coaxial input on j3_coax_sleeve (G6 detail)"
+    },
+    {
+      "part_fq": "upper.j3_coax_24t",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Timing Pulley (Al)",
+      "mass_g": 13.39,
+      "bbox_mm": [
+        22.92,
+        17.0,
+        22.92
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "6061-T6 GT3-3M 24T flanged timing pulley (for 15 mm belt, \u00d822.92 mm pitch)",
+      "coo_or_bench_gate": "Coaxial output on j3_coax_sleeve (G6 detail)"
+    },
+    {
+      "part_fq": "upper.j3_coax_brg_6804",
+      "bucket": "D. Modeled Structural Bearings",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 20.74,
+      "bbox_mm": [
+        32.0,
+        7.0,
+        32.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "6804-2RS deep-groove ball bearing (\u00d820\u00d7\u00d832\u00d77.0 mm, coaxial J3 elbow hub)",
+      "coo_or_bench_gate": "Centered in 7.2 mm u_spine_neg boss (\u00d832 H7 / \u00d820 js6)"
+    },
+    {
+      "part_fq": "upper.j3_upper_belt",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Gates GT3-3M Belt",
+      "mass_g": 21.28,
+      "bbox_mm": [
+        199.72,
+        15.0,
+        47.95
+      ],
+      "delta_vs_c_rev210": "MODIFIED",
+      "spec": "Gates PowerGrip GT3 426-3MGT-15 (142T, 15 mm wide, +0.834 mm take-up over 425.17 mm open pitch)",
+      "coo_or_bench_gate": "G2/G3 tooth-jump, E-stop slam & \u00d818 mm backside flex fatigue OPEN"
+    },
+    {
+      "part_fq": "upper.j3_elbow_idler",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 33.55,
+      "bbox_mm": [
+        18.0,
+        18.7,
+        26.1
+      ],
+      "delta_vs_c_rev210": "MODIFIED",
+      "spec": "C-Rev2.11 Gates-compliant \u00d818.0 mm smooth flat backside roller + hardened slotted bracket (2.84 mm travel)",
+      "coo_or_bench_gate": "Class 10.9 M5 shoulder bolt / straddle pin; TIR <= 0.05 mm (G2/G6 OPEN)"
+    },
+    {
+      "part_fq": "fore.j3_axle",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 34.53,
+      "bbox_mm": [
+        10.0,
+        56.0,
+        10.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Precision ground \u00d810\u00d756 mm hardened alloy steel elbow axle",
+      "coo_or_bench_gate": "js6 fit + AMT212D-V output-encoder stub"
+    },
+    {
+      "part_fq": "fore.j3_out_enc",
+      "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+      "process": "COTS Sensor / Fan",
+      "mass_g": 5.5,
+      "bbox_mm": [
+        26.0,
+        9.0,
+        26.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Same Sky AMT212D-V output-side encoder on J3 elbow axle (coaxial 2.5 deg slip observer)",
+      "coo_or_bench_gate": "Dual-channel SLS/STO slip-observer bench check (G4/G9 OPEN)"
+    },
+    {
+      "part_fq": "fore.j3_pulley_44t",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Timing Pulley (Al)",
+      "mass_g": 59.75,
+      "bbox_mm": [
+        42.02,
+        17.0,
+        42.02
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "6061-T6 GT3-3M 44T flanged timing pulley (for 15 mm belt, \u00d842.02 mm pitch)",
+      "coo_or_bench_gate": "Pinned/keyed to j3_axle & f_spine (G6 detail)"
+    },
+    {
+      "part_fq": "fore.j4_motor",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Motor / Gearmotor",
+      "mass_g": 179.31,
+      "bbox_mm": [
+        64.0,
+        28.0,
+        28.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "24 V compact DC planetary gearmotor (\u00d828.0\u00d764.0 mm, >=1.13 N\u00b7m hot cont. output)",
+      "coo_or_bench_gate": "SKU / COO & unbraked power-loss droop bench check OPEN"
+    },
+    {
+      "part_fq": "fore.j4_bevel_pinion",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 11.51,
+      "bbox_mm": [
+        21.1,
+        16.26,
+        16.26
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel m=1.0 16T conjugate bevel pinion (33.69 deg pitch half-angle)",
+      "coo_or_bench_gate": "COTS stock m=1.0 16T/24T bevel set (1.5:1)"
+    },
+    {
+      "part_fq": "wrist.j4_axle",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 22.1,
+      "bbox_mm": [
+        8.0,
+        56.0,
+        8.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Precision ground \u00d88\u00d756 mm hardened alloy steel wrist pitch axle",
+      "coo_or_bench_gate": "js6 fit + keyed j4_bevel_crown seat"
+    },
+    {
+      "part_fq": "wrist.j4_bevel_crown",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 6.19,
+      "bbox_mm": [
+        24.0,
+        3.0,
+        24.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel m=1.0 24T conjugate bevel crown (R_heel=12.00 mm, 1.5:1 J4 stage)",
+      "coo_or_bench_gate": "COTS stock m=1.0 16T/24T bevel set (G6 drum clearance >=0.8 mm)"
+    },
+    {
+      "part_fq": "wrist.j5_motor",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Motor / Gearmotor",
+      "mass_g": 76.1,
+      "bbox_mm": [
+        44.0,
+        22.0,
+        22.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "24 V compact DC planetary gearmotor (\u00d822.0\u00d744.0 mm, >=0.45 N\u00b7m hot cont. output)",
+      "coo_or_bench_gate": "SKU / COO verification OPEN"
+    },
+    {
+      "part_fq": "wrist.j6_motor",
+      "bucket": "A. Motors, Gearboxes & Brakes",
+      "process": "COTS Motor / Gearmotor",
+      "mass_g": 51.86,
+      "bbox_mm": [
+        20.0,
+        43.09,
+        20.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "24 V compact DC planetary gearmotor (\u00d820.0\u00d736 mm body / 43.1 mm OAL, 1.2 W foldback = 10.7 N grip)",
+      "coo_or_bench_gate": "Lock exact winding R & gear ratio proving 1.2 W sustains 10.7 N (G10 soak OPEN)"
+    },
+    {
+      "part_fq": "wrist.j6_bevel_in",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 1.22,
+      "bbox_mm": [
+        9.36,
+        4.84,
+        9.36
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel AGMA m=0.6 16T miter bevel input w/ \u00d87.6\u00d73.4 mm COTS hub (b/R_e=30.0%)",
+      "coo_or_bench_gate": "COTS stock m=0.6 16T/16T miter set (3.57 mm MD room verified)"
+    },
+    {
+      "part_fq": "wrist.j6_input_pinion",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 7.09,
+      "bbox_mm": [
+        19.24,
+        12.5,
+        12.5
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel multi-piece keyed \u00d84 mm shaft w/ m=0.6 16T bevel_out + m=0.8 16T spur pinion",
+      "coo_or_bench_gate": "Keyed/pinned stock gears + E-clip grooves + 2\u00d7 F684ZZ bearings"
+    },
+    {
+      "part_fq": "wrist.j6_transfer_gear",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 7.26,
+      "bbox_mm": [
+        8.8,
+        15.7,
+        15.7
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel m=0.8 20T transfer spur gear on \u00d84 mm shaft",
+      "coo_or_bench_gate": "Keyed/pinned stock gear + E-clip grooves + 2\u00d7 F684ZZ bearings"
+    },
+    {
+      "part_fq": "wrist.j6_rack_pinion",
+      "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+      "process": "COTS Steel Drive / Bearing / Brake",
+      "mass_g": 9.27,
+      "bbox_mm": [
+        26.5,
+        10.9,
+        10.9
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Steel m=0.8 14T rack-drive spur pinion (x=+0.18 profile shift) on \u00d84 mm shaft",
+      "coo_or_bench_gate": "Keyed/pinned stock gear + E-clip grooves + 2\u00d7 F684ZZ bearings"
+    },
+    {
+      "part_fq": "wrist.pad_r",
+      "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+      "process": "Custom G11-FTO Tactile Pad",
+      "mass_g": 2.26,
+      "bbox_mm": [
+        40.0,
+        2.35,
+        13.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Custom G11-FTO strain-gauge tactile finger pad (40.0\u00d713.0\u00d72.35 mm, FR4/G11 + silicone)",
+      "coo_or_bench_gate": "G11-FTO strain-gauge production default (LPS28DFW strictly lab-only)"
+    },
+    {
+      "part_fq": "wrist.pad_l",
+      "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+      "process": "Custom G11-FTO Tactile Pad",
+      "mass_g": 2.26,
+      "bbox_mm": [
+        40.0,
+        2.35,
+        13.0
+      ],
+      "delta_vs_c_rev210": "UNCHANGED",
+      "spec": "Custom G11-FTO strain-gauge tactile finger pad (40.0\u00d713.0\u00d72.35 mm, FR4/G11 + silicone)",
+      "coo_or_bench_gate": "G11-FTO strain-gauge production default (LPS28DFW strictly lab-only)"
+    }
+  ],
+  "unmodeled_g6_line_item_count": 25,
+  "unmodeled_g6_fastener_count_per_arm": 99,
+  "unmodeled_g6_total_pcs_per_arm": 123,
+  "unmodeled_g6_total_pcs_with_spares": 182,
+  "unmodeled_g6_consolidated_bins": [
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M6\u00d720 Class 10.9 SHCS + hardened washer",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 6,
+      "locations": [
+        "base: 4\u00d7 (4\u00d7 base_plate clamp ears to rigid bench (mandatory for powered ops))"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M5 Class 10.9 precision shoulder bolt (w/ locknut or straddle pin option)",
+      "qty_per_arm": 1,
+      "recommended_bench_spares": 1,
+      "total_bench_kit_qty": 2,
+      "locations": [
+        "upper: 1\u00d7 (C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler axle (50.4 N steady / 187.9 N E-stop))"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M4\u00d725 Class 12.9 SHCS",
+      "qty_per_arm": 8,
+      "recommended_bench_spares": 4,
+      "total_bench_kit_qty": 12,
+      "locations": [
+        "turret: 8\u00d7 (4\u00d7 per Pittman 14203 split-clamp cradle/strap (cradle_j2/strap_j2 & cradle_j3/strap_j3))"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M4\u00d716 Class 12.9 SHCS + nylon-insert locknut",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 6,
+      "locations": [
+        "turret: 4\u00d7 (2\u00d7 eccentric tensioner slot bolts per turret-deck base idler (j2_idler, j3_base_idler))"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M4\u00d712 Class 12.9 SHCS",
+      "qty_per_arm": 18,
+      "recommended_bench_spares": 6,
+      "total_bench_kit_qty": 24,
+      "locations": [
+        "base: 6\u00d7 (brg_housing bolted to base_plate)",
+        "turret: 8\u00d7 (4\u00d7 per motor cradle (cradle_j2, cradle_j3) bolted to turret_deck)",
+        "upper: 4\u00d7 (u_cross_tie bolted to u_spine_pos/neg (2\u00d7 per side))"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d720 Class 12.9 SHCS",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 6,
+      "locations": [
+        "wrist: 4\u00d7 (grip_body_front bolted to grip_body_rear (Delrin/POM split palm))"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d716 Stainless SHCS",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 6,
+      "locations": [
+        "turret: 4\u00d7 (40\u00d740\u00d710 mm dome cooling fan + fan_shroud mounting)"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d710 Class 12.9 SHCS",
+      "qty_per_arm": 12,
+      "recommended_bench_spares": 6,
+      "total_bench_kit_qty": 18,
+      "locations": [
+        "fore: 4\u00d7 (C-Rev2.11 proximal f_cross_tie bolted to f_spine_pos/neg (2\u00d7 per side))",
+        "fore: 4\u00d7 (j4_thermal_saddle bolted to f_spine_pos/neg)",
+        "wrist: 4\u00d7 (j6_gear_base bolted to wrist_flange)"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d78 Stainless SHCS (captive / clamshell / pinch)",
+      "qty_per_arm": 26,
+      "recommended_bench_spares": 8,
+      "total_bench_kit_qty": 34,
+      "locations": [
+        "turret: 16\u00d7 (8\u00d7 dome-to-deck captive screws + 4\u00d7 j2_belt_guard clamshell + 4\u00d7 j3_belt_guard clamshell)",
+        "upper: 4\u00d7 (4\u00d7 split j3_elbow_belt_guard clamshell screws)",
+        "fore: 6\u00d7 (4\u00d7 split j4_bevel_guard clamshell + 2\u00d7 j4_thermal_saddle pinch-clamp screws)"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d76 Stainless captive screw",
+      "qty_per_arm": 8,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 10,
+      "locations": [
+        "turret: 8\u00d7 (4\u00d7 captive screws per radial SWB-01 brake service cover (port_cover_j2, port_cover_j3))"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M2.5\u00d78 Class 12.9 SHCS",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 6,
+      "locations": [
+        "wrist: 4\u00d7 (4\u00d7 removable j6_bevel_cap retention screws)"
+      ]
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M2\u00d78 Class 12.9 SHCS",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 4,
+      "total_bench_kit_qty": 10,
+      "locations": [
+        "wrist: 6\u00d7 (4\u00d7 interlocking 9.5\u00d74.0 mm Z-lap blade-to-rack screws (2\u00d7 per jaw) + 2\u00d7 symmetric \u00b1X j6_motor_endcap ear screws)"
+      ]
+    },
+    {
+      "category": "Dowel, Miniature Bearing & Retention",
+      "item": "\u00d83\u00d712 mm hardened alloy steel dowel pin (ISO 2338 m6)",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 4,
+      "total_bench_kit_qty": 10,
+      "locations": [
+        "upper/fore/wrist: 6\u00d7 (2\u00d7 u_cross_tie + 2\u00d7 C-Rev2.11 f_cross_tie + 2\u00d7 grip_body_rear/front split palm alignment)"
+      ]
+    },
+    {
+      "category": "Dowel, Miniature Bearing & Retention",
+      "item": "F684ZZ flanged miniature ball bearing (\u00d84\u00d7\u00d89\u00d74 mm, \u00d89 H7 pocket)",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 8,
+      "locations": [
+        "wrist: 6\u00d7 (2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion))"
+      ]
+    },
+    {
+      "category": "Dowel, Miniature Bearing & Retention",
+      "item": "625-2RS miniature bearing (\u00d85\u00d7\u00d816\u00d75 mm) \u00d7 2 + ground \u00d818.0 mm smooth steel sleeve",
+      "qty_per_arm": 2,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 4,
+      "locations": [
+        "upper: 2\u00d7 (Dual shielded bearings inside C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler roller (TIR <= 0.05 mm))"
+      ]
+    },
+    {
+      "category": "Dowel, Miniature Bearing & Retention",
+      "item": "\u00d84 mm retaining E-clip (DIN 6799, carbon spring steel)",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 6,
+      "total_bench_kit_qty": 12,
+      "locations": [
+        "wrist: 6\u00d7 (2\u00d7 axial retention grooves per \u00d84 mm J6 gear shaft (3 shafts total))"
+      ]
+    },
+    {
+      "category": "Thermal, Sealing & Cable Protection",
+      "item": "0.5 mm silicone thermally conductive TIM pad (>= 3.0 W/m\u00b7K)",
+      "qty_per_arm": 2,
+      "recommended_bench_spares": 2,
+      "total_bench_kit_qty": 4,
+      "locations": [
+        "fore/wrist: 2\u00d7 (1\u00d7 j4_thermal_saddle pinch bore + 1\u00d7 j6_motor_sleeve 0.15 mm motor bore & 0.40 mm thermal-bridge lap)"
+      ]
+    },
+    {
+      "category": "Thermal, Sealing & Cable Protection",
+      "item": "Closed-cell silicone foam sealing strip (0.8\u20131.0 mm thick, adhesive-backed)",
+      "qty_per_arm": 1,
+      "recommended_bench_spares": 1,
+      "total_bench_kit_qty": 2,
+      "locations": [
+        "turret: 1\u00d7 (X=0 dome_pos/neg_x & dome_lid_pos/neg overlapping lap seams + fan_shroud 0.30 mm gasket seat (1 m kit))"
+      ]
+    },
+    {
+      "category": "Thermal, Sealing & Cable Protection",
+      "item": "Elastomeric split umbilical grommet (\u00d820 mm panel bore, Shore 60A EPDM/silicone)",
+      "qty_per_arm": 1,
+      "recommended_bench_spares": 1,
+      "total_bench_kit_qty": 2,
+      "locations": [
+        "turret: 1\u00d7 (dome_lid \u00d820 mm top umbilical collar (zero thermal bypass / cable chafe))"
+      ]
+    }
+  ],
+  "unmodeled_g6_by_subassembly": [
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M6\u00d720 Class 10.9 SHCS + hardened washer",
+      "subassembly": "base",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "4\u00d7 base_plate clamp ears to rigid bench (mandatory for powered ops)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M5 Class 10.9 precision shoulder bolt (w/ locknut or straddle pin option)",
+      "subassembly": "upper",
+      "qty_per_arm": 1,
+      "recommended_bench_spares": 1,
+      "joint_location": "C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler axle (50.4 N steady / 187.9 N E-stop)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a73"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M4\u00d725 Class 12.9 SHCS",
+      "subassembly": "turret",
+      "qty_per_arm": 8,
+      "recommended_bench_spares": 4,
+      "joint_location": "4\u00d7 per Pittman 14203 split-clamp cradle/strap (cradle_j2/strap_j2 & cradle_j3/strap_j3)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M4\u00d716 Class 12.9 SHCS + nylon-insert locknut",
+      "subassembly": "turret",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "2\u00d7 eccentric tensioner slot bolts per turret-deck base idler (j2_idler, j3_base_idler)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M4\u00d712 Class 12.9 SHCS",
+      "subassembly": "base",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 2,
+      "joint_location": "brg_housing bolted to base_plate",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M4\u00d712 Class 12.9 SHCS",
+      "subassembly": "turret",
+      "qty_per_arm": 8,
+      "recommended_bench_spares": 2,
+      "joint_location": "4\u00d7 per motor cradle (cradle_j2, cradle_j3) bolted to turret_deck",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M4\u00d712 Class 12.9 SHCS",
+      "subassembly": "upper",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "u_cross_tie bolted to u_spine_pos/neg (2\u00d7 per side)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d720 Class 12.9 SHCS",
+      "subassembly": "wrist",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "grip_body_front bolted to grip_body_rear (Delrin/POM split palm)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d716 Stainless SHCS",
+      "subassembly": "turret",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "40\u00d740\u00d710 mm dome cooling fan + fan_shroud mounting",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d710 Class 12.9 SHCS",
+      "subassembly": "fore",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "C-Rev2.11 proximal f_cross_tie bolted to f_spine_pos/neg (2\u00d7 per side)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a73"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d710 Class 12.9 SHCS",
+      "subassembly": "fore",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "j4_thermal_saddle bolted to f_spine_pos/neg",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d710 Class 12.9 SHCS",
+      "subassembly": "wrist",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "j6_gear_base bolted to wrist_flange",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d78 Stainless SHCS (captive / clamshell / pinch)",
+      "subassembly": "turret",
+      "qty_per_arm": 16,
+      "recommended_bench_spares": 4,
+      "joint_location": "8\u00d7 dome-to-deck captive screws + 4\u00d7 j2_belt_guard clamshell + 4\u00d7 j3_belt_guard clamshell",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d78 Stainless SHCS (captive / clamshell / pinch)",
+      "subassembly": "upper",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "4\u00d7 split j3_elbow_belt_guard clamshell screws",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d78 Stainless SHCS (captive / clamshell / pinch)",
+      "subassembly": "fore",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 2,
+      "joint_location": "4\u00d7 split j4_bevel_guard clamshell + 2\u00d7 j4_thermal_saddle pinch-clamp screws",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M3\u00d76 Stainless captive screw",
+      "subassembly": "turret",
+      "qty_per_arm": 8,
+      "recommended_bench_spares": 2,
+      "joint_location": "4\u00d7 captive screws per radial SWB-01 brake service cover (port_cover_j2, port_cover_j3)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M2.5\u00d78 Class 12.9 SHCS",
+      "subassembly": "wrist",
+      "qty_per_arm": 4,
+      "recommended_bench_spares": 2,
+      "joint_location": "4\u00d7 removable j6_bevel_cap retention screws",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Fastener (SHCS / Shoulder)",
+      "item": "M2\u00d78 Class 12.9 SHCS",
+      "subassembly": "wrist",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 4,
+      "joint_location": "4\u00d7 interlocking 9.5\u00d74.0 mm Z-lap blade-to-rack screws (2\u00d7 per jaw) + 2\u00d7 symmetric \u00b1X j6_motor_endcap ear screws",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Dowel, Miniature Bearing & Retention",
+      "item": "\u00d83\u00d712 mm hardened alloy steel dowel pin (ISO 2338 m6)",
+      "subassembly": "upper/fore/wrist",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 4,
+      "joint_location": "2\u00d7 u_cross_tie + 2\u00d7 C-Rev2.11 f_cross_tie + 2\u00d7 grip_body_rear/front split palm alignment",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71 & \u00a73"
+    },
+    {
+      "category": "Dowel, Miniature Bearing & Retention",
+      "item": "F684ZZ flanged miniature ball bearing (\u00d84\u00d7\u00d89\u00d74 mm, \u00d89 H7 pocket)",
+      "subassembly": "wrist",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 2,
+      "joint_location": "2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Dowel, Miniature Bearing & Retention",
+      "item": "625-2RS miniature bearing (\u00d85\u00d7\u00d816\u00d75 mm) \u00d7 2 + ground \u00d818.0 mm smooth steel sleeve",
+      "subassembly": "upper",
+      "qty_per_arm": 2,
+      "recommended_bench_spares": 2,
+      "joint_location": "Dual shielded bearings inside C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler roller (TIR <= 0.05 mm)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a73"
+    },
+    {
+      "category": "Dowel, Miniature Bearing & Retention",
+      "item": "\u00d84 mm retaining E-clip (DIN 6799, carbon spring steel)",
+      "subassembly": "wrist",
+      "qty_per_arm": 6,
+      "recommended_bench_spares": 6,
+      "joint_location": "2\u00d7 axial retention grooves per \u00d84 mm J6 gear shaft (3 shafts total)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Thermal, Sealing & Cable Protection",
+      "item": "0.5 mm silicone thermally conductive TIM pad (>= 3.0 W/m\u00b7K)",
+      "subassembly": "fore/wrist",
+      "qty_per_arm": 2,
+      "recommended_bench_spares": 2,
+      "joint_location": "1\u00d7 j4_thermal_saddle pinch bore + 1\u00d7 j6_motor_sleeve 0.15 mm motor bore & 0.40 mm thermal-bridge lap",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Thermal, Sealing & Cable Protection",
+      "item": "Closed-cell silicone foam sealing strip (0.8\u20131.0 mm thick, adhesive-backed)",
+      "subassembly": "turret",
+      "qty_per_arm": 1,
+      "recommended_bench_spares": 1,
+      "joint_location": "X=0 dome_pos/neg_x & dome_lid_pos/neg overlapping lap seams + fan_shroud 0.30 mm gasket seat (1 m kit)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    },
+    {
+      "category": "Thermal, Sealing & Cable Protection",
+      "item": "Elastomeric split umbilical grommet (\u00d820 mm panel bore, Shore 60A EPDM/silicone)",
+      "subassembly": "turret",
+      "qty_per_arm": 1,
+      "recommended_bench_spares": 1,
+      "joint_location": "dome_lid \u00d820 mm top umbilical collar (zero thermal bypass / cable chafe)",
+      "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
+    }
+  ]
+}
