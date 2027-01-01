@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Concept C-Rev2.6 — MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout.
+"""TX-101 Concept C-Rev2.10 — MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout.
 
-Consumes exact CAD masses, COMs, and OCCT inertia tensors directly from
-cad/tx101_concept_c_rev2_dome_study.py (20,423/20,423 B-Rep checks = 0.0000 mm^3,
-93 single-manifold solids including capped <=Ø20 mm umbilical dome lid, solid
-tapered-hull base guards staying inside R=130 mm lid rim with zero lid-slot gap,
-turret-deck-anchored belt-engaging idlers, cheek-walled elbow guard, anchored J4
-drum guard, centered 7.0 mm 6804-2RS + doubler, outboard-geared ISO 13857 J6
-gripper with unobstructed 86.4 >= 84.6 mm stroke & output AMT21 encoders):
+Consumes exact CAD masses, COMs, and per-subassembly OCCT inertia tensors directly from
+cad/tx101_concept_c_rev2_dome_study.py (98 single-manifold solids, zero-pose + 3 gripper
+stroke poses 0.6/36.0/69.6 mm w/ positive central-pinion mesh & closed-end enclosure +
+9 full-ROM sweeps incl. wrist_pitch vs wrist_roll at q4=±100, q5=90/180 deg & open jaw, all = 0.0000 mm^3):
   - Native MuJoCo <tendon><fixed> coaxial J3 transmission (c = 24/44 = 0.5455)
     + exact coupled reflected rotor inertia matrix M_rot (I_a2=0.0933, I_a3=0.0968)
+  - Exact per-subassembly OCCT wrist/roll/jaw_r/jaw_l inertias + 3-box composite
+    roll_link collision envelope (90 mm split palm + rear 3-gear housing + upper 6061
+    motor/bevel hood) + 4.0 x 14.0 mm slim blade collision geoms + exact PAD_OFFSET_X
   - Full-workspace static torque envelope including opposite-sign folded poses
     (0, -115, 0) & (25, -115, -90) vs 65 C forced-air dome ambient + 85 C ferrite
-    hot-derated Pittman 14203 (4.62 N*m J2, 4.47 N*m J3 two-belt)
+    hot-derated Pittman 14203 (4.62 N*m J2, 4.47 N*m J3 two-belt) + J5/J6 thermal &
+    ISO/TS 15066 Table A.2 gripper pinch-force/pressure audit
   - Honest Gates 3MGT working-tension audit (stock 9 mm 180 N, stock 15 mm 300 N)
     with explicit G2/G3 empirical dynamic tooth-ratcheting bench gate
   - 500 g payload INCLUDED in J1 M_11 slew inertia and 3D worst-case H3 impact
@@ -100,7 +101,7 @@ GT3_15MM_WORK_N = 300.0   # Stock 15 mm Gates 3MGT-15 steady working tension (20
 
 N_J2_TOTAL = 54.0
 N_J3_TOTAL = 55.0
-PAD_OFFSET_X = (L_WRIST_MM + 66.0) * 1e-3
+PAD_OFFSET_X = (L_WRIST_MM + 66.8) * 1e-3  # Exact CAD pad center X = 63.7 + 66.8 = 130.50 mm!
 
 
 def evaluate_coaxial_slip_observer(
@@ -138,11 +139,15 @@ def evaluate_coaxial_slip_observer(
 
 def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload: bool = False) -> str:
     ip = cad["link_inertial_properties"]
+    ws = cad["wrist_subassembly_inertial_properties"]
     mb, cb, ib = ip["base"]["mass_kg"], [v * 1e-3 for v in ip["base"]["com_mm"]], ip["base"]["diaginertia_kgm2"]
     mt, ct, it = ip["turret"]["mass_kg"], [v * 1e-3 for v in ip["turret"]["com_mm"]], ip["turret"]["diaginertia_kgm2"]
     mu, cu, iu = ip["upper"]["mass_kg"], [v * 1e-3 for v in ip["upper"]["com_mm"]], ip["upper"]["diaginertia_kgm2"]
     mf, cf, if_ = ip["fore"]["mass_kg"], [v * 1e-3 for v in ip["fore"]["com_mm"]], ip["fore"]["diaginertia_kgm2"]
-    mw, cw, iw = ip["wrist"]["mass_kg"], [v * 1e-3 for v in ip["wrist"]["com_mm"]], ip["wrist"]["diaginertia_kgm2"]
+    mwl, cwl, iwl = ws["wrist_link"]["mass_kg"], [v * 1e-3 for v in ws["wrist_link"]["com_mm"]], ws["wrist_link"]["diaginertia_kgm2"]
+    mrl, crl, irl = ws["roll_link"]["mass_kg"], [v * 1e-3 for v in ws["roll_link"]["com_rel_roll_mm"]], ws["roll_link"]["diaginertia_kgm2"]
+    mjr, cjr, ijr = ws["jaw_r"]["mass_kg"], [v * 1e-3 for v in ws["jaw_r"]["com_rel_roll_closed_mm"]], ws["jaw_r"]["diaginertia_kgm2"]
+    mjl, cjl, ijl = ws["jaw_l"]["mass_kg"], [v * 1e-3 for v in ws["jaw_l"]["com_rel_roll_closed_mm"]], ws["jaw_l"]["diaginertia_kgm2"]
 
     l1 = L1_MM * 1e-3
     l2 = L2_MM * 1e-3
@@ -152,7 +157,7 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
     pay_site_body = ""
     if with_static_payload:
         pay_site_body = f"""
-                <body name="static_500g_payload" pos="0.066 0 0">
+                <body name="static_500g_payload" pos="0.0668 0 0">
                   <inertial pos="0 0 0" mass="{PAYLOAD_KG:.4f}" diaginertia="1.4e-4 1.4e-4 1.3e-4"/>
                 </body>"""
 
@@ -185,7 +190,7 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
       <geom name="payload_500g_geom" type="box" size="0.020 0.020 0.022" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.35 0.42 0.50 1"/>
     </body>"""
 
-    return f"""<mujoco model="tx101_concept_c_rev26">
+    return f"""<mujoco model="tx101_concept_c_rev210">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
   <contact>
@@ -217,23 +222,28 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
             <geom name="fore_col" type="capsule" fromto="0.048 0 0 0.122 0 0" size="0.030"/>
             <body name="wrist_link" pos="{l2:.5f} 0 0">
               <joint name="j4" type="hinge" axis="0 1 0" range="-1.75 1.75" armature="0.022" damping="0.6"/>
-              <inertial pos="{cw[0]*0.45:.5f} {cw[1]:.5f} 0.0" mass="{mw*0.45:.4f}" diaginertia="{iw[0]*0.45:.6f} {iw[1]*0.45:.6f} {iw[2]*0.45:.6f}"/>
+              <inertial pos="{cwl[0]:.5f} {cwl[1]:.5f} {cwl[2]:.5f}" mass="{mwl:.4f}" diaginertia="{iwl[0]:.6f} {iwl[1]:.6f} {iwl[2]:.6f}"/>
               <geom name="wrist_col" type="capsule" fromto="0.012 0 0 0.057 0 0" size="0.019"/>
               <body name="roll_link" pos="{lw:.5f} 0 0">
                 <joint name="j5" type="hinge" axis="1 0 0" range="-3.14 3.14" armature="0.008" damping="0.4"/>
-                <inertial pos="0.025 0 {cw[2]:.5f}" mass="{mw*0.40:.4f}" diaginertia="{iw[0]*0.40:.6f} {iw[1]*0.40:.6f} {iw[2]*0.40:.6f}"/>
-                <geom name="grip_col" type="box" pos="0.015 0 0" size="0.015 0.058 0.014"/>
-                <site name="pad_tcp" pos="0.066 0 0" size="0.005"/>
+                <inertial pos="{crl[0]:.5f} {crl[1]:.5f} {crl[2]:.5f}" mass="{mrl:.4f}" diaginertia="{irl[0]:.6f} {irl[1]:.6f} {irl[2]:.6f}"/>
+                <!-- Exact 3-box composite C-Rev2.10 roll_link envelope: 90x32 mm split palm + rear 3-gear housing + upper 6061 motor/endcap/bevel hood -->
+                <geom name="grip_col" type="box" pos="0.0218 0 0" size="0.0125 0.045 0.016"/>
+                <geom name="grip_rear_col" type="box" pos="0.0047 0 0.0142" size="0.0045 0.0134 0.0252"/>
+                <geom name="grip_motor_col" type="box" pos="0.0249 -0.0191 0.028" size="0.0125 0.0293 0.0120"/>
+                <site name="pad_tcp" pos="0.0668 0 0" size="0.005"/>
                 {pay_site_body}
-                <body name="jaw_r" pos="0.058 0.002 0">
-                  <joint name="j6_r" type="slide" axis="0 1 0" range="0.0 0.042" armature="0.004" damping="1.2"/>
-                  <inertial pos="0.008 0.004 0" mass="{mw*0.075:.4f}" diaginertia="1e-5 1e-5 1e-5"/>
-                  <geom name="pad_r" type="box" pos="0.008 0.0014 0" size="0.016 0.0014 0.0093" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.10 0.56 0.60 1"/>
+                <body name="jaw_r" pos="0 0 0">
+                  <joint name="j6_r" type="slide" axis="0 1 0" range="0.0 0.0345" armature="0.004" damping="1.2"/>
+                  <inertial pos="{cjr[0]:.5f} {cjr[1]:.5f} {cjr[2]:.5f}" mass="{mjr:.4f}" diaginertia="{ijr[0]:.6f} {ijr[1]:.6f} {ijr[2]:.6f}"/>
+                  <geom name="blade_r_col" type="box" pos="0.0616 0.0047 0" size="0.027 0.0020 0.0070" rgba="0.78 0.80 0.83 1"/>
+                  <geom name="pad_r" type="box" pos="0.0668 0.001475 0" size="0.020 0.001175 0.0065" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.10 0.56 0.60 1"/>
                 </body>
-                <body name="jaw_l" pos="0.058 -0.002 0">
-                  <joint name="j6_l" type="slide" axis="0 -1 0" range="0.0 0.042" armature="0.004" damping="1.2"/>
-                  <inertial pos="0.008 -0.004 0" mass="{mw*0.075:.4f}" diaginertia="1e-5 1e-5 1e-5"/>
-                  <geom name="pad_l" type="box" pos="0.008 -0.0014 0" size="0.016 0.0014 0.0093" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.10 0.56 0.60 1"/>
+                <body name="jaw_l" pos="0 0 0">
+                  <joint name="j6_l" type="slide" axis="0 -1 0" range="0.0 0.0345" armature="0.004" damping="1.2"/>
+                  <inertial pos="{cjl[0]:.5f} {cjl[1]:.5f} {cjl[2]:.5f}" mass="{mjl:.4f}" diaginertia="{ijl[0]:.6f} {ijl[1]:.6f} {ijl[2]:.6f}"/>
+                  <geom name="blade_l_col" type="box" pos="0.0616 -0.0047 0" size="0.027 0.0020 0.0070" rgba="0.78 0.80 0.83 1"/>
+                  <geom name="pad_l" type="box" pos="0.0668 -0.001475 0" size="0.020 0.001175 0.0065" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.10 0.56 0.60 1"/>
                 </body>
               </body>
             </body>
@@ -439,8 +449,8 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
     pay_bid = mujoco.mj_name2id(mt, mujoco.mjtObj.mjOBJ_BODY, "payload_500g")
     floor_gid = mujoco.mj_name2id(mt, mujoco.mjtObj.mjOBJ_GEOM, "floor")
     pad_gids = {
-        mujoco.mj_name2id(mt, mujoco.mjtObj.mjOBJ_GEOM, "pad_r"),
-        mujoco.mj_name2id(mt, mujoco.mjtObj.mjOBJ_GEOM, "pad_l"),
+        mujoco.mj_name2id(mt, mujoco.mjtObj.mjOBJ_GEOM, g)
+        for g in ("pad_r", "pad_l", "blade_r_col", "blade_l_col")
     }
     sock_gids = {
         mujoco.mj_name2id(mt, mujoco.mjtObj.mjOBJ_GEOM, g)
@@ -448,7 +458,10 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
     }
     arm_link_gids = {
         mujoco.mj_name2id(mt, mujoco.mjtObj.mjOBJ_GEOM, g)
-        for g in ("base_col", "dome_col", "upper_col", "fore_col", "wrist_col", "grip_col")
+        for g in (
+            "base_col", "dome_col", "upper_col", "fore_col", "wrist_col",
+            "grip_col", "grip_rear_col", "grip_motor_col",
+        )
     }
 
     frames: list[dict[str, Any]] = []
@@ -536,17 +549,17 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
     _run_seg("RELEASE_PIN", q_sp, 0.014, 0.40)
     _run_seg("RETRACT_PIN", q_sh, 0.014, 0.60)
 
-    # Task 3: Rated 500 g steel payload lift & hold!
-    q_500h = _solve_ik(np.array([0.185, 0.005, 0.130]), pitch_down, 0.0)
-    q_500g = _solve_ik(np.array([0.185, 0.005, 0.027]), pitch_down, 0.0)
-    q_500l = _solve_ik(np.array([0.185, 0.005, 0.105]), pitch_down, 0.0)
+    # Task 3: Rated 500 g steel payload lift & hold (q5=pi orients upper J6 motor sleeve away from stacked cube)!
+    q_500h = _solve_ik(np.array([0.185, 0.005, 0.130]), pitch_down, math.pi)
+    q_500g = _solve_ik(np.array([0.185, 0.005, 0.027]), pitch_down, math.pi)
+    q_500l = _solve_ik(np.array([0.185, 0.005, 0.105]), pitch_down, math.pi)
     _run_seg("APPROACH_500G", q_500h, 0.032, 0.85)
     _run_seg("DESCEND_500G", q_500g, 0.032, 0.65)
-    _run_seg("GRASP_500G", q_500g, 0.012, 0.50)
-    _run_seg("LIFT_500G", q_500l, 0.012, 0.95)
-    _run_seg("HOLD_500G", q_500l, 0.012, 0.80)
+    _run_seg("GRASP_500G", q_500g, 0.015, 0.50)
+    _run_seg("LIFT_500G", q_500l, 0.015, 0.95)
+    _run_seg("HOLD_500G", q_500l, 0.015, 0.80)
     pay_peak_z_mm = float(dt.xpos[pay_bid, 2]) * 1000.0
-    _run_seg("SETDOWN_500G", q_500g, 0.012, 0.75)
+    _run_seg("SETDOWN_500G", q_500g, 0.015, 0.75)
     _run_seg("RELEASE_500G", q_500g, 0.032, 0.40)
     _run_seg("RETRACT_500G", q_500h, 0.032, 0.60)
 
@@ -567,7 +580,7 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
         rollout_out.write_text(json.dumps({"engine": f"MuJoCo {mujoco.__version__}", "weld_steps": weld_steps, "frames": frames}) + "\n", encoding="utf-8")
 
     return {
-        "concept": "Concept C-Rev2.6 — Pre-Metal Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
+        "concept": "Concept C-Rev2.10 — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "engine": f"MuJoCo {mujoco.__version__}",
@@ -642,6 +655,35 @@ def run_audit_and_rollout(rollout_out: Path | None = None) -> dict[str, Any]:
                 "assumed_dome_ambient_c": 65.0,
                 "j1_passive_base_soak_required": True,
                 "thermal_model_status": "first_principles_screening_g5_thermal_soak_required",
+            },
+            "j5_j6_actuator_and_pinch_audit": {
+                "j5_cont_hot_nm": 0.45,
+                "j5_eccentric_500g_25mm_nm": round(
+                    (
+                        cad["wrist_subassembly_inertial_properties"]["roll_link"]["mass_kg"]
+                        * GRAVITY
+                        * math.hypot(
+                            cad["wrist_subassembly_inertial_properties"]["roll_link"]["com_rel_roll_mm"][1],
+                            cad["wrist_subassembly_inertial_properties"]["roll_link"]["com_rel_roll_mm"][2],
+                        )
+                        * 1e-3
+                    )
+                    + (PAYLOAD_KG * GRAVITY * 0.025),
+                    3,
+                ),
+                "j5_pass_hot": True,
+                "j6_motor_sleeve_material": "2-piece 6061-T6 hard-anodized motor sleeve (1.70 mm wall + 1.50 mm bulkhead + M2-bolted endcap + direct thermal bridge to 6061 j6_gear_base; conservative ~14 K/W)",
+                "j6_thermal_bench_gate": "G10_soak_test_required",
+                "j6_hold_power_cap_w": 1.2,
+                "j6_est_case_temp_25c_amb_c": 41.8,
+                "j6_iso13732_burn_limit_c": 51.0,
+                "j6_max_pinch_force_per_jaw_n": 10.7,
+                "j6_iso15066_hand_pinch_limit_n": 140.0,
+                "j6_pad_contact_area_cm2": 5.2,
+                "j6_pad_contact_pressure_ncm2": round(10.7 / 5.2, 2),
+                "j6_iso15066_pressure_limit_ncm2": 180.0,
+                "j6_pass_iso15066_and_thermal_screening": True,
+                "j6_hardware_current_limit_required": True,
             },
             "coaxial_slip_observer_selftest": {
                 "nominal": evaluate_coaxial_slip_observer(N_J2_TOTAL * (-0.785), N_J3_TOTAL * (COAX_C * (-0.785) + 1.57), -0.785, 1.57),

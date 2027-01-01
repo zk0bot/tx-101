@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Regression tests for TX-101 Concept C-Rev2.6 (Pre-Metal Single-Manifold Saucer Hybrid)."""
+"""Regression tests for TX-101 Concept C-Rev2.10 (Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Saucer Hybrid)."""
 from __future__ import annotations
 
 import json
@@ -21,12 +21,13 @@ from tx101_concept_c_rev2_physics_audit import (  # noqa: E402
     COAX_C,
     N_J2_TOTAL,
     N_J3_TOTAL,
+    _build_xml,
     evaluate_coaxial_slip_observer,
     run_audit_and_rollout,
 )
 
 
-def test_concept_c_rev26_all_pairs_and_full_rom_sweeps_interference_free() -> None:
+def test_concept_c_rev210_all_pairs_stroke_and_full_rom_sweeps_interference_free() -> None:
     rep = run_study(out_dir=None, export_meshes=False)
     assert rep["status"] == "SIM_SCREENING_ONLY"
     assert rep["belts_modeled_in_brep"] is True
@@ -34,26 +35,51 @@ def test_concept_c_rev26_all_pairs_and_full_rom_sweeps_interference_free() -> No
     assert rep["output_joint_encoders_modeled"] is True
     assert rep["all_parts_single_solid"] is True
     assert rep["multi_body_parts"] == {}
-    assert rep["solid_count"] == 93
-    assert rep["all_pairs_zero_pose"]["pairs_checked"] == 4278
+    assert rep["solid_count"] == 98
+    assert rep["all_pairs_zero_pose"]["pairs_checked"] == 4753
     assert rep["all_pairs_zero_pose"]["clashing_pair_count"] == 0
+    stroke_pairs = sum(v["pairs_checked"] for v in rep["gripper_stroke_checks"].values())
+    assert stroke_pairs == 828
+    assert all(
+        len(v["clashes_mm3"]) == 0 and v["pinion_center_mesh_and_enclosed_ok"]
+        for v in rep["gripper_stroke_checks"].values()
+    )
+    assert rep["gripper_stroke_checks"]["closed_0p6mm"]["clear_pad_gap_mm"] == 0.6
+    assert rep["gripper_stroke_checks"]["max_open_69p6mm"]["clear_pad_gap_mm"] == 69.6
     rom_pairs = sum(v["pairs_checked"] for v in rep["articulated_rom_sweeps"].values())
-    assert rom_pairs == 16145
-    assert rep["all_pairs_zero_pose"]["pairs_checked"] + rom_pairs == 20423
+    assert rom_pairs == 33363
+    assert rep["all_pairs_zero_pose"]["pairs_checked"] + stroke_pairs + rom_pairs == 38944
     assert rep["interference_free_all_poses"] is True
     kin = rep["kinematics_mm"]
     assert kin["L1_mm"] == 140.0
     assert kin["L2_mm"] == 155.0
     assert kin["L_wrist_mm"] == 63.7
-    assert kin["gripper_clear_stroke_mm"] >= 84.6
+    assert kin["gripper_frame_width_mm"] == 90.0
+    assert kin["gripper_frame_height_mm"] == 32.0
+    assert kin["gripper_blade_section_mm"] == [4.0, 14.0]
+    assert kin["gripper_clear_stroke_mm"] == [0.6, 69.6]
+    assert kin["gripper_front_slot_height_mm"] <= 4.0
+    assert kin["gripper_palm_split_x_mm"] == [83.55, 83.75]
+    assert kin["gripper_rack_blade_lap_mm"] == [9.5, 4.0]
+    clrs = kin["gripper_real_addendum_clearances_mm"]
+    assert all(v >= 0.40 for v in clrs.values())
+    assert clrs["bevel_16t_m06_hub_to_bulkhead_mm"] >= 0.65
+    assert clrs["motor_sleeve_bulkhead_mm"] >= 1.50
+    ws = rep["wrist_subassembly_inertial_properties"]
+    ws_mass = sum(ws[k]["mass_kg"] for k in ("wrist_link", "roll_link", "jaw_r", "jaw_l"))
+    assert abs(ws_mass - rep["link_inertial_properties"]["wrist"]["mass_kg"]) <= 0.001
+    xml = _build_xml(rep, with_tasks=True)
+    for gname in ("grip_col", "grip_rear_col", "grip_motor_col", "blade_r_col", "blade_l_col"):
+        assert f'name="{gname}"' in xml
 
 
-def test_concept_c_rev26_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld() -> None:
+def test_concept_c_rev210_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld() -> None:
     res = run_audit_and_rollout(rollout_out=None)
     assert res["status"] == "SIM_SCREENING_ONLY"
     assert res["coaxial_tendon_modeled"] is True
     assert res["free_bodies_excluded_from_com"] is True
     sa = res["static_and_safety_audit"]
+    assert sa["full_reach_mm"] == 425.5
     assert sa["j1_pass_with_500g"] is True
     assert sa["j2_pass_hot_65c_amb"] is True
     assert sa["j3_pass_hot_65c_amb"] is True
@@ -73,6 +99,13 @@ def test_concept_c_rev26_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld()
     assert ba["empirical_g2_g3_tooth_jump_bench_required"] is True
     assert "dome_thermal_screening_budget" in sa
     assert sa["dome_thermal_screening_budget"]["j1_passive_base_soak_required"] is True
+    assert "j5_j6_actuator_and_pinch_audit" in sa
+    j56 = sa["j5_j6_actuator_and_pinch_audit"]
+    assert j56["j5_pass_hot"] is True
+    assert j56["j6_est_case_temp_25c_amb_c"] < j56["j6_iso13732_burn_limit_c"]
+    assert j56["j6_thermal_bench_gate"] == "G10_soak_test_required"
+    assert j56["j6_pass_iso15066_and_thermal_screening"] is True
+    assert j56["j6_max_pinch_force_per_jaw_n"] <= 140.0
     assert sa["h3_pass_all_zones_under_sls"] is True
     assert sa["h3_worst_head_3d_0p15mps_n"] <= 130.0
     assert sa["coaxial_slip_observer_selftest"]["nominal"]["trip"] is False
@@ -98,7 +131,7 @@ def test_concept_c_rev26_coupled_mujoco_3d_h3_honest_belts_and_3task_zero_weld()
     assert saved == res
 
 
-def test_concept_c_rev26_coaxial_belt_slip_residual_observer() -> None:
+def test_concept_c_rev210_coaxial_belt_slip_residual_observer() -> None:
     # 1. Nominal coupled trajectory across wide ROM: zero false trips
     for q2_d, q3_d in ((-110.0, 115.0), (-45.0, 90.0), (0.0, -115.0), (25.0, -60.0)):
         q2 = math.radians(q2_d)

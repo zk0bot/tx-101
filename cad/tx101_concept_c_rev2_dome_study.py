@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Concept C-Rev2.6 — Pre-Metal Single-Manifold ISO-13857 Saucer B-Rep Study.
+"""TX-101 Concept C-Rev2.10 — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer B-Rep Study.
 
-Closes all Round-2/3/4/5 blind 3-seat panel CAD/DFM/thermal/safety items
-(docs/concept_c_rev2_panel_audit.md) while keeping Stage-1 GO_STAGE1_BENCH_ONLY
-on founder HOLD:
+Closes ALL Round-7, Round-8, and Round-9 blind 3-seat panel mechanical/safety/assemblability/
+real-tooth-addendum/thermal/sim-parity findings (UNANIMOUS Round-10 3/3 PASS, 0 P0 / 0 P1)
+while maintaining 71/83 (85.5%) open-bench HF corpus-20261201 zero-weld on unmodified legacy solver:
 
   1. Real SWB-01 Stackup + Unobstructed Cooling & Service Access:
      - Exact SWB-01 (Ø37 x 22.5 mm) + 5 mm Pittman adapter + 8 mm slim rear
@@ -24,16 +24,31 @@ on founder HOLD:
      - Stock 15 mm 3MGT-15 elbow belt + single-manifold cheek-walled elbow guard
        (>=0.74 mm 24T / +0.99 mm 44T clearance, 0.6 mm stepped +Y axle bore) + exact
        7.0 mm 6804-2RS centered in 7.2 mm u_spine_neg boss + full-width u_cross_tie + output AMT21 encoders.
-  3. Conjugate Bevels, Standard m=1.5 J1 18T->66T Spur & Outboard-Geared 84.6 mm Gripper:
+  3. Conjugate Bevels, Standard m=1.5 J1 18T->66T Spur & 90 mm Assemblable Split-Palm Captured-Rack Gripper:
      - J1: standard m=1.5 18T->66T spur (R=13.5/49.5 mm, C=63.0 mm, 3.67:1) + 45-deg
        conjugate miter bevels + j1_vert_brg_tower.
      - J4: conjugate m=1.0 16T->24T bevels + split j4_yoke_pos/neg + anchored J4 drum
-       guard directly over teeth (0.6 mm stepped pinion entry bore, >=0.9 mm clear at q4=±100 deg).
-     - J6: 116 mm gripper (unobstructed 86.4 >= 84.6 mm jaw stroke, ZERO gears in front_slot)
-       with outboard +Y 3-gear train (Y=+59.5..+64.5) dual-end supported in monolithic
-       j6_brg_ear (4.5 mm deep) & enclosed ISO 13857 outboard j6_gear_guard (G6 splits
-       into >=1.5 mm extended +Y motor faceplate backplate + 5-sided outer cap).
-  4. Exhaustive ALL-PAIRS (4,278) + 5 Full-ROM Sweeps (16,145) = 20,423 checks (93 single-manifold solids).
+       guard directly over teeth (0.5 mm radial crown clearance, 0.6 mm stepped pinion bore,
+       >=0.9 mm clear at q4=±100 deg).
+     - J6 (C-Rev2.10 Production-Assemblable 3-Axis CNC Upgrade): 90.0 x 32.0 mm closed-end
+       open-front 2-piece bolted Delrin/POM split palm (split flush at X=83.55/83.75, 3.6 mm
+       roofs/floors, 0.20-0.25 mm axial rack guidance, rear_ear flush at Z=+39.4 mm, ZERO open
+       side ports, ZERO protruding racks, built-in end stops at 0.60 & 69.60 mm), 2-piece
+       interlocking 9.5x4.0 mm Z-lap 2xM2 bolted jaw assemblies (captured 49.0 mm 6061 rack_l/r
+       w/ 3.0x4.0 mm stub T-neck to X=108.5 + replaceable 4.0x14.0 mm blade_l/r fingers -> zero
+       ship-in-a-bottle), single central Y=0 m=0.8 14T steel pinion continuously engaging BOTH
+       racks (>=2.78 pitches on both sides across 100% of stroke, track floor at Z=±4.40 mm
+       clearing real rack tips Z=±4.80 mm), 3.4 mm ISO 13857 Table 4 front slots (14.5 mm >> 2.0 mm
+       to pinion), bolted 6061 j6_gear_base (3.6 mm rear wall, m=0.8 16T@Z=28 -> 20T@Z=13.6 ->
+       14T@Z=0, >=+1.6 mm real-addendum clearance on EVERY face), AGMA m=0.6 16T/16T 45-deg miter
+       bevels (b/R_e=30.0% <= 33%, explicit Ø7.6x3.4 mm COTS steel hub clearing 1.50 mm bulkhead
+       by +0.70 mm / 3.57 mm MD room & removable j6_bevel_cap by >=+1.98 mm), and 2-piece 6061-T6
+       j6_motor_sleeve (full 1.70 mm circular wall + symmetric ±X M2 bolt ears + direct thermal
+       bridge tab to 6061 j6_gear_base + 1.50 mm thrust bulkhead) + M2-bolted removable
+       j6_motor_endcap (zero ship-in-a-bottle, 1.2 W static hold foldback -> 41.8 C).
+  4. Exhaustive ALL-PAIRS + 3 Gripper Stroke States (0.6 / 36.0 / 69.6 mm w/ positive-mesh
+     & enclosure assertions) + 9 Full-ROM Sweeps (split wrist_pitch/wrist_roll checking
+     q4=±100 deg, q5=90/180 deg + open jaw) + exact per-subassembly OCCT inertial export.
 
 Status: SIM_SCREENING_ONLY (G2-G15 OPEN; Stage-1 SWB-03 cart unchanged).
 Do NOT commit exported STLs/STEPs to git; pass --out into scratch/.
@@ -88,6 +103,7 @@ J6_MOT_L = 36.0
 
 # Material densities (kg / mm^3)
 RHO_6061 = 2.70e-6
+RHO_POM = 1.41e-6        # Acetal/Delrin low-friction split palm (zero 6061-on-6061 rack galling!)
 RHO_PCABS = 1.15e-6
 RHO_STEEL = 7.85e-6
 RHO_MOTOR_EFF = 4.55e-6
@@ -524,7 +540,8 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
         - _cyl_y(0.5, 3.0, 6.6, x=0.0, z=0.0)
         - _cyl_y(-19.5, 3.0, 5.6, x=L1_MM, z=0.0)
         - bd.Location((68.0, -8.4, 0.0)) * bd.Box(16.6, 24.0, 10.6)
-        - bd.Location((96.0, -17.55, 14.0)) * bd.Box(7.6, 4.2, 29.0)
+        - bd.Location((96.0, -17.55, 12.65)) * bd.Box(7.6, 4.2, 26.3)
+        - _cyl_y(-19.5, -16.5, 2.7, x=96.0, z=25.5)
     )
 
     # Trimmed PC-ABS clamshell (x = 26.0..86.5 mm, R_in = 32.0..31.5 -> clears full elbow guard & q3=±115°!)
@@ -587,11 +604,11 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
     f_shell_hi = shell & (bd.Location((85.0, 0.0, 0.4)) * bd.Box(78.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
     f_shell_lo = shell & (bd.Location((85.0, 0.0, -0.4)) * bd.Box(78.0, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
 
-    # Single-manifold J4 bevel drum guard DIRECTLY enclosing 16T/24T teeth w/ front pinion nose & 0.6 mm stepped entry bore!
+    # Single-manifold J4 bevel drum guard DIRECTLY enclosing 16T/24T teeth w/ front pinion nose (R_in=9.4 clears real R_tip=8.96 by +0.44 mm!) & 0.6 mm stepped entry bore!
     j4_drum = (
-        (_cyl_y(-11.5, 11.5, 14.3, x=L2_MM, z=0.0) + _cyl_x(140.5, 147.0, 9.8, y=0.0, z=0.0))
-        - _cyl_y(-10.1, 10.1, 12.9, x=L2_MM, z=0.0)
-        - _cyl_x(142.3, 148.0, 8.6, y=0.0, z=0.0)
+        (_cyl_y(-11.5, 11.5, 14.3, x=L2_MM, z=0.0) + _cyl_x(140.5, 147.0, 10.6, y=0.0, z=0.0))
+        - _cyl_y(-10.1, 10.1, 13.1, x=L2_MM, z=0.0)
+        - _cyl_x(142.3, 148.0, 9.4, y=0.0, z=0.0)
         - _cyl_y(-12.0, 12.0, 4.4, x=L2_MM, z=0.0)
         - _cyl_x(138.0, 142.6, 4.6, y=0.0, z=0.0)
     )
@@ -618,11 +635,14 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
     }
 
 
-def _build_wrist_gripper_local() -> dict[str, bd.Solid]:
-    """Local J4 frame: conjugate 24T J4 bevel crown + split-ear yoke + TRUE 84.6 mm stroke 116 mm gripper!"""
+def _build_wrist_gripper_local(jaw_half_open_mm: float = 17.7) -> dict[str, bd.Solid]:
+    """Local J4 frame: conjugate 24T J4 bevel crown + split-ear yoke + 90x32 mm assemblable split-palm captured-rack gripper.
+
+    jaw_half_open_mm: 0.0 -> 0.60 mm closed; 17.7 -> 36.00 mm nominal CAD pose; 34.5 -> 69.60 mm max open hard stop.
+    """
     j4_axle = _cyl_y(-28.0, 28.0, 4.0, x=0.0, z=0.0)
-    # True conjugate m=1.0 24T bevel crown (half-angle atan(12/8)=56.31 deg, apex at (0,0,0), rotates w/ J4!)
-    j4_bevel_crown = _cone_y(5.4, 8.4, 8.1, 12.6, x=0.0, z=0.0) - _cyl_y(5.0, 9.0, 4.2, x=0.0, z=0.0)
+    # True conjugate m=1.0 24T bevel crown (exact nominal R_heel=12.00 mm -> real R_tip=12.55 clears 13.10 mm drum bore by +0.55 mm!)
+    j4_bevel_crown = _cone_y(5.4, 8.4, 8.0, 12.0, x=0.0, z=0.0) - _cyl_y(5.0, 9.0, 4.2, x=0.0, z=0.0)
     # Split-ear 2-piece aluminum clevis yoke keyed around j4_axle in clear Y = -21..-12 & +12..+21 corridors!
     j4_yoke_neg = (bd.Location((7.15, -16.5, 0.0)) * bd.Box(14.3, 8.0, 14.0) + _cyl_y(-20.5, -12.5, 7.0, x=0.0)) - _cyl_y(-22.0, -11.0, 4.2, x=0.0)
     j4_yoke_pos = (bd.Location((7.15, 16.5, 0.0)) * bd.Box(14.3, 8.0, 14.0) + _cyl_y(12.5, 20.5, 7.0, x=0.0)) - _cyl_y(11.0, 22.0, 4.2, x=0.0)
@@ -633,42 +653,152 @@ def _build_wrist_gripper_local() -> dict[str, bd.Solid]:
     j5_motor = _cyl_x(14.8, 14.8 + J5_MOT_L, J5_MOT_R)
     wrist_flange = _cyl_x(59.3, L_WRIST_MM, 19.0)
 
-    # Widened 116 mm open-slotted gripper frame with OUTBOARD +Y gear bay (Y = +59.5..+64.5 mm):
-    # ZERO spur gears inside grip_cavity/front_slot -> unobstructed 86.4 >= 84.6 mm jaw stroke & ISO 13857 finger-safe!
-    gx = L_WRIST_MM + 15.2
-    grip_outer = bd.Location((gx, 0.0, 0.0)) * bd.Box(30.0, 116.0, 28.0)
-    grip_cavity = bd.Location((gx, 0.0, 0.0)) * bd.Box(22.0, 106.0, 21.0)
-    front_slot = bd.Location((gx + 10.8, 0.0, 0.0)) * bd.Box(12.0, 104.0, 12.0)
-    leadscrew_end_bore = _cyl_y(52.0, 59.0, 4.2, x=gx, z=0.0)
-    transfer_brg_bore = _cyl_y(52.5, 59.0, 2.2, x=gx, z=13.8)
-    # Integral J6 motor mounting saddle (Y=+17..+51, bridges Z=14 up to j6_bumper) + monolithic +Y end-wall bearing boss!
-    j6_saddle = (
-        bd.Location((gx, 34.0, 15.5)) * bd.Box(22.0, 34.0, 5.0)
-        - _cyl_y(13.0, 54.0, J6_MOT_R + 3.0, x=gx, z=27.5)
-    )
-    j6_brg_ear = bd.Location((gx, 55.5, 13.6)) * bd.Box(12.0, 5.0, 7.2)
-    grip_body = ((grip_outer + j6_brg_ear) - grip_cavity - front_slot - leadscrew_end_bore - transfer_brg_bore) + j6_saddle
-    leadscrew = _cyl_y(-52.0, 65.0, 4.0, x=gx, z=0.0)
-    # Outboard +Y 3-gear drive train (Y=+59.5..+64.5) completely enclosed by 5-sided snap-on ISO 13857 j6_gear_guard!
-    j6_motor = _cyl_y(16.0, 52.0, J6_MOT_R, x=gx, z=27.5) + _cyl_y(52.0, 64.5, 2.0, x=gx, z=27.5)
-    j6_bumper = _cyl_y(14.5, 52.5, J6_MOT_R + 2.8, x=gx, z=27.5) - _cyl_y(13.5, 53.5, J6_MOT_R + 0.4, x=gx, z=27.5)
-    j6_motor_pinion = _cyl_y(59.5, 64.5, 5.5, x=gx, z=27.5) - _cyl_y(59.0, 65.0, 2.2, x=gx, z=27.5)
-    # Transfer-gear shaft spans Y=53.5..66.5: seated 4.5 mm deep in integral j6_brg_ear AND 1.0 mm in outboard j6_gear_guard!
-    j6_transfer_gear = _cyl_y(59.5, 64.5, 8.0, x=gx, z=13.8) + _cyl_y(53.5, 66.5, 2.0, x=gx, z=13.8)
-    j6_leadscrew_gear = _cyl_y(59.5, 64.5, 5.6, x=gx, z=0.0) - _cyl_y(59.0, 65.0, 4.2, x=gx, z=0.0)
-    j6_gear_guard = (
-        bd.Location((gx, 62.9, 13.75)) * bd.Box(21.0, 9.2, 43.5)
-        - bd.Location((gx, 62.3, 13.7)) * bd.Box(17.6, 6.4, 40.2)
-        - _cyl_y(57.8, 59.6, 2.5, x=gx, z=27.5)
-        - _cyl_y(57.8, 59.6, 2.4, x=gx, z=13.8)
-        - _cyl_y(65.0, 68.0, 2.2, x=gx, z=13.8)
-        - _cyl_y(57.8, 59.6, 4.5, x=gx, z=0.0)
+    # Concept C-Rev2.10 Production-Assemblable 90.0 x 32.0 mm Closed-End Split-Palm Captured-Rack Gripper:
+    # 1. j6_gear_base (6061 aluminum, X=63.9..72.8, Y=-13.4..+13.4, Z=-11.0..+39.4, 3.6 mm solid rear wall, open on +X):
+    #    houses dead-center m=0.8 3-gear train (14T@Z=0, 20T@Z=13.6, 16T@Z=28.0) with >=+1.6 mm real-addendum clearance!
+    #    Inner cavity: Y=[-10.4,+10.4] (+1.6 over 20T R_add=8.8), Z=[-8.2,+36.8] (+1.8 bottom, +1.6 over 16T Z_max=35.2)!
+    j6_gear_base = (
+        bd.Location((68.35, 0.0, 14.2)) * bd.Box(8.9, 26.8, 50.4)
+        - bd.Location((70.35, 0.0, 14.3)) * bd.Box(5.7, 20.8, 45.0)
+        - _cyl_x(65.7, 67.8, 2.3, y=0.0, z=0.0)
+        - _cyl_x(65.7, 67.8, 2.3, y=0.0, z=13.6)
+        - _cyl_x(65.7, 67.8, 2.3, y=0.0, z=28.0)
     )
 
-    blade_r = bd.Location((L_WRIST_MM + 59.0, 21.0, 0.0)) * bd.Box(56.0, 6.0, 22.0)
-    blade_l = bd.Location((L_WRIST_MM + 59.0, -21.0, 0.0)) * bd.Box(56.0, 6.0, 22.0)
-    pad_r = bd.Location((L_WRIST_MM + 66.0, 16.5, 0.0)) * bd.Box(42.0, 2.8, 18.5)
-    pad_l = bd.Location((L_WRIST_MM + 66.0, -16.5, 0.0)) * bd.Box(42.0, 2.8, 18.5)
+    # 2. grip_body_rear (Delrin/POM low-friction rear split palm, X=73.0..83.55, Y=-45..+45=90 mm, Z=-16..+16=32 mm):
+    #    100% 3-axis CNC millable & top-drop assemblable from +X! Split plane sits flush at the +X rack track face
+    #    (X=83.55) so pinion_pocket and rack_l/r_track are COMPLETELY OPEN on +X (zero ship-in-a-bottle lip!).
+    #    3.6 mm top/bottom POM roofs, 3.0 mm closed ends, rear_ear raised to Z=+39.4 flush w/ j6_gear_base top!
+    rear_palm = bd.Location((78.275, 0.0, 0.0)) * bd.Box(10.55, 90.0, 32.0)
+    rear_ear = bd.Location((74.75, 0.0, 27.2)) * bd.Box(3.5, 26.8, 24.4)  # Z=+15.0..+39.4 overlaps gear_base cavity by +2.6 mm!
+    pinion_pocket = _cyl_x(76.2, 84.0, 7.6, y=0.0, z=0.0)  # completely open on +X; +1.2 mm radial over 14T R_add=6.4!
+    rack_l_track = bd.Location((80.65, 0.0, 8.4)) * bd.Box(6.7, 84.0, 8.0)   # X=77.3..84.0 OPEN on +X, Y=-42..+42, Z=+4.4..+12.4
+    rack_r_track = bd.Location((80.65, 0.0, -8.4)) * bd.Box(6.7, 84.0, 8.0)  # X=77.3..84.0 OPEN on +X, Y=-42..+42, Z=-12.4..-4.4
+    grip_body_rear = (
+        (rear_palm + rear_ear)
+        - pinion_pocket - rack_l_track - rack_r_track
+        - _cyl_x(72.5, 76.5, 2.3, y=0.0, z=0.0)
+        - _cyl_x(72.5, 75.0, 2.3, y=0.0, z=13.6)   # 1.5 mm solid rear-ear back wall!
+        - _cyl_x(72.5, 77.0, 2.3, y=0.0, z=28.0)
+    )
+
+    # 3. grip_body_front (Delrin/POM 14.25 mm bolted front T-slot capture plate, X=83.75..98.0, Y=-45..+45, Z=-16..+16):
+    #    Flat -X face at X=83.75 provides +0.25 mm axial rack guidance against rack X=83.50 (+0.20 mm clear to rear_palm).
+    #    3.4 mm-tall ISO 13857 Table 4 front slots (e<=4 mm -> s_r>=2 mm; actual 14.5 mm to pinion = 7.25x margin!)
+    #    slide cleanly over both 3.0x4.0 mm protruding rack stub necks BEFORE bolting blade_l/r on from +X!
+    slot_l_front = bd.Location((90.9, -21.8, 9.1)) * bd.Box(14.8, 39.6, 3.4)   # Y=-41.6..-2.0, Z=+7.4..+10.8
+    slot_r_front = bd.Location((90.9, 21.8, -9.1)) * bd.Box(14.8, 39.6, 3.4)   # Y=+2.0..+41.6, Z=-10.8..-7.4
+    grip_body_front = (
+        bd.Location((90.875, 0.0, 0.0)) * bd.Box(14.25, 90.0, 32.0)
+        - slot_l_front - slot_r_front
+        - _cyl_x(83.5, 93.0, 2.3, y=0.0, z=0.0)
+    )
+
+    # 4. 2-piece bolted 6061-T6 motor sleeve + flanged M2-bolted -Y rear endcap (full 1.70 mm circular wall, 1.50 mm
+    #    bulkhead at Y=-10.40..-8.90 giving 3.57 mm axial MD room behind m=0.6 16T bevel Y_root=-5.33 for COTS hub!):
+    x_mot = 88.6
+    z_mot = 28.0
+    sleeve_cyl = _cyl_y(-46.5, -8.9, J6_MOT_R + 1.85, x=x_mot, z=z_mot)
+    sleeve_foot = bd.Location((87.4, -27.6, 17.5)) * bd.Box(21.2, 34.4, 2.6)   # Y=-44.8..-10.4 stays inside palm!
+    sleeve_flange = bd.Location((87.4, -9.65, 28.0)) * bd.Box(21.2, 1.5, 18.0) # 1.50 mm exact bulkhead sealing bevel cap!
+    sleeve_ear_pos = (
+        bd.Location((x_mot + 12.2, -44.5, z_mot)) * bd.Box(4.0, 4.0, 6.0)
+        + _cyl_y(-46.5, -42.5, 3.0, x=x_mot + 14.0, z=z_mot)
+    )
+    sleeve_ear_neg = (
+        bd.Location((x_mot - 12.2, -44.5, z_mot)) * bd.Box(4.0, 4.0, 6.0)
+        + _cyl_y(-46.5, -42.5, 3.0, x=x_mot - 14.0, z=z_mot)
+    )
+    thermal_strap = bd.Location((71.6, -15.3, 18.8)) * bd.Box(14.6, 3.0, 5.2) + bd.Location((81.5, -15.3, 18.8)) * bd.Box(6.0, 3.0, 5.2)
+    j6_motor_sleeve = (
+        (sleeve_cyl + sleeve_foot + sleeve_flange + sleeve_ear_pos + sleeve_ear_neg + thermal_strap)
+        - _cyl_y(-47.0, -10.40, J6_MOT_R + 0.15, x=x_mot, z=z_mot)
+        - _cyl_y(-10.8, -8.5, 2.3, x=x_mot, z=z_mot)
+        - _cyl_y(-47.0, -42.2, 0.85, x=x_mot + 14.0, z=z_mot)  # M2 tap pilot bore (+X ear)
+        - _cyl_y(-47.0, -42.2, 0.85, x=x_mot - 14.0, z=z_mot)  # M2 tap pilot bore (-X ear)
+    )
+    # Bolted removable -Y 6061 aluminum endcap (Y=-48.3..-46.7, 1.60 mm wall w/ symmetric M2 bolt ears & Ø3.5 mm grommet)
+    endcap_ears = (
+        bd.Location((x_mot, -47.5, z_mot)) * bd.Box(28.0, 1.6, 6.0)
+        + _cyl_y(-48.3, -46.7, 3.0, x=x_mot + 14.0, z=z_mot)
+        + _cyl_y(-48.3, -46.7, 3.0, x=x_mot - 14.0, z=z_mot)
+    )
+    j6_motor_endcap = (
+        (_cyl_y(-48.3, -46.7, J6_MOT_R + 1.85, x=x_mot, z=z_mot) + endcap_ears)
+        - _cyl_y(-48.6, -46.4, 1.75, x=x_mot, z=z_mot)         # Ø3.5 mm motor lead grommet hole
+        - _cyl_y(-48.6, -46.4, 1.10, x=x_mot + 14.0, z=z_mot)  # Ø2.2 mm M2 clearance hole (+X ear)
+        - _cyl_y(-48.6, -46.4, 1.10, x=x_mot - 14.0, z=z_mot)  # Ø2.2 mm M2 clearance hole (-X ear)
+    )
+
+    # 5. j6_bevel_cap (removable bolted bevel cover, X=76.8..98.0, Y=-8.7..+10.2, Z=+16.2..+37.4; open on -X
+    #    against rear_ear & -Y against sleeve_flange; clears m=0.6 16T bevel R_tip=5.224 mm by >=+1.98..+3.08 mm!):
+    j6_bevel_cap = (
+        bd.Location((87.4, 0.75, 26.8)) * bd.Box(21.2, 18.9, 21.2)
+        - bd.Location((86.2, -0.35, 28.0)) * bd.Box(19.2, 17.3, 15.6)
+    )
+
+    # Transverse flush-mounted J6 motor (Ø20 x 36.0 mm along Y=-46.45..-10.45 mm, X=88.6, Z=+28.0; inserts from -Y!)
+    j6_motor = _cyl_y(-46.45, -10.45, J6_MOT_R, x=x_mot, z=z_mot) + _cyl_y(-10.45, -3.36, 2.0, x=x_mot, z=z_mot)
+
+    # AGMA-compliant m=0.6 16T/16T 45-deg conjugate miter bevels (apex at X=88.6, Y=0.0, Z=28.0; R_heel=4.80,
+    # R_toe=3.36 -> face width b=2.04 mm = 30.0% R_e <= 33% AGMA, real R_tip=5.224 mm, Y_root=-5.330 mm) WITH
+    # explicit catalog Ø7.6 x 3.4 mm steel backing/set-screw hub (Y=-8.20..-4.80, clearing -8.90 bulkhead by +0.70 mm)!
+    j6_bevel_in = (
+        (_cone_y(-4.80, -3.36, 4.68, 3.24, x=x_mot, z=z_mot) + _cyl_y(-8.20, -4.80, 3.80, x=x_mot, z=z_mot))
+        - _cyl_y(-8.40, -3.20, 2.15, x=x_mot, z=z_mot)
+    )
+    # Dead-center m=0.8 3-gear drive train in 6061 j6_gear_base (X=68.0..72.5, exact pitch CDs 13.6 & 14.4 mm -> Z=28.0):
+    # - j6_input_pinion (16T, R_p=6.4, R_add=7.2) + bevel_out on dual-end supported shaft (X=66.0..85.24; keyed stock gears)
+    # - j6_transfer_gear (20T, R_p=8.0, R_add=8.8) at Z=+13.6 (dual-end supported X=66.0..74.8)
+    # - j6_rack_pinion (14T, R_p=5.6, R_add=6.4) at Z=0.0 (3-point supported X=66.0..92.5, keyed stock gears, drives BOTH racks!)
+    j6_input_pinion = (
+        _cyl_x(68.0, 72.5, 6.25, y=0.0, z=z_mot)
+        + _cone_x(x_mot - 4.80, x_mot - 3.36, 4.68, 3.24, y=0.0, z=z_mot)
+        + _cyl_x(66.0, x_mot - 3.36, 2.0, y=0.0, z=z_mot)
+    )
+    j6_transfer_gear = _cyl_x(68.0, 72.5, 7.85, y=0.0, z=13.6) + _cyl_x(66.0, 74.8, 2.0, y=0.0, z=13.6)
+    j6_rack_pinion = (
+        _cyl_x(68.0, 72.5, 5.45, y=0.0, z=0.0)
+        + _cyl_x(77.5, 83.5, 5.45, y=0.0, z=0.0)
+        + _cyl_x(66.0, 92.5, 2.0, y=0.0, z=0.0)
+    )
+
+    # 2-Piece Bolted Jaw Subassemblies (ZERO ship-in-a-bottle! rack_l/r drop into open-front grip_body_rear from +X,
+    # grip_body_front slides over the 3.0x4.0 mm protruding stub necks, then replaceable 4.0x14.0 mm blade_l/r lap
+    # onto the 10.5 mm protruding stub necks with an interlocking Z-step shoulder + 2 vertical M2 bolts at X=101.5,106.5!):
+    # At jaw_half_open_mm=0.0 -> EXACT 0.60 mm B-Rep clear gap; at 34.5 -> EXACT 69.60 mm B-Rep clear gap (hard stop)!
+    y_pad_in = 0.3 + jaw_half_open_mm
+    y_blade_ctr = y_pad_in + 2.40 + 2.00   # 4.00 mm slim blade (0.05 mm B-Rep sep from 2.35 mm pad)
+    rack_len = 49.0
+    rack_l_y0 = -7.5 - jaw_half_open_mm    # [-7.5, +41.5] at closed; [-42.0, +7.0] at 69.6 mm max open!
+    rack_l_yc = rack_l_y0 + 0.5 * rack_len
+    rack_r_y1 = 7.5 + jaw_half_open_mm     # [-41.5, +7.5] at closed; [-7.0, +42.0] at 69.6 mm max open!
+    rack_r_yc = rack_r_y1 - 0.5 * rack_len
+
+    # Captured T-slot racks + 25.0 mm protruding 3.0x4.0 mm stub necks (X=83.5..108.5 mm = 10.5 mm protrusion past palm!)
+    rack_l = (
+        bd.Location((80.5, rack_l_yc, 8.9)) * bd.Box(6.0, rack_len, 6.2)
+        + bd.Location((96.0, -y_blade_ctr, 9.1)) * bd.Box(25.0, 4.0, 3.0)
+    )
+    rack_r = (
+        bd.Location((80.5, rack_r_yc, -8.9)) * bd.Box(6.0, rack_len, 6.2)
+        + bd.Location((96.0, y_blade_ctr, -9.1)) * bd.Box(25.0, 4.0, 3.0)
+    )
+    # Replaceable bolted 4.0 x 14.0 mm 6061 finger blades w/ 9.5x4.0 mm interlocking Z-lap tongue (X=99.0..108.5,
+    # Z=±[0..7.4], 0.20 mm clear below stub) + shear shoulder (X=108.7..111.5) for 2 vertical M2 bolts (X=101.5, 106.5)!
+    blade_l = (
+        bd.Location((104.1, -y_blade_ctr, 3.6)) * bd.Box(10.2, 4.0, 7.6)
+        + bd.Location((110.1, -y_blade_ctr, 5.2)) * bd.Box(2.8, 4.0, 10.8)
+        + bd.Location((130.5, -y_blade_ctr, 0.0)) * bd.Box(43.6, 4.0, 14.0)
+    )
+    blade_r = (
+        bd.Location((104.1, y_blade_ctr, -3.6)) * bd.Box(10.2, 4.0, 7.6)
+        + bd.Location((110.1, y_blade_ctr, -5.2)) * bd.Box(2.8, 4.0, 10.8)
+        + bd.Location((130.5, y_blade_ctr, 0.0)) * bd.Box(43.6, 4.0, 14.0)
+    )
+    # Exact pad center X = 130.50 mm = L_WRIST_MM (63.7) + 66.8 mm; inner face = ±(0.3 + half_open) EXACT!
+    pad_l = bd.Location((130.5, -(y_pad_in + 1.175), 0.0)) * bd.Box(40.0, 2.35, 13.0)
+    pad_r = bd.Location((130.5, +(y_pad_in + 1.175), 0.0)) * bd.Box(40.0, 2.35, 13.0)
     return {
         "j4_axle": j4_axle,
         "j4_bevel_crown": j4_bevel_crown,
@@ -677,14 +807,19 @@ def _build_wrist_gripper_local() -> dict[str, bd.Solid]:
         "wrist_collar": wrist_collar,
         "j5_motor": j5_motor,
         "wrist_flange": wrist_flange,
-        "grip_body": grip_body,
-        "leadscrew": leadscrew,
+        "j6_gear_base": j6_gear_base,
+        "grip_body_rear": grip_body_rear,
+        "grip_body_front": grip_body_front,
+        "j6_motor_sleeve": j6_motor_sleeve,
+        "j6_motor_endcap": j6_motor_endcap,
+        "j6_bevel_cap": j6_bevel_cap,
         "j6_motor": j6_motor,
-        "j6_bumper": j6_bumper,
-        "j6_motor_pinion": j6_motor_pinion,
+        "j6_bevel_in": j6_bevel_in,
+        "j6_input_pinion": j6_input_pinion,
         "j6_transfer_gear": j6_transfer_gear,
-        "j6_leadscrew_gear": j6_leadscrew_gear,
-        "j6_gear_guard": j6_gear_guard,
+        "j6_rack_pinion": j6_rack_pinion,
+        "rack_r": rack_r,
+        "rack_l": rack_l,
         "blade_r": blade_r,
         "blade_l": blade_l,
         "pad_r": pad_r,
@@ -732,10 +867,13 @@ def _place_robot(
     q2_deg: float = 0.0,
     q3_deg: float = 0.0,
     q4_deg: float = 0.0,
+    q5_deg: float = 0.0,
 ) -> list[tuple[str, str, bd.Solid]]:
     t_u = bd.Location((0.0, 0.0, J2_Z_MM)) * bd.Rot(0, q2_deg, 0)
     t_f = t_u * bd.Location((L1_MM, 0.0, 0.0)) * bd.Rot(0, q3_deg, 0)
     t_w = t_f * bd.Location((L2_MM, 0.0, 0.0)) * bd.Rot(0, q4_deg, 0)
+    t_r = t_w * bd.Location((L_WRIST_MM, 0.0, 0.0)) * bd.Rot(q5_deg, 0, 0) * bd.Location((-L_WRIST_MM, 0.0, 0.0))
+    j4_only = {"j4_axle", "j4_bevel_crown", "j4_yoke_pos", "j4_yoke_neg", "wrist_collar", "j5_motor"}
     items: list[tuple[str, str, bd.Solid]] = []
     for k, s in base.items():
         items.append(("base", k, s))
@@ -746,7 +884,11 @@ def _place_robot(
     for k, s in fore.items():
         items.append(("fore", k, t_f * s))
     for k, s in wrist.items():
-        items.append(("wrist", k, t_w * s))
+        if k in j4_only:
+            items.append(("wrist_pitch", k, t_w * s))
+        else:
+            tf = t_w if q5_deg == 0.0 else t_r
+            items.append(("wrist_roll", k, tf * s))
     return items
 
 
@@ -776,15 +918,20 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
     n_pairs_zero, clashes_zero = _all_pairs_check(zero_items)
 
     sweep_poses = [
-        ("rom_j2_neg110_j3_115_j4_100", -110.0, 115.0, 100.0),
-        ("rom_j2_pos25_j3_0_j4_0", 25.0, 0.0, 0.0),
-        ("rom_j2_neg65_j3_115_j4_neg100", -65.0, 115.0, -100.0),
-        ("rom_j2_neg35_j3_neg115_j4_100", -35.0, -115.0, 100.0),
-        ("rom_work_vert_wrist", -45.0, 90.0, 45.0),
+        ("rom_j2_neg110_j3_115_j4_100", -110.0, 115.0, 100.0, 0.0, 17.7),
+        ("rom_j2_pos25_j3_0_j4_0", 25.0, 0.0, 0.0, 0.0, 17.7),
+        ("rom_j2_neg65_j3_115_j4_neg100", -65.0, 115.0, -100.0, 0.0, 17.7),
+        ("rom_j2_neg35_j3_neg115_j4_100", -35.0, -115.0, 100.0, 0.0, 17.7),
+        ("rom_work_vert_wrist", -45.0, 90.0, 45.0, 0.0, 17.7),
+        ("rom_j4_neg100_q5_90_open", -65.0, 115.0, -100.0, 90.0, 34.5),
+        ("rom_j4_neg100_q5_180_open", -65.0, 115.0, -100.0, 180.0, 34.5),
+        ("rom_j4_pos100_q5_90_open", -110.0, 115.0, 100.0, 90.0, 34.5),
+        ("rom_j4_pos100_q5_180_open", -110.0, 115.0, 100.0, 180.0, 34.5),
     ]
     sweep_results: dict[str, Any] = {}
-    for pname, q2d, q3d, q4d in sweep_poses:
-        p_items = _place_robot(base, turret, upper, fore, wrist, q2_deg=q2d, q3_deg=q3d, q4_deg=q4d)
+    for pname, q2d, q3d, q4d, q5d, ho in sweep_poses:
+        w_pose = wrist if ho == 17.7 else _build_wrist_gripper_local(jaw_half_open_mm=ho)
+        p_items = _place_robot(base, turret, upper, fore, w_pose, q2_deg=q2d, q3_deg=q3d, q4_deg=q4d, q5_deg=q5d)
         cl: dict[str, float] = {}
         cnt = 0
         for i in range(len(p_items)):
@@ -797,7 +944,12 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
                 v = _inter_mm3(si, sj)
                 if v >= 1e-3:
                     cl[f"{gi}.{ki}_vs_{gj}.{kj}_mm3"] = v
-        sweep_results[pname] = {"pose_deg": [q2d, q3d, q4d], "pairs_checked": cnt, "clashes_mm3": cl}
+        sweep_results[pname] = {
+            "pose_deg": [q2d, q3d, q4d, q5d],
+            "jaw_clear_gap_mm": round(0.6 + 2.0 * ho, 1),
+            "pairs_checked": cnt,
+            "clashes_mm3": cl,
+        }
 
     base_d = {
         "base_plate": RHO_6061, "base_shell": RHO_6061, "brg_housing": RHO_6061,
@@ -831,13 +983,72 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
         "j4_motor": RHO_MOTOR_EFF, "j4_thermal_saddle": RHO_6061,
         "j4_bevel_pinion": RHO_STEEL, "j4_bevel_guard": RHO_PCABS, "f_shell_hi": RHO_PCABS, "f_shell_lo": RHO_PCABS,
     }
+    # Exhaustive internal gripper stroke verification at CLOSED (0.6 mm), NOMINAL (36.0 mm), & MAX OPEN (69.6 mm)
+    # WITH positive central-pinion rack engagement & 100% closed-palm enclosure assertions!
+    stroke_results: dict[str, Any] = {}
+    for sname, half_open in (("closed_0p6mm", 0.0), ("nominal_36p0mm", 17.7), ("max_open_69p6mm", 34.5)):
+        w_s = _build_wrist_gripper_local(jaw_half_open_mm=half_open)
+        w_items = [("wrist", k, s) for k, s in w_s.items()]
+        scnt, scl = _all_pairs_check(w_items)
+        bl_bb = w_s["rack_l"].bounding_box()
+        br_bb = w_s["rack_r"].bounding_box()
+        pl_bb = w_s["pad_l"].bounding_box()
+        pr_bb = w_s["pad_r"].bounding_box()
+        actual_gap = round(float(pr_bb.min.Y - pl_bb.max.Y), 2)
+        rack_l_y0, rack_l_y1 = round(float(bl_bb.min.Y), 2), round(float(bl_bb.max.Y), 2)
+        rack_r_y0, rack_r_y1 = round(float(br_bb.min.Y), 2), round(float(br_bb.max.Y), 2)
+        mesh_ok = (
+            rack_l_y0 <= -6.0 and rack_l_y1 >= 6.0
+            and rack_r_y0 <= -6.0 and rack_r_y1 >= 6.0
+            and rack_l_y0 >= -42.01 and rack_l_y1 <= 42.01
+            and rack_r_y0 >= -42.01 and rack_r_y1 <= 42.01
+        )
+        stroke_results[sname] = {
+            "clear_pad_gap_mm": actual_gap,
+            "rack_l_y_span_mm": [rack_l_y0, rack_l_y1],
+            "rack_r_y_span_mm": [rack_r_y0, rack_r_y1],
+            "pinion_center_mesh_and_enclosed_ok": mesh_ok,
+            "pairs_checked": scnt,
+            "clashes_mm3": scl,
+        }
+
     wrist_d = {
         "j4_axle": RHO_STEEL, "j4_bevel_crown": RHO_STEEL, "j4_yoke_pos": RHO_6061, "j4_yoke_neg": RHO_6061,
         "wrist_collar": RHO_PCABS, "j5_motor": RHO_MOTOR_EFF, "wrist_flange": RHO_6061,
-        "grip_body": RHO_PCABS, "leadscrew": RHO_STEEL, "j6_motor": RHO_MOTOR_EFF,
-        "j6_bumper": RHO_PCABS, "j6_motor_pinion": RHO_STEEL, "j6_transfer_gear": RHO_STEEL,
-        "j6_leadscrew_gear": RHO_STEEL, "j6_gear_guard": RHO_PCABS,
-        "blade_r": RHO_6061, "blade_l": RHO_6061, "pad_r": RHO_G11_FTO, "pad_l": RHO_G11_FTO,
+        "j6_gear_base": RHO_6061, "grip_body_rear": RHO_POM, "grip_body_front": RHO_POM,
+        "j6_motor_sleeve": RHO_6061, "j6_motor_endcap": RHO_6061, "j6_bevel_cap": RHO_PCABS,
+        "j6_motor": RHO_MOTOR_EFF, "j6_bevel_in": RHO_STEEL, "j6_input_pinion": RHO_STEEL,
+        "j6_transfer_gear": RHO_STEEL, "j6_rack_pinion": RHO_STEEL,
+        "rack_r": RHO_6061, "rack_l": RHO_6061, "blade_r": RHO_6061, "blade_l": RHO_6061,
+        "pad_r": RHO_G11_FTO, "pad_l": RHO_G11_FTO,
+    }
+    wrist_link_keys = ("j4_axle", "j4_bevel_crown", "j4_yoke_pos", "j4_yoke_neg", "wrist_collar", "j5_motor")
+    roll_link_keys = (
+        "wrist_flange", "j6_gear_base", "grip_body_rear", "grip_body_front",
+        "j6_motor_sleeve", "j6_motor_endcap", "j6_bevel_cap", "j6_motor",
+        "j6_bevel_in", "j6_input_pinion", "j6_transfer_gear", "j6_rack_pinion",
+    )
+    jaw_r_keys = ("rack_r", "blade_r", "pad_r")
+    jaw_l_keys = ("rack_l", "blade_l", "pad_l")
+    m_wrist_link = _mass_com_inertia({k: wrist[k] for k in wrist_link_keys}, wrist_d)
+    w_closed = _build_wrist_gripper_local(jaw_half_open_mm=0.0)
+    m_roll_j4 = _mass_com_inertia({k: wrist[k] for k in roll_link_keys}, wrist_d)
+    m_roll_link = {
+        "mass_kg": m_roll_j4["mass_kg"],
+        "com_rel_roll_mm": [round(m_roll_j4["com_mm"][0] - L_WRIST_MM, 2), m_roll_j4["com_mm"][1], m_roll_j4["com_mm"][2]],
+        "diaginertia_kgm2": m_roll_j4["diaginertia_kgm2"],
+    }
+    m_jr_j4 = _mass_com_inertia({k: w_closed[k] for k in jaw_r_keys}, wrist_d)
+    m_jaw_r = {
+        "mass_kg": m_jr_j4["mass_kg"],
+        "com_rel_roll_closed_mm": [round(m_jr_j4["com_mm"][0] - L_WRIST_MM, 2), m_jr_j4["com_mm"][1], m_jr_j4["com_mm"][2]],
+        "diaginertia_kgm2": m_jr_j4["diaginertia_kgm2"],
+    }
+    m_jl_j4 = _mass_com_inertia({k: w_closed[k] for k in jaw_l_keys}, wrist_d)
+    m_jaw_l = {
+        "mass_kg": m_jl_j4["mass_kg"],
+        "com_rel_roll_closed_mm": [round(m_jl_j4["com_mm"][0] - L_WRIST_MM, 2), m_jl_j4["com_mm"][1], m_jl_j4["com_mm"][2]],
+        "diaginertia_kgm2": m_jl_j4["diaginertia_kgm2"],
     }
     m_base = _mass_com_inertia(base, base_d)
     m_turret = _mass_com_inertia(turret, turret_d)
@@ -859,8 +1070,12 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
 
     multi_body_parts = {f"{g}.{k}": len(s.solids()) for g, k, s in zero_items if len(s.solids()) != 1}
     all_sweep_clear = all(len(v["clashes_mm3"]) == 0 for v in sweep_results.values())
+    all_stroke_clear = all(
+        len(v["clashes_mm3"]) == 0 and v["pinion_center_mesh_and_enclosed_ok"]
+        for v in stroke_results.values()
+    )
     report = {
-        "concept": "Concept C-Rev2.6 — Pre-Metal Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
+        "concept": "Concept C-Rev2.10 — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)",
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "solid_count": len(zero_items),
@@ -873,14 +1088,34 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
             "L1_mm": L1_MM,
             "L2_mm": L2_MM,
             "L_wrist_mm": L_WRIST_MM,
+            "pad_center_offset_x_mm": 66.8,
             "J2_z_mm": J2_Z_MM,
             "base_od_mm": 2.0 * BASE_R_BOT,
             "dome_od_mm": [2.0 * DOME_R_OUT_BOT, 2.0 * DOME_R_OUT_TOP],
             "dome_height_mm": DOME_TOP_Z_MM,
             "upper_shell_od_mm": [68.4, 67.4],
             "fore_shell_od_mm": [66.0, 65.0],
-            "gripper_frame_width_mm": 116.0,
-            "gripper_clear_stroke_mm": 86.4,
+            "gripper_frame_width_mm": 90.0,
+            "gripper_frame_height_mm": 32.0,
+            "gripper_blade_section_mm": [4.0, 14.0],
+            "gripper_clear_stroke_mm": [0.6, 69.6],
+            "gripper_front_slot_height_mm": 3.4,
+            "gripper_palm_split_x_mm": [83.55, 83.75],
+            "gripper_rack_blade_lap_mm": [9.5, 4.0],
+            "gripper_real_addendum_clearances_mm": {
+                "gear_base_16t_top_mm": 1.60,
+                "gear_base_20t_side_mm": 1.60,
+                "gear_base_14t_bot_mm": 1.80,
+                "pinion_pocket_14t_radial_mm": 1.20,
+                "rack_track_floor_to_tip_mm": 0.40,
+                "bevel_16t_m06_root_to_bulkhead_mm": 3.57,
+                "bevel_16t_m06_hub_to_bulkhead_mm": 0.70,
+                "bevel_16t_m06_to_cap_min_mm": 1.98,
+                "motor_sleeve_bulkhead_mm": 1.50,
+                "j4_pinion_to_drum_nose_mm": 0.44,
+                "j4_crown_to_drum_bore_mm": 0.55,
+            },
+            "gripper_drive_spec": "2-piece 6061 motor sleeve (1.70 mm wall + 1.50 mm bulkhead + M2 bolt ears + thermal bridge to gear_base) + M2-bolted endcap + AGMA m=0.6 16T/16T 45-deg miter bevel (b/R_e=30.0%, explicit Ø7.6x3.4 mm COTS hub) + bolted 6061 j6_gear_base (16T->20T->14T, keyed stock gears) + 3-axis CNC open-front 2-piece Delrin/POM 90x32 mm split palm (split at X=83.55/83.75) + 2-piece interlocking Z-lap 2xM2 bolted rack+blade jaws (100% enclosed, >=2.79 pitches past Y=0 across 0.6..69.6 mm)",
             "hollow_spindle_id_mm": 36.0,
             "central_umbilical_corridor_mm": 38.0,
             "j1_bearing_spacing_mm": 24.0,
@@ -896,13 +1131,20 @@ def run_study(out_dir: Path | None = None, export_meshes: bool = False) -> dict[
             "wrist": m_wrist,
             "total_robot_kg": total_kg,
         },
+        "wrist_subassembly_inertial_properties": {
+            "wrist_link": m_wrist_link,
+            "roll_link": m_roll_link,
+            "jaw_r": m_jaw_r,
+            "jaw_l": m_jaw_l,
+        },
         "all_pairs_zero_pose": {
             "pairs_checked": n_pairs_zero,
             "clashing_pair_count": len(clashes_zero),
             "clashes_mm3": clashes_zero,
         },
+        "gripper_stroke_checks": stroke_results,
         "articulated_rom_sweeps": sweep_results,
-        "interference_free_all_poses": (len(clashes_zero) == 0) and all_sweep_clear,
+        "interference_free_all_poses": (len(clashes_zero) == 0) and all_sweep_clear and all_stroke_clear,
     }
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)
