@@ -36,7 +36,7 @@
 
 | Checkpoint ID | Part(s) | Mandatory First-Article Verification Criterion |
 | :---: | :--- | :--- |
-| **`CMM-01`** | `base.brg_housing` | CMM-01: Dual Ø65 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm shoulder spacing |
+| **`CMM-01`** | `base.brg_housing` | CMM-01: Dual Ø65 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm bearing center-to-center spacing (17.00 mm inner shoulder spacing between 7.0 mm 6810-2RS seats) |
 | **`CMM-02`** | `turret.spindle` | CMM-02: Dual Ø50 js6 journal OD, runout <= 0.015 mm to Ø36.0 mm through-bore |
 | **`CMM-03`** | `upper.u_spine_neg` | CMM-03: Ø32 H7 bore size, C = 161.30 +/-0.05 mm center distance, Y = -19.50 mm idler-bracket mating face flatness <= 0.05 mm (mating j3_elbow_idler bracket M5 5.6 mm slot w/ 2.84 mm vertical travel z_i = 15.74..18.58 mm) |
 | **`CMM-04`** | `upper.j3_coax_sleeve` | CMM-04: Ø20 js6 OD, wall concentricity <= 0.020 mm across full 76.6 mm length |
@@ -60,7 +60,7 @@
 | `base.base_plate` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `272.0×272.0×6.0` | `282.0×282.0×6.0` | `3.2` | Fiber-laser profile +/-0.13 mm; flatness <= 0.30 mm/100 mm; 0.0000% DXF area parity | Raw deburred 6061-T6 plate (tumbled/hand-deburred; Type II anodize optional) |
 | `base.base_shell` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `271.0×271.0×46.5` | `277.0×277.0×52.5` | `1.6` | ISO 2768-mK (+/-0.10 mm general CNC) | MIL-A-8625 Type II matte anodize (mask mating dowel/datum faces) **[HIGH-BTF MIGRATION]** |
 | `base.brg_housing` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `76.0×76.0×37.0` | `82.0×82.0×43.0` | `0.8` | Dual 6810-2RS housing bores Ø65.000 +0.030/-0.000 mm (H7); coaxiality <= 0.025 mm | Raw / masked on Ø65 H7 bores; Type II clear anodize optional exterior |
-| `base.j1_cradle` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `54.0×28.0×7.0` | `60.0×34.0×13.0` | `1.6` | ISO 2768-mK (+/-0.10 mm); single-piece half-saddle Ø54.0 mm motor cradle bore (passive thermal conduction into base_plate) | Raw deburred 6061-T6 (un-anodized half-saddle for J1 motor conduction) |
+| `base.j1_cradle` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `54.0×28.0×7.0` | `60.0×34.0×13.0` | `1.6` | ISO 2768-mK (+/-0.10 mm); single-piece 54.0 mm-long half-saddle Ø30.5 mm nominal motor cradle bore (GM8724; Ø30.9 mm STEP clearance bore; passive thermal conduction into base_plate) | Raw deburred 6061-T6 (un-anodized half-saddle for J1 GM8724 motor conduction) |
 | `base.j1_vert_brg_tower` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `29.5×20.0×36.4` | `35.5×26.0×42.4` | `1.6` | ISO 2768-mK (+/-0.10 mm); vertical bearing/bushing journal bore concentric to Ø9.0 mm steel j1_vert_shaft | Raw deburred 6061-T6 (or Type II clear anodize masking shaft bore) |
 | `turret.spindle` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `49.8×49.8×45.8` | `55.8×55.8×51.8` | `0.8` | Dual 6810-2RS journals Ø50.000 +/-0.008 mm (js6); Ø36.0 mm hollow umbilical bore w/ R>=1.0 mm deburred entry | Raw precision-ground/turned Ø50 js6 journals (mask if anodized) |
 | `turret.turret_deck` | Laser-Cut 6061-T6 Plate | 6061-T6 Aluminum | `268.0×268.0×5.0` | `278.0×278.0×5.0` | `3.2` | Fiber-laser profile +/-0.13 mm; flatness <= 0.30 mm/100 mm; 0.0000% DXF area parity | Raw deburred 6061-T6 plate (tumbled/hand-deburred; Type II anodize optional) |

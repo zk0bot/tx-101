@@ -71,7 +71,7 @@
     {
       "id": "CMM-01",
       "part_id": "base.brg_housing",
-      "spec": "CMM-01: Dual \u00d865 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm shoulder spacing"
+      "spec": "CMM-01: Dual \u00d865 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm bearing center-to-center spacing (17.00 mm inner shoulder spacing between 7.0 mm 6810-2RS seats)"
     },
     {
       "id": "CMM-02",
@@ -208,7 +208,7 @@
       "iso_fit_callout": "Dual 6810-2RS housing bores \u00d865.000 +0.030/-0.000 mm (H7); coaxiality <= 0.025 mm",
       "surface_finish_ra_um": 0.8,
       "finish_spec": "Raw / masked on \u00d865 H7 bores; Type II clear anodize optional exterior",
-      "cmm_checkpoint": "CMM-01: Dual \u00d865 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm shoulder spacing",
+      "cmm_checkpoint": "CMM-01: Dual \u00d865 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm bearing center-to-center spacing (17.00 mm inner shoulder spacing between 7.0 mm 6810-2RS seats)",
       "btf_flag": "STANDARD"
     },
     {
@@ -232,9 +232,9 @@
         13.0
       ],
       "stock_volume_cm3": 26.52,
-      "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); single-piece half-saddle \u00d854.0 mm motor cradle bore (passive thermal conduction into base_plate)",
+      "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); single-piece 54.0 mm-long half-saddle \u00d830.5 mm nominal motor cradle bore (GM8724; \u00d830.9 mm STEP clearance bore; passive thermal conduction into base_plate)",
       "surface_finish_ra_um": 1.6,
-      "finish_spec": "Raw deburred 6061-T6 (un-anodized half-saddle for J1 motor conduction)",
+      "finish_spec": "Raw deburred 6061-T6 (un-anodized half-saddle for J1 GM8724 motor conduction)",
       "cmm_checkpoint": "Standard caliper/bore-gauge FAI check",
       "btf_flag": "STANDARD"
     },

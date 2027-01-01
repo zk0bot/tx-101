@@ -33,7 +33,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC BTF &amp; G6 Hardware Kitting Explorer</title>
+  <title>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC BTF, G6 Kitting &amp; First-Article RFQ Explorer</title>
   <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests, zero CDNs -->
   <style>
     :root {
@@ -117,8 +117,8 @@ HTML_TEMPLATE = r"""<!doctype html>
   <div class="wrap">
     <header>
       <div>
-        <h1>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC Buy-to-Fly &amp; G6 Kitting Explorer</h1>
-        <p class="sub">100% offline single-file browser explorer auto-generated from live OpenCASCADE B-Rep schedule &amp; G6 hardware kit JSONs (zero fabricated quotes)</p>
+        <h1>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC Buy-to-Fly, G6 Kitting &amp; First-Article RFQ Explorer</h1>
+        <p class="sub">100% offline single-file browser explorer auto-generated from live OpenCASCADE B-Rep schedule, G6 hardware kit &amp; 55-part first-article RFQ/CMM JSONs (zero fabricated quotes)</p>
       </div>
       <div class="badges">
         <span class="badge warn">SIM_SCREENING_ONLY · G2–G15 OPEN</span>
@@ -297,7 +297,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     <section class="tab-panel" id="tab-rfq">
       <div class="card">
         <h2>55/55 Custom-Fabricated Shop RFQ Schedule (Live OCCT Stock Envelopes &amp; H7/js6 Callouts)</h2>
-        <p class="note">Synced directly to <code>docs/concept_c_rev211_rfq_pack.json</code> (zero fabricated quotes, zero supplier outreach, Stage-1 Founder HOLD zero spend, 0.0000 mm live OCCT bbox drift).</p>
+        <p class="note">Synced directly to <code>docs/concept_c_rev211_rfq_pack.json</code> (zero fabricated quotes, zero supplier outreach, Stage-1 Founder HOLD zero spend, 0.0000 mm live OCCT bbox drift). <strong>Part accounting:</strong> 55 custom RFQ parts + 44 pure COTS = 99/99 unique solids (the 2 custom G11-FTO tactile pads <code>wrist.pad_l/r</code> appear both here and in Tab 4's 46 modeled COTS+tactile list). <strong>Drawing precedence:</strong> STEP exports carry intentional 0.1–0.2 mm clash-audit clearance offsets (e.g., 49.8 mm vs Ø50 js6); machine all H7/js6/TIM bores strictly to the G6 callouts below.</p>
         <div class="toolbar">
           <input type="search" id="rfqSearch" placeholder="Filter by part, H7/js6 callout, anodize, or material..." />
           <select id="rfqProcFilter"><option value="">All RFQ Processes (55)</option></select>

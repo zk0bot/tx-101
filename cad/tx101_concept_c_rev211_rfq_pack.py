@@ -46,7 +46,7 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "iso_fit_callout": "Dual 6810-2RS housing bores Ø65.000 +0.030/-0.000 mm (H7); coaxiality <= 0.025 mm",
         "surface_finish_ra_um": 0.8,
         "finish_spec": "Raw / masked on Ø65 H7 bores; Type II clear anodize optional exterior",
-        "cmm_checkpoint": "CMM-01: Dual Ø65 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm shoulder spacing",
+        "cmm_checkpoint": "CMM-01: Dual Ø65 H7 bore diameter, cylindricity <= 0.015 mm, bore coaxiality <= 0.025 mm, 24.00 +/-0.05 mm bearing center-to-center spacing (17.00 mm inner shoulder spacing between 7.0 mm 6810-2RS seats)",
     },
     "turret.spindle": {
         "iso_fit_callout": "Dual 6810-2RS journals Ø50.000 +/-0.008 mm (js6); Ø36.0 mm hollow umbilical bore w/ R>=1.0 mm deburred entry",
@@ -133,9 +133,9 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-12: Ø28.80 mm split TIM-bore concentricity & 47.60 +/-0.05 mm flange parallelism",
     },
     "base.j1_cradle": {
-        "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); single-piece half-saddle Ø54.0 mm motor cradle bore (passive thermal conduction into base_plate)",
+        "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); single-piece 54.0 mm-long half-saddle Ø30.5 mm nominal motor cradle bore (GM8724; Ø30.9 mm STEP clearance bore; passive thermal conduction into base_plate)",
         "surface_finish_ra_um": 1.6,
-        "finish_spec": "Raw deburred 6061-T6 (un-anodized half-saddle for J1 motor conduction)",
+        "finish_spec": "Raw deburred 6061-T6 (un-anodized half-saddle for J1 GM8724 motor conduction)",
         "cmm_checkpoint": "Standard caliper/bore-gauge FAI check",
     },
     "base.j1_vert_brg_tower": {
