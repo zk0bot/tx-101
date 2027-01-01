@@ -454,3 +454,14 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
         f"**`{sc['checks_passed']}/{sc['checks_total']}`** machine-checked firmware torque/SLS/brake/gate invariants across `{len(cc['physical_bench_acceptance_gates'])}` bench gate blocks",
     ):
         assert req_metric in idx_md, f"Release index metric drift: {req_metric}"
+
+    import tx101_concept_c_rev211_rfq_pack as RFQ
+    rfq = RFQ.build_rfq_pack()
+    rfq_inv = RFQ.verify_rfq_invariants(rfq)
+    assert rfq_inv["passed"] is True and rfq_inv["checks_passed"] == rfq_inv["checks_total"] == 8
+    saved_rfq = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_rfq_pack.json").read_text(encoding="utf-8"))
+    assert saved_rfq == rfq
+    saved_rfq_md = (REPO_ROOT / "docs" / "concept_c_rev211_rfq_pack.md").read_text(encoding="utf-8")
+    assert saved_rfq_md == RFQ.render_markdown(rfq, rfq_inv)
+    assert "$" not in saved_rfq_md and "SIM_SCREENING_ONLY" in saved_rfq_md and "G2–G15 OPEN" in saved_rfq_md
+    assert "concept_c_rev211_rfq_pack.json" in idx_md and "concept_c_rev211_rfq_pack.md" in idx_md
