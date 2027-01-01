@@ -78,7 +78,13 @@ def build_commissioning_contract() -> dict[str, Any]:
                 "J3_drive": sa["j3_cont_hot_65c_amb_nm"],
                 "J4": sa["j4_cont_hot_nm"],
                 "J5": j56["j5_cont_hot_nm"],
-                "J6_motor_pinch_cap_n_per_jaw": j56["j6_max_pinch_force_per_jaw_n"],
+                "J6_motor": 0.60,
+            },
+            "worst_case_500g_screening_nm": {
+                "J2_coupled_drive": sa["worst_case_j2_coupled_drive_500g_nm"],
+                "J3_drive": sa["worst_case_j3_drive_500g_nm"],
+                "J4": sa["worst_case_j4_500g_nm"],
+                "J5_eccentric_25mm": j56["j5_eccentric_500g_25mm_nm"],
             },
             "worst_case_500g_screening_utilization_pct": {
                 "J2_coupled_drive": sa["j2_hot_utilization_pct"],
@@ -92,18 +98,26 @@ def build_commissioning_contract() -> dict[str, Any]:
                 "unconstrained_1p00s_allowed": False,
                 "motor_torque_floor_s": 1.10,
                 "motor_torque_floor_tau_nm": sa["tau_j1_90deg_1p10s_smooth_500g_nm"],
+                "motor_torque_floor_util_pct": round(100.0 * sa["tau_j1_90deg_1p10s_smooth_500g_nm"] / sa["j1_cont_rating_nm"], 1),
                 "sls_0p40mps_min_slew_s": sls_slew_min_s,
                 "sls_0p40mps_peak_tcp_speed_mps": v_peak_2p80,
                 "sls_0p40mps_peak_tau_nm": tau_peak_2p80,
             },
             "j6_gripper_limits": {
                 "hold_power_foldback_w": j56["j6_hold_power_cap_w"],
+                "est_case_temp_25c_amb_c": j56["j6_est_case_temp_25c_amb_c"],
                 "max_pinch_force_per_jaw_n": j56["j6_max_pinch_force_per_jaw_n"],
                 "iso15066_hand_pinch_limit_n": j56["j6_iso15066_hand_pinch_limit_n"],
                 "max_pad_pressure_ncm2": j56["j6_pad_contact_pressure_ncm2"],
+                "iso15066_pressure_limit_ncm2": j56["j6_iso15066_pressure_limit_ncm2"],
                 "iso13732_touch_temp_limit_c": j56["j6_iso13732_burn_limit_c"],
                 "hardware_current_limit_required": j56["j6_hardware_current_limit_required"],
                 "tactile_default": "G11-FTO strain-gauge (LPS28DFW strictly lab-only)",
+            },
+            "belt_steady_work_fos": {
+                "j2_9mm_3mgt": bt["j2_9mm_3mgt_work_fos"],
+                "j3_base_9mm_3mgt": bt["j3_base_9mm_3mgt_work_fos"],
+                "j3_elbow_15mm_3mgt": bt["j3_elbow_15mm_3mgt_work_fos"],
             },
         },
         "safety_supervision_and_brakes": {
@@ -221,12 +235,18 @@ def verify_contract_selfcheck(contract: dict[str, Any]) -> dict[str, Any]:
             and sl["sls_0p40mps_peak_tcp_speed_mps"] <= 0.400
             and sl["sls_0p40mps_peak_tau_nm"] <= lim["hot_continuous_caps_nm"]["J1"]
         ),
-        "all_joints_under_hot_65c_continuous_cap": all(
-            v <= 100.0 for v in lim["worst_case_500g_screening_utilization_pct"].values()
+        "all_joints_under_hot_65c_continuous_cap": (
+            set(lim["worst_case_500g_screening_utilization_pct"].keys())
+            == {"J2_coupled_drive", "J3_drive", "J4", "J5_eccentric_25mm"}
+            and all(0.0 < v <= 100.0 for v in lim["worst_case_500g_screening_utilization_pct"].values())
         ),
         "swb01_brakes_above_2x_fos": (
             saf["swb01_brake_fos_500g"]["J2"] >= 2.0
             and saf["swb01_brake_fos_500g"]["J3"] >= 2.0
+        ),
+        "belts_above_1p5x_steady_work_fos": (
+            len(lim["belt_steady_work_fos"]) == 3
+            and all(v >= 1.5 for v in lim["belt_steady_work_fos"].values())
         ),
         "iso15066_h3_all_zones_within_limits": (
             z["hand_3d_reduced_0p40mps"] <= 280.0
@@ -234,18 +254,28 @@ def verify_contract_selfcheck(contract: dict[str, Any]) -> dict[str, Any]:
             and z["tabletop_z_pinch_0p15mps"] <= 140.0
             and z["skull_3d_worst_0p15mps"] <= 130.0
         ),
-        "j6_pinch_and_thermal_safe": (
+        "j6_pinch_pressure_and_thermal_safe": (
             j6["max_pinch_force_per_jaw_n"] <= j6["iso15066_hand_pinch_limit_n"]
+            and j6["max_pad_pressure_ncm2"] <= j6["iso15066_pressure_limit_ncm2"]
+            and j6["est_case_temp_25c_amb_c"] <= j6["iso13732_touch_temp_limit_c"]
             and j6["hold_power_foldback_w"] <= 1.2
             and j6["hardware_current_limit_required"] is True
         ),
-        "coax_slip_and_clamping_enforced": (
+        "coax_slip_clamping_and_tip_margins_enforced": (
             saf["coaxial_slip_observer_trip_deg"] == 2.5
             and saf["hardware_pl_d_sls_sto_required"] is True
             and saf["bench_clamping"]["requires_4x_m6_bench_clamp_for_powered_ops"] is True
+            and saf["bench_clamping"]["unclamped_static_tip_margin_0g_mm"] > 15.0
+            and saf["bench_clamping"]["unclamped_static_tip_margin_500g_mm"] > 15.0
         ),
-        "all_physical_gates_marked_open": all(
-            g["status"] == "OPEN" for g in contract["physical_bench_acceptance_gates"]
+        "all_physical_gates_marked_open": (
+            len(contract["physical_bench_acceptance_gates"]) >= 5
+            and all(g["status"] == "OPEN" for g in contract["physical_bench_acceptance_gates"])
+        ),
+        "hot_continuous_caps_uniform_nm_units": (
+            set(lim["hot_continuous_caps_nm"].keys())
+            == {"J1", "J2_coupled_drive", "J3_drive", "J4", "J5", "J6_motor"}
+            and all(0.0 < v <= 10.0 for v in lim["hot_continuous_caps_nm"].values())
         ),
     }
     return {
@@ -256,14 +286,14 @@ def verify_contract_selfcheck(contract: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def write_outputs(contract: dict[str, Any], sc: dict[str, Any]) -> None:
-    OUT_JSON.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
-
+def render_markdown(contract: dict[str, Any], sc: dict[str, Any]) -> str:
     lim = contract["firmware_torque_and_slew_limits"]
     sl = lim["j1_90deg_cubic_slew_policy"]
     saf = contract["safety_supervision_and_brakes"]
     j6 = lim["j6_gripper_limits"]
     km = contract["kinematics_and_mass"]
+    wc = lim["worst_case_500g_screening_nm"]
+    bc = saf["bench_clamping"]
 
     lines = [
         "# TX-101 Stage-2 `Concept C-Rev2.11` Firmware Limits & Physical Bench Commissioning Contract",
@@ -276,16 +306,16 @@ def write_outputs(contract: dict[str, Any], sc: dict[str, Any]) -> None:
         "## 1. Firmware Continuous Torque & Slew Caps (`65 °C` Internal Dome Screening)",
         "",
         f"- **Geometry & Mass Lock:** `L1 = {km['L1_mm']} mm`, `L2 = {km['L2_mm']} mm`, `L3 = {km['L3_mm']} mm`, `R = {km['full_reach_mm']} mm`, `J2_Z = {km['J2_z_mm']} mm`, coaxial coupling `c = {km['coaxial_coupling_ratio_c']}`, exact OCCT mass `{km['cad_total_robot_kg']} kg` (`{km['cad_solid_count']}` solids, `{km['modeled_cots_count']}` modeled COTS, `{km['unmodeled_g6_hardware_pcs_per_arm']}` unmodeled `G6` hardware pcs/arm).",
-        "- **Mandatory Bench Clamping & Keep-Out:** `4× M6` base-plate bench clamp bolts **required for all powered operations** (unclamped static tip margins: `+107.28 mm` unloaded / `+86.57 mm` w/ `500 g` inside `R = 136 mm`). Maintain `r_clear >= 145 mm` open-tabletop keep-out zone around the `Ø272 mm` saucer.",
+        f"- **Mandatory Bench Clamping & Keep-Out:** `4× M6` base-plate bench clamp bolts **required for all powered operations** (unclamped static tip margins: `+{bc['unclamped_static_tip_margin_0g_mm']} mm` unloaded / `+{bc['unclamped_static_tip_margin_500g_mm']} mm` w/ `500 g` inside `R = {km['saucer_base_od_mm'] / 2.0:.0f} mm`). Maintain `r_clear >= {km['recommended_tabletop_keepout_radius_mm']:.0f} mm` open-tabletop keep-out zone around the `Ø{km['saucer_base_od_mm']:.0f} mm` saucer.",
         "",
         "| Axis / Limit | Firmware Continuous Cap | `500 g` Screening Peak / Util | Mandatory Enforcement Policy |",
         "| :--- | :---: | :---: | :--- |",
-        f"| **`J1` Base Slew** | **`{lim['hot_continuous_caps_nm']['J1']} N·m`** | `1.00 s` = `{sl['unconstrained_1p00s_tau_nm']} N·m` (**BLOCKED**) · `1.10 s` = `{sl['motor_torque_floor_tau_nm']} N·m` (`83.9%`) · **`>= {sl['sls_0p40mps_min_slew_s']:.2f} s` SLS** = **`{sl['sls_0p40mps_peak_tau_nm']} N·m`** (`{sl['sls_0p40mps_peak_tcp_speed_mps']:.4f} <= 0.40 m/s`) | Firmware rejects `90°` slew `< 1.10 s` (motor floor) and enforces **`>= 2.80 s`** under ISO/TS 15066 `0.40 m/s` SLS. |",
-        f"| **`J2` Coupled Shoulder Drive** | **`{lim['hot_continuous_caps_nm']['J2_coupled_drive']} N·m`** | `{lim['worst_case_500g_screening_utilization_pct']['J2_coupled_drive']}%` (`3.801 N·m`, `SWB-01` `{saf['swb01_brake_fos_500g']['J2']}×`) | Coupled coaxial tendon (`c = 0.5455`); active decel before `SWB-01` brake drop. |",
-        f"| **`J3` Elbow Drive** | **`{lim['hot_continuous_caps_nm']['J3_drive']} N·m`** | `{lim['worst_case_500g_screening_utilization_pct']['J3_drive']}%` (`2.954 N·m`, `SWB-01` `{saf['swb01_brake_fos_500g']['J3']}×`) | Coaxial `AMT212D-V` slip observer trips at **`>= {saf['coaxial_slip_observer_trip_deg']}°`**. |",
-        f"| **`J4` Wrist Pitch** | **`{lim['hot_continuous_caps_nm']['J4']} N·m`** | `{lim['worst_case_500g_screening_utilization_pct']['J4']}%` (`0.882 N·m`) | Unbraked axis — measure power-loss droop during `G4/G9` bench bring-up. |",
-        f"| **`J5` Wrist Roll** | **`{lim['hot_continuous_caps_nm']['J5']} N·m`** | `{lim['worst_case_500g_screening_utilization_pct']['J5_eccentric_25mm']}%` (`0.156 N·m` @ `25 mm` eccentric `500 g`) | Standard `24 V` current limit. |",
-        f"| **`J6` Gripper Pinch & Foldback** | **`<= {j6['max_pinch_force_per_jaw_n']} N/jaw` / `<= {j6['hold_power_foldback_w']} W`** | `{j6['max_pad_pressure_ncm2']} N/cm²` (`<< 180`), `41.8 °C <= {j6['iso13732_touch_temp_limit_c']} °C` | Hardware peak + continuous current limit mandatory; `{j6['tactile_default']}`. |",
+        f"| **`J1` Base Slew** | **`{lim['hot_continuous_caps_nm']['J1']} N·m`** | `1.00 s` = `{sl['unconstrained_1p00s_tau_nm']} N·m` (**BLOCKED**) · `{sl['motor_torque_floor_s']:.2f} s` = `{sl['motor_torque_floor_tau_nm']} N·m` (`{sl['motor_torque_floor_util_pct']}%`) · **`>= {sl['sls_0p40mps_min_slew_s']:.2f} s` SLS** = **`{sl['sls_0p40mps_peak_tau_nm']} N·m`** (`{sl['sls_0p40mps_peak_tcp_speed_mps']:.4f} <= 0.40 m/s`) | Firmware rejects `90°` slew `< {sl['motor_torque_floor_s']:.2f} s` (motor floor) and enforces **`>= {sl['sls_0p40mps_min_slew_s']:.2f} s`** under ISO/TS 15066 `0.40 m/s` SLS. |",
+        f"| **`J2` Coupled Shoulder Drive** | **`{lim['hot_continuous_caps_nm']['J2_coupled_drive']} N·m`** | `{lim['worst_case_500g_screening_utilization_pct']['J2_coupled_drive']}%` (`{wc['J2_coupled_drive']} N·m`, `SWB-01` `{saf['swb01_brake_fos_500g']['J2']}×`) | Coupled coaxial tendon (`c = {km['coaxial_coupling_ratio_c']}`); active decel before `SWB-01` brake drop. |",
+        f"| **`J3` Elbow Drive** | **`{lim['hot_continuous_caps_nm']['J3_drive']} N·m`** | `{lim['worst_case_500g_screening_utilization_pct']['J3_drive']}%` (`{wc['J3_drive']} N·m`, `SWB-01` `{saf['swb01_brake_fos_500g']['J3']}×`) | Coaxial `AMT212D-V` slip observer trips at **`>= {saf['coaxial_slip_observer_trip_deg']}°`**. |",
+        f"| **`J4` Wrist Pitch** | **`{lim['hot_continuous_caps_nm']['J4']} N·m`** | `{lim['worst_case_500g_screening_utilization_pct']['J4']}%` (`{wc['J4']} N·m`) | Unbraked axis — measure power-loss droop during `G4/G9` bench bring-up. |",
+        f"| **`J5` Wrist Roll** | **`{lim['hot_continuous_caps_nm']['J5']} N·m`** | `{lim['worst_case_500g_screening_utilization_pct']['J5_eccentric_25mm']}%` (`{wc['J5_eccentric_25mm']} N·m` @ `25 mm` eccentric `500 g`) | Standard `24 V` current limit. |",
+        f"| **`J6` Gripper Pinch & Foldback** | **`<= {lim['hot_continuous_caps_nm']['J6_motor']:.2f} N·m` / `<= {j6['max_pinch_force_per_jaw_n']} N/jaw` / `<= {j6['hold_power_foldback_w']} W`** | `{j6['max_pad_pressure_ncm2']} N/cm²` (`<< {j6['iso15066_pressure_limit_ncm2']:.0f}`), `{j6['est_case_temp_25c_amb_c']} °C <= {j6['iso13732_touch_temp_limit_c']} °C` | Hardware peak + continuous current limit mandatory; `{j6['tactile_default']}`. |",
         "",
         "---",
         "",
@@ -306,7 +336,12 @@ def write_outputs(contract: dict[str, Any], sc: dict[str, Any]) -> None:
     for g in contract["physical_bench_acceptance_gates"]:
         lines.append(f"| **`{g['gate']}`** | **`{g['status']}`** | {g['subsystem']} | {g['pass_criterion']} |")
     lines.append("")
-    OUT_MD.write_text("\n".join(lines), encoding="utf-8")
+    return "\n".join(lines)
+
+
+def write_outputs(contract: dict[str, Any], sc: dict[str, Any]) -> None:
+    OUT_JSON.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
+    OUT_MD.write_text(render_markdown(contract, sc), encoding="utf-8")
 
 
 def main() -> None:

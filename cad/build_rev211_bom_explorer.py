@@ -530,9 +530,9 @@ def build_explorer_html() -> str:
     sched = json.loads(SCHED_JSON.read_text(encoding="utf-8"))
     kit = json.loads(KIT_JSON.read_text(encoding="utf-8"))
     html = HTML_TEMPLATE
-    html = html.replace("__SCHED_JSON__", json.dumps(sched, separators=(",", ":")))
-    html = html.replace("__KIT_JSON__", json.dumps(kit, separators=(",", ":")))
-    html = html.replace("__LASER_JSON__", json.dumps(LASER_SHEETS, separators=(",", ":")))
+    html = html.replace("__SCHED_JSON__", json.dumps(sched, separators=(",", ":")).replace("<", "\\u003c"))
+    html = html.replace("__KIT_JSON__", json.dumps(kit, separators=(",", ":")).replace("<", "\\u003c"))
+    html = html.replace("__LASER_JSON__", json.dumps(LASER_SHEETS, separators=(",", ":")).replace("<", "\\u003c"))
     return html
 
 

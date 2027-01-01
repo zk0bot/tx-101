@@ -1,7 +1,7 @@
 # TX-101 Stage-2 `Concept C-Rev2.11` Firmware Limits & Physical Bench Commissioning Contract
 
 > **Status:** `SIM_SCREENING_ONLY` · Physical Bench Gates **`G2–G15 OPEN`** · `stage2_full_metal_ready = false` · `physical_bench_signoff_complete = false`
-> **Auto-Generated From:** [`simulation/concept_c_rev211_physics_results.json`](../simulation/concept_c_rev211_physics_results.json), [`docs/concept_c_rev211_hardware_kit.json`](concept_c_rev211_hardware_kit.json), and [`docs/concept_c_rev211_part_schedule.json`](concept_c_rev211_part_schedule.json) (`8/8` deterministic contract invariants PASS; machine-readable contract at [`docs/concept_c_rev211_commissioning_contract.json`](concept_c_rev211_commissioning_contract.json)).
+> **Auto-Generated From:** [`simulation/concept_c_rev211_physics_results.json`](../simulation/concept_c_rev211_physics_results.json), [`docs/concept_c_rev211_hardware_kit.json`](concept_c_rev211_hardware_kit.json), and [`docs/concept_c_rev211_part_schedule.json`](concept_c_rev211_part_schedule.json) (`10/10` deterministic contract invariants PASS; machine-readable contract at [`docs/concept_c_rev211_commissioning_contract.json`](concept_c_rev211_commissioning_contract.json)).
 
 ---
 
@@ -17,7 +17,7 @@
 | **`J3` Elbow Drive** | **`4.47 N·m`** | `66.1%` (`2.954 N·m`, `SWB-01` `3.72×`) | Coaxial `AMT212D-V` slip observer trips at **`>= 2.5°`**. |
 | **`J4` Wrist Pitch** | **`1.13 N·m`** | `78.1%` (`0.882 N·m`) | Unbraked axis — measure power-loss droop during `G4/G9` bench bring-up. |
 | **`J5` Wrist Roll** | **`0.45 N·m`** | `34.7%` (`0.156 N·m` @ `25 mm` eccentric `500 g`) | Standard `24 V` current limit. |
-| **`J6` Gripper Pinch & Foldback** | **`<= 10.7 N/jaw` / `<= 1.2 W`** | `2.06 N/cm²` (`<< 180`), `41.8 °C <= 51.0 °C` | Hardware peak + continuous current limit mandatory; `G11-FTO strain-gauge (LPS28DFW strictly lab-only)`. |
+| **`J6` Gripper Pinch & Foldback** | **`<= 0.60 N·m` / `<= 10.7 N/jaw` / `<= 1.2 W`** | `2.06 N/cm²` (`<< 180`), `41.8 °C <= 51.0 °C` | Hardware peak + continuous current limit mandatory; `G11-FTO strain-gauge (LPS28DFW strictly lab-only)`. |
 
 ---
 

@@ -342,6 +342,8 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     import tx101_concept_c_rev211_commissioning_contract as CC211
     cc = CC211.build_commissioning_contract()
     sc = CC211.verify_contract_selfcheck(cc)
-    assert sc["passed"] is True and sc["checks_passed"] == sc["checks_total"] == 8
+    assert sc["passed"] is True and sc["checks_passed"] == sc["checks_total"] == 10
     saved_cc = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_commissioning_contract.json").read_text(encoding="utf-8"))
     assert saved_cc == cc
+    saved_cc_md = (REPO_ROOT / "docs" / "concept_c_rev211_commissioning_contract.md").read_text(encoding="utf-8")
+    assert saved_cc_md == CC211.render_markdown(cc, sc)

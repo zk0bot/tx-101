@@ -380,8 +380,8 @@ HTML_TEMPLATE = r"""<!doctype html>
       const x0 = 145.0 + 25.0; // rank 1 inner edge = 170 mm
       const y0 = -4 * sq;
       let reach211 = 0, reach210 = 0;
-      // Realistic vertical-grasp tabletop reach limit (~418 mm for C-Rev2.11 vs ~372 mm for C-Rev2.10)
-      const rLim211 = 420.0, rLim210 = 376.0;
+      // Realistic vertical-grasp tabletop reach limit (~420 mm for C-Rev2.11 -> 64/64; ~372 mm for C-Rev2.10 -> 52/64)
+      const rLim211 = 420.0, rLim210 = 372.0;
       for (let r = 0; r < 8; r++) {
         for (let f = 0; f < 8; f++) {
           const cx = x0 + (r + 0.5) * sq;
@@ -400,19 +400,20 @@ HTML_TEMPLATE = r"""<!doctype html>
           ctx.strokeRect(toX(x0 + r * sq), toY(y0 + (f + 1) * sq), sq * sc, sq * sc);
         }
       }
-      // Mark a8 far-corner square center (r=413.55 mm conservative outer test)
+      // Mark conservative 300 mm outer-envelope a8 test point (400, -105 mm, r=413.55 mm)
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath(); ctx.arc(toX(400), toY(-105), 4.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#e6edf3";
       ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
-      ctx.fillText("a8 (r=413.6 mm)", toX(400) - 62, toY(-105) + 16);
+      ctx.fillText("a8 test (r=413.6 mm)", toX(400) - 72, toY(-105) + 16);
       ctx.fillText("Ø272 Saucer", ox - 33, oy + 4);
 
       const g = GEOM[activeKey];
+      const liveSq = activeKey === "c_rev211" ? reach211 : reach210;
       const ph = DATA[activeKey].static_and_safety_audit;
       document.getElementById("reachStats").innerHTML = [
         { k: "Max Reach (R)", v: ph.full_reach_mm.toFixed(1) + " mm", s: activeKey === "c_rev211" ? "+48.3 mm (+11.4%)" : "Compact baseline" },
-        { k: "Wegiel-30 Squares", v: g.chess_sq + " / 64", s: activeKey === "c_rev211" ? "a8/h8 corner PASS" : "-35.8 mm short a8/h8" },
+        { k: "Wegiel-30 Squares", v: liveSq + " / 64", s: activeKey === "c_rev211" ? "a8/h8 corner PASS" : "-35.8 mm short a8/h8 (" + (64 - liveSq) + " missed)" },
         { k: "Static Tip Margin", v: "+" + ph.tip_margin_static_unclamped_500g_mm.toFixed(1) + " mm", s: "500 g inside R=136 mm" },
         { k: "SWB-01 Brake FoS", v: ph.swb01_rear_brake_j2_fos.toFixed(2) + "× / " + ph.swb01_rear_brake_j3_fos.toFixed(2) + "×", s: "J2 / J3 rear brakes" }
       ].map(x => `<div class="stat"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
@@ -429,7 +430,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       const tauRms = tauPeak / Math.sqrt(3.0);
       const vPeak = (1.5 * dTheta / T) * R;
       const motOk = tauPeak <= ph.j1_cont_rating_nm;
-      const slsOk = vPeak <= 0.4005;
+      const slsOk = vPeak <= 0.400;
       document.getElementById("slewStats").innerHTML = [
         { k: "J1 Peak Torque", v: tauPeak.toFixed(3) + " N·m", s: (tauPeak / ph.j1_cont_rating_nm * 100).toFixed(1) + "% of 2.57 N·m cont.", c: motOk ? "ok" : "bad" },
         { k: "J1 RMS Torque", v: tauRms.toFixed(3) + " N·m", s: "Cubic smoothstep profile", c: tauRms <= 2.57 ? "ok" : "bad" },
@@ -447,7 +448,7 @@ HTML_TEMPLATE = r"""<!doctype html>
         ["TRUE-Ø272 mm HF Mode A (dx=0)", "43/45 (95.6%)", `${hf.mode_a_dx0.total_pass}/${hf.mode_a_dx0.total_clear} (100.0%) · 0 hits`, "PASS"],
         ["TRUE-Ø272 mm HF Mode B (dx=-80)", "35/66 (53.0%)", `${hf.mode_b_dx80.total_pass}/${hf.mode_b_dx80.total_clear} (100.0%, +31) · 0 hits`, "PASS"],
         ["Wegiel Royal 30 Zero-Weld", "8/8 (52/64 sq, r≤319 mm)", `${w30.pass_count}/${w30.total_count} (64/64 sq, a8 r=413.6 mm)`, "PASS"],
-        ["Non-Singular Unred. H3 (≤280 N)", `${p210.h3_worst_nonsingular_unreduced_0p40mps_n.toFixed(2)} N`, `${p211.h3_worst_nonsingular_unreduced_0p40mps_n.toFixed(2)} N (+30.0 N margin)`, "PASS"],
+        ["Non-Singular Unred. H3 (≤280 N)", `${p210.h3_worst_nonsingular_unreduced_0p40mps_n.toFixed(2)} N`, `${p211.h3_worst_nonsingular_unreduced_0p40mps_n.toFixed(2)} N (+31.2 N below 280 N; -30.0 N vs C-Rev2.10)`, "PASS"],
         ["Coaxial J2 Hot 65 °C (≤4.62 N·m)", `${p210.worst_case_j2_coupled_drive_500g_nm.toFixed(3)} N·m (${p210.j2_hot_utilization_pct}%)`, `${p211.worst_case_j2_coupled_drive_500g_nm.toFixed(3)} N·m (${p211.j2_hot_utilization_pct}%)`, "PASS"],
         ["3MGT Steady Working FoS (≥1.5×)", `${p210.belt_tension_audit_n.j2_9mm_3mgt_work_fos}× / ${p210.belt_tension_audit_n.j3_elbow_15mm_3mgt_work_fos}×`, `${p211.belt_tension_audit_n.j2_9mm_3mgt_work_fos}× / ${p211.belt_tension_audit_n.j3_elbow_15mm_3mgt_work_fos}× (426-3MGT-15)`, "G2/G3 OPEN"]
       ];
@@ -504,12 +505,28 @@ HTML_TEMPLATE = r"""<!doctype html>
       document.getElementById("slewT").value = b.dataset.slew;
       updateSlew();
     }));
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      document.getElementById("copyMsg").textContent = ok
+        ? "Copied " + activeKey + " JSON (" + txt.length + " chars)"
+        : "Clipboard blocked by browser; open DevTools console to copy DATA." + activeKey;
+    }
     document.getElementById("copyJsonBtn").addEventListener("click", () => {
       const txt = JSON.stringify(DATA[activeKey], null, 2);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => {
           document.getElementById("copyMsg").textContent = "Copied " + activeKey + " JSON (" + txt.length + " chars)";
-        });
+        }).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
       }
     });
 
@@ -527,7 +544,7 @@ def build_coax_inspector_html() -> str:
         "hf_211": json.loads((SIM_DIR / "concept_c_rev211_hf_truecol_summary.json").read_text(encoding="utf-8")),
         "w30_211": json.loads((SIM_DIR / "concept_c_rev211_wegiel30_parity_results.json").read_text(encoding="utf-8")),
     }
-    return HTML_TEMPLATE.replace("__DATA_JSON__", json.dumps(payload, separators=(",", ":")))
+    return HTML_TEMPLATE.replace("__DATA_JSON__", json.dumps(payload, separators=(",", ":")).replace("<", "\\u003c"))
 
 
 def main() -> None:

@@ -27,7 +27,13 @@
       "J3_drive": 4.47,
       "J4": 1.13,
       "J5": 0.45,
-      "J6_motor_pinch_cap_n_per_jaw": 10.7
+      "J6_motor": 0.6
+    },
+    "worst_case_500g_screening_nm": {
+      "J2_coupled_drive": 3.801,
+      "J3_drive": 2.954,
+      "J4": 0.882,
+      "J5_eccentric_25mm": 0.156
     },
     "worst_case_500g_screening_utilization_pct": {
       "J2_coupled_drive": 82.3,
@@ -41,18 +47,26 @@
       "unconstrained_1p00s_allowed": false,
       "motor_torque_floor_s": 1.1,
       "motor_torque_floor_tau_nm": 2.155,
+      "motor_torque_floor_util_pct": 83.9,
       "sls_0p40mps_min_slew_s": 2.8,
       "sls_0p40mps_peak_tcp_speed_mps": 0.3987,
       "sls_0p40mps_peak_tau_nm": 0.333
     },
     "j6_gripper_limits": {
       "hold_power_foldback_w": 1.2,
+      "est_case_temp_25c_amb_c": 41.8,
       "max_pinch_force_per_jaw_n": 10.7,
       "iso15066_hand_pinch_limit_n": 140.0,
       "max_pad_pressure_ncm2": 2.06,
+      "iso15066_pressure_limit_ncm2": 180.0,
       "iso13732_touch_temp_limit_c": 51.0,
       "hardware_current_limit_required": true,
       "tactile_default": "G11-FTO strain-gauge (LPS28DFW strictly lab-only)"
+    },
+    "belt_steady_work_fos": {
+      "j2_9mm_3mgt": 1.63,
+      "j3_base_9mm_3mgt": 2.13,
+      "j3_elbow_15mm_3mgt": 2.13
     }
   },
   "safety_supervision_and_brakes": {
