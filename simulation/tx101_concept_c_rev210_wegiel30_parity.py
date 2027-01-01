@@ -64,7 +64,7 @@ def _c210_arm_xml(variant: str = "c_rev210") -> str:
     """Exact Concept C-Rev2.10 or C-Rev2.11 MuJoCo 4.2.0 arm w/ TRUE Ø272/Ø268 mm saucer, CAD right-handed -0.0191 hood & stock 14x6.4 mm blades."""
     if variant == "c_rev211":
         l1, l2 = 0.1613, 0.1820
-        u_pos, u_mass, u_diag = "0.03738 0.01724 0.00096", "0.5274", "0.002022 0.001636 0.003459"
+        u_pos, u_mass, u_diag = "0.03740 0.01723 0.00096", "0.5275", "0.002022 0.001637 0.003459"
         u_fromto = "0.026 0 0 0.1093 0 0"
         f_pos, f_mass, f_diag = "0.09296 -0.00054 0", "0.5535", "0.000195 0.001657 0.001736"
         f_fromto = "0.0505 0 0 0.1490 0 0"

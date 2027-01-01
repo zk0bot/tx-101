@@ -177,6 +177,22 @@ def test_concept_c_rev211_stretched_161p3_182p0_brep_and_coupled_physics() -> No
     stroke_pairs = sum(v["pairs_checked"] for v in rep["gripper_stroke_checks"].values())
     rom_pairs = sum(v["pairs_checked"] for v in rep["articulated_rom_sweeps"].values())
     assert rep["all_pairs_zero_pose"]["pairs_checked"] + stroke_pairs + rom_pairs == 39825
+    # Verify +1.6 mm stadium blister clears full ISO 13050 +-0.50 mm belt tolerance (425.5..426.5 mm -> zi=18.58..15.74 mm)
+    import build123d as bd
+    import tx101_concept_c_rev2_dome_study as _cad_mod
+    prev_l1, prev_l2 = _cad_mod.L1_MM, _cad_mod.L2_MM
+    try:
+        _cad_mod.L1_MM, _cad_mod.L2_MM = 161.3, 182.0
+        guard = _cad_mod._build_upper_arm_local()["j3_elbow_belt_guard"]
+        for zi in (15.738, 17.066, 18.577):
+            roller_at_z = (
+                _cad_mod._cyl_y(-15.5, -0.5, 9.0, x=115.0, z=zi)
+                + _cad_mod._cyl_y(-19.2, -0.5, 2.5, x=115.0, z=zi)
+                + bd.Location((115.0, -17.45, 0.5 * zi)) * bd.Box(7.0, 3.5, zi)
+            )
+            assert _cad_mod._inter_mm3(roller_at_z, guard) == 0.0
+    finally:
+        _cad_mod.L1_MM, _cad_mod.L2_MM = prev_l1, prev_l2
     xml = _build_xml(rep, with_tasks=True)
     # Verify dynamic C-Rev2.11 arm-link collision capsule scaling (closes Round-11 Seat 2 P0)
     assert 'name="upper_col" type="capsule" fromto="0.026 0 0 0.10930 0 0" size="0.030"' in xml

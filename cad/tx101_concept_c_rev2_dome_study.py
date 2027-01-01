@@ -585,10 +585,11 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
         j3_upper_belt = _deflected_belt_loop_xz(L1_MM, 11.46, 21.01, u_idler_x, u_idler_z, u_idler_r, -15.5, -0.5, thick=2.4)
     else:
         j3_upper_belt = _belt_loop_xz(0.0, 0.0, 11.46, L1_MM, 0.0, 21.01, -15.5, -0.5, thick=2.4)
+    u_brk_y = -17.45 if is_stretched else -17.55
     j3_elbow_idler = (
         _cyl_y(-15.5, -0.5, u_idler_r, x=u_idler_x, z=u_idler_z)
         + _cyl_y(-19.2, -0.5, u_axle_r, x=u_idler_x, z=u_idler_z)
-        + bd.Location((u_idler_x, -17.55, 0.5 * u_idler_z)) * bd.Box(7.0, 3.5, u_idler_z)
+        + bd.Location((u_idler_x, u_brk_y, 0.5 * u_idler_z)) * bd.Box(7.0, 3.5, u_idler_z)
     )
     # Single-manifold FULL ISO 13857 elbow-belt casing: solid outer blistered hull MINUS clean inner belt+idler cavity!
     def _taper_hull_xz(r1: float, r2: float, y0: float, y1: float) -> bd.Solid:
@@ -605,8 +606,35 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
 
     blister_r_out = 11.2 if is_stretched else 6.2
     blister_r_in = 9.6 if is_stretched else 4.6
-    elbow_outer = _taper_hull_xz(16.8, 26.8, -19.2, 2.4) + _cyl_y(-19.2, 2.4, blister_r_out, x=u_idler_x, z=u_idler_z)
-    elbow_inner = _taper_hull_xz(15.2, 25.0, -17.4, 0.8) + _cyl_y(-17.4, 0.8, blister_r_in, x=u_idler_x, z=u_idler_z)
+    if is_stretched:
+        # +1.6 mm vertical stadium blister (z = 17.1..18.7 mm) & slotted -Y axle bore accommodating the
+        # entire ISO 13050 +-0.50 mm tolerance band of 426-3MGT-15 (425.5..426.5 mm -> zi = 18.58..15.74 mm)!
+        z_stad_hi = u_idler_z + 1.6
+        z_stad_mid = 0.5 * (u_idler_z + z_stad_hi)
+        blister_out = (
+            _cyl_y(-19.2, 2.4, blister_r_out, x=u_idler_x, z=u_idler_z)
+            + _cyl_y(-19.2, 2.4, blister_r_out, x=u_idler_x, z=z_stad_hi)
+            + bd.Location((u_idler_x, -8.4, z_stad_mid)) * bd.Box(2.0 * blister_r_out, 21.6, 1.6)
+        )
+        blister_in = (
+            _cyl_y(-17.4, 0.8, blister_r_in, x=u_idler_x, z=u_idler_z)
+            + _cyl_y(-17.4, 0.8, blister_r_in, x=u_idler_x, z=z_stad_hi)
+            + bd.Location((u_idler_x, -8.3, z_stad_mid)) * bd.Box(2.0 * blister_r_in, 18.2, 1.6)
+        )
+        axle_slot = (
+            _cyl_y(-19.5, -16.5, u_axle_r + 0.3, x=u_idler_x, z=u_idler_z)
+            + _cyl_y(-19.5, -16.5, u_axle_r + 0.3, x=u_idler_x, z=z_stad_hi)
+            + bd.Location((u_idler_x, -18.0, z_stad_mid)) * bd.Box(2.0 * (u_axle_r + 0.3), 3.0, 1.6)
+        )
+        brk_cut_z = z_stad_hi + 0.30
+    else:
+        blister_out = _cyl_y(-19.2, 2.4, blister_r_out, x=u_idler_x, z=u_idler_z)
+        blister_in = _cyl_y(-17.4, 0.8, blister_r_in, x=u_idler_x, z=u_idler_z)
+        axle_slot = _cyl_y(-19.5, -16.5, u_axle_r + 0.3, x=u_idler_x, z=u_idler_z)
+        brk_cut_z = u_idler_z + 0.30
+
+    elbow_outer = _taper_hull_xz(16.8, 26.8, -19.2, 2.4) + blister_out
+    elbow_inner = _taper_hull_xz(15.2, 25.0, -17.4, 0.8) + blister_in
     j3_elbow_belt_guard = (
         (elbow_outer - elbow_inner)
         - _cyl_y(-19.5, -16.5, 19.3, x=0.0, z=0.0)
@@ -614,8 +642,8 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
         - _cyl_y(0.5, 3.0, 6.6, x=0.0, z=0.0)
         - _cyl_y(-19.5, 3.0, 5.6, x=L1_MM, z=0.0)
         - bd.Location((u_tie_x, -8.4, 0.0)) * bd.Box(16.6, 24.0, 10.6)
-        - bd.Location((u_idler_x, -17.55, 0.5 * u_idler_z - 0.10)) * bd.Box(7.6, 4.2, u_idler_z + 0.80)
-        - _cyl_y(-19.5, -16.5, u_axle_r + 0.3, x=u_idler_x, z=u_idler_z)
+        - bd.Location((u_idler_x, u_brk_y, 0.5 * (brk_cut_z - 0.50))) * bd.Box(7.6, 4.2, brk_cut_z + 0.50)
+        - axle_slot
     )
 
     # Trimmed PC-ABS clamshell (x = 26.0..u_sh_x1 mm, R_in = 32.0..31.5 -> clears full elbow guard & q3=±115°!)

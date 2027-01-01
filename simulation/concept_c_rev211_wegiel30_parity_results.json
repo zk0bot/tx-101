@@ -171,7 +171,7 @@
       "leg2_capture_to_a8_err_mm": 5.1,
       "leg2_a8_upright_rzz": 1.0,
       "max_neighbor_shift_mm": 0.0,
-      "peak_tau_j2_nm": 4.163,
+      "peak_tau_j2_nm": 4.164,
       "peak_tau_j3_nm": 3.26,
       "j2_hot_cont_pct": 90.1,
       "pass": true
