@@ -462,7 +462,7 @@ UNMODELED_G6_HARDWARE: list[dict[str, Any]] = [
         "subassembly": "wrist",
         "qty_per_arm": 6,
         "recommended_bench_spares": 2,
-        "joint_location": "2× dual-end support on each of 3 keyed Ø4 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion)",
+        "joint_location": "2× dual-end support on each of 3 keyed Ø4 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion; pre-G6 S4B-1 wrist_flange relief & S4B-2 grip_body_rear seating/unflanged 684ZZ revision required before cutting)",
         "source_ref": "docs/concept_c_rev26_g6_detail_pack.md §1",
     },
     {
@@ -541,7 +541,7 @@ def build_hardware_kit() -> dict[str, Any]:
         ),
         (
             "upper.j3_upper_belt", 161.3, 24, 44, 15, 426, "426-3MGT-15",
-            "Primary stock Gates GT3; Ø18.0 mm backside roller absorbs full ISO 13050 +-0.50 mm (425.5..426.5 mm) in 2.84 mm travel",
+            "Primary stock Gates GT3; Ø18.0 mm backside roller absorbs ISO 13050 +-0.50 mm belt (2.84 mm) + +-0.05 mm CD (3.407 mm combined WC) -> 3.60 mm G6 M5 slot travel (z_i=15.40..19.00 mm) + mandatory +2.4 mm guard stadium",
         ),
     ):
         open_mm = _open_belt_pitch_mm(c_mm, t1, t2, 3.0)

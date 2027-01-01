@@ -11,7 +11,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `turret.j2_base_belt` | `20T -> 72T` | `134.134` | `410.877` | **`414-3MGT-09`** | `+3.123` | `+2.623 mm` | **PASS** | Preferred over 411-3MGT-09 (+0.12 mm < 0.50 mm ISO 13050 tol); +3.12 mm take-up absorbed by +-3.0 mm turret-deck eccentric idler |
 | `turret.j3_base_belt` | `20T -> 40T` | `134.134` | `358.949` | **`360-3MGT-09`** | `+1.051` | `+0.551 mm` | **PASS** | Clears ISO 13050 -0.50 mm short-belt extreme (+0.55 mm min slack); 363-3MGT-09 (+4.05 mm) optional alternate |
-| `upper.j3_upper_belt` | `24T -> 44T` | `161.300` | `425.166` | **`426-3MGT-15`** | `+0.834` | `+0.334 mm` | **PASS** | Primary stock Gates GT3; Ø18.0 mm backside roller absorbs full ISO 13050 +-0.50 mm (425.5..426.5 mm) in 2.84 mm travel |
+| `upper.j3_upper_belt` | `24T -> 44T` | `161.300` | `425.166` | **`426-3MGT-15`** | `+0.834` | `+0.334 mm` | **PASS** | Primary stock Gates GT3; Ø18.0 mm backside roller absorbs ISO 13050 +-0.50 mm belt (2.84 mm) + +-0.05 mm CD (3.407 mm combined WC) -> 3.60 mm G6 M5 slot travel (z_i=15.40..19.00 mm) + mandatory +2.4 mm guard stadium |
 
 ---
 
@@ -97,7 +97,7 @@ Total unmodeled assembly hardware per arm: **`99` metric fasteners** + **`24` do
 | Fastener (SHCS / Shoulder) | **M2.5×8 Class 12.9 SHCS** | `4` | `+2` | **`6`** | wrist: 4× (4× removable j6_bevel_cap retention screws) |
 | Fastener (SHCS / Shoulder) | **M2×8 Class 12.9 SHCS** | `6` | `+4` | **`10`** | wrist: 6× (4× interlocking 9.5×4.0 mm Z-lap blade-to-rack screws (2× per jaw) + 2× symmetric ±X j6_motor_endcap ear screws) |
 | Dowel, Miniature Bearing & Retention | **Ø3×12 mm hardened alloy steel dowel pin (ISO 2338 m6)** | `6` | `+4` | **`10`** | upper/fore/wrist: 6× (2× u_cross_tie + 2× C-Rev2.11 f_cross_tie + 2× grip_body_rear/front split palm alignment) |
-| Dowel, Miniature Bearing & Retention | **F684ZZ flanged miniature ball bearing (Ø4×Ø9×4 mm, Ø9 H7 pocket)** | `6` | `+2` | **`8`** | wrist: 6× (2× dual-end support on each of 3 keyed Ø4 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion)) |
+| Dowel, Miniature Bearing & Retention | **F684ZZ flanged miniature ball bearing (Ø4×Ø9×4 mm, Ø9 H7 pocket)** | `6` | `+2` | **`8`** | wrist: 6× (2× dual-end support on each of 3 keyed Ø4 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion; pre-G6 S4B-1 wrist_flange relief & S4B-2 grip_body_rear seating/unflanged 684ZZ revision required before cutting)) |
 | Dowel, Miniature Bearing & Retention | **625-2RS miniature bearing (Ø5×Ø16×5 mm) (for Ø18.0 mm elbow idler sleeve)** | `2` | `+2` | **`4`** | upper: 2× (Dual shielded bearings pressed inside modeled Ø18.0 mm smooth flat elbow backside idler sleeve (upper.j3_elbow_idler, TIR <= 0.05 mm)) |
 | Dowel, Miniature Bearing & Retention | **Ø4 mm retaining E-clip (DIN 6799, carbon spring steel)** | `6` | `+6` | **`12`** | wrist: 6× (2× axial retention grooves per Ø4 mm J6 gear shaft (3 shafts total)) |
 | Thermal, Sealing & Cable Protection | **0.5 mm silicone TIM pad (>= 3.0 W/m·K) + high-k thermal grease** | `2` | `+2` | **`4`** | fore/wrist: 2× (1× 0.5 mm pad in j4_thermal_saddle pinch bore + 1× 0.5 mm pad at j6_motor_sleeve 0.40 mm bridge lap (plus thermal grease in 0.15 mm radial j6_motor bore)) |

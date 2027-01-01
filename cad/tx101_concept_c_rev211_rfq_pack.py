@@ -55,10 +55,10 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-02: Dual Ø50 js6 journal OD, runout <= 0.015 mm to Ø36.0 mm through-bore",
     },
     "upper.u_spine_neg": {
-        "iso_fit_callout": "6804-2RS coaxial elbow bore Ø32.000 +0.025/-0.000 mm (H7) in 7.2 mm boss; C = 161.30 +/-0.05 mm; inboard idler-bracket mating face Y = -19.50 mm (mates hardened steel j3_elbow_idler bracket w/ M5 Ø5.0 mm / 5.6 mm slot across 2.84 mm vertical travel z_i = 15.74..18.58 mm)",
+        "iso_fit_callout": "6804-2RS coaxial elbow bore Ø32.000 +0.025/-0.000 mm (H7) in 7.2 mm boss; C = 161.30 +/-0.05 mm; inboard idler-bracket mating face Y = -19.50 mm (mates hardened steel j3_elbow_idler bracket w/ M5 Ø5.0 mm / 5.6 mm slot across 3.60 mm G6 combined vertical travel z_i = 15.40..19.00 mm absorbing +/-0.50 mm belt + +/-0.05 mm CD = 3.407 mm WC vs 2.84 mm belt-only)",
         "surface_finish_ra_um": 0.8,
         "finish_spec": "Type II matte anodize exterior; mask Ø32 H7 bearing bore & Y = -19.50 mm idler-bracket face",
-        "cmm_checkpoint": "CMM-03: Ø32 H7 bore size, C = 161.30 +/-0.05 mm center distance, Y = -19.50 mm idler-bracket mating face flatness <= 0.05 mm (mating j3_elbow_idler bracket M5 5.6 mm slot w/ 2.84 mm vertical travel z_i = 15.74..18.58 mm)",
+        "cmm_checkpoint": "CMM-03: Ø32 H7 bore size, C = 161.30 +/-0.05 mm center distance, Y = -19.50 mm idler-bracket mating face flatness <= 0.05 mm (mating j3_elbow_idler bracket M5 5.6 mm slot w/ 3.60 mm G6 vertical travel z_i = 15.40..19.00 mm)",
     },
     "upper.j3_coax_sleeve": {
         "iso_fit_callout": "6804-2RS inner bearing journal Ø20.000 +/-0.0065 mm (js6); concentricity <= 0.020 mm",
@@ -67,22 +67,22 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-04: Ø20 js6 OD, wall concentricity <= 0.020 mm across full 76.6 mm length",
     },
     "wrist.j6_gear_base": {
-        "iso_fit_callout": "3x rear-wall F684ZZ bearing pockets Ø9.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm (mates 3x opposing pockets in wrist.grip_body_rear = 6x total; note 4.0 mm F684ZZ depth vs 3.60 mm rear wall); 16T->20T->14T gear center true position +/-0.025 mm",
+        "iso_fit_callout": "3x rear-wall F684ZZ bearing pockets Ø9.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm (mates 3x opposing pockets in wrist.grip_body_rear = 6x total; G6 PRE-MACHINING ACTION S4B-1: add 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm flange relief counterbores on mating wrist.wrist_flange +X face & extend shafts to X=63.20 mm so 1.00 mm F684ZZ flange clears flush-bolted wrist_flange); 16T->20T->14T gear center true position +/-0.025 mm",
         "surface_finish_ra_um": 0.8,
         "finish_spec": "Raw 6061-T6 (preserves H7 pockets & direct thermal-bridge pad to j6_motor_sleeve)",
-        "cmm_checkpoint": "CMM-05: Mated pair 6x Ø9 H7 F684ZZ pockets (3x in j6_gear_base rear wall + 3x opposing in grip_body_rear), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
+        "cmm_checkpoint": "CMM-05: Mated pair 6x Ø9 H7 F684ZZ pockets (3x in j6_gear_base rear wall + 3x opposing in grip_body_rear; verify S4B-1 wrist_flange relief & S4B-2 grip_body_rear seating revision before cutting), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
     },
     "wrist.grip_body_rear": {
-        "iso_fit_callout": "3x opposing F684ZZ bearing pockets Ø9.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm; 2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track axial clearance 0.20-0.25 mm; built-in 0.60/69.60 mm end stops",
+        "iso_fit_callout": "3x opposing Ø9.000 +0.015/-0.000 mm (H7) bearing pockets at Z = 0.0, 13.6, 28.0 mm (G6 PRE-MACHINING ACTION S4B-2: switch opposing rear seats to unflanged 684ZZ or add j6_bevel_cap -X/-Z flange relief + thicken Z=0.0 web 3.20 -> 3.60 mm before cutting); 2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track depth 6.25 +/-0.03 mm (0.19-0.31 mm WC axial clearance); built-in 0.60/69.60 mm end stops",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, zero coolant crazing)",
-        "cmm_checkpoint": "CMM-06: 3x opposing Ø9 H7 pockets & 2x Ø3 H7 dowel alignment, T-slot channel width +/-0.03 mm, 3.60 mm roof thickness",
+        "cmm_checkpoint": "CMM-06: 3x opposing Ø9 H7 pockets (per S4B-2 G6 revision) & 2x Ø3 H7 dowel alignment, T-slot pocket depth 6.25 +/-0.03 mm, 3.60 mm roof thickness",
     },
     "wrist.grip_body_front": {
-        "iso_fit_callout": "2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; 3.40 +/-0.10 mm ISO 13857 front slots; standalone thickness 14.25 +/-0.05 mm (>= 14.50 mm assembled distance from X=98.00 front face to 14T pinion incl. 0.25 mm axial gap)",
+        "iso_fit_callout": "2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; 3.40 +/-0.10 mm ISO 13857 front slots; standalone thickness 14.25 +/-0.05 mm (14.30 mm nominal / 14.22..14.38 mm WC flush-bolted distance from front face to 14T pinion at X=83.50 mm = 7.11x ISO 13857 Table 4 2.0 mm min)",
         "surface_finish_ra_um": 1.6,
-        "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, flush split at X=83.55/83.75 mm)",
-        "cmm_checkpoint": "CMM-07: ISO 13857 slot height 3.40 +/-0.10 mm, standalone plate thickness 14.25 +/-0.05 mm (>= 14.50 mm assembled distance to 14T pinion), flush split mating flatness <= 0.05 mm",
+        "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, flush POM-to-POM split at X=83.55 mm)",
+        "cmm_checkpoint": "CMM-07: ISO 13857 slot height 3.40 +/-0.10 mm, standalone plate thickness 14.25 +/-0.05 mm (14.30 mm nominal flush-bolted distance to 14T pinion), flush split mating flatness <= 0.05 mm",
     },
     "wrist.j6_motor_sleeve": {
         "iso_fit_callout": "Ø20.30 +/-0.05 mm motor thermal-grease bore (0.15 mm radial gap on Ø20.0 mm motor); 1.70 mm wall + 1.50 mm bulkhead; symmetric +/-X M2 bolt ears",
@@ -91,28 +91,40 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-08: Ø20.30 +/-0.05 mm bore, 1.50 mm bulkhead thickness, thermal-bridge lap step flatness <= 0.05 mm",
     },
     "wrist.rack_r": {
-        "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x Ø2.20 mm M2 clearance holes at X=101.5, 106.0 mm",
+        "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; post-Type-III-hard-anodize axial width 6.00 +/-0.03 mm (finish-grind 5.975 +/-0.020 mm pre-anodize for 0.0125 mm/side buildup); 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x Ø2.20 +/-0.05 mm M2 clearance holes, ASME Y14.5 cylindrical TP Ø0.05 mm (0.025 mm radial zone) at X=101.50, 106.00 mm",
         "surface_finish_ra_um": 1.6,
-        "finish_spec": "Type III Hard Anodize (low-friction wear surface) or raw w/ PTFE dry film",
-        "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm, 2x Ø2.20 mm clearance bores at X=101.5, 106.0 mm",
+        "finish_spec": "Type III Hard Anodize (12.5 um/side controlled buildup to 6.00 +/-0.03 mm final width) or raw w/ PTFE dry film",
+        "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, post-anodize axial width 6.00 +/-0.03 mm, Z-lap step +/-0.05 mm, 2x Ø2.20 +/-0.05 mm clearance bores TP Ø0.05 mm at X=101.50, 106.00 mm",
     },
     "wrist.rack_l": {
-        "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x Ø2.20 mm M2 clearance holes at X=101.5, 106.0 mm",
+        "iso_fit_callout": "m=0.8 spur rack tooth pitch +/-0.025 mm; post-Type-III-hard-anodize axial width 6.00 +/-0.03 mm (finish-grind 5.975 +/-0.020 mm pre-anodize for 0.0125 mm/side buildup); 9.5x4.0 mm Z-lap +/-0.05 mm w/ 2x Ø2.20 +/-0.05 mm M2 clearance holes, ASME Y14.5 cylindrical TP Ø0.05 mm (0.025 mm radial zone) at X=101.50, 106.00 mm",
         "surface_finish_ra_um": 1.6,
-        "finish_spec": "Type III Hard Anodize (low-friction wear surface) or raw w/ PTFE dry film",
-        "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, Z-lap step +/-0.05 mm, 2x Ø2.20 mm clearance bores at X=101.5, 106.0 mm",
+        "finish_spec": "Type III Hard Anodize (12.5 um/side controlled buildup to 6.00 +/-0.03 mm final width) or raw w/ PTFE dry film",
+        "cmm_checkpoint": "CMM-09: m=0.8 pitch error <= 0.025 mm over 49.0 mm span, post-anodize axial width 6.00 +/-0.03 mm, Z-lap step +/-0.05 mm, 2x Ø2.20 +/-0.05 mm clearance bores TP Ø0.05 mm at X=101.50, 106.00 mm",
     },
     "wrist.blade_r": {
-        "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm w/ 2x M2x0.4 tapped holes (Ø1.60 mm pilot) at X=101.5, 106.0 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
+        "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm w/ 2x M2x0.4 tapped holes (Ø1.60 mm pilot), ASME Y14.5 cylindrical TP Ø0.05 mm (0.025 mm radial zone) at X=101.50, 106.00 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Type II matte dark anodize (deburred edges)",
-        "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
+        "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes TP Ø0.05 mm at X=101.50, 106.00 mm to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
     },
     "wrist.blade_l": {
-        "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm w/ 2x M2x0.4 tapped holes (Ø1.60 mm pilot) at X=101.5, 106.0 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
+        "iso_fit_callout": "4.0x14.0 mm jaw blade; 9.5x4.0 mm interlocking Z-lap +/-0.05 mm w/ 2x M2x0.4 tapped holes (Ø1.60 mm pilot), ASME Y14.5 cylindrical TP Ø0.05 mm (0.025 mm radial zone) at X=101.50, 106.00 mm; X=108.7 mm shear shoulder; >= R1.5 mm jaw-neck fillets",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "Type II matte dark anodize (deburred edges)",
-        "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
+        "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes TP Ø0.05 mm at X=101.50, 106.00 mm to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
+    },
+    "wrist.wrist_flange": {
+        "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); 4x M3x10 bolt pattern to j6_gear_base; G6 PRE-MACHINING ACTION S4B-1: add 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on +X mating face at Z = 0.0, 13.6 mm (3.15 mm remaining solid web) to clear flush-bolted F684ZZ 1.00 mm flanges",
+        "surface_finish_ra_um": 1.6,
+        "finish_spec": "MIL-A-8625 Type II matte anodize (mask +X j6_gear_base datum face)",
+        "cmm_checkpoint": "Standard FAI + verify S4B-1 2x Ø11.50 x 1.25 mm F684ZZ flange relief counterbores prior to cutting",
+    },
+    "upper.j3_elbow_belt_guard": {
+        "iso_fit_callout": "+/-0.20 mm PC-ABS general; G6 PRE-FABRICATION ACTION S3: MANDATORY stadium elongation +1.6 -> +2.4 mm (z_stad_hi = 19.50 mm, z_axle_limit = 19.80 mm) & brk_cut_z >= 22.80 mm before printing/molding so WC short-belt + long-CD (z_i = 18.904 mm) + +/-0.20 mm PC-ABS tol stays >= +0.696 mm clear",
+        "surface_finish_ra_um": 3.2,
+        "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal on 2-piece clamshell split seams",
+        "cmm_checkpoint": "Dry-fit check verifying S3 mandatory +2.4 mm stadium blister (z_stad_hi = 19.50 mm) & brk_cut_z >= 22.80 mm across full 3.60 mm idler travel",
     },
     "upper.u_cross_tie": {
         "iso_fit_callout": "2x Ø3.000 H7 dowel holes + 4x M4 tapped ends; 38.60 +/-0.05 mm spine-to-spine width",
@@ -443,10 +455,13 @@ def verify_rfq_invariants(pack: dict[str, Any]) -> dict[str, Any]:
             and all("Lathe" not in proc_by_fq.get(pid, "") for pid in high_btf_flagged)
         ),
         "rack_clearance_and_blade_tapped_polarity_ok": (
-            "Ø2.20 mm M2 clearance" in by_id["wrist.rack_r"]["iso_fit_callout"]
-            and "Ø2.20 mm M2 clearance" in by_id["wrist.rack_l"]["iso_fit_callout"]
+            "Ø2.20 +/-0.05 mm M2 clearance" in by_id["wrist.rack_r"]["iso_fit_callout"]
+            and "Ø2.20 +/-0.05 mm M2 clearance" in by_id["wrist.rack_l"]["iso_fit_callout"]
+            and "6.00 +/-0.03 mm" in by_id["wrist.rack_r"]["iso_fit_callout"]
+            and "TP Ø0.05 mm" in by_id["wrist.rack_r"]["iso_fit_callout"]
             and "M2x0.4 tapped" in by_id["wrist.blade_r"]["iso_fit_callout"]
             and "M2x0.4 tapped" in by_id["wrist.blade_l"]["iso_fit_callout"]
+            and "TP Ø0.05 mm" in by_id["wrist.blade_r"]["iso_fit_callout"]
         ),
         "cmm_12_checkpoints_present": len(pack["cmm_first_article_checkpoints"]) == 12,
         "honesty_and_zero_quote_fences": (
