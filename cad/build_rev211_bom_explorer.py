@@ -291,7 +291,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     </section>
 
     <footer>
-      <span>TX-101 Stage-2 Concept C-Rev2.11 (`L1=161.3 / L2=182.0 mm, R=473.8 mm`) · Zero binary blobs · Zero external requests</span>
+      <span>TX-101 Stage-2 Concept C-Rev2.11 (<code>L1=161.3 / L2=182.0 mm, R=473.8 mm</code>) · Zero binary blobs · Zero external requests</span>
       <span>Honesty Fence: <code>SIM_SCREENING_ONLY</code> · <code>G2–G15 OPEN</code> · <code>stage2_full_metal_ready = false</code></span>
     </footer>
   </div>
@@ -410,10 +410,10 @@ HTML_TEMPLATE = r"""<!doctype html>
     // Tab 2: CNC BTF
     function renderCnc() {
       let remWaste = 0;
-      const totWaste = ca.total_naive_waste_cm3;
+      const totWaste = ca.parts_by_waste.reduce((a, p) => a + p.waste_cm3, 0);
       const html = ca.parts_by_waste.map(p => {
         const isMig = migrated.has(p.part_fq);
-        const effWaste = isMig ? Math.round(p.volume_cm3 * 0.30 * 100) / 100 : p.waste_cm3;
+        const effWaste = isMig ? Math.min(p.waste_cm3, Math.round(p.volume_cm3 * 0.30 * 100) / 100) : p.waste_cm3;
         remWaste += effWaste;
         const pctBar = Math.min(100, (p.waste_cm3 / ca.parts_by_waste[0].waste_cm3) * 100);
         const isHigh = HIGH_WASTE_SET.has(p.part_fq);

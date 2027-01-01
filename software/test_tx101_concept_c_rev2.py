@@ -321,6 +321,13 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     assert saved_kit == kit
 
     import build_rev211_bom_explorer as EXP_HTML
+    assert len(EXP_HTML.LASER_SHEETS) == len(dxf_man["nested_sheets"])
+    for ui_s in EXP_HTML.LASER_SHEETS:
+        live_s = dxf_man["nested_sheets"][f"{ui_s['gauge_mm']} 6061-T6"]
+        assert ui_s["plates"] == live_s["part_count"]
+        assert ui_s["sheet_mm"] == f"{live_s['blank_mm'][0]:.1f} × {live_s['blank_mm'][1]:.1f}"
+        assert abs(ui_s["util_pct"] - live_s["utilization_pct"]) < 0.11
+        assert ui_s["overlaps"] == live_s["bbox_overlaps"] == 0
     html = EXP_HTML.build_explorer_html()
     assert "http://" not in html.lower() and "https://" not in html.lower()
     saved_html = (REPO_ROOT / "tools" / "rev211-bom-explorer" / "index.html").read_text(encoding="utf-8")

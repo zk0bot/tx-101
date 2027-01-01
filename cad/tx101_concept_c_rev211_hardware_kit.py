@@ -467,11 +467,11 @@ UNMODELED_G6_HARDWARE: list[dict[str, Any]] = [
     },
     {
         "category": "Dowel, Miniature Bearing & Retention",
-        "item": "625-2RS miniature bearing (Ø5×Ø16×5 mm) × 2 + ground Ø18.0 mm smooth steel sleeve",
+        "item": "625-2RS miniature bearing (Ø5×Ø16×5 mm) (for Ø18.0 mm elbow idler sleeve)",
         "subassembly": "upper",
         "qty_per_arm": 2,
         "recommended_bench_spares": 2,
-        "joint_location": "Dual shielded bearings inside C-Rev2.11 Ø18.0 mm smooth flat elbow backside idler roller (TIR <= 0.05 mm)",
+        "joint_location": "Dual shielded bearings pressed inside modeled Ø18.0 mm smooth flat elbow backside idler sleeve (upper.j3_elbow_idler, TIR <= 0.05 mm)",
         "source_ref": "docs/concept_c_rev26_g6_detail_pack.md §3",
     },
     {
@@ -486,11 +486,11 @@ UNMODELED_G6_HARDWARE: list[dict[str, Any]] = [
     # --- Thermal, Sealing & Cable Protection ---
     {
         "category": "Thermal, Sealing & Cable Protection",
-        "item": "0.5 mm silicone thermally conductive TIM pad (>= 3.0 W/m·K)",
+        "item": "0.5 mm silicone TIM pad (>= 3.0 W/m·K) + high-k thermal grease",
         "subassembly": "fore/wrist",
         "qty_per_arm": 2,
         "recommended_bench_spares": 2,
-        "joint_location": "1× j4_thermal_saddle pinch bore + 1× j6_motor_sleeve 0.15 mm motor bore & 0.40 mm thermal-bridge lap",
+        "joint_location": "1× 0.5 mm pad in j4_thermal_saddle pinch bore + 1× 0.5 mm pad at j6_motor_sleeve 0.40 mm bridge lap (plus thermal grease in 0.15 mm radial j6_motor bore)",
         "source_ref": "docs/concept_c_rev26_g6_detail_pack.md §1",
     },
     {

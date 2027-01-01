@@ -143,7 +143,7 @@
 
 ## 4. 3-Axis CNC Billet Buy-to-Fly & Process-Migration DFM Audit (34/34 CNC Parts)
 
-> **Key Cost-Down Finding:** Across all `34` CNC parts (`32` `6061-T6` + `2` `Delrin/POM`), naive solid-billet milling wastes `8603.9 cm³`. Just **`8` shell/contoured parts** (`base_shell`, `dome_pos/neg_x`, `dome_lid_pos/neg`, `port_cover_j2/j3`, `u_spine_neg`) account for **`8049.2 cm³` = `93.6%`** of all CNC chip waste! Migrating those 5 part families to rolled/spun sheet + laser-plate-with-collar cuts billet waste by **`>90%`** without altering CAD geometry or MuJoCo physics; the remaining `26` CNC parts are already lean (`1.0×–2.7×` BTF from bar/plate stock).
+> **Key Cost-Down Finding:** Across all `34` CNC parts (`32` `6061-T6` + `2` `Delrin/POM`), naive solid-billet milling wastes `8603.9 cm³`. Just **`8` shell/contoured parts** (`base_shell`, `dome_pos/neg_x`, `dome_lid_pos/neg`, `port_cover_j2/j3`, `u_spine_neg`) account for **`8049.2 cm³` = `93.6%`** of all CNC chip waste! Migrating those 5 part families to rolled/spun sheet + laser-plate-with-collar cuts billet waste by **`>90%`** without altering CAD geometry or MuJoCo physics; the remaining `26` CNC parts span `1.0×–5.8×` BTF (`21/26` already lean at `1.0×–2.7×` from bar/plate stock, with 2-axis CNC lathe bar/tube guidance for `brg_housing` `4.8×` and `j6_motor_sleeve` `5.8×`).
 
 | Part | BBox (`mm`) | Part Vol (`cm³`) | Naive Billet (`cm³`) | BTF | Chip `%` | Recommended Production Process |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
