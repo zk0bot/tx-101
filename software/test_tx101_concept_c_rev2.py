@@ -366,17 +366,29 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     saved_ha_md = (REPO_ROOT / "docs" / "concept_c_rev211_harness_and_umbilical_spec.md").read_text(encoding="utf-8")
     assert saved_ha_md == HA211.render_markdown(ha, hi)
 
-    maint_md = (REPO_ROOT / "docs" / "concept_c_rev211_maintenance_and_spares.md").read_text(encoding="utf-8")
+    import re
+    maint_path = REPO_ROOT / "docs" / "concept_c_rev211_maintenance_and_spares.md"
+    maint_md = maint_path.read_text(encoding="utf-8")
     assert "SIM_SCREENING_ONLY" in maint_md and "G2–G15 OPEN" in maint_md
     assert "stage2_full_metal_ready = false" in maint_md and "$" not in maint_md
     assert "BENCH_TBD" in maint_md
+    assert len(kit["unmodeled_g6_consolidated_bins"]) == 19
+    tier2_rows = re.findall(r"^\| \d+ \| [^|]+ \| `[^`]+` \| `\d+` \| `\+\d+` \| \*\*`\d+`\*\* \|$", maint_md, flags=re.M)
+    assert len(tier2_rows) == 19, f"Expected 19 Tier-2 rows in maintenance doc, got {len(tier2_rows)}"
     for b in kit["unmodeled_g6_consolidated_bins"]:
-        expected_row = f"| `{b['item']}` | `{b['qty_per_arm']}` | `+{b['recommended_bench_spares']}` | **`{b['total_bench_kit_qty']}`** |"
+        expected_row = (
+            f"| {b['category']} | `{b['item']}` | `{b['qty_per_arm']}` "
+            f"| `+{b['recommended_bench_spares']}` | **`{b['total_bench_kit_qty']}`** |"
+        )
         assert expected_row in maint_md, f"Maintenance spares table drift on bin: {b['item']}"
     total_spares = kit["unmodeled_g6_total_pcs_with_spares"] - kit["unmodeled_g6_total_pcs_per_arm"]
     assert f"| **`{kit['unmodeled_g6_total_pcs_per_arm']}`** | **`+{total_spares}`** | **`{kit['unmodeled_g6_total_pcs_with_spares']}`** |" in maint_md
+    maint_links = re.findall(r"\]\(([^)]+)\)", maint_md)
+    assert len(maint_links) >= 10
+    for rel in maint_links:
+        assert not rel.startswith(("http://", "https://", "/")), f"Unexpected external/abs link in maint doc: {rel}"
+        assert (maint_path.parent / rel.split("#")[0]).resolve().exists(), f"Broken link in maint doc: {rel}"
 
-    import re
     idx_path = REPO_ROOT / "docs" / "concept_c_rev211_release_index.md"
     idx_md = idx_path.read_text(encoding="utf-8")
     assert "SIM_SCREENING_ONLY" in idx_md and "G2–G15 OPEN" in idx_md
@@ -398,13 +410,47 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
         "rev211-coax-inspector/index.html",
     ):
         assert req_artifact in idx_md, f"Release index missing core artifact {req_artifact}"
+    phys211 = json.loads((REPO_ROOT / "simulation" / "concept_c_rev211_physics_results.json").read_text(encoding="utf-8"))
+    st211 = phys211["static_and_safety_audit"]
+    hf211 = json.loads((REPO_ROOT / "simulation" / "concept_c_rev211_hf_truecol_summary.json").read_text(encoding="utf-8"))
+    chess211 = json.loads((REPO_ROOT / "simulation" / "concept_c_rev211_wegiel30_parity_results.json").read_text(encoding="utf-8"))
+    chal211 = json.loads((REPO_ROOT / "simulation" / "concept_c_rev211_challenging_tasks_results.json").read_text(encoding="utf-8"))
+    max_vdrop = max(r["v_drop_24v_pct"] for r in ha["power_voltage_drop_65c_24v"])
+    rs4 = ha["rs485_2mbaud_1khz_audit"]["active_4_encoder_bus"]["bus_util_pct"]
+    rs6 = ha["rs485_2mbaud_1khz_audit"]["expansion_6_encoder_bus"]["bus_util_pct"]
     for req_metric in (
         f"**`{sched['part_count_c_rev211']}/99`**",
+        f"**`{phys211['cad_total_robot_kg']:.4f} kg`**",
+        f"`{sched['total_mass_c_rev211_kg']:.4f} kg`",
+        f"`+{sched['mass_delta_g']:.1f} g`",
+        f"`R = {st211['full_reach_mm']:.1f} mm`",
+        f"`c = 24/44 = {phys211['coaxial_coupling_c']:.4f}`",
+        f"`J2 {st211['worst_case_j2_coupled_drive_500g_nm']:.3f} N·m ({st211['j2_hot_utilization_pct']:.1f}%)`",
+        f"`J3 {st211['worst_case_j3_drive_500g_nm']:.3f} N·m ({round(100.0 * st211['worst_case_j3_drive_500g_nm'] / st211['j3_cont_hot_65c_amb_nm'], 1):.1f}%)`",
+        f"`J4 {st211['worst_case_j4_500g_nm']:.3f} N·m ({round(100.0 * st211['worst_case_j4_500g_nm'] / st211['j4_cont_hot_nm'], 1):.1f}%)`",
+        f"`{st211['swb01_rear_brake_j2_fos']:.2f}× / {st211['swb01_rear_brake_j3_fos']:.2f}×`",
+        f"`{st211['belt_tension_audit_n']['j2_9mm_3mgt_work_fos']:.2f}× / {st211['belt_tension_audit_n']['j3_base_9mm_3mgt_work_fos']:.2f}× / {st211['belt_tension_audit_n']['j3_elbow_15mm_3mgt_work_fos']:.2f}×`",
+        f"`{st211['h3_worst_hand_3d_reduced_0p40mps_n']:.2f} N` hand",
+        f"`{st211['h3_worst_nonsingular_unreduced_0p40mps_n']:.2f} N` non-singular unreduced",
+        f"`{st211['h3_worst_pinch_z_0p15mps_n']:.2f} N` Z-pinch",
+        f"`{st211['h3_worst_head_3d_0p15mps_n']:.2f} N` skull",
+        f"**`{hf211['mode_a_dx0']['total_pass']}/{hf211['mode_a_dx0']['total_clear']} (100.0%)`**",
+        f"**`{hf211['mode_b_dx80']['total_pass']}/{hf211['mode_b_dx80']['total_clear']} (100.0%)`**",
+        f"**`{chess211['pass_count']}/{chess211['total_count']} PASS`**",
+        f"`{chess211['mean_cycle_time_s']:.2f} s` mean cycle",
+        f"**`{chal211['passed']}/{chal211['total']} PASS`**",
         f"**`{ca['cnc_part_count']}/34`**",
+        f"`{ca['total_part_volume_cm3']:.2f} cm³` part vol vs `{ca['total_naive_billet_cm3']:,.2f} cm³` naive billet = `{ca['total_naive_waste_cm3']:,.2f} cm³` waste",
         f"**`{ca['high_waste_share_of_total_pct']}%` (`{ca['high_waste_migration_cm3']:,.2f} cm³`)**",
         f"**`{kit['modeled_cots_part_count']}/46`**",
+        f"`{kit['modeled_cots_total_mass_g']:,.2f} g`",
         f"**`{kit['unmodeled_g6_total_pcs_per_arm']}` net pcs/arm + `+{total_spares}` spares = `{kit['unmodeled_g6_total_pcs_with_spares']}` bench kit pcs across `{len(kit['unmodeled_g6_consolidated_bins'])}` unique bins**",
+        f"**`{len(ha['harness_circuits'])}`** circuits",
         f"**`{ha['corridors']['corridor_a_hollow_spindle']['conduit_fill_pct']}%`**",
         f"**`{ha['corridors']['corridor_b_lid_umbilical_grommet']['conduit_fill_pct']}%`**",
+        f"**`{max_vdrop:.2f}%`**",
+        f"**`{rs4:.1f}%`** (4-enc) / **`{rs6:.2f}%`** (6-enc)",
+        f"**`{hi['checks_passed']}/{hi['checks_total']}`** invariants PASS",
+        f"**`{sc['checks_passed']}/{sc['checks_total']}`** machine-checked firmware torque/SLS/brake/gate invariants across `{len(cc['physical_bench_acceptance_gates'])}` bench gate blocks",
     ):
         assert req_metric in idx_md, f"Release index metric drift: {req_metric}"

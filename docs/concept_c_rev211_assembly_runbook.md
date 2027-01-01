@@ -70,7 +70,7 @@
    - Once Stage 4 Step 1 mates `j3_pulley_44t` and `j3_axle` into `u_spine_pos/neg`, loop primary stock Gates PowerGrip GT3 **`j3_upper_belt` (`426-3MGT-15`, `142T`, `+0.834 mm` nominal / `+0.334 mm` min ISO 13050 slack over `425.166 mm` open pitch at `C = 161.3 mm`)** across `j3_coax_24t` and `j3_pulley_44t`.
    - Install `j3_elbow_idler` at `(X = 115.0 mm, z_i = 15.74..18.58 mm)` on its flush `-19.20 mm` hardened slotted spine bracket using the **Class 10.9 `M5` precision shoulder bolt** (or straddle pin option into `+Y` guard cheek). Adjust vertical slot position (`2.84 mm` travel covers full ISO 13050 `±0.50 mm` `425.5..426.5 mm` lot variation) for smooth flange-free tracking (`20.7°` wrap, `12.37T` mesh on `24T`) and torque firmly (`50.4 N` steady / `187.9 N` E-stop radial load).
 4. **Close Elbow Guard & Upper Clamshells *(After Stage 4 Step 1 Belt Tensioning & Harness Routing)*:**
-   - Close 2-piece split `j3_elbow_belt_guard` (`+1.6 mm` elongated vertical stadium blister `z = 17.1..18.7 mm`) with **`4× M3×8` stainless clamshell SHCS** and verify zero rub across `q3 = -115°..+120°`.
+   - Close 2-piece split `j3_elbow_belt_guard` (`+1.6 mm` elongated vertical stadium blister `z = 17.1..18.7 mm`) with **`4× M3×8` stainless clamshell SHCS** and verify zero rub across `q3 = -115°..+115°` (`±2.01 rad` verified CAD/URDF/MJCF ROM).
    - Snap/fasten `u_shell_hi` & `u_shell_lo` (`X = 26.0..100.5 mm`, `+3.3 mm` clear of stadium blister).
 
 ---
@@ -112,7 +112,7 @@
 ## Stage 6 — Bench Clamping, Dry-Run Mechanics & Pre-Energize `G2–G15` Checklist (`OPEN`)
 
 1. **Bolt Base Down:** Fasten all `4` clamp ears of `base_plate` to a rigid tabletop using **`4× M6×20` Class 10.9 SHCS + hardened washers**. Verify `r_clear >= 145 mm` free radius around the `Ø272 mm` saucer.
-2. **Manual Brake-Release & Unpowered ROM Sweep:** Using the **ISO 10218-1 `24 V` battery-backed `SWB-01` manual-release circuit** (no drive power), hand-sweep every axis across full ROM (`J2`, `J3 = -115°..+120°`, `J4 = ±100°`, `J5 = ±180°`, `J6 = 0.60..69.60 mm`) verifying zero mechanical clash, smooth umbilical routing through the `Ø20 mm` grommet, and `<= 0.05 mm` TIR on the `Ø18.0 mm` elbow backside roller.
+2. **Manual Brake-Release & Unpowered ROM Sweep:** Using the **ISO 10218-1 `24 V` battery-backed `SWB-01` manual-release circuit** (no drive power), hand-sweep every axis across full verified ROM (`J2`, `J3 = -115°..+115°` / `±2.01 rad`, `J4 = ±100°`, `J5 = ±180°`, `J6 = 0.60..69.60 mm`) verifying zero mechanical clash, smooth umbilical routing through the `Ø20 mm` grommet, and `<= 0.05 mm` TIR on the `Ø18.0 mm` elbow backside roller.
 3. **Software & Firmware Pre-Energize Self-Test:**
    - Run `python software/tx101_commissioning_selftest.py` (`14/14` software safety/comms checks PASS) and `python software/tx101_concept_c_rev211_commissioning_contract.py` (`10/10` firmware invariants PASS).
    - Load [`docs/concept_c_rev211_commissioning_contract.json`](concept_c_rev211_commissioning_contract.json) into the controller: hot `65 °C` caps (`J1 2.57 / J2 4.62 / J3 4.47 / J4 1.13 / J5 0.45 / J6 0.60 N·m`), `J6` pinch/foldback cap (`<= 10.7 N/jaw`, `<= 1.2 W`), `J1` `90°` cubic slew floor (`>= 1.10 s` motor / **`>= 2.80 s` ISO `0.40 m/s` SLS**), `2.5°` coaxial slip observer trip, and `28–30 V` active brake chopper before `SWB-01` brake drop.

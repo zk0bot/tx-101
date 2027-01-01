@@ -130,7 +130,7 @@ HTML_TEMPLATE = r"""<!doctype html>
         <div class="toolbar" style="margin:8px 0 0;" id="posePresets"></div>
         <div class="controls">
           <label>J2 Shoulder Pitch: <strong id="q2Val">0°</strong><input type="range" id="q2" min="-90" max="60" step="1" value="0" /></label>
-          <label>J3 Elbow Pitch: <strong id="q3Val">0°</strong><input type="range" id="q3" min="-115" max="120" step="1" value="0" /></label>
+          <label>J3 Elbow Pitch: <strong id="q3Val">0°</strong><input type="range" id="q3" min="-115" max="115" step="1" value="0" /></label>
           <label>J4 Wrist Pitch: <strong id="q4Val">0°</strong><input type="range" id="q4" min="-100" max="100" step="1" value="0" /></label>
           <label>Payload Mass: <strong id="payVal">500 g</strong><input type="range" id="pay" min="0" max="750" step="50" value="500" /></label>
         </div>
