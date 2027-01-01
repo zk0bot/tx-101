@@ -55,11 +55,11 @@ The grader **strictly refuses** to flip `stage2_full_metal_ready = true` unless 
 | :--- | :--- | :---: | :---: |
 | `room_ambient_c` | `>= 25.0 °C` room ambient during soak (`25–35 °C` envelope) | `MEASURED_TBD` | `MEASURED_TBD` |
 | `dome_load_w` | `>= 34.3 W` continuous `I²R` dome heat load | `MEASURED_TBD` | `MEASURED_TBD` |
-| `measured_dome_internal_air_c` | `<= 65.0 °C` internal dome air (escalate to `40×20 mm` fan if tight) | `MEASURED_TBD` | `MEASURED_TBD` |
-| `measured_ferrite_magnet_c` | `<= 85.0 °C` ferrite motor magnet ceiling | `MEASURED_TBD` | `MEASURED_TBD` |
+| `measured_dome_internal_air_c` | `>= room_ambient_c` (`>= 25.0 °C`) and `<= 65.0 °C` internal dome air (blocks open/shorted thermistor; escalate to `40×20 mm` fan if tight) | `MEASURED_TBD` | `MEASURED_TBD` |
+| `measured_ferrite_magnet_c` | `>= room_ambient_c` (`>= 25.0 °C`) and `<= 85.0 °C` ferrite motor magnet ceiling | `MEASURED_TBD` | `MEASURED_TBD` |
 | `j1_passive_base_within_insulation_class` | `true` (unventilated `base_shell` `J1` `GM8724` soak) | `MEASURED_TBD` | `MEASURED_TBD` |
 | `j6_hold_power_w` | `> 0` and `<= 1.2 W` grasp-hold foldback cap | `MEASURED_TBD` | `MEASURED_TBD` |
-| `measured_j6_sleeve_c` | `<= 51.0 °C` (ISO 13732-1 touch limit on `6061-T6` sleeve) | `MEASURED_TBD` | `MEASURED_TBD` |
+| `measured_j6_sleeve_c` | `>= room_ambient_c` (`>= 25.0 °C`) and `<= 51.0 °C` (ISO 13732-1 touch limit on `6061-T6` sleeve) | `MEASURED_TBD` | `MEASURED_TBD` |
 
 ### Card 4 — `G6`: Machining Tolerances, Fits & Verified ROM Assembly Check
 

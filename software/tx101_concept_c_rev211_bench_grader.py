@@ -32,7 +32,7 @@ REPO_ROOT = SOFT_DIR.parent
 CONTRACT_JSON = REPO_ROOT / "docs" / "concept_c_rev211_commissioning_contract.json"
 OUT_CARDS_MD = REPO_ROOT / "docs" / "concept_c_rev211_bench_test_cards.md"
 
-SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+SHA256_RE = re.compile(r"\A[0-9a-f]{64}\Z")
 REQUIRED_BELTS = ("414-3MGT-09", "360-3MGT-09", "426-3MGT-15")
 GATE_BLOCK_KEYS = (
     ("g2_g3_belts_and_idler", "G2 / G3"),
@@ -121,7 +121,7 @@ def _is_num(val: Any) -> bool:
 
 
 def _check_sha256(val: Any) -> bool:
-    return isinstance(val, str) and bool(SHA256_RE.match(val))
+    return isinstance(val, str) and bool(SHA256_RE.fullmatch(val))
 
 
 def grade_bench_submission(
@@ -137,6 +137,9 @@ def grade_bench_submission(
     sls = sf["iso15066_sls_zones"]
 
     provenance_failures: list[str] = []
+    if not isinstance(submission, dict):
+        submission = {}
+        provenance_failures.append("top-level submission must be a JSON object")
     if submission.get("schema") != "tx101_stage2_bench_submission_v1":
         provenance_failures.append("schema must equal 'tx101_stage2_bench_submission_v1'")
     if submission.get("contract_schema") != c["schema"]:
@@ -179,8 +182,12 @@ def grade_bench_submission(
             "failures": failures,
         }
 
+    def _get_block(key: str) -> dict[str, Any]:
+        raw = gates_in.get(key)
+        return raw if isinstance(raw, dict) else {}
+
     # 1. G2 / G3 — Belts & Ø18 mm Elbow Backside Idler
-    g23 = gates_in.get("g2_g3_belts_and_idler") or {}
+    g23 = _get_block("g2_g3_belts_and_idler")
     belts = g23.get("belts_tested") if isinstance(g23.get("belts_tested"), list) else []
     _eval_block(
         "g2_g3_belts_and_idler",
@@ -198,7 +205,7 @@ def grade_bench_submission(
     )
 
     # 2. G4 / G9 — PL d SLS/STO, Coaxial Slip Observer & SWB-01 Manual Release
-    g49 = gates_in.get("g4_g9_safety_sls_and_brakes") or {}
+    g49 = _get_block("g4_g9_safety_sls_and_brakes")
     work_cap = float(sls["general_work_max_tcp_mps"])
     pinch_cap = float(sls["tabletop_z_pinch_and_skull_max_tcp_mps"])
     j1_slew_min = float(j1p["sls_0p40mps_min_slew_s"])
@@ -222,27 +229,29 @@ def grade_bench_submission(
     )
 
     # 3. G5 / G10 — Full-Load 500 g Thermal Soak
-    g510 = gates_in.get("g5_g10_thermal_soak") or {}
+    g510 = _get_block("g5_g10_thermal_soak")
     dome_air_max = float(fw["assumed_dome_ambient_c"])
     j6_hold_max = float(j6l["hold_power_foldback_w"])
     j6_touch_max = float(j6l["iso13732_touch_temp_limit_c"])
+    amb_val = g510.get("room_ambient_c")
+    temp_floor_c = float(amb_val) if (_is_num(amb_val) and amb_val >= 25.0) else 25.0
     _eval_block(
         "g5_g10_thermal_soak",
         "G5 / G10",
         [
             ("raw_log_sha256 must be valid 64-hex SHA-256", _check_sha256(g510.get("raw_log_sha256"))),
-            ("room_ambient_c must be >= 25.0", _is_num(g510.get("room_ambient_c")) and g510["room_ambient_c"] >= 25.0),
+            ("room_ambient_c must be >= 25.0", _is_num(amb_val) and amb_val >= 25.0),
             ("dome_load_w must be >= 34.3", _is_num(g510.get("dome_load_w")) and g510["dome_load_w"] >= 34.3),
-            (f"measured_dome_internal_air_c must be <= {dome_air_max:.1f}", _is_num(g510.get("measured_dome_internal_air_c")) and g510["measured_dome_internal_air_c"] <= dome_air_max),
-            ("measured_ferrite_magnet_c must be <= 85.0", _is_num(g510.get("measured_ferrite_magnet_c")) and g510["measured_ferrite_magnet_c"] <= 85.0),
+            (f"measured_dome_internal_air_c must be >= {temp_floor_c:.1f} and <= {dome_air_max:.1f}", _is_num(g510.get("measured_dome_internal_air_c")) and temp_floor_c <= g510["measured_dome_internal_air_c"] <= dome_air_max),
+            (f"measured_ferrite_magnet_c must be >= {temp_floor_c:.1f} and <= 85.0", _is_num(g510.get("measured_ferrite_magnet_c")) and temp_floor_c <= g510["measured_ferrite_magnet_c"] <= 85.0),
             ("j1_passive_base_within_insulation_class must be true", g510.get("j1_passive_base_within_insulation_class") is True),
             (f"j6_hold_power_w must be > 0 and <= {j6_hold_max:.1f}", _is_num(g510.get("j6_hold_power_w")) and 0.0 < g510["j6_hold_power_w"] <= j6_hold_max),
-            (f"measured_j6_sleeve_c must be <= {j6_touch_max:.1f}", _is_num(g510.get("measured_j6_sleeve_c")) and g510["measured_j6_sleeve_c"] <= j6_touch_max),
+            (f"measured_j6_sleeve_c must be >= {temp_floor_c:.1f} and <= {j6_touch_max:.1f}", _is_num(g510.get("measured_j6_sleeve_c")) and temp_floor_c <= g510["measured_j6_sleeve_c"] <= j6_touch_max),
         ],
     )
 
     # 4. G6 — Machining Tolerances, Fits & Assembly Verification
-    g6 = gates_in.get("g6_machining_fits_and_assembly") or {}
+    g6 = _get_block("g6_machining_fits_and_assembly")
     _eval_block(
         "g6_machining_fits_and_assembly",
         "G6",
@@ -259,7 +268,7 @@ def grade_bench_submission(
     )
 
     # 5. G11 / G15 / COO — Tactile Calibration, Active Brake Chopper & Written USMCA COO
-    g1115 = gates_in.get("g11_g15_coo_tactile_chopper") or {}
+    g1115 = _get_block("g11_g15_coo_tactile_chopper")
     j6_pinch_max = float(j6l["max_pinch_force_per_jaw_n"])
     _eval_block(
         "g11_g15_coo_tactile_chopper",
@@ -362,11 +371,11 @@ def render_test_cards_markdown(contract: dict[str, Any] | None = None) -> str:
         "| :--- | :--- | :---: | :---: |",
         "| `room_ambient_c` | `>= 25.0 °C` room ambient during soak (`25–35 °C` envelope) | `MEASURED_TBD` | `MEASURED_TBD` |",
         "| `dome_load_w` | `>= 34.3 W` continuous `I²R` dome heat load | `MEASURED_TBD` | `MEASURED_TBD` |",
-        f"| `measured_dome_internal_air_c` | `<= {float(fw['assumed_dome_ambient_c']):.1f} °C` internal dome air (escalate to `40×20 mm` fan if tight) | `MEASURED_TBD` | `MEASURED_TBD` |",
-        "| `measured_ferrite_magnet_c` | `<= 85.0 °C` ferrite motor magnet ceiling | `MEASURED_TBD` | `MEASURED_TBD` |",
+        f"| `measured_dome_internal_air_c` | `>= room_ambient_c` (`>= 25.0 °C`) and `<= {float(fw['assumed_dome_ambient_c']):.1f} °C` internal dome air (blocks open/shorted thermistor; escalate to `40×20 mm` fan if tight) | `MEASURED_TBD` | `MEASURED_TBD` |",
+        "| `measured_ferrite_magnet_c` | `>= room_ambient_c` (`>= 25.0 °C`) and `<= 85.0 °C` ferrite motor magnet ceiling | `MEASURED_TBD` | `MEASURED_TBD` |",
         "| `j1_passive_base_within_insulation_class` | `true` (unventilated `base_shell` `J1` `GM8724` soak) | `MEASURED_TBD` | `MEASURED_TBD` |",
         f"| `j6_hold_power_w` | `> 0` and `<= {float(j6l['hold_power_foldback_w']):.1f} W` grasp-hold foldback cap | `MEASURED_TBD` | `MEASURED_TBD` |",
-        f"| `measured_j6_sleeve_c` | `<= {float(j6l['iso13732_touch_temp_limit_c']):.1f} °C` (ISO 13732-1 touch limit on `6061-T6` sleeve) | `MEASURED_TBD` | `MEASURED_TBD` |",
+        f"| `measured_j6_sleeve_c` | `>= room_ambient_c` (`>= 25.0 °C`) and `<= {float(j6l['iso13732_touch_temp_limit_c']):.1f} °C` (ISO 13732-1 touch limit on `6061-T6` sleeve) | `MEASURED_TBD` | `MEASURED_TBD` |",
         "",
         "### Card 4 — `G6`: Machining Tolerances, Fits & Verified ROM Assembly Check",
         "",
