@@ -350,10 +350,10 @@ def build_tolerance_stackup() -> dict[str, Any]:
             req_max_mm=1.00,
             units_note="Axial clearance of -X-seated F684ZZ 1.00 mm flange against solid wrist_flange (X=59.3..63.7, R=19.0 mm) at Z=0.0 & Z=13.6 mm",
             g6_note=(
-                "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -1.05..-0.95 mm CLASH into solid wrist_flange + blind shaft start X=66.00 gives only 0.90 mm engagement): "
+                "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -1.0500..-0.9000 mm CLASH into solid wrist_flange + blind shaft start X=66.00 gives only 0.90 mm engagement): "
                 "Mandatory pre-machining G6 revision -> cut 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on wrist_flange +X face at Z=0.0, 13.6 mm "
                 "(3.15 mm solid 6061 web remaining; yields +0.20..+0.35 mm WC flange clearance) + extend 3x J6 shafts to X=63.20 mm w/ DIN 6799 E-clip grooves "
-                "(retains +0.55..+0.82 mm WC barrel recess inside j6_gear_base 3.60 mm rear wall, +1.05..+1.32 mm clear of X=68.0..72.5 gears)."
+                "(retains +0.50..+0.77 mm WC barrel recess inside j6_gear_base 3.60 mm rear wall, +1.00..+1.27 mm clear of X=68.0..72.5 gears)."
             ),
         ),
         _linear_stack(
@@ -368,10 +368,10 @@ def build_tolerance_stackup() -> dict[str, Any]:
             req_max_mm=3.00,
             units_note="Radial clearance of +X-seated F684ZZ flange at Z=13.6 mm rear_ear against j6_bevel_cap -Z wall (Z=16.20 mm)",
             g6_note=(
-                "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.625..-2.475 mm CLASH at Z=13.6 vs j6_bevel_cap; -X seating at X=73.0 clashes -0.50 mm into gears; "
+                "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; -X seating at X=73.0 clashes -0.50 mm into gears; "
                 "Z=0.0 3.20 mm wall leaves only +0.15..+0.37 mm barrel recess / +0.20..+0.45 mm to 14T pinion): "
-                "Mandatory pre-machining G6 revision -> switch the 3x opposing grip_body_rear seats to unflanged 684ZZ (Ø4xØ9x4.0 mm) in Ø9 H7 pockets with axial retention, "
-                "OR relief-cut j6_bevel_cap -X/-Z at Z=13.6/28.0 + thicken Z=0.0 web 3.20 -> 3.60 mm (pinion_pocket X=76.60) + extend transfer shaft to X=77.8 mm."
+                "Mandatory pre-machining G6 revision -> switch the 3x opposing grip_body_rear seats to unflanged 684ZZ (Ø4xØ9x4.0 mm) in Ø9 H7 pockets with axial retention "
+                "(preferred: zero flange clash at both Z=0.0 and Z=13.6), OR retain 3.20 mm Z=0.0 web (+0.20..+0.45 mm WC to X=77.50 pinion) while relief-cutting j6_bevel_cap -X/-Z at Z=13.6/28.0 + extending transfer shaft to X=77.8 mm."
             ),
         ),
         _linear_stack(
@@ -714,7 +714,7 @@ def render_markdown(audit: dict[str, Any], inv: dict[str, Any]) -> str:
         "## 3. Summary of Mandatory Pre-G6 CAD Revisions (Before Cutting Stage-2 Metal)",
         "",
         "1. **`S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE`:** Add `2× Ø11.50 ±0.10 × 1.25 ±0.05 mm` relief counterbores on `wrist.wrist_flange` `+X` face at `Z = 0.0, 13.6 mm` (`3.15 mm` solid web remaining) and extend the `3×` J6 gear shafts to `X = 63.20 mm` with DIN 6799 E-clip grooves.",
-        "2. **`S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE`:** Switch the `3×` opposing `wrist.grip_body_rear` bearing seats to unflanged `684ZZ` (`Ø4×Ø9×4.0 mm`) with axial retention, OR relief-cut `wrist.j6_bevel_cap` `-X/-Z` + thicken `Z = 0.0` web `3.20 → 3.60 mm` + extend transfer shaft to `X = 77.8 mm`.",
+        "2. **`S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE`:** Switch the `3×` opposing `wrist.grip_body_rear` bearing seats to unflanged `684ZZ` (`Ø4×Ø9×4.0 mm`) with axial retention (preferred), OR keep the `3.20 mm` `Z = 0.0` web (`+0.20..+0.45 mm` WC to `X = 77.50` pinion) while relief-cutting `wrist.j6_bevel_cap` `-X/-Z` at `Z = 13.6/28.0` + extending transfer shaft to `X = 77.8 mm`.",
         "3. **`S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL`:** Cut `3.60 mm` vertical M5 slot travel (`z_i = 15.40..19.00 mm`) on `j3_elbow_idler` bracket, elongate `upper.j3_elbow_belt_guard` stadium `+1.6 → +2.4 mm` (`z_stad_hi = 19.50 mm`), and raise `brk_cut_z >= 22.80 mm`.",
         "",
         "---",

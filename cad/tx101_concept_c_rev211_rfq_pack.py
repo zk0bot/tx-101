@@ -73,7 +73,7 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-05: Mated pair 6x Ø9 H7 F684ZZ pockets (3x in j6_gear_base rear wall + 3x opposing in grip_body_rear; verify S4B-1 wrist_flange relief & S4B-2 grip_body_rear seating revision before cutting), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
     },
     "wrist.grip_body_rear": {
-        "iso_fit_callout": "3x opposing Ø9.000 +0.015/-0.000 mm (H7) bearing pockets at Z = 0.0, 13.6, 28.0 mm (G6 PRE-MACHINING ACTION S4B-2: switch opposing rear seats to unflanged 684ZZ or add j6_bevel_cap -X/-Z flange relief + thicken Z=0.0 web 3.20 -> 3.60 mm before cutting); 2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track depth 6.25 +/-0.03 mm (0.19-0.31 mm WC axial clearance); built-in 0.60/69.60 mm end stops",
+        "iso_fit_callout": "3x opposing Ø9.000 +0.015/-0.000 mm (H7) bearing pockets at Z = 0.0, 13.6, 28.0 mm (G6 PRE-MACHINING ACTION S4B-2: switch opposing rear seats to unflanged 684ZZ [preferred], or retain 3.20 mm Z=0.0 web while adding j6_bevel_cap -X/-Z flange relief at Z=13.6/28.0 before cutting); 2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track depth 6.25 +/-0.03 mm (0.19-0.31 mm WC axial clearance); built-in 0.60/69.60 mm end stops",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, zero coolant crazing)",
         "cmm_checkpoint": "CMM-06: 3x opposing Ø9 H7 pockets (per S4B-2 G6 revision) & 2x Ø3 H7 dowel alignment, T-slot pocket depth 6.25 +/-0.03 mm, 3.60 mm roof thickness",
