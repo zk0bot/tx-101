@@ -17,6 +17,7 @@ CAD_DIR = Path(__file__).resolve().parent
 REPO_ROOT = CAD_DIR.parent
 SCHED_JSON = REPO_ROOT / "docs" / "concept_c_rev211_part_schedule.json"
 KIT_JSON = REPO_ROOT / "docs" / "concept_c_rev211_hardware_kit.json"
+RFQ_JSON = REPO_ROOT / "docs" / "concept_c_rev211_rfq_pack.json"
 OUT_HTML = REPO_ROOT / "tools" / "rev211-bom-explorer" / "index.html"
 
 LASER_SHEETS = [
@@ -132,6 +133,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       <button class="tab-btn" data-tab="cnc">2. CNC Buy-to-Fly DFM (34 Parts)</button>
       <button class="tab-btn" data-tab="laser">3. Laser Sheets (4) &amp; Belts (3)</button>
       <button class="tab-btn" data-tab="kit">4. G6 Hardware Kitting (46 COTS + 19 Bins)</button>
+      <button class="tab-btn" data-tab="rfq">5. First-Article RFQ (55) &amp; 12 CMM Checks</button>
     </nav>
 
     <!-- Tab 1: 99-Part OpenCASCADE Schedule -->
@@ -290,6 +292,75 @@ HTML_TEMPLATE = r"""<!doctype html>
       </div>
     </section>
 
+    <!-- Tab 5: First-Article RFQ & 12 CMM Checkpoints -->
+    <section class="tab-panel" id="tab-rfq">
+      <div class="card">
+        <h2>55/55 Custom-Fabricated Shop RFQ Schedule (Live OCCT Stock Envelopes &amp; H7/js6 Callouts)</h2>
+        <p class="note">Synced directly to <code>docs/concept_c_rev211_rfq_pack.json</code> (zero fabricated quotes, zero supplier outreach, Stage-1 Founder HOLD zero spend, 0.0000 mm live OCCT bbox drift).</p>
+        <div class="toolbar">
+          <input type="search" id="rfqSearch" placeholder="Filter by part, H7/js6 callout, anodize, or material..." />
+          <select id="rfqProcFilter"><option value="">All RFQ Processes (55)</option></select>
+          <label><input type="checkbox" id="rfqHighBtfOnly" /> High-BTF Shells Only (8)</label>
+          <button class="btn" id="exportRfqCsv">Export Filtered RFQ CSV</button>
+        </div>
+        <div class="note" id="rfqSummaryLine"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Part (sub.part)</th>
+                <th>Process</th>
+                <th class="num">Part BBox (mm)</th>
+                <th class="num">Raw Stock (mm)</th>
+                <th class="num">Ra (µm)</th>
+                <th>Critical Fit / Tolerance Callout</th>
+                <th>Finish &amp; BTF Note</th>
+              </tr>
+            </thead>
+            <tbody id="rfqBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h2>Mandatory First-Article CMM Checkpoints (12 Checks — Gate G6)</h2>
+          <div class="toolbar">
+            <button class="btn sec" id="clearCmmBtn">Reset CMM Checkboxes</button>
+            <span class="badge" id="cmmProgressBadge"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pass</th>
+                  <th>ID</th>
+                  <th>Part(s)</th>
+                  <th>Verification Criterion</th>
+                </tr>
+              </thead>
+              <tbody id="cmmBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Material Certifications &amp; Surface Finish Standards</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Certification Standard</th>
+                  <th>General Tolerance &amp; Finish</th>
+                </tr>
+              </thead>
+              <tbody id="matCertBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer>
       <span>TX-101 Stage-2 Concept C-Rev2.11 (<code>L1=161.3 / L2=182.0 mm, R=473.8 mm</code>) · Zero binary blobs · Zero external requests</span>
       <span>Honesty Fence: <code>SIM_SCREENING_ONLY</code> · <code>G2–G15 OPEN</code> · <code>stage2_full_metal_ready = false</code></span>
@@ -299,6 +370,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   <script>
     const SCHED = __SCHED_JSON__;
     const KIT = __KIT_JSON__;
+    const RFQ = __RFQ_JSON__;
     const LASER_SHEETS = __LASER_JSON__;
 
     const HIGH_WASTE_SET = new Set([
@@ -520,6 +592,102 @@ HTML_TEMPLATE = r"""<!doctype html>
       <td>${esc(c.spec)}</td>
       <td>${esc(c.coo_or_bench_gate)}</td>
     </tr>`).join("");
+
+    // Tab 5: First-Article RFQ & 12 CMM Checkpoints
+    const CMM_STORAGE_KEY = "tx101_rev211_cmm_checks_v1";
+    let checkedCmm = {};
+    try { checkedCmm = JSON.parse(localStorage.getItem(CMM_STORAGE_KEY) || "{}"); } catch (e) { checkedCmm = {}; }
+
+    const rfqProcSel = document.getElementById("rfqProcFilter");
+    [...new Set(RFQ.rfq_parts.map(p => p.process))].sort().forEach(pr => {
+      const o = document.createElement("option");
+      o.value = pr;
+      o.textContent = pr;
+      rfqProcSel.appendChild(o);
+    });
+
+    function filteredRfq() {
+      const q = document.getElementById("rfqSearch").value.trim().toLowerCase();
+      const pf = rfqProcSel.value;
+      const hiOnly = document.getElementById("rfqHighBtfOnly").checked;
+      return RFQ.rfq_parts.filter(p => {
+        if (pf && p.process !== pf) return false;
+        if (hiOnly && !p.btf_flag.startsWith("HIGH_BTF")) return false;
+        if (q) {
+          const hay = (p.part_id + " " + p.process + " " + p.material + " " + p.iso_fit_callout + " " + p.finish_spec).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderRfq() {
+      const list = filteredRfq();
+      const mass = list.reduce((a, p) => a + p.part_mass_g, 0);
+      document.getElementById("rfqSummaryLine").textContent =
+        `Showing ${list.length} of ${RFQ.rfq_parts.length} custom-fabricated RFQ parts · Net mass: ${mass.toFixed(2)} g · Zero fabricated quotes`;
+      document.getElementById("rfqBody").innerHTML = list.map(p => {
+        const isHi = p.btf_flag.startsWith("HIGH_BTF");
+        return `<tr>
+          <td><code>${esc(p.part_id)}</code> ${isHi ? '<span class="pill highwaste">High-BTF</span>' : ''}</td>
+          <td>${esc(p.process)}</td>
+          <td class="num">${p.part_bbox_mm.map(v => v.toFixed(1)).join(" × ")}</td>
+          <td class="num">${p.stock_envelope_mm.map(v => v.toFixed(1)).join(" × ")}</td>
+          <td class="num">${p.surface_finish_ra_um.toFixed(1)}</td>
+          <td>${esc(p.iso_fit_callout)}</td>
+          <td>${esc(p.finish_spec)}</td>
+        </tr>`;
+      }).join("");
+    }
+    ["rfqSearch", "rfqProcFilter", "rfqHighBtfOnly"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderRfq);
+      document.getElementById(id).addEventListener("change", renderRfq);
+    });
+    document.getElementById("exportRfqCsv").addEventListener("click", () => {
+      const rows = [["part_id", "process", "material", "part_bbox_mm", "stock_envelope_mm", "surface_finish_ra_um", "iso_fit_callout", "finish_spec", "cmm_checkpoint", "btf_flag"]];
+      filteredRfq().forEach(p => rows.push([
+        p.part_id, p.process, p.material,
+        p.part_bbox_mm.join("x"), p.stock_envelope_mm.join("x"),
+        p.surface_finish_ra_um, p.iso_fit_callout, p.finish_spec, p.cmm_checkpoint, p.btf_flag
+      ]));
+      downloadCsv("tx101_c_rev211_rfq_pack_filtered.csv", rows);
+    });
+    renderRfq();
+
+    function renderCmm() {
+      let done = 0;
+      document.getElementById("cmmBody").innerHTML = RFQ.cmm_first_article_checkpoints.map(c => {
+        const isChk = !!checkedCmm[c.id];
+        if (isChk) done++;
+        return `<tr>
+          <td><input type="checkbox" data-cmm="${esc(c.id)}" ${isChk ? "checked" : ""} /></td>
+          <td><strong>${esc(c.id)}</strong></td>
+          <td><code>${esc(c.part_id)}</code></td>
+          <td>${esc(c.spec)}</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("cmmProgressBadge").textContent =
+        `Inspected ${done} / ${RFQ.cmm_first_article_checkpoints.length} CMM checks`;
+      document.querySelectorAll('#cmmBody input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", () => {
+          checkedCmm[cb.dataset.cmm] = cb.checked;
+          try { localStorage.setItem(CMM_STORAGE_KEY, JSON.stringify(checkedCmm)); } catch (e) {}
+          renderCmm();
+        });
+      });
+    }
+    document.getElementById("clearCmmBtn").addEventListener("click", () => {
+      checkedCmm = {};
+      try { localStorage.removeItem(CMM_STORAGE_KEY); } catch (e) {}
+      renderCmm();
+    });
+    renderCmm();
+
+    document.getElementById("matCertBody").innerHTML = Object.entries(RFQ.material_certifications).map(([mat, spec]) => `<tr>
+      <td><strong>${esc(mat)}</strong></td>
+      <td>${esc(spec.standard)}</td>
+      <td>${esc(spec.general_tolerance)}<br /><span class="note">${esc(spec.default_finish)}</span></td>
+    </tr>`).join("");
   </script>
 </body>
 </html>
@@ -529,9 +697,11 @@ HTML_TEMPLATE = r"""<!doctype html>
 def build_explorer_html() -> str:
     sched = json.loads(SCHED_JSON.read_text(encoding="utf-8"))
     kit = json.loads(KIT_JSON.read_text(encoding="utf-8"))
+    rfq = json.loads(RFQ_JSON.read_text(encoding="utf-8"))
     html = HTML_TEMPLATE
     html = html.replace("__SCHED_JSON__", json.dumps(sched, separators=(",", ":")).replace("<", "\\u003c"))
     html = html.replace("__KIT_JSON__", json.dumps(kit, separators=(",", ":")).replace("<", "\\u003c"))
+    html = html.replace("__RFQ_JSON__", json.dumps(rfq, separators=(",", ":")).replace("<", "\\u003c"))
     html = html.replace("__LASER_JSON__", json.dumps(LASER_SHEETS, separators=(",", ":")).replace("<", "\\u003c"))
     return html
 
