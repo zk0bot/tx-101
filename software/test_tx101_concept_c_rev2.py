@@ -375,3 +375,36 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
         assert expected_row in maint_md, f"Maintenance spares table drift on bin: {b['item']}"
     total_spares = kit["unmodeled_g6_total_pcs_with_spares"] - kit["unmodeled_g6_total_pcs_per_arm"]
     assert f"| **`{kit['unmodeled_g6_total_pcs_per_arm']}`** | **`+{total_spares}`** | **`{kit['unmodeled_g6_total_pcs_with_spares']}`** |" in maint_md
+
+    import re
+    idx_path = REPO_ROOT / "docs" / "concept_c_rev211_release_index.md"
+    idx_md = idx_path.read_text(encoding="utf-8")
+    assert "SIM_SCREENING_ONLY" in idx_md and "G2–G15 OPEN" in idx_md
+    assert "stage2_full_metal_ready = false" in idx_md and "$" not in idx_md
+    links = re.findall(r"\]\(([^)]+)\)", idx_md)
+    assert len(links) >= 25, f"Release index expected >=25 artifact links, got {len(links)}"
+    for rel in links:
+        assert not rel.startswith(("http://", "https://", "/")), f"Unexpected external/abs link in release index: {rel}"
+        target = (idx_path.parent / rel.split("#")[0]).resolve()
+        assert target.exists(), f"Broken link in release index: {rel} -> {target}"
+    for req_artifact in (
+        "concept_c_rev211_part_schedule.json",
+        "concept_c_rev211_hardware_kit.json",
+        "concept_c_rev211_harness_and_umbilical_spec.json",
+        "concept_c_rev211_commissioning_contract.json",
+        "concept_c_rev211_assembly_runbook.md",
+        "concept_c_rev211_maintenance_and_spares.md",
+        "rev211-bom-explorer/index.html",
+        "rev211-coax-inspector/index.html",
+    ):
+        assert req_artifact in idx_md, f"Release index missing core artifact {req_artifact}"
+    for req_metric in (
+        f"**`{sched['part_count_c_rev211']}/99`**",
+        f"**`{ca['cnc_part_count']}/34`**",
+        f"**`{ca['high_waste_share_of_total_pct']}%` (`{ca['high_waste_migration_cm3']:,.2f} cm³`)**",
+        f"**`{kit['modeled_cots_part_count']}/46`**",
+        f"**`{kit['unmodeled_g6_total_pcs_per_arm']}` net pcs/arm + `+{total_spares}` spares = `{kit['unmodeled_g6_total_pcs_with_spares']}` bench kit pcs across `{len(kit['unmodeled_g6_consolidated_bins'])}` unique bins**",
+        f"**`{ha['corridors']['corridor_a_hollow_spindle']['conduit_fill_pct']}%`**",
+        f"**`{ha['corridors']['corridor_b_lid_umbilical_grommet']['conduit_fill_pct']}%`**",
+    ):
+        assert req_metric in idx_md, f"Release index metric drift: {req_metric}"
