@@ -1,0 +1,428 @@
+{
+  "schema": "tx101_stage2_tolerance_stackup_v1",
+  "variant": "c_rev211",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "stage1_founder_hold_zero_spend": true,
+  "zero_fabricated_quotes": true,
+  "anchored_ssots": {
+    "cad_source": "cad/tx101_concept_c_rev2_dome_study.py",
+    "rfq_pack": "docs/concept_c_rev211_rfq_pack.json",
+    "hardware_kit": "docs/concept_c_rev211_hardware_kit.json",
+    "kit_belt_count_verified": 3,
+    "rfq_cmm_checkpoint_count": 12
+  },
+  "linear_stack_count": 11,
+  "all_linear_wc_pass": true,
+  "all_linear_rss_pass": true,
+  "linear_stacks": [
+    {
+      "stack_id": "S1A_J1_6810_OUTER_RADIAL_FIT",
+      "subsystem": "J1 Base Spindle (6810-2RS)",
+      "units_note": "Diametral clearance (bore - OD); >=0 prevents outer-ring pinch",
+      "mean_mm": 0.0215,
+      "wc_min_mm": 0.0,
+      "wc_max_mm": 0.043,
+      "rss_min_mm": 0.0052,
+      "rss_max_mm": 0.0378,
+      "req_min_mm": 0.0,
+      "req_max_mm": 0.05,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC 0.000..+0.043 mm): textbook stationary-outer-ring H7 slip fit; zero bore distortion.",
+      "contributors": [
+        {
+          "feature": "base.brg_housing \u00d865 H7 bore",
+          "sign": "+1",
+          "min_mm": 65.0,
+          "max_mm": 65.03,
+          "half_tol_mm": 0.015
+        },
+        {
+          "feature": "6810-2RS ISO 492 OD (0/-0.013)",
+          "sign": "-1",
+          "min_mm": 64.987,
+          "max_mm": 65.0,
+          "half_tol_mm": 0.0065
+        }
+      ]
+    },
+    {
+      "stack_id": "S1B_J1_6810_INNER_RADIAL_FIT",
+      "subsystem": "J1 Base Spindle (6810-2RS)",
+      "units_note": "Diametral fit (bore - shaft); negative = light press interference",
+      "mean_mm": -0.006,
+      "wc_min_mm": -0.02,
+      "wc_max_mm": 0.008,
+      "rss_min_mm": -0.016,
+      "rss_max_mm": 0.004,
+      "req_min_mm": -0.025,
+      "req_max_mm": 0.015,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC -0.020..+0.008 mm): textbook rotating-inner-ring js6 light transition fit.",
+      "contributors": [
+        {
+          "feature": "6810-2RS ISO 492 bore (0/-0.012)",
+          "sign": "+1",
+          "min_mm": 49.988,
+          "max_mm": 50.0,
+          "half_tol_mm": 0.006
+        },
+        {
+          "feature": "turret.spindle \u00d850 js6 journal",
+          "sign": "-1",
+          "min_mm": 49.992,
+          "max_mm": 50.008,
+          "half_tol_mm": 0.008
+        }
+      ]
+    },
+    {
+      "stack_id": "S1C_J1_SPINDLE_BASEPLATE_AXIAL_GAP",
+      "subsystem": "J1 Base Spindle (6810-2RS)",
+      "units_note": "Axial running clearance between rotating spindle bottom and stationary base_plate",
+      "mean_mm": 2.0,
+      "wc_min_mm": 1.85,
+      "wc_max_mm": 2.15,
+      "rss_min_mm": 1.8882,
+      "rss_max_mm": 2.1118,
+      "req_min_mm": 1.0,
+      "req_max_mm": 3.0,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC +1.85..+2.15 mm): ample clearance; brg_housing 17.00 mm inner shoulder + 2x 7.0 mm seats fit cleanly inside 37.0 mm housing.",
+      "contributors": [
+        {
+          "feature": "turret.spindle bottom Z (8.00 +/-0.10 mm)",
+          "sign": "+1",
+          "min_mm": 7.9,
+          "max_mm": 8.1,
+          "half_tol_mm": 0.1
+        },
+        {
+          "feature": "base.base_plate top Z (6.00 +/-0.05 mm)",
+          "sign": "-1",
+          "min_mm": 5.95,
+          "max_mm": 6.05,
+          "half_tol_mm": 0.05
+        }
+      ]
+    },
+    {
+      "stack_id": "S2A_J3_6804_OUTER_RADIAL_FIT",
+      "subsystem": "J3 Elbow Coaxial (6804-2RS)",
+      "units_note": "Diametral clearance (bore - OD) in 7.20 mm u_spine_neg boss",
+      "mean_mm": 0.018,
+      "wc_min_mm": 0.0,
+      "wc_max_mm": 0.036,
+      "rss_min_mm": 0.0043,
+      "rss_max_mm": 0.0317,
+      "req_min_mm": 0.0,
+      "req_max_mm": 0.045,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC 0.000..+0.036 mm): zero outer-ring crush in 7.20 mm 6061 boss.",
+      "contributors": [
+        {
+          "feature": "upper.u_spine_neg \u00d832 H7 bore",
+          "sign": "+1",
+          "min_mm": 32.0,
+          "max_mm": 32.025,
+          "half_tol_mm": 0.0125
+        },
+        {
+          "feature": "6804-2RS ISO 492 OD (0/-0.011)",
+          "sign": "-1",
+          "min_mm": 31.989,
+          "max_mm": 32.0,
+          "half_tol_mm": 0.0055
+        }
+      ]
+    },
+    {
+      "stack_id": "S2B_J3_6804_INNER_RADIAL_FIT",
+      "subsystem": "J3 Elbow Coaxial (6804-2RS)",
+      "units_note": "Diametral fit (bore - shaft); negative = light press interference",
+      "mean_mm": -0.005,
+      "wc_min_mm": -0.0165,
+      "wc_max_mm": 0.0065,
+      "rss_min_mm": -0.0132,
+      "rss_max_mm": 0.0032,
+      "req_min_mm": -0.02,
+      "req_max_mm": 0.012,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC -0.0165..+0.0065 mm): textbook js6 light transition fit on hollow coaxial sleeve.",
+      "contributors": [
+        {
+          "feature": "6804-2RS ISO 492 bore (0/-0.010)",
+          "sign": "+1",
+          "min_mm": 19.99,
+          "max_mm": 20.0,
+          "half_tol_mm": 0.005
+        },
+        {
+          "feature": "upper.j3_coax_sleeve \u00d820 js6 journal",
+          "sign": "-1",
+          "min_mm": 19.9935,
+          "max_mm": 20.0065,
+          "half_tol_mm": 0.0065
+        }
+      ]
+    },
+    {
+      "stack_id": "S2C_J3_6804_TO_24T_PULLEY_AXIAL_GAP",
+      "subsystem": "J3 Elbow Coaxial (6804-2RS)",
+      "units_note": "Axial running clearance between 6804-2RS outer ring and 24T pulley flange",
+      "mean_mm": 0.335,
+      "wc_min_mm": 0.2,
+      "wc_max_mm": 0.47,
+      "rss_min_mm": 0.2364,
+      "rss_max_mm": 0.4336,
+      "req_min_mm": 0.1,
+      "req_max_mm": 0.6,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC +0.20..+0.47 mm): zero pulley-to-outer-ring rub; optional 0.20 mm inner-race shim washer at G6.",
+      "contributors": [
+        {
+          "feature": "j3_coax_24t -Y face (Y = -16.50 +/-0.05 mm)",
+          "sign": "+1",
+          "min_mm": -16.55,
+          "max_mm": -16.45,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "6804-2RS +Y face (Y = -16.80 +0.05/-0.12 mm)",
+          "sign": "-1",
+          "min_mm": -16.92,
+          "max_mm": -16.75,
+          "half_tol_mm": 0.085
+        }
+      ]
+    },
+    {
+      "stack_id": "S4A_J6_F684ZZ_RADIAL_POCKET_FIT",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "units_note": "Diametral clearance across all 6x F684ZZ pockets (3x gear_base + 3x grip_body_rear)",
+      "mean_mm": 0.0115,
+      "wc_min_mm": 0.0,
+      "wc_max_mm": 0.023,
+      "rss_min_mm": 0.003,
+      "rss_max_mm": 0.02,
+      "req_min_mm": 0.0,
+      "req_max_mm": 0.03,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC 0.000..+0.023 mm): slip-in flanged bearing fit with DIN 6799 E-clip axial retention.",
+      "contributors": [
+        {
+          "feature": "j6_gear_base / grip_body_rear \u00d89 H7 pockets",
+          "sign": "+1",
+          "min_mm": 9.0,
+          "max_mm": 9.015,
+          "half_tol_mm": 0.0075
+        },
+        {
+          "feature": "F684ZZ ISO 492 OD (0/-0.008)",
+          "sign": "-1",
+          "min_mm": 8.992,
+          "max_mm": 9.0,
+          "half_tol_mm": 0.004
+        }
+      ]
+    },
+    {
+      "stack_id": "S4B_J6_F684ZZ_REAR_WALL_CLEARANCE",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "units_note": "Recess of F684ZZ inner barrel end inside 3.60 mm rear wall when 1.00 mm flange seats on -X face (X=63.9)",
+      "mean_mm": 0.66,
+      "wc_min_mm": 0.55,
+      "wc_max_mm": 0.77,
+      "rss_min_mm": 0.5819,
+      "rss_max_mm": 0.7381,
+      "req_min_mm": 0.4,
+      "req_max_mm": 0.9,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC +0.55..+0.77 mm): proves 4.00 mm F684ZZ with 1.00 mm outer flange NEVER protrudes into X=68.0..72.5 gear cavity (+1.05..+1.27 mm to gears).",
+      "contributors": [
+        {
+          "feature": "j6_gear_base rear wall thickness (3.60 +/-0.05 mm)",
+          "sign": "+1",
+          "min_mm": 3.55,
+          "max_mm": 3.65,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "F684ZZ non-flanged barrel length (4.00 - 1.00 = 3.00 +0.00/-0.12 mm)",
+          "sign": "-1",
+          "min_mm": 2.88,
+          "max_mm": 3.0,
+          "half_tol_mm": 0.06
+        }
+      ]
+    },
+    {
+      "stack_id": "S4C_J6_RACK_AXIAL_GUIDANCE_CLEARANCE",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "units_note": "Axial guidance clearance when grip_body_front bolts flush POM-to-POM at X=83.55 mm",
+      "mean_mm": 0.25,
+      "wc_min_mm": 0.19,
+      "wc_max_mm": 0.31,
+      "rss_min_mm": 0.2076,
+      "rss_max_mm": 0.2924,
+      "req_min_mm": 0.15,
+      "req_max_mm": 0.35,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC +0.19..+0.31 mm): guaranteed zero rack bind (>0.15 mm) and tight axial guidance (<0.35 mm).",
+      "contributors": [
+        {
+          "feature": "grip_body_rear T-slot pocket depth (6.25 +/-0.03 mm)",
+          "sign": "+1",
+          "min_mm": 6.22,
+          "max_mm": 6.28,
+          "half_tol_mm": 0.03
+        },
+        {
+          "feature": "rack_r/l axial width (6.00 +/-0.03 mm)",
+          "sign": "-1",
+          "min_mm": 5.97,
+          "max_mm": 6.03,
+          "half_tol_mm": 0.03
+        }
+      ]
+    },
+    {
+      "stack_id": "S4D_J6_ISO13857_SLOT_PINION_DEPTH",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "units_note": "Assembled ISO 13857 Table 4 safety distance from X=98.00 front face to 14T pinion (req >= 2.0 mm)",
+      "mean_mm": 14.5,
+      "wc_min_mm": 14.4,
+      "wc_max_mm": 14.6,
+      "rss_min_mm": 14.4293,
+      "rss_max_mm": 14.5707,
+      "req_min_mm": 14.0,
+      "req_max_mm": 15.0,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC 14.40..14.60 mm): 7.2x ISO 13857 Table 4 minimum even at worst-case minus corner.",
+      "contributors": [
+        {
+          "feature": "grip_body_front standalone plate thickness (14.25 +/-0.05 mm)",
+          "sign": "+1",
+          "min_mm": 14.2,
+          "max_mm": 14.3,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "assembled front-face-to-14T-pinion axial gap (0.25 +/-0.05 mm)",
+          "sign": "+1",
+          "min_mm": 0.2,
+          "max_mm": 0.3,
+          "half_tol_mm": 0.05
+        }
+      ]
+    },
+    {
+      "stack_id": "S5A_WRIST_ZLAP_M2_BOLT_RADIAL_CLEARANCE",
+      "subsystem": "Wrist Z-Lap Rack-to-Blade Joint",
+      "units_note": "Worst-case radial bolt drop-in clearance across 2x M2 bolts at X=101.5, 106.0 mm",
+      "mean_mm": 0.075,
+      "wc_min_mm": 0.025,
+      "wc_max_mm": 0.125,
+      "rss_min_mm": 0.0396,
+      "rss_max_mm": 0.1104,
+      "req_min_mm": 0.02,
+      "req_max_mm": 0.15,
+      "wc_pass": true,
+      "rss_pass": true,
+      "g6_action_note": "PASS (WC +0.025..+0.125 mm): guaranteed drop-in assembly without hand reaming.",
+      "contributors": [
+        {
+          "feature": "rack_r/l \u00d82.20 +/-0.05 mm clearance hole radius",
+          "sign": "+1",
+          "min_mm": 1.075,
+          "max_mm": 1.125,
+          "half_tol_mm": 0.025
+        },
+        {
+          "feature": "M2x0.4 bolt max major radius (1.000 mm)",
+          "sign": "-1",
+          "min_mm": 1.0,
+          "max_mm": 1.0,
+          "half_tol_mm": 0.0
+        },
+        {
+          "feature": "combined CNC true-position offset (+/-0.025 mm rack + +/-0.025 mm blade)",
+          "sign": "-1",
+          "min_mm": 0.0,
+          "max_mm": 0.05,
+          "half_tol_mm": 0.025
+        }
+      ]
+    }
+  ],
+  "belt_and_idler_nonlinear_stack": {
+    "stack_id": "S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL",
+    "subsystem": "J3 Elbow Drive (426-3MGT-15 + \u00d818.0 mm Backside Roller)",
+    "pulley_teeth": "24T -> 44T",
+    "center_distance_spec_mm": "161.30 +/-0.05",
+    "iso13050_belt_spec_mm": "426.00 +/-0.50",
+    "corners": {
+      "nominal": {
+        "center_distance_mm": 161.3,
+        "belt_pitch_mm": 426.0,
+        "open_pitch_mm": 425.166,
+        "positive_takeup_slack_mm": 0.834,
+        "solved_idler_z_mm": 17.067
+      },
+      "belt_short_cd_nominal": {
+        "center_distance_mm": 161.3,
+        "belt_pitch_mm": 425.5,
+        "open_pitch_mm": 425.166,
+        "positive_takeup_slack_mm": 0.334,
+        "solved_idler_z_mm": 18.578
+      },
+      "belt_long_cd_nominal": {
+        "center_distance_mm": 161.3,
+        "belt_pitch_mm": 426.5,
+        "open_pitch_mm": 425.166,
+        "positive_takeup_slack_mm": 1.334,
+        "solved_idler_z_mm": 15.739
+      },
+      "wc_tight_short_belt_long_cd": {
+        "center_distance_mm": 161.35,
+        "belt_pitch_mm": 425.5,
+        "open_pitch_mm": 425.265,
+        "positive_takeup_slack_mm": 0.235,
+        "solved_idler_z_mm": 18.904
+      },
+      "wc_loose_long_belt_short_cd": {
+        "center_distance_mm": 161.25,
+        "belt_pitch_mm": 426.5,
+        "open_pitch_mm": 425.066,
+        "positive_takeup_slack_mm": 1.434,
+        "solved_idler_z_mm": 15.497
+      }
+    },
+    "belt_only_idler_travel_mm": 2.839,
+    "wc_combined_belt_plus_cd_travel_mm": 3.407,
+    "blister_z_stad_hi_mm": 18.7,
+    "blister_inner_wall_z_limit_mm": 19.3,
+    "axle_slot_z_limit_mm": 19.0,
+    "wc_tight_wall_clearance_mm": 0.396,
+    "wc_tight_axle_clearance_mm": 0.096,
+    "wc_tight_clears_guard_and_slot": true,
+    "wc_tight_still_short_mountable": true,
+    "recommended_g6_bracket_slot_travel_mm": 3.6,
+    "recommended_g6_bracket_z_range_mm": [
+      15.4,
+      19.0
+    ],
+    "g6_action_note": "PASS (short-mountable even at WC short belt + long CD: +0.235 mm slack; z_i=18.904 mm clears inner blister wall 19.30 mm by +0.396 mm and axle slot 19.00 mm by +0.096 mm). Actionable G6 detail: cut 3.60 mm vertical M5 slot travel (z_i=15.40..19.00 mm vs 2.84 mm belt-only) on hardened steel j3_elbow_idler bracket to absorb combined \u00b10.50 mm belt + \u00b10.05 mm CD worst-case (3.407 mm), and optionally extend guard stadium elongation +1.6 -> +2.0 mm (z_stad_hi=19.10 mm) at G6 mold/print release for full +0.60 mm nominal wall clearance."
+  }
+}
