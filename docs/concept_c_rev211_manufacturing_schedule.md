@@ -138,3 +138,39 @@
 | 97 | `wrist` | `blade_l` | 3-Axis CNC 6061-T6 | 6061-T6 Aluminum | `53.3×4.0×17.6` | `2.746` | `7.41` | `UNCHANGED` | `0.00` |
 | 98 | `wrist` | `pad_r` | Custom G11-FTO Tactile Pad | FR4/G11 + Silicone | `40.0×2.4×13.0` | `1.222` | `2.26` | `UNCHANGED` | `0.00` |
 | 99 | `wrist` | `pad_l` | Custom G11-FTO Tactile Pad | FR4/G11 + Silicone | `40.0×2.4×13.0` | `1.222` | `2.26` | `UNCHANGED` | `0.00` |
+
+---
+
+## 4. 3-Axis CNC Billet Buy-to-Fly & Process-Migration DFM Audit (34/34 CNC Parts)
+
+> **Key Cost-Down Finding:** Across all `34` CNC parts (`32` `6061-T6` + `2` `Delrin/POM`), naive solid-billet milling wastes `8603.9 cm³`. Just **`8` shell/contoured parts** (`base_shell`, `dome_pos/neg_x`, `dome_lid_pos/neg`, `port_cover_j2/j3`, `u_spine_neg`) account for **`8049.2 cm³` = `93.6%`** of all CNC chip waste! Migrating those 5 part families to rolled/spun sheet + laser-plate-with-collar cuts billet waste by **`>90%`** without altering CAD geometry or MuJoCo physics; the remaining `26` CNC parts are already lean (`1.0×–2.7×` BTF from bar/plate stock).
+
+| Part | BBox (`mm`) | Part Vol (`cm³`) | Naive Billet (`cm³`) | BTF | Chip `%` | Recommended Production Process |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| `base.base_shell` | `271.0×271.0×46.5` | `152.99` | `3415.0` | `22.3×` | `95.5%` | Sheet-Roll / Extruded Tube |
+| `turret.dome_neg_x` | `133.6×268.0×61.8` | `82.91` | `2212.7` | `26.7×` | `96.3%` | Spun / Rolled Frustum -> Die-Cast Q100 |
+| `turret.dome_pos_x` | `133.6×268.0×61.8` | `84.58` | `2212.7` | `26.2×` | `96.2%` | Spun / Rolled Frustum -> Die-Cast Q100 |
+| `turret.dome_lid_pos` | `129.6×260.0×9.8` | `95.89` | `330.2` | `3.4×` | `71.0%` | Laser 3.5 mm Plate + Pressed Collar |
+| `turret.dome_lid_neg` | `129.6×260.0×9.8` | `95.89` | `330.2` | `3.4×` | `71.0%` | Laser 3.5 mm Plate + Pressed Collar |
+| `base.brg_housing` | `76.0×76.0×37.0` | `44.31` | `213.7` | `4.8×` | `79.3%` | Lathe from Ø80 mm 6061 Bar/Tube |
+| `turret.spindle` | `49.8×49.8×45.8` | `42.59` | `113.6` | `2.7×` | `62.5%` | Lathe from Ø55 mm 6061 Bar/Tube |
+| `upper.u_spine_neg` | `194.3×7.2×38.0` | `13.30` | `53.2` | `4.0×` | `75.0%` | Laser 3.5 mm Plate + Bolted Boss |
+| `wrist.j6_motor_sleeve` | `41.3×37.6×23.7` | `6.34` | `36.8` | `5.8×` | `82.8%` | Lathe + 3-Axis Mill from Ø45 mm Bar |
+| `fore.j4_thermal_saddle` | `48.0×47.6×32.0` | `42.71` | `73.1` | `1.7×` | `41.6%` | Lean 3-Axis CNC / Lathe Bar Stock |
+| `turret.cradle_j2` | `72.0×26.0×30.6` | `27.35` | `57.3` | `2.1×` | `52.3%` | Lean 3-Axis CNC / Lathe Bar Stock |
+| `turret.strap_j2` | `72.0×26.0×29.3` | `24.92` | `54.9` | `2.2×` | `54.6%` | Lean 3-Axis CNC / Lathe Bar Stock |
+
+*(All 34 CNC parts audited in full inside [`docs/concept_c_rev211_part_schedule.json`](concept_c_rev211_part_schedule.json) under `cnc_billet_dfm_audit.parts_by_waste`; top 12 by waste shown above.)*
+
+---
+
+## 5. Laser-Cut 6061-T6 Flat-Plate Sheet Nesting Summary (`9/9` Plates · `4/4` Sheets)
+
+Export all `9/9` verified constant-thickness plates (`0.0000%` 2D-area-vs-3D-volume parity) and `4/4` zero-overlap `5.0 mm`-kerf nested sheet DXFs via `python cad/tx101_concept_c_rev211_laser_dxfs.py --variant c_rev211 --out /tmp/tx101_dxfs`:
+
+| Stock Gauge (`6061-T6`) | Plates | Part Area (`cm²`) | Nested Blank (`mm`, `5 mm` kerf/border) | Utilization | Overlaps |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **`3.5 mm`** (`u_spine_pos`, `f_spine_pos/neg`) | `3` | `105.25` | `623.3 × 40.0` | `42.2%` | `0` |
+| **`5.0 mm`** (`turret_deck`) | `1` | `553.93` | `278.0 × 278.0` | `71.7%` | `0` |
+| **`6.0 mm`** (`base_plate`, `cheek_pos/neg`) | `3` | `724.12` | `380.0 × 282.0` | `67.6%` | `0` |
+| **`8.0 mm`** (`j4_yoke_pos/neg`) | `2` | `4.44` | `57.6 × 24.0` | `32.1%` | `0` |

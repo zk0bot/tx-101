@@ -296,6 +296,10 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     assert sched["part_count_c_rev210"] == 98
     assert sched["delta_counts"] == {"UNCHANGED": 87, "MODIFIED": 11, "NEW": 1}
     assert sched["summary_by_process"]["Laser-Cut 6061-T6 Plate"]["count"] == 9
+    ca = sched["cnc_billet_dfm_audit"]
+    assert ca["cnc_part_count"] == 34
+    assert ca["high_waste_migration_part_count"] == 8
+    assert ca["high_waste_share_of_total_pct"] >= 85.0
     saved = json.loads((REPO_ROOT / "docs" / "concept_c_rev211_part_schedule.json").read_text(encoding="utf-8"))
     assert saved == sched
 

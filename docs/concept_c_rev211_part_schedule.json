@@ -93,6 +93,561 @@
       "new": 0
     }
   },
+  "cnc_billet_dfm_audit": {
+    "cnc_part_count": 34,
+    "total_part_volume_cm3": 938.51,
+    "total_naive_billet_cm3": 9542.45,
+    "total_naive_waste_cm3": 8603.94,
+    "high_waste_migration_part_count": 8,
+    "high_waste_migration_cm3": 8049.23,
+    "high_waste_share_of_total_pct": 93.6,
+    "parts_by_waste": [
+      {
+        "part_fq": "base.base_shell",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          271.0,
+          271.0,
+          46.5
+        ],
+        "volume_cm3": 152.989,
+        "billet_cm3": 3415.01,
+        "waste_cm3": 3262.02,
+        "buy_to_fly": 22.32,
+        "chip_removal_pct": 95.5,
+        "recommended_q100_process": "Sheet-Roll / Extruded Tube",
+        "dfm_note": "Roll-form 3.5 mm 6061/5052 sheet ring or part off \u00d8273 mm extruded tube (cuts 22.3x billet waste -> ~1.3x)"
+      },
+      {
+        "part_fq": "turret.dome_neg_x",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          133.6,
+          268.0,
+          61.8
+        ],
+        "volume_cm3": 82.913,
+        "billet_cm3": 2212.74,
+        "waste_cm3": 2129.83,
+        "buy_to_fly": 26.69,
+        "chip_removal_pct": 96.3,
+        "recommended_q100_process": "Spun / Rolled Frustum -> Die-Cast Q100",
+        "dfm_note": "Spin 3.5 mm frustum + laser-split & cut ports (Q1-10) or die-cast A380 (Q100); never hog from solid billet"
+      },
+      {
+        "part_fq": "turret.dome_pos_x",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          133.6,
+          268.0,
+          61.8
+        ],
+        "volume_cm3": 84.582,
+        "billet_cm3": 2212.74,
+        "waste_cm3": 2128.16,
+        "buy_to_fly": 26.16,
+        "chip_removal_pct": 96.2,
+        "recommended_q100_process": "Spun / Rolled Frustum -> Die-Cast Q100",
+        "dfm_note": "Spin 3.5 mm frustum + laser-split & cut ports (Q1-10) or die-cast A380 (Q100); never hog from solid billet"
+      },
+      {
+        "part_fq": "turret.dome_lid_pos",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          129.6,
+          260.0,
+          9.8
+        ],
+        "volume_cm3": 95.894,
+        "billet_cm3": 330.22,
+        "waste_cm3": 234.33,
+        "buy_to_fly": 3.44,
+        "chip_removal_pct": 71.0,
+        "recommended_q100_process": "Laser 3.5 mm Plate + Pressed Collar",
+        "dfm_note": "Split raised \u00d820 mm umbilical collar into turned press-in/bolted ring -> 100% 2D flat laser lid"
+      },
+      {
+        "part_fq": "turret.dome_lid_neg",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          129.6,
+          260.0,
+          9.8
+        ],
+        "volume_cm3": 95.894,
+        "billet_cm3": 330.22,
+        "waste_cm3": 234.33,
+        "buy_to_fly": 3.44,
+        "chip_removal_pct": 71.0,
+        "recommended_q100_process": "Laser 3.5 mm Plate + Pressed Collar",
+        "dfm_note": "Split raised \u00d820 mm umbilical collar into turned press-in/bolted ring -> 100% 2D flat laser lid"
+      },
+      {
+        "part_fq": "base.brg_housing",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          76.0,
+          76.0,
+          37.0
+        ],
+        "volume_cm3": 44.315,
+        "billet_cm3": 213.71,
+        "waste_cm3": 169.4,
+        "buy_to_fly": 4.82,
+        "chip_removal_pct": 79.3,
+        "recommended_q100_process": "Lathe from \u00d880 mm 6061 Bar/Tube",
+        "dfm_note": "Turn concentric \u00d865 H7 bearing bores on 2-axis CNC lathe from thick-wall tube"
+      },
+      {
+        "part_fq": "turret.spindle",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          49.8,
+          49.8,
+          45.8
+        ],
+        "volume_cm3": 42.591,
+        "billet_cm3": 113.59,
+        "waste_cm3": 71.0,
+        "buy_to_fly": 2.67,
+        "chip_removal_pct": 62.5,
+        "recommended_q100_process": "Lathe from \u00d855 mm 6061 Bar/Tube",
+        "dfm_note": "Turn \u00d850 js6 bearing journals & \u00d836 hollow bore on 2-axis CNC lathe from bar/tube"
+      },
+      {
+        "part_fq": "upper.u_spine_neg",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          194.3,
+          7.2,
+          38.0
+        ],
+        "volume_cm3": 13.297,
+        "billet_cm3": 53.16,
+        "waste_cm3": 39.86,
+        "buy_to_fly": 4.0,
+        "chip_removal_pct": 75.0,
+        "recommended_q100_process": "Laser 3.5 mm Plate + Bolted Boss",
+        "dfm_note": "Laser-cut flat 3.5 mm spine + press/bolt turned 6804-2RS boss ring (eliminates 194 mm 2.5D hogging)"
+      },
+      {
+        "part_fq": "wrist.j6_motor_sleeve",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          41.3,
+          37.6,
+          23.7
+        ],
+        "volume_cm3": 6.343,
+        "billet_cm3": 36.8,
+        "waste_cm3": 30.46,
+        "buy_to_fly": 5.8,
+        "chip_removal_pct": 82.8,
+        "recommended_q100_process": "Lathe + 3-Axis Mill from \u00d845 mm Bar",
+        "dfm_note": "Turn \u00d820.3 motor bore & 1.70 mm wall, then mill symmetric \u00b1X M2 bolt ears & thermal bridge tab"
+      },
+      {
+        "part_fq": "fore.j4_thermal_saddle",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          48.0,
+          47.6,
+          32.0
+        ],
+        "volume_cm3": 42.707,
+        "billet_cm3": 73.11,
+        "waste_cm3": 30.4,
+        "buy_to_fly": 1.71,
+        "chip_removal_pct": 41.6,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "turret.cradle_j2",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          72.0,
+          26.0,
+          30.6
+        ],
+        "volume_cm3": 27.35,
+        "billet_cm3": 57.28,
+        "waste_cm3": 29.93,
+        "buy_to_fly": 2.09,
+        "chip_removal_pct": 52.3,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "turret.strap_j2",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          72.0,
+          26.0,
+          29.3
+        ],
+        "volume_cm3": 24.917,
+        "billet_cm3": 54.85,
+        "waste_cm3": 29.93,
+        "buy_to_fly": 2.2,
+        "chip_removal_pct": 54.6,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "turret.cradle_j3",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          72.0,
+          26.0,
+          30.6
+        ],
+        "volume_cm3": 27.35,
+        "billet_cm3": 57.28,
+        "waste_cm3": 29.93,
+        "buy_to_fly": 2.09,
+        "chip_removal_pct": 52.3,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "turret.strap_j3",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          72.0,
+          26.0,
+          29.3
+        ],
+        "volume_cm3": 24.917,
+        "billet_cm3": 54.85,
+        "waste_cm3": 29.93,
+        "buy_to_fly": 2.2,
+        "chip_removal_pct": 54.6,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "wrist.grip_body_rear",
+        "process": "3-Axis CNC Delrin/POM",
+        "bbox_mm": [
+          10.55,
+          90.0,
+          55.4
+        ],
+        "volume_cm3": 23.048,
+        "billet_cm3": 52.6,
+        "waste_cm3": 29.55,
+        "buy_to_fly": 2.28,
+        "chip_removal_pct": 56.2,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "turret.fan_shroud",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          16.4,
+          46.0,
+          51.2
+        ],
+        "volume_cm3": 11.312,
+        "billet_cm3": 38.63,
+        "waste_cm3": 27.32,
+        "buy_to_fly": 3.41,
+        "chip_removal_pct": 70.7,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "upper.j2_hub_sleeve",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          24.0,
+          70.1,
+          24.0
+        ],
+        "volume_cm3": 23.247,
+        "billet_cm3": 40.38,
+        "waste_cm3": 17.13,
+        "buy_to_fly": 1.74,
+        "chip_removal_pct": 42.4,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "upper.j3_coax_sleeve",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          20.0,
+          76.6,
+          20.0
+        ],
+        "volume_cm3": 14.814,
+        "billet_cm3": 30.64,
+        "waste_cm3": 15.83,
+        "buy_to_fly": 2.07,
+        "chip_removal_pct": 51.7,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "base.j1_vert_brg_tower",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          29.5,
+          20.0,
+          36.4
+        ],
+        "volume_cm3": 10.065,
+        "billet_cm3": 21.48,
+        "waste_cm3": 11.42,
+        "buy_to_fly": 2.13,
+        "chip_removal_pct": 53.1,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "turret.port_cover_j2",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          20.2,
+          24.31,
+          24.0
+        ],
+        "volume_cm3": 1.441,
+        "billet_cm3": 11.79,
+        "waste_cm3": 10.35,
+        "buy_to_fly": 8.18,
+        "chip_removal_pct": 87.8,
+        "recommended_q100_process": "Laser 2.0 mm Sheet + R134 Roll",
+        "dfm_note": "Laser-cut flat 5052 blank + simple single-axis cylindrical roll (cuts 8.2x curved CNC waste)"
+      },
+      {
+        "part_fq": "turret.port_cover_j3",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          20.2,
+          24.31,
+          24.0
+        ],
+        "volume_cm3": 1.441,
+        "billet_cm3": 11.79,
+        "waste_cm3": 10.35,
+        "buy_to_fly": 8.18,
+        "chip_removal_pct": 87.8,
+        "recommended_q100_process": "Laser 2.0 mm Sheet + R134 Roll",
+        "dfm_note": "Laser-cut flat 5052 blank + simple single-axis cylindrical roll (cuts 8.2x curved CNC waste)"
+      },
+      {
+        "part_fq": "wrist.rack_r",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          31.0,
+          49.0,
+          6.2
+        ],
+        "volume_cm3": 2.1,
+        "billet_cm3": 9.42,
+        "waste_cm3": 7.32,
+        "buy_to_fly": 4.49,
+        "chip_removal_pct": 77.7,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "wrist.rack_l",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          31.0,
+          49.0,
+          6.2
+        ],
+        "volume_cm3": 2.1,
+        "billet_cm3": 9.42,
+        "waste_cm3": 7.32,
+        "buy_to_fly": 4.49,
+        "chip_removal_pct": 77.7,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "wrist.j6_gear_base",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          8.9,
+          26.8,
+          50.4
+        ],
+        "volume_cm3": 6.971,
+        "billet_cm3": 12.02,
+        "waste_cm3": 5.05,
+        "buy_to_fly": 1.72,
+        "chip_removal_pct": 42.0,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "wrist.grip_body_front",
+        "process": "3-Axis CNC Delrin/POM",
+        "bbox_mm": [
+          14.25,
+          90.0,
+          32.0
+        ],
+        "volume_cm3": 36.956,
+        "billet_cm3": 41.04,
+        "waste_cm3": 4.08,
+        "buy_to_fly": 1.11,
+        "chip_removal_pct": 10.0,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "base.j1_cradle",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          54.0,
+          28.0,
+          7.0
+        ],
+        "volume_cm3": 8.107,
+        "billet_cm3": 10.58,
+        "waste_cm3": 2.47,
+        "buy_to_fly": 1.31,
+        "chip_removal_pct": 23.4,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "wrist.wrist_flange",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          4.4,
+          38.0,
+          38.0
+        ],
+        "volume_cm3": 4.99,
+        "billet_cm3": 6.35,
+        "waste_cm3": 1.36,
+        "buy_to_fly": 1.27,
+        "chip_removal_pct": 21.4,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "turret.j2_outboard_stanchion",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          20.0,
+          5.0,
+          40.8
+        ],
+        "volume_cm3": 2.906,
+        "billet_cm3": 4.08,
+        "waste_cm3": 1.17,
+        "buy_to_fly": 1.4,
+        "chip_removal_pct": 28.8,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "turret.j3_outboard_stanchion",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          20.0,
+          5.0,
+          40.8
+        ],
+        "volume_cm3": 2.906,
+        "billet_cm3": 4.08,
+        "waste_cm3": 1.17,
+        "buy_to_fly": 1.4,
+        "chip_removal_pct": 28.8,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "wrist.blade_r",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          53.3,
+          4.0,
+          17.6
+        ],
+        "volume_cm3": 2.746,
+        "billet_cm3": 3.75,
+        "waste_cm3": 1.0,
+        "buy_to_fly": 1.37,
+        "chip_removal_pct": 26.8,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "wrist.blade_l",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          53.3,
+          4.0,
+          17.6
+        ],
+        "volume_cm3": 2.746,
+        "billet_cm3": 3.75,
+        "waste_cm3": 1.0,
+        "buy_to_fly": 1.37,
+        "chip_removal_pct": 26.8,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "wrist.j6_motor_endcap",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          34.0,
+          1.6,
+          23.7
+        ],
+        "volume_cm3": 0.767,
+        "billet_cm3": 1.29,
+        "waste_cm3": 0.52,
+        "buy_to_fly": 1.68,
+        "chip_removal_pct": 40.5,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "upper.u_cross_tie",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          16.0,
+          38.6,
+          10.0
+        ],
+        "volume_cm3": 6.176,
+        "billet_cm3": 6.18,
+        "waste_cm3": 0.0,
+        "buy_to_fly": 1.0,
+        "chip_removal_pct": 0.1,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      },
+      {
+        "part_fq": "fore.f_cross_tie",
+        "process": "3-Axis CNC 6061-T6",
+        "bbox_mm": [
+          16.0,
+          47.6,
+          10.0
+        ],
+        "volume_cm3": 7.616,
+        "billet_cm3": 7.62,
+        "waste_cm3": 0.0,
+        "buy_to_fly": 1.0,
+        "chip_removal_pct": 0.1,
+        "recommended_q100_process": "Lean 3-Axis CNC / Lathe Bar Stock",
+        "dfm_note": "Already lean BTF from standard bar/plate stock; keep 3-axis CNC"
+      }
+    ]
+  },
   "parts": [
     {
       "subassembly": "base",
