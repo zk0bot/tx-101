@@ -1333,6 +1333,8 @@ def main() -> int:
     ap.add_argument("--export-step", action="store_true")
     ap.add_argument("--variant", choices=("c_rev210", "c_rev211"), default="c_rev210")
     args = ap.parse_args()
+    if (args.export_meshes or args.export_step) and args.out is None:
+        ap.error("--export-meshes and --export-step require --out <dir>")
     l1, l2 = (161.3, 182.0) if args.variant == "c_rev211" else (140.0, 155.0)
     rep = run_study(out_dir=args.out, export_meshes=args.export_meshes, export_step=args.export_step, l1_mm=l1, l2_mm=l2)
     print(json.dumps(rep, indent=2))

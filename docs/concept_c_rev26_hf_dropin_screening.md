@@ -1,6 +1,6 @@
-# TX-101 Concept C-Rev2.6 → C-Rev2.10 — Certified HF `corpus-20261201/` Drop-In Screening & 3-Factor Ablation
+# TX-101 Concept C-Rev2.6 → C-Rev2.11 — Certified HF `corpus-20261201/` Drop-In Screening & 3-Factor Ablation
 
-> **Date:** 2026-12-31 · **Status:** `SIM_SCREENING_ONLY` · Physical Bench Gates **`G2–G15 OPEN`** · `stage2_full_metal_ready = false` · `mjEQ_WELD = 0` (zero dynamic welds, unmodified HF scene objects & `CRITERIA.md` scoring)
+> **Date:** 2027-01-01 · **Status:** `SIM_SCREENING_ONLY` · Physical Bench Gates **`G2–G15 OPEN`** · `stage2_full_metal_ready = false` · `mjEQ_WELD = 0` (zero dynamic welds, unmodified HF scene objects & `CRITERIA.md` scoring)
 > **Purpose:** Empirically test whether Stage-2 **`Concept C-Rev2.6`** (`J2_Z = 216.0 mm`, `Ø272 mm` circular saucer base, `116 mm` gripper + outboard `+Y` `J6` gear bay, `10.1473 kg` OCCT inertia) can drop directly into the existing enclosed SO-101 wooden training arena (`83` rigid/articulated scenes across `block`, `eye`, `ring`, `tool` in `zk0bot/sim-scene-solutions` `corpus-20261201/`), compared honestly against **`Rev 3.3f`** (`83 / 83 = 100.0%`).
 
 ---

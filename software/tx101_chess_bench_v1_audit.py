@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """TX-101 & SO-101 — Chess Bench v1 Geometry, Seam Tolerance & Folded-Storage Audit.
 
-Addresses all 3 asks of Muse's work order (20261228-1650-muse-chess-bench-v1-geometry-workorder.md):
+Addresses all 3 asks of the Chess Bench v1 geometry audit specification:
   1. Adjacent-piece clearance (collars 14-18 mm, 23.8 mm squares, 12 mm @ 45 deg vs 0 deg vs 22 mm stock vs SO-101)
      + 64-square (a1..h8) + side capture-tray top-down IK reach map + rank 4<->5 seam-crossing carry clearance.
   2. Real MuJoCo 4.2.0 hinge/seam step (dz) & gap (dg) piece-stability sweep (King 52 mm & Pawn 28 mm, zero-weld).
