@@ -3,6 +3,11 @@
   "open_gates": "G2-G15 OPEN",
   "concept": "Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, Primary 426-3MGT-15, exact OCCT 0.5274/0.5535 kg)",
   "collision_model": "TRUE \u00d8272/\u00d8268 mm circular saucer + right-handed +0.0191 hood in HF rotated gripper frame + dynamic stretched arm capsules",
+  "trajectory_upgrades": [
+    "face-aligned cube grasp yaw priority ([ya, ya+pi/2, ra+pi/2])",
+    "high-arc transit over tall pegs before descent on tilted far-reach rings",
+    "tilt-matched horizontal ring drop (R_drop = R_pick + dz_ring vertical compensation)"
+  ],
   "torque_caps_nm": [
     2.57,
     4.62,
@@ -12,10 +17,10 @@
     0.6
   ],
   "mjEQ_WELD_active": 0,
-  "elapsed_s": 36.8,
+  "elapsed_s": 32.1,
   "mode_a_dx0": {
     "label": "C-Rev2.11 (161.3/182.0) @ dx=0mm (TRUE \u00d8272mm col)",
-    "elapsed_s": 11.9,
+    "elapsed_s": 10.6,
     "tasks": {
       "block": {
         "pass": 16,
@@ -44,19 +49,19 @@
     },
     "total_pass": 45,
     "total_clear": 45,
-    "total_scenes": 83
+    "total_scenes": 83,
+    "total_weld_steps": 0,
+    "total_post_rollout_saucer_hits": 0
   },
   "mode_b_dx80": {
     "label": "C-Rev2.11 (161.3/182.0) @ dx=-80mm (TRUE \u00d8272mm col)",
-    "elapsed_s": 25.0,
+    "elapsed_s": 21.5,
     "tasks": {
       "block": {
-        "pass": 17,
+        "pass": 18,
         "clear": 18,
         "total": 20,
-        "fails_among_clear": [
-          "spec08"
-        ]
+        "fails_among_clear": []
       },
       "eye": {
         "pass": 8,
@@ -65,17 +70,10 @@
         "fails_among_clear": []
       },
       "ring": {
-        "pass": 19,
+        "pass": 25,
         "clear": 25,
         "total": 25,
-        "fails_among_clear": [
-          "rd_spec12",
-          "rd_spec12-wave5",
-          "rd_spec12-wave2",
-          "rd_spec12-wave4",
-          "rd_spec12-brave3",
-          "rd_spec12-wave3"
-        ]
+        "fails_among_clear": []
       },
       "tool": {
         "pass": 15,
@@ -84,8 +82,16 @@
         "fails_among_clear": []
       }
     },
-    "total_pass": 59,
+    "total_pass": 66,
     "total_clear": 66,
-    "total_scenes": 83
+    "total_scenes": 83,
+    "total_weld_steps": 0,
+    "total_post_rollout_saucer_hits": 0
+  },
+  "mid_rollout_saucer_contact_audit": {
+    "checked_every_n_steps": 5,
+    "mode_a_dx0_mid_rollout_saucer_hit_scenes": [],
+    "mode_b_dx80_mid_rollout_saucer_hit_scenes": [],
+    "all_111_clear_scenes_zero_saucer_hits": true
   }
 }

@@ -1044,6 +1044,7 @@ def _all_pairs_check(items: list[tuple[str, str, bd.Solid]]) -> tuple[int, dict[
 def run_study(
     out_dir: Path | None = None,
     export_meshes: bool = False,
+    export_step: bool = False,
     l1_mm: float | None = None,
     l2_mm: float | None = None,
 ) -> dict[str, Any]:
@@ -1054,12 +1055,12 @@ def run_study(
     if l2_mm is not None:
         L2_MM = float(l2_mm)
     try:
-        return _run_study_impl(out_dir=out_dir, export_meshes=export_meshes)
+        return _run_study_impl(out_dir=out_dir, export_meshes=export_meshes, export_step=export_step)
     finally:
         L1_MM, L2_MM = prev_l1, prev_l2
 
 
-def _run_study_impl(out_dir: Path | None = None, export_meshes: bool = False) -> dict[str, Any]:
+def _run_study_impl(out_dir: Path | None = None, export_meshes: bool = False, export_step: bool = False) -> dict[str, Any]:
     base = _build_base_stationary()
     turret = _build_turret_dome()
     upper = _build_upper_arm_local()
@@ -1220,13 +1221,24 @@ def _run_study_impl(out_dir: Path | None = None, export_meshes: bool = False) ->
             for pname, solid in grp.items():
                 bd.export_stl(solid, str(gdir / f"{pname}.stl"))
 
+    is_c211 = abs(L1_MM - 161.3) < 1e-6 and abs(L2_MM - 182.0) < 1e-6
+    if export_step and out_dir is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        labeled = []
+        for g, k, s in zero_items:
+            sc = bd.Shape(s.wrapped)
+            sc.label = f"{g}_{k}"
+            labeled.append(sc)
+        asm_name = "TX101_Concept_C_Rev2_11" if is_c211 else "TX101_Concept_C_Rev2_10"
+        comp = bd.Compound(children=labeled, label=asm_name)
+        bd.export_step(comp, str(out_dir / f"{asm_name.lower()}_assembly.step"))
+
     multi_body_parts = {f"{g}.{k}": len(s.solids()) for g, k, s in zero_items if len(s.solids()) != 1}
     all_sweep_clear = all(len(v["clashes_mm3"]) == 0 for v in sweep_results.values())
     all_stroke_clear = all(
         len(v["clashes_mm3"]) == 0 and v["pinion_center_mesh_and_enclosed_ok"]
         for v in stroke_results.values()
     )
-    is_c211 = abs(L1_MM - 161.3) < 1e-6 and abs(L2_MM - 182.0) < 1e-6
     concept_label = (
         "Concept C-Rev2.11 (L1=161.3/L2=182.0 Primary 426-3MGT-15 Extended-Reach Candidate) — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)"
         if is_c211
@@ -1318,10 +1330,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--export-meshes", action="store_true")
+    ap.add_argument("--export-step", action="store_true")
     ap.add_argument("--variant", choices=("c_rev210", "c_rev211"), default="c_rev210")
     args = ap.parse_args()
     l1, l2 = (161.3, 182.0) if args.variant == "c_rev211" else (140.0, 155.0)
-    rep = run_study(out_dir=args.out, export_meshes=args.export_meshes, l1_mm=l1, l2_mm=l2)
+    rep = run_study(out_dir=args.out, export_meshes=args.export_meshes, export_step=args.export_step, l1_mm=l1, l2_mm=l2)
     print(json.dumps(rep, indent=2))
     return 0 if rep["interference_free_all_poses"] else 1
 
