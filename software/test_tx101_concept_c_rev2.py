@@ -347,3 +347,10 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     assert saved_cc == cc
     saved_cc_md = (REPO_ROOT / "docs" / "concept_c_rev211_commissioning_contract.md").read_text(encoding="utf-8")
     assert saved_cc_md == CC211.render_markdown(cc, sc)
+
+    runbook_md = (REPO_ROOT / "docs" / "concept_c_rev211_assembly_runbook.md").read_text(encoding="utf-8")
+    assert "SIM_SCREENING_ONLY" in runbook_md and "G2–G15 OPEN" in runbook_md
+    for p in sched["parts"]:
+        assert f"`{p['part']}`" in runbook_md, f"Assembly runbook missing part {p['subassembly']}.{p['part']}"
+    for token in ("414-3MGT-09", "360-3MGT-09", "426-3MGT-15", "6810-2RS", "6804-2RS", "F684ZZ", "625-2RS"):
+        assert token in runbook_md, f"Assembly runbook missing hardware token {token}"
