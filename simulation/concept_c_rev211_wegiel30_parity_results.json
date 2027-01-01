@@ -1,11 +1,24 @@
 {
   "status": "SIM_SCREENING_ONLY",
   "open_gates": "G2-G15 OPEN",
-  "concept": "Concept C-Rev2.11 (L1=165, L2=180, R=475.5 mm)",
+  "concept": "Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, Primary 426-3MGT-15)",
+  "engine": "MuJoCo 4.2.0",
+  "zero_weld_verified": true,
+  "zero_saucer_hits_verified": true,
+  "hot_continuous_torque_caps_nm": [
+    2.57,
+    4.62,
+    4.47,
+    1.13,
+    0.45,
+    0.6
+  ],
   "pass_count": 8,
   "total_count": 8,
-  "all_pass": true,
-  "results": [
+  "mean_cycle_time_s": 4.73,
+  "max_neighbor_shift_mm": 0.0,
+  "max_j2_hot_cont_pct": 90.1,
+  "tasks": [
     {
       "task_id": "pawn_crowded_rank_45deg",
       "piece": "pawn",
@@ -17,11 +30,11 @@
       "weld_count": 0,
       "saucer_hits": 0,
       "cycle_time_s": 4.0,
-      "target_err_mm": 3.59,
+      "target_err_mm": 2.4,
       "max_neighbor_shift_mm": 0.0,
-      "peak_tau_j2_nm": 3.672,
-      "peak_tau_j3_nm": 2.115,
-      "j2_hot_cont_pct": 79.5,
+      "peak_tau_j2_nm": 3.663,
+      "peak_tau_j3_nm": 2.135,
+      "j2_hot_cont_pct": 79.3,
       "pass": true
     },
     {
@@ -35,11 +48,11 @@
       "weld_count": 0,
       "saucer_hits": 0,
       "cycle_time_s": 4.0,
-      "target_err_mm": 3.58,
+      "target_err_mm": 3.42,
       "max_neighbor_shift_mm": 0.0,
-      "peak_tau_j2_nm": 3.632,
-      "peak_tau_j3_nm": 2.133,
-      "j2_hot_cont_pct": 78.6,
+      "peak_tau_j2_nm": 3.607,
+      "peak_tau_j3_nm": 2.153,
+      "j2_hot_cont_pct": 78.1,
       "pass": true
     },
     {
@@ -53,11 +66,11 @@
       "weld_count": 0,
       "saucer_hits": 0,
       "cycle_time_s": 4.0,
-      "target_err_mm": 3.6,
+      "target_err_mm": 3.42,
       "max_neighbor_shift_mm": 0.0,
-      "peak_tau_j2_nm": 3.608,
-      "peak_tau_j3_nm": 2.149,
-      "j2_hot_cont_pct": 78.1,
+      "peak_tau_j2_nm": 3.579,
+      "peak_tau_j3_nm": 2.169,
+      "j2_hot_cont_pct": 77.5,
       "pass": true
     },
     {
@@ -71,11 +84,11 @@
       "weld_count": 0,
       "saucer_hits": 0,
       "cycle_time_s": 4.0,
-      "target_err_mm": 3.61,
+      "target_err_mm": 3.44,
       "max_neighbor_shift_mm": 0.0,
-      "peak_tau_j2_nm": 3.609,
-      "peak_tau_j3_nm": 2.157,
-      "j2_hot_cont_pct": 78.1,
+      "peak_tau_j2_nm": 3.58,
+      "peak_tau_j3_nm": 2.177,
+      "j2_hot_cont_pct": 77.5,
       "pass": true
     },
     {
@@ -89,11 +102,11 @@
       "weld_count": 0,
       "saucer_hits": 0,
       "cycle_time_s": 4.0,
-      "target_err_mm": 3.6,
+      "target_err_mm": 3.42,
       "max_neighbor_shift_mm": 0.0,
-      "peak_tau_j2_nm": 3.597,
-      "peak_tau_j3_nm": 2.18,
-      "j2_hot_cont_pct": 77.9,
+      "peak_tau_j2_nm": 3.567,
+      "peak_tau_j3_nm": 2.201,
+      "j2_hot_cont_pct": 77.2,
       "pass": true
     },
     {
@@ -107,11 +120,11 @@
       "weld_count": 0,
       "saucer_hits": 0,
       "cycle_time_s": 4.0,
-      "target_err_mm": 3.58,
+      "target_err_mm": 3.43,
       "max_neighbor_shift_mm": 0.0,
-      "peak_tau_j2_nm": 3.546,
-      "peak_tau_j3_nm": 2.202,
-      "j2_hot_cont_pct": 76.8,
+      "peak_tau_j2_nm": 3.515,
+      "peak_tau_j3_nm": 2.223,
+      "j2_hot_cont_pct": 76.1,
       "pass": true
     },
     {
@@ -125,31 +138,42 @@
       "weld_count": 0,
       "saucer_hits": 0,
       "cycle_time_s": 4.15,
-      "target_err_mm": 0.42,
+      "target_err_mm": 1.82,
       "max_neighbor_shift_mm": 0.0,
-      "peak_tau_j2_nm": 3.614,
-      "peak_tau_j3_nm": 1.737,
-      "j2_hot_cont_pct": 78.2,
+      "peak_tau_j2_nm": 3.633,
+      "peak_tau_j3_nm": 1.78,
+      "j2_hot_cont_pct": 78.6,
       "pass": true
     },
     {
       "task_id": "wegiel30_a8_far_corner_r413p5_roundtrip",
+      "piece": "queen_or_knight",
+      "mode": "tilted_40deg_tangential_vertical_pads_a8_r413p5_roundtrip_flat_table",
       "a8_xy_mm": [
         400.0,
         -105.0
       ],
       "a8_radius_mm": 413.55,
+      "capture_xy_mm": [
+        215.0,
+        -175.0
+      ],
+      "capture_radius_mm": 277.22,
       "wood_near_mm": 145.0,
+      "board_envelope_note": "Conservative 300 mm outer envelope (r=413.55 mm > 295 mm WEGIEL30_SPEC r=411.13 mm); lone piece on flat z=0 tabletop without raised 24 mm plinth or adjacent b8/a7 neighbors",
       "wrist_tilt_deg": 40.0,
       "weld_count": 0,
       "saucer_hits": 0,
-      "leg1_a8_to_capture_err_mm": 5.53,
+      "cycle_time_s": 9.7,
+      "target_err_mm": 5.1,
+      "leg1_a8_to_capture_err_mm": 4.04,
       "leg1_capture_upright_rzz": 1.0,
-      "leg2_capture_to_a8_err_mm": 7.89,
+      "leg2_capture_to_a8_err_mm": 5.1,
       "leg2_a8_upright_rzz": 1.0,
-      "peak_tau_j2_nm": 4.097,
-      "peak_tau_j3_nm": 3.178,
-      "j2_hot_cont_pct": 88.7,
+      "max_neighbor_shift_mm": 0.0,
+      "peak_tau_j2_nm": 4.163,
+      "peak_tau_j3_nm": 3.26,
+      "j2_hot_cont_pct": 90.1,
       "pass": true
     }
   ]

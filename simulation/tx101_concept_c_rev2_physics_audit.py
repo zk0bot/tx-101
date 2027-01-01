@@ -51,8 +51,6 @@ import tx101_concept_c_rev2_dome_study as _cad_mod  # noqa: E402
 from tx101_concept_c_rev2_dome_study import (  # noqa: E402
     BASE_R_BOT,
     J2_Z_MM,
-    L1_MM,
-    L2_MM,
     L_WRIST_MM,
     run_study,
 )
@@ -150,8 +148,8 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
     mjr, cjr, ijr = ws["jaw_r"]["mass_kg"], [v * 1e-3 for v in ws["jaw_r"]["com_rel_roll_closed_mm"]], ws["jaw_r"]["diaginertia_kgm2"]
     mjl, cjl, ijl = ws["jaw_l"]["mass_kg"], [v * 1e-3 for v in ws["jaw_l"]["com_rel_roll_closed_mm"]], ws["jaw_l"]["diaginertia_kgm2"]
 
-    l1 = float(_cad_mod.L1_MM) * 1e-3
-    l2 = float(_cad_mod.L2_MM) * 1e-3
+    l1 = float(cad["kinematics_mm"]["L1_mm"]) * 1e-3
+    l2 = float(cad["kinematics_mm"]["L2_mm"]) * 1e-3
     jz = J2_Z_MM * 1e-3
     lw = L_WRIST_MM * 1e-3
 
@@ -191,7 +189,12 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
       <geom name="payload_500g_geom" type="box" size="0.020 0.020 0.022" friction="1.2 0.02 0.01" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.35 0.42 0.50 1"/>
     </body>"""
 
-    return f"""<mujoco model="tx101_concept_c_rev210">
+    u_col_x1 = l1 - 0.052
+    f_col_x0 = 0.0505 if l1 > 0.145 else 0.048
+    f_col_x1 = l2 - 0.033
+    model_name = "tx101_concept_c_rev211" if (abs(l1 - 0.140) > 1e-6 or abs(l2 - 0.155) > 1e-6) else "tx101_concept_c_rev210"
+
+    return f"""<mujoco model="{model_name}">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
   <contact>
@@ -216,11 +219,11 @@ def _build_xml(cad: dict[str, Any], with_tasks: bool = True, with_static_payload
         <body name="upper_link" pos="0 0 {jz:.5f}">
           <joint name="j2" type="hinge" axis="0 1 0" range="-1.92 0.44" armature="0.0" damping="1.4"/>
           <inertial pos="{cu[0]:.5f} {cu[1]:.5f} {cu[2]:.5f}" mass="{mu:.4f}" diaginertia="{iu[0]:.6f} {iu[1]:.6f} {iu[2]:.6f}"/>
-          <geom name="upper_col" type="capsule" fromto="0.026 0 0 0.088 0 0" size="0.030"/>
+          <geom name="upper_col" type="capsule" fromto="0.026 0 0 {u_col_x1:.5f} 0 0" size="0.030"/>
           <body name="fore_link" pos="{l1:.5f} 0 0">
             <joint name="j3" type="hinge" axis="0 1 0" range="-2.01 2.01" armature="0.0" damping="1.2"/>
             <inertial pos="{cf[0]:.5f} {cf[1]:.5f} {cf[2]:.5f}" mass="{mf:.4f}" diaginertia="{if_[0]:.6f} {if_[1]:.6f} {if_[2]:.6f}"/>
-            <geom name="fore_col" type="capsule" fromto="0.048 0 0 0.122 0 0" size="0.030"/>
+            <geom name="fore_col" type="capsule" fromto="{f_col_x0:.5f} 0 0 {f_col_x1:.5f} 0 0" size="0.030"/>
             <body name="wrist_link" pos="{l2:.5f} 0 0">
               <joint name="j4" type="hinge" axis="0 1 0" range="-1.75 1.75" armature="0.022" damping="0.6"/>
               <inertial pos="{cwl[0]:.5f} {cwl[1]:.5f} {cwl[2]:.5f}" mass="{mwl:.4f}" diaginertia="{iwl[0]:.6f} {iwl[1]:.6f} {iwl[2]:.6f}"/>
@@ -739,13 +742,21 @@ def _run_audit_and_rollout_impl(rollout_out: Path | None = None) -> dict[str, An
         sa = out["static_and_safety_audit"]
         reach_m = float(sa["full_reach_mm"]) * 1e-3
         tau_1p10s = m11_500g * (1.5 * 4.0 * math.pi * 0.5 / (1.10 ** 2))
-        t_sls_s = (0.5 * math.pi * reach_m) / V_SLS_WORK_MPS
-        tau_sls = m11_500g * (1.5 * 4.0 * math.pi * 0.5 / (t_sls_s ** 2))
+        t_sls_const_s = (0.5 * math.pi * reach_m) / V_SLS_WORK_MPS
+        t_sls_cubic_s = 1.5 * t_sls_const_s
+        tau_sls_cubic = m11_500g * (1.5 * 4.0 * math.pi * 0.5 / (t_sls_cubic_s ** 2))
         sa["tau_j1_90deg_1p10s_smooth_500g_nm"] = round(tau_1p10s, 3)
         sa["j1_pass_1p10s_slew_cap_500g"] = tau_1p10s <= J1_CONT_NM
-        sa["j1_sls_0p40mps_min_slew_s"] = round(t_sls_s, 2)
-        sa["tau_j1_sls_0p40mps_500g_nm"] = round(tau_sls, 3)
-        sa["j1_pass_under_sls_0p40mps_500g"] = tau_sls <= J1_CONT_NM
+        sa["j1_sls_0p40mps_const_speed_lb_s"] = round(t_sls_const_s, 2)
+        sa["j1_sls_0p40mps_cubic_min_slew_s"] = round(t_sls_cubic_s, 2)
+        sa["tau_j1_sls_0p40mps_cubic_500g_nm"] = round(tau_sls_cubic, 3)
+        sa["j1_pass_under_sls_0p40mps_500g"] = tau_sls_cubic <= J1_CONT_NM
+        # Scale dome steady heat budget honestly for C-Rev2.11 higher worst-case J2/J3 I^2R copper losses:
+        # C-Rev2.10 28.5 W = 2.5 W brakes + ~16.0 W J2/J3 copper (at 3.217/2.592 N*m) + ~10.0 W J1/ctrl/overhead
+        j2_ratio2 = (max_t2_drv / 3.217) ** 2
+        j3_ratio2 = (max_t3_drv / 2.592) ** 2
+        copper_scaled_w = 10.0 * j2_ratio2 + 6.0 * j3_ratio2
+        sa["dome_thermal_screening_budget"]["dome_steady_heat_est_w"] = round(12.5 + copper_scaled_w, 1)
     return out
 
 
@@ -755,7 +766,7 @@ def main() -> int:
     ap.add_argument("--rollout-out", type=Path, default=None)
     ap.add_argument("--variant", choices=("c_rev210", "c_rev211"), default="c_rev210")
     args = ap.parse_args()
-    l1, l2 = (165.0, 180.0) if args.variant == "c_rev211" else (140.0, 155.0)
+    l1, l2 = (161.3, 182.0) if args.variant == "c_rev211" else (140.0, 155.0)
     json_out = args.json_out or (
         SIM_DIR / ("concept_c_rev211_physics_results.json" if args.variant == "c_rev211" else "concept_c_rev2_physics_results.json")
     )

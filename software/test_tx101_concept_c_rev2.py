@@ -169,13 +169,25 @@ def test_concept_c_rev210_coaxial_belt_slip_residual_observer() -> None:
     assert out_both["fault_class"] == "combined_j2_j3_belt_slip"
 
 
-def test_concept_c_rev211_stretched_165_180_brep_and_coupled_physics() -> None:
-    res = run_audit_and_rollout(rollout_out=None, l1_mm=165.0, l2_mm=180.0)
+def test_concept_c_rev211_stretched_161p3_182p0_brep_and_coupled_physics() -> None:
+    rep = run_study(out_dir=None, export_meshes=False, l1_mm=161.3, l2_mm=182.0)
+    assert rep["solid_count"] == 99
+    assert rep["all_parts_single_solid"] is True
+    assert rep["interference_free_all_poses"] is True
+    stroke_pairs = sum(v["pairs_checked"] for v in rep["gripper_stroke_checks"].values())
+    rom_pairs = sum(v["pairs_checked"] for v in rep["articulated_rom_sweeps"].values())
+    assert rep["all_pairs_zero_pose"]["pairs_checked"] + stroke_pairs + rom_pairs == 39825
+    xml = _build_xml(rep, with_tasks=True)
+    # Verify dynamic C-Rev2.11 arm-link collision capsule scaling (closes Round-11 Seat 2 P0)
+    assert 'name="upper_col" type="capsule" fromto="0.026 0 0 0.10930 0 0" size="0.030"' in xml
+    assert 'name="fore_col" type="capsule" fromto="0.05050 0 0 0.14900 0 0" size="0.030"' in xml
+
+    res = run_audit_and_rollout(rollout_out=None, l1_mm=161.3, l2_mm=182.0)
     assert res["status"] == "SIM_SCREENING_ONLY"
-    assert res["cad_solid_count"] == 98
+    assert res["cad_solid_count"] == 99
     assert res["cad_all_poses_interference_free"] is True
     sa = res["static_and_safety_audit"]
-    assert sa["full_reach_mm"] == 475.5
+    assert sa["full_reach_mm"] == 473.8
     assert sa["j2_pass_hot_65c_amb"] is True
     assert sa["j3_pass_hot_65c_amb"] is True
     assert sa["j4_pass_hot"] is True
@@ -186,7 +198,9 @@ def test_concept_c_rev211_stretched_165_180_brep_and_coupled_physics() -> None:
     assert sa["h3_worst_head_3d_0p15mps_n"] <= 130.0
     assert sa["stands_statically_unclamped_500g"] is True
     assert sa["j1_pass_1p10s_slew_cap_500g"] is True
+    assert sa["j1_sls_0p40mps_cubic_min_slew_s"] >= 2.75
     assert sa["j1_pass_under_sls_0p40mps_500g"] is True
+    assert sa["dome_thermal_screening_budget"]["dome_steady_heat_est_w"] > 28.5
     ro = res["zero_weld_3task_rollout"]
     assert ro["mjEQ_WELD_active"] == 0
     assert ro["arm_illegal_contact_steps"] == 0
@@ -195,3 +209,11 @@ def test_concept_c_rev211_stretched_165_180_brep_and_coupled_physics() -> None:
     assert ro["task3_500g_lift_pass"] is True
     saved = json.loads((SIM_DIR / "concept_c_rev211_physics_results.json").read_text(encoding="utf-8"))
     assert saved == res
+
+    import tx101_concept_c_rev210_wegiel30_parity as W30
+    w30_res = W30.run_benchmark(variant="c_rev211")
+    assert w30_res["pass_count"] == 8 and w30_res["total_count"] == 8
+    assert w30_res["zero_weld_verified"] is True
+    assert w30_res["zero_saucer_hits_verified"] is True
+    saved_w30 = json.loads((SIM_DIR / "concept_c_rev211_wegiel30_parity_results.json").read_text(encoding="utf-8"))
+    assert saved_w30 == w30_res

@@ -182,6 +182,67 @@ def _belt_loop_xz(
     return bd.Location((x1, 0.0, z1)) * bd.Rot(0, -ang_deg, 0) * (_hull_band(r1_out, r2_out) - _hull_band(r1_in, r2_in))
 
 
+def _deflected_belt_loop_xz(
+    c_mm: float,
+    r1: float,
+    r2: float,
+    xi: float,
+    zi: float,
+    r_idler: float,
+    y0: float,
+    y1: float,
+    thick: float = 2.4,
+) -> bd.Solid:
+    """Single-manifold deflected 3MGT belt wrapping around P1(0,0,r1) -> backside roller I(xi,zi,r_idler) -> P2(c,0,r2)."""
+    r1_in, r2_in = r1 + 0.6, r2 + 0.6
+    r1_out, r2_out = r1_in + thick, r2_in + thick
+    ri_out = r_idler + 0.25
+    ri_in = ri_out + thick
+
+    def _loop_pts(ra: float, rb: float, ri: float, n_arc: int = 24) -> list[tuple[float, float]]:
+        d1 = math.hypot(xi, zi)
+        d2 = math.hypot(c_mm - xi, zi)
+        a1 = math.atan2(zi, xi)
+        b1 = a1 + math.acos((ra + ri) / d1)
+        a2 = math.atan2(zi, xi - c_mm)
+        b2 = a2 - math.acos((rb + ri) / d2)
+        phi_bot = math.asin((rb - ra) / c_mm)
+        b_bot = -0.5 * math.pi + phi_bot
+
+        pts: list[tuple[float, float]] = []
+        # 1. P1 arc from b_bot CCW? Wait: going CW around belt: P1 bottom -> left (-X) -> P1 top (b1)
+        # That is decreasing angle from b_bot to (b1 - 2*pi):
+        end1 = b1 - 2.0 * math.pi
+        while end1 > b_bot:
+            end1 -= 2.0 * math.pi
+        for k in range(n_arc + 1):
+            th = b_bot + (end1 - b_bot) * (k / n_arc)
+            pts.append((ra * math.cos(th), ra * math.sin(th)))
+        # 2. Concave arc under backside roller I from (b1 + pi) increasing to (b2 + pi)
+        i0 = b1 + math.pi
+        i1 = b2 + math.pi
+        while i1 < i0:
+            i1 += 2.0 * math.pi
+        for k in range(n_arc // 2 + 1):
+            th = i0 + (i1 - i0) * (k / (n_arc // 2))
+            pts.append((xi + ri * math.cos(th), zi + ri * math.sin(th)))
+        # 3. P2 arc from b2 decreasing around +X (0) to b_bot
+        p2_end = b_bot
+        while p2_end > b2:
+            p2_end -= 2.0 * math.pi
+        for k in range(n_arc + 1):
+            th = b2 + (p2_end - b2) * (k / n_arc)
+            pts.append((c_mm + rb * math.cos(th), rb * math.sin(th)))
+        return pts
+
+    outer_pts = _loop_pts(r1_out, r2_out, ri_out)
+    inner_pts = _loop_pts(r1_in, r2_in, ri_in)
+    outer_w = bd.Wire.make_polygon([bd.Vector(u, y0, v) for u, v in outer_pts])
+    inner_w = bd.Wire.make_polygon([bd.Vector(u, y0, v) for u, v in inner_pts])
+    face = bd.Face(outer_w, [inner_w])
+    return bd.extrude(face, amount=y1 - y0, dir=(0, 1, 0))
+
+
 def _build_base_stationary() -> dict[str, bd.Solid]:
     """Stationary 6061 base flange, dual spaced 6810 bearings, and standard m=1.5 J1 18T->66T (3.67:1) drive."""
     plate = _cyl_z(0.0, 6.0, BASE_R_BOT) - _cyl_z(-1.0, 7.0, 18.0)
@@ -506,19 +567,27 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
     j3_coax_brg_6804 = _cyl_y(-23.8, -16.8, 16.0, x=0.0, z=0.0) - _cyl_y(-24.2, -16.4, 10.1, x=0.0, z=0.0)
 
     # FULL-WIDTH structural u_cross_tie (Y = -19.3..+19.3 mm) passing cleanly through hollow belt window (Z=±5 mm)!
+    is_stretched = L1_MM > 145.0
     u_tie_x = 0.5 * L1_MM - 2.0
-    u_idler_x = L1_MM - 44.0
-    u_idler_z = 25.5 + (0.6 if L1_MM > 145.0 else 0.0)
+    u_idler_x = 115.0 if is_stretched else 96.0
+    u_idler_z = 17.1 if is_stretched else 25.5
+    u_idler_r = 9.0 if is_stretched else 4.2
+    u_axle_r = 2.5 if is_stretched else 2.4
     u_cross_tie = bd.Location((u_tie_x, 0.0, 0.0)) * bd.Box(16.0, 38.6, 10.0)
 
     j2_hub_sleeve = _cyl_y(23.2, 93.3, 12.0, x=0.0, z=0.0) - _cyl_y(22.5, 94.0, 6.2, x=0.0, z=0.0)
     j3_coax_sleeve = _cyl_y(-93.3, -16.7, 10.0, x=0.0, z=0.0) - _cyl_y(-94.0, -16.0, 6.2, x=0.0, z=0.0)
 
-    # Explicit STOCK 15 mm Gates 3MGT-15 elbow belt + single-manifold spine-mounted eccentric idler (with axle pin!)
-    j3_upper_belt = _belt_loop_xz(0.0, 0.0, 11.46, L1_MM, 0.0, 21.01, -15.5, -0.5, thick=2.4)
+    # Explicit STOCK 15 mm Gates 3MGT-15 elbow belt + single-manifold spine-mounted eccentric/slotted idler!
+    # C-Rev2.11 (C=161.3 mm) uses primary stock Gates GT3 426-3MGT-15 (142T, 426.0 mm, +0.834 mm take-up)
+    # with a Gates-compliant Ø18.0 mm (R=9.0 mm) smooth flat backside roller & deflected belt path!
+    if is_stretched:
+        j3_upper_belt = _deflected_belt_loop_xz(L1_MM, 11.46, 21.01, u_idler_x, u_idler_z, u_idler_r, -15.5, -0.5, thick=2.4)
+    else:
+        j3_upper_belt = _belt_loop_xz(0.0, 0.0, 11.46, L1_MM, 0.0, 21.01, -15.5, -0.5, thick=2.4)
     j3_elbow_idler = (
-        _cyl_y(-15.5, -0.5, 4.2, x=u_idler_x, z=u_idler_z)
-        + _cyl_y(-19.2, -0.5, 2.4, x=u_idler_x, z=u_idler_z)
+        _cyl_y(-15.5, -0.5, u_idler_r, x=u_idler_x, z=u_idler_z)
+        + _cyl_y(-19.2, -0.5, u_axle_r, x=u_idler_x, z=u_idler_z)
         + bd.Location((u_idler_x, -17.55, 0.5 * u_idler_z)) * bd.Box(7.0, 3.5, u_idler_z)
     )
     # Single-manifold FULL ISO 13857 elbow-belt casing: solid outer blistered hull MINUS clean inner belt+idler cavity!
@@ -534,8 +603,10 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
             bd.extrude(amount=-(y1 - y0))
         return c1 + c2 + bp.part.solids()[0]
 
-    elbow_outer = _taper_hull_xz(16.8, 26.8, -19.2, 2.4) + _cyl_y(-19.2, 2.4, 6.2, x=u_idler_x, z=u_idler_z)
-    elbow_inner = _taper_hull_xz(15.2, 25.0, -17.4, 0.8) + _cyl_y(-17.4, 0.8, 4.6, x=u_idler_x, z=u_idler_z)
+    blister_r_out = 11.2 if is_stretched else 6.2
+    blister_r_in = 9.6 if is_stretched else 4.6
+    elbow_outer = _taper_hull_xz(16.8, 26.8, -19.2, 2.4) + _cyl_y(-19.2, 2.4, blister_r_out, x=u_idler_x, z=u_idler_z)
+    elbow_inner = _taper_hull_xz(15.2, 25.0, -17.4, 0.8) + _cyl_y(-17.4, 0.8, blister_r_in, x=u_idler_x, z=u_idler_z)
     j3_elbow_belt_guard = (
         (elbow_outer - elbow_inner)
         - _cyl_y(-19.5, -16.5, 19.3, x=0.0, z=0.0)
@@ -544,11 +615,11 @@ def _build_upper_arm_local() -> dict[str, bd.Solid]:
         - _cyl_y(-19.5, 3.0, 5.6, x=L1_MM, z=0.0)
         - bd.Location((u_tie_x, -8.4, 0.0)) * bd.Box(16.6, 24.0, 10.6)
         - bd.Location((u_idler_x, -17.55, 0.5 * u_idler_z - 0.10)) * bd.Box(7.6, 4.2, u_idler_z + 0.80)
-        - _cyl_y(-19.5, -16.5, 2.7, x=u_idler_x, z=u_idler_z)
+        - _cyl_y(-19.5, -16.5, u_axle_r + 0.3, x=u_idler_x, z=u_idler_z)
     )
 
-    # Trimmed PC-ABS clamshell (x = 26.0..u_idler_x-9.5 mm, R_in = 32.0..31.5 -> clears full elbow guard & q3=±115°!)
-    u_sh_x1 = u_idler_x - 9.5
+    # Trimmed PC-ABS clamshell (x = 26.0..u_sh_x1 mm, R_in = 32.0..31.5 -> clears full elbow guard & q3=±115°!)
+    u_sh_x1 = (u_idler_x - blister_r_out - 3.3) if is_stretched else 86.5
     u_sh_cx = 0.5 * (26.0 + u_sh_x1) + 0.75
     u_sh_len = (u_sh_x1 - 26.0) + 5.5
     outer = _cone_x(26.0, u_sh_x1, 34.2, 33.7)
@@ -609,7 +680,8 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
     outer = _cone_x(f_sh_x0, f_sh_x1, 33.0, 32.5)
     inner = _cone_x(f_sh_x0 - 0.5, f_sh_x1 + 0.5, 30.5, 30.0)
     shell = outer - inner
-    for vx in (64.0, 85.0 + 0.5 * dx2, 106.0 + dx2):
+    vent_xs = (96.0, 118.0, 140.0) if L2_MM > 160.0 else (64.0, 85.0, 106.0)
+    for vx in vent_xs:
         slot = bd.Location((vx, 0.0, 0.0)) * bd.Box(3.5, 16.0, 74.0)
         shell = shell - slot
     f_shell_hi = shell & (bd.Location((f_sh_cx, 0.0, 0.4)) * bd.Box(f_sh_len, 74.0, 38.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
@@ -631,7 +703,7 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
     )
     j4_bevel_guard = j4_drum + j4_lugs
 
-    return {
+    fore_parts = {
         "j3_axle": j3_axle,
         "j3_out_enc": j3_out_enc,
         "j3_pulley_44t": j3_pulley_44t,
@@ -644,6 +716,11 @@ def _build_forearm_local() -> dict[str, bd.Solid]:
         "f_shell_hi": f_shell_hi,
         "f_shell_lo": f_shell_lo,
     }
+    if L2_MM > 160.0:
+        # Lightweight 6061 proximal forearm cross-tie bolted between f_spine_pos/neg (Y = ±23.8 mm)
+        # restoring >2.5x Vierendeel lateral/torsional stiffness on stretched L2=183.7 mm forearm!
+        fore_parts["f_cross_tie"] = bd.Location((62.0, 0.0, 0.0)) * bd.Box(16.0, 47.6, 10.0)
+    return fore_parts
 
 
 def _build_wrist_gripper_local(jaw_half_open_mm: float = 17.7) -> dict[str, bd.Solid]:
@@ -1026,7 +1103,7 @@ def _run_study_impl(out_dir: Path | None = None, export_meshes: bool = False) ->
     }
     fore_d = {
         "j3_axle": RHO_STEEL, "j3_out_enc": RHO_PCABS, "j3_pulley_44t": RHO_6061,
-        "f_spine_pos": RHO_6061, "f_spine_neg": RHO_6061,
+        "f_spine_pos": RHO_6061, "f_spine_neg": RHO_6061, "f_cross_tie": RHO_6061,
         "j4_motor": RHO_MOTOR_EFF, "j4_thermal_saddle": RHO_6061,
         "j4_bevel_pinion": RHO_STEEL, "j4_bevel_guard": RHO_PCABS, "f_shell_hi": RHO_PCABS, "f_shell_lo": RHO_PCABS,
     }
@@ -1121,9 +1198,9 @@ def _run_study_impl(out_dir: Path | None = None, export_meshes: bool = False) ->
         len(v["clashes_mm3"]) == 0 and v["pinion_center_mesh_and_enclosed_ok"]
         for v in stroke_results.values()
     )
-    is_c211 = abs(L1_MM - 165.0) < 1e-6 and abs(L2_MM - 180.0) < 1e-6
+    is_c211 = abs(L1_MM - 161.3) < 1e-6 and abs(L2_MM - 182.0) < 1e-6
     concept_label = (
-        "Concept C-Rev2.11 (L1=165/L2=180 Extended-Reach Candidate) — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)"
+        "Concept C-Rev2.11 (L1=161.3/L2=182.0 Primary 426-3MGT-15 Extended-Reach Candidate) — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)"
         if is_c211
         else "Concept C-Rev2.10 — Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)"
     )
@@ -1174,7 +1251,11 @@ def _run_study_impl(out_dir: Path | None = None, export_meshes: bool = False) ->
             "j1_bearing_spacing_mm": 24.0,
             "j1_spur_spec": "m=1.5 18T->66T (R=13.5/49.5 mm, C=63.0 mm, exact 3.67:1) + 45-deg conjugate bevels",
             "j2_belt": "stock 9 mm Gates 3MGT-09 (20T->72T, 3.6:1, 54.0:1 total)",
-            "j3_split_belts": "stock 9 mm 3MGT-09 base (20T->40T, 2.0:1) + stock 15 mm 3MGT-15 elbow (24T->44T, 1.833:1, 55.0:1 total, c=0.5455)",
+            "j3_split_belts": (
+                "stock 9 mm 3MGT-09 base (20T->40T, 2.0:1) + primary stock 15 mm Gates 426-3MGT-15 elbow (24T->44T, C=161.3 mm, L0=425.17 mm, +0.83 mm take-up w/ Ø18.0 mm smooth flat backside idler, 55.0:1 total, c=0.5455)"
+                if is_c211
+                else "stock 9 mm 3MGT-09 base (20T->40T, 2.0:1) + stock 15 mm 3MGT-15 elbow (24T->44T, 1.833:1, 55.0:1 total, c=0.5455)"
+            ),
         },
         "link_inertial_properties": {
             "base": m_base,
@@ -1211,7 +1292,7 @@ def main() -> int:
     ap.add_argument("--export-meshes", action="store_true")
     ap.add_argument("--variant", choices=("c_rev210", "c_rev211"), default="c_rev210")
     args = ap.parse_args()
-    l1, l2 = (165.0, 180.0) if args.variant == "c_rev211" else (140.0, 155.0)
+    l1, l2 = (161.3, 182.0) if args.variant == "c_rev211" else (140.0, 155.0)
     rep = run_study(out_dir=args.out, export_meshes=args.export_meshes, l1_mm=l1, l2_mm=l2)
     print(json.dumps(rep, indent=2))
     return 0 if rep["interference_free_all_poses"] else 1

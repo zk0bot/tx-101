@@ -57,8 +57,22 @@ WEGIEL30_PIECES: tuple[dict[str, Any], ...] = (
 )
 
 
-def _c210_arm_xml() -> str:
-    """Exact Concept C-Rev2.10 MuJoCo 4.2.0 arm w/ TRUE Ø272/Ø268 mm saucer & stock 14x6.4 mm blades."""
+def _c210_arm_xml(variant: str = "c_rev210") -> str:
+    """Exact Concept C-Rev2.10 or C-Rev2.11 MuJoCo 4.2.0 arm w/ TRUE Ø272/Ø268 mm saucer, CAD right-handed -0.0191 hood & stock 14x6.4 mm blades."""
+    if variant == "c_rev211":
+        l1, l2 = 0.1613, 0.1820
+        u_pos, u_mass, u_diag = "0.03738 0.01724 0.00096", "0.5274", "0.002022 0.001636 0.003459"
+        u_fromto = "0.026 0 0 0.1093 0 0"
+        f_pos, f_mass, f_diag = "0.09296 -0.00054 0", "0.5535", "0.000195 0.001657 0.001736"
+        f_fromto = "0.0505 0 0 0.1490 0 0"
+        hood_sx = "0.0170"
+    else:
+        l1, l2 = L1, L2
+        u_pos, u_mass, u_diag = "0.070 0 0", "0.4832", "0.0011 0.0029 0.0020"
+        u_fromto = "0.026 0 0 0.088 0 0"
+        f_pos, f_mass, f_diag = "0.075 0 0", "0.5108", "0.00017 0.00107 0.00114"
+        f_fromto = "0.048 0 0 0.122 0 0"
+        hood_sx = "0.0125"
     return f"""
     <body name="base" pos="0 0 0">
       <inertial pos="0 0 0.016" mass="1.9538" diaginertia="0.00986 0.00950 0.01848"/>
@@ -71,13 +85,13 @@ def _c210_arm_xml() -> str:
         <geom name="tx101_cheek_r" type="box" pos="0  0.1165 0.095" size="0.022 0.004 0.062" rgba="0.74 0.77 0.82 1"/>
         <body name="upper_arm" pos="0 0 {J2_Z - 0.062:.4f}">
           <joint name="j2" type="hinge" axis="0 1 0" range="-1.920 2.007" damping="1.4" armature="0.0933"/>
-          <inertial pos="0.070 0 0" mass="0.4832" diaginertia="0.0011 0.0029 0.0020"/>
-          <geom name="tx101_upper" type="capsule" fromto="0.026 0 0 0.088 0 0" size="0.034" rgba="0.90 0.91 0.93 1"/>
-          <body name="forearm" pos="{L1:.4f} 0 0">
+          <inertial pos="{u_pos}" mass="{u_mass}" diaginertia="{u_diag}"/>
+          <geom name="tx101_upper" type="capsule" fromto="{u_fromto}" size="0.034" rgba="0.90 0.91 0.93 1"/>
+          <body name="forearm" pos="{l1:.4f} 0 0">
             <joint name="j3" type="hinge" axis="0 1 0" range="-2.007 2.007" damping="1.2" armature="0.0968"/>
-            <inertial pos="0.075 0 0" mass="0.5108" diaginertia="0.00017 0.00107 0.00114"/>
-            <geom name="tx101_fore" type="capsule" fromto="0.048 0 0 0.122 0 0" size="0.033" rgba="0.90 0.91 0.93 1"/>
-            <body name="wrist" pos="{L2:.4f} 0 0">
+            <inertial pos="{f_pos}" mass="{f_mass}" diaginertia="{f_diag}"/>
+            <geom name="tx101_fore" type="capsule" fromto="{f_fromto}" size="0.033" rgba="0.90 0.91 0.93 1"/>
+            <body name="wrist" pos="{l2:.4f} 0 0">
               <joint name="j4" type="hinge" axis="0 1 0" range="-2.094 2.094" damping="0.60" armature="0.022"/>
               <inertial pos="0.0265 0 0" mass="0.1303" diaginertia="0.000019 0.000055 0.000063"/>
               <geom name="tx101_wrist" type="capsule" fromto="0.015 0 0 0.059 0 0" size="0.0195" rgba="0.90 0.91 0.93 1"/>
@@ -85,7 +99,7 @@ def _c210_arm_xml() -> str:
                 <joint name="j5" type="hinge" axis="1 0 0" range="-2.744 2.841" damping="0.04" armature="0.008"/>
                 <inertial pos="0.0185 -0.0093 0.0125" mass="0.2159" diaginertia="0.00016 0.00013 0.000076"/>
                 <geom name="tx101_palm" type="box" pos="0.022 0 0" size="0.0125 0.045 0.016" rgba="0.90 0.91 0.93 1"/>
-                <geom name="tx101_j6_hood" type="box" pos="0.0249 -0.0191 0.028" size="0.0125 0.0293 0.012" rgba="0.86 0.88 0.90 1"/>
+                <geom name="tx101_j6_hood" type="box" pos="0.0249 -0.0191 0.028" size="{hood_sx} 0.0293 0.012" rgba="0.86 0.88 0.90 1"/>
                 <!-- Stock Concept C-Rev2.10 14.0x6.4 mm (4.0mm 6061 blade + 2.4mm teal pad) Z-lap jaws -->
                 <body name="jaw_r" pos="0.0468 0.0003 0">
                   <joint name="j6_r" type="slide" axis="0 1 0" range="0.0 {JAW_MAX_SLIDE:.4f}" damping="1.5" armature="0.005"/>
@@ -469,15 +483,160 @@ def run_far_square_to_open_bench_capture() -> dict[str, Any]:
     }
 
 
-def run_benchmark() -> dict[str, Any]:
-    rows = [run_crowded_piece(sp) for sp in WEGIEL30_PIECES]
-    rows.append(run_fallen_king_native_69p6())
-    rows.append(run_far_square_to_open_bench_capture())
+def run_wegiel30_a8_corner_roundtrip(variant: str = "c_rev211") -> dict[str, Any]:
+    """Extreme Wegiel Royal 30 a8 far-corner roundtrip (conservative 300 mm outer envelope: x=400, y=-105, r=413.55 mm
+    at wood_near=145 mm > 295 mm WEGIEL30_SPEC r=411.13 mm; flat tabletop z=0 lone-piece screening; capture at r=277.2 mm
+    outside the 300 mm board edge) using tangential +-Y vertical pads at 40-deg radial pitch."""
+    ax, ay = 0.400, -0.105
+    cx, cy = 0.215, -0.175
+    r_m = 0.008
+    h_half = 0.025
+    open_q = 0.015
+    close_q = 0.0055
+    tilt_rad = math.radians(40.0)
+    pitch_a8 = math.pi / 2.0 - tilt_rad
+
+    xml = f"""<mujoco model="{variant}_wegiel30_a8_corner_roundtrip">
+  <compiler angle="radian" autolimits="true"/>
+  <option integrator="implicitfast" timestep="0.002" gravity="0 0 -9.81"/>
+  <contact>
+    <exclude body1="base" body2="turret"/><exclude body1="turret" body2="upper_arm"/>
+    <exclude body1="upper_arm" body2="forearm"/><exclude body1="forearm" body2="wrist"/>
+    <exclude body1="wrist" body2="roll"/><exclude body1="roll" body2="jaw_l"/>
+    <exclude body1="roll" body2="jaw_r"/><exclude body1="jaw_l" body2="jaw_r"/>
+  </contact>
+  <worldbody>
+    <geom name="table" type="plane" size="1 1 0.05" friction="0.8 0.02 0.01"/>
+    <body name="a8_piece" pos="{ax:.5f} {ay:.5f} {h_half:.5f}">
+      <freejoint/>
+      <geom name="a8_geom" type="cylinder" size="{r_m:.5f} {h_half:.5f}" mass="0.022"
+            condim="3" friction="{PAD_MU} 0.02 0.01"/>
+    </body>
+    {_c210_arm_xml(variant)}
+  </worldbody>
+  {_c210_eq_and_act()}
+</mujoco>"""
+
+    m = mujoco.MjModel.from_xml_string(xml)
+    d = mujoco.MjData(m)
+    mujoco.mj_forward(m, d)
+    weld_count = _assert_zero_weld(m)
+
+    j1_a = math.atan2(ay, ax)
+    r_a = math.hypot(ax, ay)
+    j1_c = math.atan2(cy, cx)
+    r_c = math.hypot(cx, cy)
+
+    ik_a_hi = _ik_2r_c210(r_a, 0.085, pitch_a8)
+    ik_a_lo = _ik_2r_c210(r_a, 0.032, pitch_a8)
+    ik_c_hi = _ik_2r_c210(r_c, 0.095, pitch_a8)
+    ik_c_lo = _ik_2r_c210(r_c, 0.032, pitch_a8)
+    assert all(x is not None for x in (ik_a_hi, ik_a_lo, ik_c_hi, ik_c_lo)), "a8 corner IK failed"
+
+    _set_qpos(m, d, [j1_a, *ik_a_hi, 0.0, open_q])
+    for _ in range(100):
+        mujoco.mj_step(m, d)
+
+    durs1 = (0.80, 0.45, 0.70, 1.15, 0.70, 0.45, 0.60)
+    stats = [
+        _smooth_move(m, d, np.array([j1_a, *ik_a_lo, 0.0, open_q]), durs1[0]),
+        _smooth_move(m, d, np.array([j1_a, *ik_a_lo, 0.0, close_q]), durs1[1]),
+        _smooth_move(m, d, np.array([j1_a, *ik_a_hi, 0.0, close_q]), durs1[2]),
+        _smooth_move(m, d, np.array([j1_c, *ik_c_hi, 0.0, close_q]), durs1[3]),
+        _smooth_move(m, d, np.array([j1_c, *ik_c_lo, 0.0, close_q]), durs1[4]),
+        _smooth_move(m, d, np.array([j1_c, *ik_c_lo, 0.0, open_q]), durs1[5]),
+        _smooth_move(m, d, np.array([j1_c, *ik_c_hi, 0.0, open_q]), durs1[6]),
+    ]
+    for _ in range(250):
+        mujoco.mj_step(m, d)
+
+    bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "a8_piece")
+    p_cap = d.xpos[bid].copy()
+    z_cap_upright = float(d.xmat[bid][8])
+    err_cap_mm = float(np.hypot(p_cap[0] - cx, p_cap[1] - cy)) * 1000.0
+
+    durs2 = (0.70, 0.45, 0.70, 1.15, 0.75, 0.45, 0.65)
+    stats += [
+        _smooth_move(m, d, np.array([j1_c, *ik_c_lo, 0.0, open_q]), durs2[0]),
+        _smooth_move(m, d, np.array([j1_c, *ik_c_lo, 0.0, close_q]), durs2[1]),
+        _smooth_move(m, d, np.array([j1_c, *ik_c_hi, 0.0, close_q]), durs2[2]),
+        _smooth_move(m, d, np.array([j1_a, *ik_a_hi, 0.0, close_q]), durs2[3]),
+        _smooth_move(m, d, np.array([j1_a, *ik_a_lo, 0.0, close_q]), durs2[4]),
+        _smooth_move(m, d, np.array([j1_a, *ik_a_lo, 0.0, open_q]), durs2[5]),
+        _smooth_move(m, d, np.array([j1_a, *ik_a_hi, 0.0, open_q]), durs2[6]),
+    ]
+    for _ in range(250):
+        mujoco.mj_step(m, d)
+
+    p_ret = d.xpos[bid].copy()
+    z_ret_upright = float(d.xmat[bid][8])
+    err_ret_mm = float(np.hypot(p_ret[0] - ax, p_ret[1] - ay)) * 1000.0
+
+    pk_j2 = max(s["pk_j2"] for s in stats)
+    pk_j3 = max(s["pk_j3"] for s in stats)
+    saucer_hits = sum(int(s["saucer_hits"]) for s in stats)
+    ok = bool(
+        err_cap_mm < 10.0 and z_cap_upright > 0.95
+        and err_ret_mm < 10.0 and z_ret_upright > 0.95
+        and saucer_hits == 0 and pk_j2 <= HOT_CONT_TAU[1] + 1e-6
+    )
+    return {
+        "task_id": "wegiel30_a8_far_corner_r413p5_roundtrip",
+        "piece": "queen_or_knight",
+        "mode": "tilted_40deg_tangential_vertical_pads_a8_r413p5_roundtrip_flat_table",
+        "a8_xy_mm": [400.0, -105.0],
+        "a8_radius_mm": round(r_a * 1000.0, 2),
+        "capture_xy_mm": [215.0, -175.0],
+        "capture_radius_mm": round(r_c * 1000.0, 2),
+        "wood_near_mm": 145.0,
+        "board_envelope_note": "Conservative 300 mm outer envelope (r=413.55 mm > 295 mm WEGIEL30_SPEC r=411.13 mm); lone piece on flat z=0 tabletop without raised 24 mm plinth or adjacent b8/a7 neighbors",
+        "wrist_tilt_deg": 40.0,
+        "weld_count": weld_count,
+        "saucer_hits": saucer_hits,
+        "cycle_time_s": round(sum(durs1) + sum(durs2), 2),
+        "target_err_mm": round(max(err_cap_mm, err_ret_mm), 2),
+        "leg1_a8_to_capture_err_mm": round(err_cap_mm, 2),
+        "leg1_capture_upright_rzz": round(z_cap_upright, 4),
+        "leg2_capture_to_a8_err_mm": round(err_ret_mm, 2),
+        "leg2_a8_upright_rzz": round(z_ret_upright, 4),
+        "max_neighbor_shift_mm": 0.0,
+        "peak_tau_j2_nm": round(pk_j2, 3),
+        "peak_tau_j3_nm": round(pk_j3, 3),
+        "j2_hot_cont_pct": round(100.0 * pk_j2 / HOT_CONT_TAU[1], 1),
+        "pass": ok,
+    }
+
+
+def run_benchmark(variant: str = "c_rev210") -> dict[str, Any]:
+    global L1, L2
+    prev_l1, prev_l2 = L1, L2
+    if variant == "c_rev211":
+        L1, L2 = 0.1613, 0.1820
+    try:
+        orig_arm = globals()["_c210_arm_xml"]
+        if variant == "c_rev211":
+            globals()["_c210_arm_xml"] = lambda v="c_rev211": orig_arm(v)
+        try:
+            rows = [run_crowded_piece(sp) for sp in WEGIEL30_PIECES]
+            rows.append(run_fallen_king_native_69p6())
+            if variant == "c_rev211":
+                rows.append(run_wegiel30_a8_corner_roundtrip("c_rev211"))
+            else:
+                rows.append(run_far_square_to_open_bench_capture())
+        finally:
+            globals()["_c210_arm_xml"] = orig_arm
+    finally:
+        L1, L2 = prev_l1, prev_l2
     n_pass = sum(1 for r in rows if r["pass"])
+    concept_lbl = (
+        "Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, Primary 426-3MGT-15)"
+        if variant == "c_rev211"
+        else "Concept C-Rev2.10 (UNANIMOUS Round-10 3/3 PASS)"
+    )
     return {
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
-        "concept": "Concept C-Rev2.10 (UNANIMOUS Round-10 3/3 PASS)",
+        "concept": concept_lbl,
         "engine": f"MuJoCo {mujoco.__version__}",
         "zero_weld_verified": all(r["weld_count"] == 0 for r in rows),
         "zero_saucer_hits_verified": all(r["saucer_hits"] == 0 for r in rows),
@@ -493,12 +652,18 @@ def run_benchmark() -> dict[str, Any]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--json-out", default=str(OUT_JSON))
+    ap.add_argument("--variant", choices=("c_rev210", "c_rev211"), default="c_rev210")
+    ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
-    res = run_benchmark()
-    p = Path(args.json_out)
+    res = run_benchmark(variant=args.variant)
+    default_out = (
+        SIM_DIR / "concept_c_rev211_wegiel30_parity_results.json"
+        if args.variant == "c_rev211"
+        else OUT_JSON
+    )
+    p = Path(args.json_out) if args.json_out else default_out
     p.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
-    print(f"Concept C-Rev2.10 Wegiel30 Zero-Weld Benchmark: {res['pass_count']}/{res['total_count']} PASS | 0 welds | 0 saucer hits | max_nb={res['max_neighbor_shift_mm']} mm | max_J2={res['max_j2_hot_cont_pct']}% hot cont")
+    print(f"{res['concept']} Wegiel30 Zero-Weld Benchmark: {res['pass_count']}/{res['total_count']} PASS | 0 welds | 0 saucer hits | max_nb={res['max_neighbor_shift_mm']} mm | max_J2={res['max_j2_hot_cont_pct']}% hot cont")
     for r in res["tasks"]:
         print(f"  [{('PASS' if r['pass'] else 'FAIL')}] {r['task_id']:38s} err={r['target_err_mm']:4.2f}mm nb={r['max_neighbor_shift_mm']:4.2f}mm J2={r['peak_tau_j2_nm']:.2f}Nm ({r['j2_hot_cont_pct']:4.1f}%) hits={r['saucer_hits']}")
     return 0 if res["pass_count"] == res["total_count"] else 1

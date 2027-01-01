@@ -1,0 +1,91 @@
+{
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "concept": "Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, Primary 426-3MGT-15, exact OCCT 0.5274/0.5535 kg)",
+  "collision_model": "TRUE \u00d8272/\u00d8268 mm circular saucer + right-handed +0.0191 hood in HF rotated gripper frame + dynamic stretched arm capsules",
+  "torque_caps_nm": [
+    2.57,
+    4.62,
+    4.47,
+    1.13,
+    0.45,
+    0.6
+  ],
+  "mjEQ_WELD_active": 0,
+  "elapsed_s": 36.8,
+  "mode_a_dx0": {
+    "label": "C-Rev2.11 (161.3/182.0) @ dx=0mm (TRUE \u00d8272mm col)",
+    "elapsed_s": 11.9,
+    "tasks": {
+      "block": {
+        "pass": 16,
+        "clear": 16,
+        "total": 20,
+        "fails_among_clear": []
+      },
+      "eye": {
+        "pass": 0,
+        "clear": 0,
+        "total": 18,
+        "fails_among_clear": []
+      },
+      "ring": {
+        "pass": 25,
+        "clear": 25,
+        "total": 25,
+        "fails_among_clear": []
+      },
+      "tool": {
+        "pass": 4,
+        "clear": 4,
+        "total": 20,
+        "fails_among_clear": []
+      }
+    },
+    "total_pass": 45,
+    "total_clear": 45,
+    "total_scenes": 83
+  },
+  "mode_b_dx80": {
+    "label": "C-Rev2.11 (161.3/182.0) @ dx=-80mm (TRUE \u00d8272mm col)",
+    "elapsed_s": 25.0,
+    "tasks": {
+      "block": {
+        "pass": 17,
+        "clear": 18,
+        "total": 20,
+        "fails_among_clear": [
+          "spec08"
+        ]
+      },
+      "eye": {
+        "pass": 8,
+        "clear": 8,
+        "total": 18,
+        "fails_among_clear": []
+      },
+      "ring": {
+        "pass": 19,
+        "clear": 25,
+        "total": 25,
+        "fails_among_clear": [
+          "rd_spec12",
+          "rd_spec12-wave5",
+          "rd_spec12-wave2",
+          "rd_spec12-wave4",
+          "rd_spec12-brave3",
+          "rd_spec12-wave3"
+        ]
+      },
+      "tool": {
+        "pass": 15,
+        "clear": 15,
+        "total": 20,
+        "fails_among_clear": []
+      }
+    },
+    "total_pass": 59,
+    "total_clear": 66,
+    "total_scenes": 83
+  }
+}
