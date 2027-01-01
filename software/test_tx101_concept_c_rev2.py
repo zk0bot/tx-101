@@ -332,3 +332,9 @@ def test_concept_c_rev211_99part_manufacturing_schedule_parity(tmp_path: Path) -
     assert "http://" not in html.lower() and "https://" not in html.lower()
     saved_html = (REPO_ROOT / "tools" / "rev211-bom-explorer" / "index.html").read_text(encoding="utf-8")
     assert saved_html == html
+
+    import build_rev211_coax_inspector as COAX_HTML
+    coax_html = COAX_HTML.build_coax_inspector_html()
+    assert "http://" not in coax_html.lower() and "https://" not in coax_html.lower()
+    saved_coax = (REPO_ROOT / "tools" / "rev211-coax-inspector" / "index.html").read_text(encoding="utf-8")
+    assert saved_coax == coax_html
