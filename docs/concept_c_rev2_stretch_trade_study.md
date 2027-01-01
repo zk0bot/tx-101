@@ -59,3 +59,35 @@
 | **Seat 1** | Mechanical CAD, DFM, Belt Geometry & ROM Clearance | `FAIL` (`1 P0`: `C=165` belt pitch) | **`PASS` (`0 P0`, `3 P1`)** | **Wave 29 CLOSED P1-1 & P1-2 in B-Rep:** `+1.6 mm` stadium blister (`z=17.1..18.7 mm`) & `-Y` axle slot verified `0.0000 mm³` across all 3 ISO 13050 extremes (`425.5/426.0/426.5 mm`, `z_i=18.58/17.07/15.74 mm`) + `q3=-115°` ROM, and flush `-19.20 mm` bracket face (`0.00 mm` proud); Class 10.9 M5 shoulder bolt / straddle option & `Ø18 mm` flex life tracked in [`docs/concept_c_rev26_g6_detail_pack.md`](concept_c_rev26_g6_detail_pack.md) §3 (`G2/G3/G6`). |
 | **Seat 2** | Coupled Dynamics, Thermal, Brake, Belt & ISO/TS 15066 Safety | `FAIL` (`1 P0`: static capsules) | **`PASS` (`0 P0`, `3 P1`)** | Verify worst-case hot-spot margin at `34.3 W` in `G5` dome soak (step to higher-static-pressure 40×20 mm fan if hot spots approach `65 °C`); validate `3MGT` E-stop tooth-ratcheting & backside-idler flex in `G2/G3`; round firmware cubic SLS slew cap up (`>= 2.80 s`). |
 | **Seat 3** | Sim-Parity, Wegiel-30 Chess, HF Corpus & Repo Hygiene | `FAIL` (`2 P0`: doc parity & scratch Wegiel-30) | **`PASS` (`0 P0`, `4 P1`)** | `100%` exact parity across all 17 table rows & all 4 primary JSONs; live `4/4` pytest verified; repo Wegiel-30 `--variant c_rev211` (`8/8 PASS`) & CAD right-handed `-0.0093/-0.0191` hood verified; chess bench audit synced to `161.3/182.0` (`40°/45°` `64/64`). |
+
+---
+
+## 5. Incremental BOM & Cost-Delta Rollup (`Concept C-Rev2.11` vs `C-Rev2.10` — Paper Estimate)
+
+> **Honesty Note:** All base, turret saucer (`Ø272/Ø268 mm`), twin USMCA `Pittman 14203 + PLG52 + SWB-01` drives, `J2/J3` base `3MGT-09` belts, `J4–J6` wrist, and `90×32 mm` 3-axis CNC split-palm captured-rack gripper parts (`73/73` STLs) are **100% identical** (`$0.00` delta). Dollar ranges below are **engineering paper estimates** (not distributor quotes; zero purchases or supplier outreach executed).
+
+| Delta Item | `Concept C-Rev2.10` (`140.0 / 155.0 mm`) | `Concept C-Rev2.11` (`161.3 / 182.0 mm`) | Est. Qty 1 Delta | Est. Qty 100 Delta |
+| :--- | :--- | :--- | :---: | :---: |
+| **Elbow Belt (`15 mm` Gates GT3)** | `384-3MGT-15` (`128T`) | Primary stock **`426-3MGT-15`** (`142T`, `+14T`) | `+$0.50 to +$1.50` | `+$0.25 to +$0.60` |
+| **Elbow Backside Idler & Hardware** | `Ø8.4 mm` roller + `M4` eccentric bolt | Gates-compliant **`Ø18.0 mm` smooth flat roller** (`608-2RS` / flanged sleeve) + **≥Class 10.9 `M5` shoulder bolt** + hardened steel slotted bracket | `+$2.50 to +$5.50` | `+$1.00 to +$2.00` |
+| **Upper & Forearm `6061-T6` Spines** | `140.0` / `155.0 mm` laser-cut twin rails (`3.5 mm`) | `161.3` / `182.0 mm` laser-cut twin rails (`+21.3 / +27.0 mm`, `+28 g` Al) | `+$0.80 to +$2.00` | `+$0.35 to +$0.80` |
+| **Proximal Forearm `f_cross_tie`** | *(none)* | `6061-T6` `16 × 47.6 × 10 mm` cross-tie (`20.6 g`) + `4× M3×10` + `2× Ø3` dowels | `+$3.50 to +$7.50` | `+$1.10 to +$2.20` |
+| **Clamshells & Stadium Elbow Guard** | `u_shell` `60.5 mm`, `f_shell` `74.0 mm`, circular blister | `u_shell` `74.5 mm`, `f_shell` `98.5 mm` (`+1.6 mm` stadium blister, `+12 g` PC-ABS) | `+$0.50 to +$1.50` | `+$0.15 to +$0.40` |
+| **Total Incremental BOM Delta** | **Baseline (`$1,050–$1,480` Qty 1 / `$680–$940` Qty 100)** | **`Concept C-Rev2.11` (`+86.9 g` exact OCCT mass)** | **`+$7.80 to +$18.00`** (`~+0.8%–1.2%`) | **`+$2.85 to +$6.00`** (`~+0.4%–0.6%`) |
+
+---
+
+## 6. Live `8/8` Challenging Zero-Weld Physics Benchmark on `Concept C-Rev2.11` (`Wave 30`)
+
+Executed natively in **MuJoCo `4.2.0`** via [`simulation/tx101_concept_c_rev211_challenging_tasks.py`](../simulation/tx101_concept_c_rev211_challenging_tasks.py) → [`simulation/concept_c_rev211_challenging_tasks_results.json`](../simulation/concept_c_rev211_challenging_tasks_results.json) (wired into `pytest` in [`software/test_tx101_concept_c_rev2.py`](../software/test_tx101_concept_c_rev2.py)) with **TRUE `Ø272/Ø268 mm` circular saucer collision**, **coupled coaxial `<tendon><fixed>` (`c = 24/44 = 0.5455`)**, **exact hot `65 °C`-ambient continuous torque caps (`±2.57 / ±4.62 / ±4.47 / ±1.13 / ±0.45 N·m` + `±21.4 N` jaws)**, **`mjEQ_WELD = 0`**, and **`0` saucer hits**:
+
+| # | Challenging Task | Verdict | Key Verified `Concept C-Rev2.11` Metrics (`mjEQ_WELD = 0`, `0` Saucer Hits) |
+|---:|---|:---:|---|
+| 1 | **`wire_routing_dual_clip`** | **PASS** | Flexible 5-link hinge wire lifted `z = 55.3 mm`, routed cleanly inside `±12 mm` dual clips (`y = -3.4 mm, x = 252.3 mm`) |
+| 2 | **`fragile_egg_soft_close`** | **PASS** | Realistic **horizontal-resting** `58 g` egg (`z = 22 mm`); `G11-FTO` stopped at **`2.23 N/jaw`** (`<< 6.0 N` break), lifted `z = 83.0 mm` |
+| 3 | **`hex_driver_j5_socket_insert`** | **PASS** | `65 g` brass driver lifted, `J5` rolled `90°`, seated at `(274.7, 58.5, 26.3) mm` inside `(270, 65) mm` socket |
+| 4 | **`singularity_500g_hold`** | **PASS** | Full horizontal extension **`473.6 mm` reach** holding `500 g` (`coax_tau_j2 = 3.802 N·m = 82.3%` hot cont., `tau_j3 = 2.959 N·m`, `σ_min = 0.002`) + damped exit |
+| 5 | **`human_bump_backdrive`** | **PASS** | Mid-carry external bump → independent observer `obs_tau = 2.57 N·m`, `lag = 0.247 rad`, `backdrive = True`, **`recover_err = 0.00°`** |
+| 6 | **`ring_peg_3block_tower`** | **PASS** | 3-cube zero-weld vertical tower (`z = 14.6, 44.1, 73.8 mm`), top-layer error **`2.6 mm`** |
+| 7 | **`occluded_broom_sweep_rescue`** | **PASS** | Collision-aware `j5 = +153°` hood flip clears `shelf_wall`; lateral sweep pushes occluded `16 mm` ball **`80.6 mm`** (`>= 30 mm`) |
+| 8 | **`chess_crowded_rank_pick_place`** | **PASS** | `7.5"` (`23.8 mm`) crowded-rank **`45°` diagonal pick WITH STOCK `14.0 × 6.4 mm` BLADES** (`0` bolt-on tips!): **`err = 1.28 mm`**, **`max_nb_shift = 0.00 mm`** |

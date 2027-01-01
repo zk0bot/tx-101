@@ -3,6 +3,8 @@
 > **Status:** `SIM_SCREENING_ONLY` — Physical bench gates **`G2`–`G15` remain `OPEN`**.
 > All 8 tasks run natively in **MuJoCo `4.2.0`** via [`simulation/tx101_challenging_tasks.py`](../simulation/tx101_challenging_tasks.py) with **zero `mjEQ_WELD` cheats**, **zero external mesh or machine-local path dependencies**, exact SSOT dimensions from [`cad/tx101_rev33f_ssot.json`](../cad/tx101_rev33f_ssot.json) (`L1 = 140.0 mm`, `L2 = 155.0 mm`, `L_wrist = 63.7 mm`, `0.0 mm` wrist asymmetry), Dragon Skin 20 `μ = 1.2` (`condim = 3`), and `G11-FTO` `10.71 N/jaw` cap.
 
+> **Stage-2 `Concept C-Rev2.11` (`161.3/182.0 mm`, `R = 473.8 mm`, UNANIMOUS Round-11 R2 `3/3 PASS`) Parity Update (`Wave 30`):** All 8 challenging tasks also pass **`8 / 8 PASS` zero-weld (`0` saucer hits)** on Stage-2 `Concept C-Rev2.11` with TRUE `Ø272/Ø268 mm` saucer collision, coupled coaxial `<tendon><fixed>`, exact hot `65 °C` continuous torque caps, horizontal-resting fragile egg (`2.23 N/jaw`), `473.6 mm` `500 g` singularity (`82.3%` hot `J2`), `j5 = +153°` collision-aware hood flip on `broom_sweep` (`80.6 mm`), and `45°` crowded-rank `23.8 mm` chess with **stock `14.0 × 6.4 mm` blades (`0.00 mm` neighbor shift, `0` bolt-on tips!)** — see [`simulation/tx101_concept_c_rev211_challenging_tasks.py`](../simulation/tx101_concept_c_rev211_challenging_tasks.py) & [`docs/concept_c_rev2_stretch_trade_study.md`](concept_c_rev2_stretch_trade_study.md) §6.
+
 Reproduce locally:
 
 ```bash

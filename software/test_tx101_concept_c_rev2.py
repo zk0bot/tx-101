@@ -233,3 +233,15 @@ def test_concept_c_rev211_stretched_161p3_182p0_brep_and_coupled_physics() -> No
     assert w30_res["zero_saucer_hits_verified"] is True
     saved_w30 = json.loads((SIM_DIR / "concept_c_rev211_wegiel30_parity_results.json").read_text(encoding="utf-8"))
     assert saved_w30 == w30_res
+
+
+def test_concept_c_rev211_8task_challenging_zero_weld_parity() -> None:
+    import tx101_concept_c_rev211_challenging_tasks as CT211
+    res = CT211.run_all()
+    assert res["status"] == "SIM_SCREENING_ONLY"
+    assert res["coaxial_tendon_modeled"] is True
+    assert res["passed"] == 8 and res["total"] == 8
+    assert res["all_zero_weld"] is True
+    assert res["all_zero_saucer_hits"] is True
+    saved = json.loads((SIM_DIR / "concept_c_rev211_challenging_tasks_results.json").read_text(encoding="utf-8"))
+    assert saved == res
