@@ -91,3 +91,15 @@ Executed natively in **MuJoCo `4.2.0`** via [`simulation/tx101_concept_c_rev211_
 | 6 | **`ring_peg_3block_tower`** | **PASS** | 3-cube zero-weld vertical tower (`z = 14.6, 44.1, 73.8 mm`), top-layer error **`2.6 mm`** |
 | 7 | **`occluded_broom_sweep_rescue`** | **PASS** | Collision-aware `j5 = +153°` hood flip clears `shelf_wall`; lateral sweep pushes occluded `16 mm` ball **`80.6 mm`** (`>= 30 mm`) |
 | 8 | **`chess_crowded_rank_pick_place`** | **PASS** | `7.5"` (`23.8 mm`) crowded-rank **`45°` diagonal pick WITH STOCK `14.0 × 6.4 mm` BLADES** (`0` bolt-on tips!): **`err = 1.28 mm`**, **`max_nb_shift = 0.00 mm`** |
+
+---
+
+## 7. One-Command Open-Source Release Pack Exporter (`URDF + MJCF + STLs + STEP`, Wave 32)
+
+Builders and simulation engineers can export a complete, zero-binary-in-git release bundle for either **`Concept C-Rev2.11`** (`--variant c_rev211`, default) or **`Concept C-Rev2.10`** (`--variant c_rev210`) into any external directory outside git:
+
+```sh
+python cad/export_concept_c_rev2_release_pack.py --variant c_rev211 --out /tmp/tx101_c_rev211 --with-link-meshes --with-parts --with-step
+```
+
+Generates **`111` files** (`tx101_concept_c_rev211.urdf` with exact live OCCT inertias, hot `65 °C` effort limits, mimic dual-slide jaws, & 8 merged link visual STLs; coupled `tx101_concept_c_rev211.xml` MJCF with `<tendon><fixed>`; `99` single-manifold per-part STLs; `99/99` valid AP214/AP242 STEP assembly `4.07 MB`; and SHA-256 `release_manifest.json`) verified directly by `pytest` (`software/test_tx101_concept_c_rev2.py`) loading both URDF and MJCF natively into **MuJoCo `4.2.0`** (`reach = 473.80 mm`, `J2_Z = 216.00 mm`, `mass = 10.2440 kg`, `ntendon = 2`). *(Honesty fence unchanged: `SIM_SCREENING_ONLY`, `G2–G15 OPEN`, `stage2_full_metal_ready = false`.)*

@@ -245,3 +245,37 @@ def test_concept_c_rev211_8task_challenging_zero_weld_parity() -> None:
     assert res["all_zero_saucer_hits"] is True
     saved = json.loads((SIM_DIR / "concept_c_rev211_challenging_tasks_results.json").read_text(encoding="utf-8"))
     assert saved == res
+
+
+def test_concept_c_rev2_urdf_and_mjcf_release_pack_export(tmp_path: Path) -> None:
+    import xml.etree.ElementTree as ET
+    import mujoco
+    import export_concept_c_rev2_release_pack as EXP
+
+    for variant, exp_reach_mm, exp_solids in (("c_rev210", 425.5, 98), ("c_rev211", 473.8, 99)):
+        out_dir = tmp_path / variant
+        manifest = EXP.export_release_pack(out_dir=out_dir, variant=variant, export_link_meshes=False)
+        assert manifest["status"] == "SIM_SCREENING_ONLY"
+        assert manifest["solid_count"] == exp_solids
+        assert manifest["interference_free_all_poses"] is True
+
+        urdf_p = out_dir / manifest["urdf_file"]
+        mjcf_p = out_dir / manifest["mjcf_file"]
+        root = ET.parse(urdf_p).getroot()
+        urdf_mass = sum(float(m.attrib["value"]) for m in root.findall(".//inertial/mass"))
+        assert abs(urdf_mass - manifest["total_robot_kg"]) < 0.002
+
+        m_u = mujoco.MjModel.from_xml_path(str(urdf_p))
+        d_u = mujoco.MjData(m_u)
+        mujoco.mj_forward(m_u, d_u)
+        roll_id = mujoco.mj_name2id(m_u, mujoco.mjtObj.mjOBJ_BODY, "roll_link")
+        upper_id = mujoco.mj_name2id(m_u, mujoco.mjtObj.mjOBJ_BODY, "upper_link")
+        assert abs((float(d_u.xpos[roll_id][0]) + 0.0668) * 1000.0 - exp_reach_mm) < 0.05
+        assert abs(float(d_u.xpos[upper_id][2]) * 1000.0 - 216.0) < 0.05
+
+        m_m = mujoco.MjModel.from_xml_path(str(mjcf_p))
+        d_m = mujoco.MjData(m_m)
+        mujoco.mj_forward(m_m, d_m)
+        tcp_id = mujoco.mj_name2id(m_m, mujoco.mjtObj.mjOBJ_SITE, "pad_tcp")
+        assert abs(float(d_m.site_xpos[tcp_id][0]) * 1000.0 - exp_reach_mm) < 0.05
+        assert m_m.ntendon == 2
