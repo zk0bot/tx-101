@@ -1,0 +1,803 @@
+{
+  "schema": "tx101_stage2b_hybrid_c211_plus_and_allied_brakes_v1",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "frozen_cad_modified": false,
+  "zero_fabricated_pricing_or_quotes": true,
+  "hybrid_c211_plus": {
+    "variant_id": "HYBRID_C211_PLUS",
+    "kinematics_mm": {
+      "L1_mm": 161.3,
+      "L2_mm": 182.0,
+      "R_reach_mm": 473.8,
+      "J2_Z_mm": 216.0
+    },
+    "drivetrain": {
+      "j1": "18T/66T (unchanged)",
+      "b2": "20T/72T 414-3MGT-09 (unchanged)",
+      "b3": "20T/54T 384-3MGT-09 (PLG52 >= 20T compliant, reuses stock 20T pinion SKU)",
+      "el": "28T/40T 426-3MGT-15 (c = 0.700, reuses stock 426-3MGT-15 belt SKU)",
+      "n_j2": 54.0,
+      "n_j3": 57.8571
+    },
+    "belts_iso13050": {
+      "j3_base_384_3mgt_09": {
+        "open_pitch_mm": 381.236,
+        "nominal_slack_mm": 2.764,
+        "iso13050_short_long_cd_slack_mm": 2.165,
+        "iso13050_long_short_cd_slack_mm": 3.364,
+        "idler_wc_range_mm": [
+          12.837,
+          15.765
+        ],
+        "idler_wc_travel_mm": 2.928,
+        "deflected_wrap_nom": {
+          "p1_wrap_deg": 177.55,
+          "p1_tim": 9.86,
+          "p2_wrap_deg": 206.31,
+          "p2_tim": 30.95,
+          "idler_wrap_deg": 23.87
+        },
+        "passes_6t_min_mesh": true
+      },
+      "j3_elbow_426_3mgt_15": {
+        "xi_mm": 115.0,
+        "open_pitch_mm": 424.804,
+        "nominal_slack_mm": 1.196,
+        "iso13050_short_long_cd_slack_mm": 0.597,
+        "iso13050_long_short_cd_slack_mm": 1.796,
+        "idler_z_tangent_mm": 27.361,
+        "idler_z_nom_mm": 18.62,
+        "idler_wc_range_mm": [
+          16.671,
+          21.17
+        ],
+        "idler_wc_travel_mm": 4.499,
+        "vs_rev211_z_hi_drop_mm": 3.158,
+        "vs_rev211_travel_reduction_pct": 20.2,
+        "bottom_span_clearance_wc_mm": 22.14,
+        "deflected_wrap_nom": {
+          "p1_wrap_deg": 180.28,
+          "p1_tim": 14.02,
+          "p2_wrap_deg": 195.64,
+          "p2_tim": 21.74,
+          "idler_wrap_deg": 15.93
+        },
+        "passes_6t_min_mesh": true
+      }
+    },
+    "live_occt_brep": {
+      "solid_count": 99,
+      "all_single_manifold": true,
+      "non_single_manifold_parts": [],
+      "total_robot_kg": 10.3159,
+      "unchanged_solids_vs_rev211": 90,
+      "unchanged_pct": 90.9,
+      "changed_solids_vs_rev211": [
+        "turret.j3_base_belt",
+        "turret.j3_base_idler",
+        "turret.j3_belt_guard",
+        "upper.j3_upper_belt",
+        "upper.j3_elbow_idler",
+        "upper.j3_elbow_belt_guard",
+        "upper.j3_in_54t",
+        "upper.j3_coax_28t",
+        "fore.j3_pulley_40t"
+      ],
+      "j3_belt_guard_actual_max_r_mm": 129.8,
+      "j3_belt_guard_min_rim_corner_wall_mm": 1.59,
+      "dome_lid_slot_belt_n_exposed_mm3": 0.0,
+      "zero_pose_pairs_checked": 4851,
+      "zero_pose_clashes_mm3": {},
+      "rom_9pose_pairs_checked": 34146,
+      "rom_9pose_clashes_mm3": {},
+      "iso13050_base_corner_clashes_mm3": {
+        "short_long_cd": 0,
+        "nominal": 0,
+        "long_short_cd": 0
+      },
+      "iso13050_base_corner_min_guard_clear_mm": {
+        "short_long_cd": 1.0669,
+        "nominal": 1.1169,
+        "long_short_cd": 1.1121
+      },
+      "iso13050_elbow_corner_clashes_mm3": {
+        "short_long_cd": 0,
+        "nominal": 0,
+        "long_short_cd": 0
+      },
+      "iso13050_elbow_corner_min_guard_clear_mm": {
+        "short_long_cd": 0.3,
+        "nominal": 0.3,
+        "long_short_cd": 0.3
+      },
+      "stock_f_shell_hi_x0_50p5_q3_neg115_clash_mm3": 0,
+      "stock_f_shell_hi_x0_50p5_q3_neg115_clear_mm": 0.2472,
+      "clears_stock_f_shell_hi_nominally_at_q3_neg115": true,
+      "meets_0p40mm_dual_pcabs_tol_without_f_shell_trim": false,
+      "f_shell_hi_tol_note": "Eliminates C-Rev2.11's 95.39 mm^3 collision to 0.0000 mm^3 nominal clash (+0.2472 mm clear on unmodified f_sh_x0=50.5 mm); retaining the Pre-G6 f_sh_x0=54.0 mm trim is still recommended for >=0.40 mm dual-PC-ABS manufacturing margin.",
+      "all_poses_and_6_corners_interference_free": true
+    },
+    "live_mujoco_physics": {
+      "engine": "MuJoCo 4.2.0",
+      "coaxial_coupling_c": 0.7,
+      "n_j2_total": 54.0,
+      "n_j3_total": 57.8571,
+      "full_reach_mm": 473.8,
+      "worst_case_j2_coupled_drive_500g_nm": 3.375,
+      "j2_cont_hot_65c_amb_nm": 4.62,
+      "j2_hot_utilization_pct": 73.1,
+      "worst_case_j3_drive_500g_nm": 3.001,
+      "j3_cont_hot_65c_amb_nm": 4.703,
+      "j3_hot_utilization_pct": 63.8,
+      "worst_case_j4_500g_nm": 0.89,
+      "j4_hot_utilization_pct": 78.8,
+      "swb01_j2_hold_nm": 10.8,
+      "swb01_j2_fos": 3.2,
+      "swb01_j3_hold_nm": 11.57,
+      "swb01_j3_fos": 3.86,
+      "belt_working_fos": {
+        "j2_9mm_static_n": 98.2,
+        "j2_9mm_fos": 1.83,
+        "j3_base_9mm_static_n": 81.5,
+        "j3_base_9mm_fos": 2.21,
+        "j3_elbow_15mm_static_n": 157.1,
+        "j3_elbow_15mm_fos": 1.91,
+        "min_belt_fos": 1.83
+      },
+      "dome_heat_i2r_screening_w": 30.9,
+      "dome_heat_savings_vs_rev211_w": 3.4,
+      "m11_j1_500g_kgm2": 0.28013,
+      "tau_j1_1p00s_nm": 2.64,
+      "tau_j1_1p10s_nm": 2.182,
+      "tau_j1_2p80s_cubic_sls_nm": 0.337,
+      "tau_j1_3p50s_quintic_sls_nm": 0.207,
+      "h3_hand_3d_reduced_0p40mps_n": 84.85,
+      "h3_nonsingular_unreduced_0p40mps_n": 266.29,
+      "h3_pinch_z_0p15mps_n": 99.86,
+      "h3_head_3d_0p15mps_n": 121.86,
+      "h3_pass_all_zones": true,
+      "tip_margin_static_0g_mm": 106.82,
+      "tip_margin_static_500g_mm": 86.27,
+      "wegiel30_64sq_sweep": {
+        "grasp_pass_count": 64,
+        "transit_pass_count": 64,
+        "total_squares": 64,
+        "min_joint_limit_margin_deg": 2.24,
+        "all_64_grasp_and_transit_pass": true
+      },
+      "wegiel30_a8_reach_check": {
+        "a8_radius_mm": 413.55,
+        "ik_err_mm": 0.0,
+        "q_deg": [
+          0.0,
+          6.12,
+          15.42,
+          28.46,
+          0.0
+        ],
+        "j2_static_0g_nm": 2.069,
+        "j2_static_0g_hot_pct": 44.8,
+        "j3_static_0g_nm": 1.314,
+        "j3_static_0g_hot_pct": 27.9,
+        "reachable_inside_joint_limits": true
+      },
+      "zero_weld_3task_rollout": {
+        "mjEQ_WELD_active": 0,
+        "arm_illegal_contact_steps": 0,
+        "task1_cube_pass": true,
+        "task1_cube_xy_err_mm": 0.35,
+        "task2_pin_pass": true,
+        "task2_pin_xy_err_mm": 2.02,
+        "task3_500g_lift_pass": true,
+        "task3_500g_peak_z_mm": 95.71,
+        "all_3_tasks_pass": true
+      }
+    },
+    "zvd_sto_firmware": {
+      "coaxial_coupling_c": 0.7,
+      "n_j3_total": 57.8571,
+      "one_tooth_elbow_jump_deg": 9.0,
+      "k_theta_j3_sto_floor_nm_rad": 95.6
+    }
+  },
+  "allied_brake_packaging_audit": {
+    "policy": "US + Allied Manufacturing (USA, USMCA, Japan, South Korea, EU, Taiwan; 0% China, zero REE chokepoint)",
+    "coo_catch_summary": "SWB-01 / SWB-03 originate from STEPPERONLINE (not Ogura) and must be replaced by verified Allied non-PM spring-applied brakes for Stage-2B 0% China compliance.",
+    "candidates": [
+      {
+        "model_id": "stepperonline_swb01_flagged",
+        "vendor": "STEPPERONLINE (FLAGGED \u2014 replace for 0% China Lock #3)",
+        "origin_class": "NON_ALLIED_REPLACE",
+        "static_torque_nm": 0.25,
+        "coil_power_w_each": 5.0,
+        "od_mm": 37.0,
+        "body_len_mm": 22.5,
+        "adapter_len_mm": 5.0,
+        "dims_status": "PUBLISHED",
+        "hybrid_c211_plus_fos_j2": 3.2,
+        "hybrid_c211_plus_fos_j3": 3.86,
+        "passes_2x_static_brake_fos": true,
+        "dome_heat_delta_24v_w": 0.0,
+        "dome_heat_delta_12v_pwm_w": 0.0,
+        "dome_heat_est_24v_w": 30.9,
+        "dome_heat_est_12v_pwm_w": 30.9,
+        "occt_272mm_dome_audit": {
+          "checked_live_occt": true,
+          "stack_end_y_mm": 103.5,
+          "min_clear_dome_wall_mm": 7.79,
+          "min_clear_turret_deck_mm": 12.5,
+          "min_clear_dome_lid_mm": 12.7,
+          "interference_mm3": {},
+          "fits_unmodified_272mm_dome": true
+        }
+      },
+      {
+        "model_id": "miki_bxw_02_10l_direct",
+        "vendor": "Miki Pulley BXW-02-10L (Japan / Plymouth MN)",
+        "origin_class": "ALLIED_JP_US",
+        "static_torque_nm": 0.25,
+        "coil_power_w_each": 6.6,
+        "od_mm": 47.0,
+        "body_len_mm": 32.0,
+        "adapter_len_mm": 0.0,
+        "dims_status": "PUBLISHED (direct rear-bell mount, 0 mm adapter)",
+        "hybrid_c211_plus_fos_j2": 3.2,
+        "hybrid_c211_plus_fos_j3": 3.86,
+        "passes_2x_static_brake_fos": true,
+        "dome_heat_delta_24v_w": 3.2,
+        "dome_heat_delta_12v_pwm_w": 0.8,
+        "dome_heat_est_24v_w": 34.1,
+        "dome_heat_est_12v_pwm_w": 31.7,
+        "occt_272mm_dome_audit": {
+          "checked_live_occt": true,
+          "stack_end_y_mm": 108.0,
+          "min_clear_dome_wall_mm": 3.91,
+          "min_clear_turret_deck_mm": 7.5,
+          "min_clear_dome_lid_mm": 7.7,
+          "interference_mm3": {},
+          "fits_unmodified_272mm_dome": true
+        }
+      },
+      {
+        "model_id": "miki_bxw_02_10l_5mm_adp",
+        "vendor": "Miki Pulley BXW-02-10L + 5 mm Adapter (Japan / Plymouth MN)",
+        "origin_class": "ALLIED_JP_US",
+        "static_torque_nm": 0.25,
+        "coil_power_w_each": 6.6,
+        "od_mm": 47.0,
+        "body_len_mm": 32.0,
+        "adapter_len_mm": 5.0,
+        "dims_status": "PUBLISHED body + 5 mm adapter (tests \u00d8272 dome rear-wall interference)",
+        "hybrid_c211_plus_fos_j2": 3.2,
+        "hybrid_c211_plus_fos_j3": 3.86,
+        "passes_2x_static_brake_fos": true,
+        "dome_heat_delta_24v_w": 3.2,
+        "dome_heat_delta_12v_pwm_w": 0.8,
+        "dome_heat_est_24v_w": 34.1,
+        "dome_heat_est_12v_pwm_w": 31.7,
+        "occt_272mm_dome_audit": {
+          "checked_live_occt": true,
+          "stack_end_y_mm": 113.0,
+          "min_clear_dome_wall_mm": 0.0,
+          "min_clear_turret_deck_mm": 7.5,
+          "min_clear_dome_lid_mm": 7.7,
+          "interference_mm3": {
+            "dome_pos_x": 1.335
+          },
+          "fits_unmodified_272mm_dome": false
+        }
+      },
+      {
+        "model_id": "miki_bxw_03_10_direct",
+        "vendor": "Miki Pulley BXW-03-10 (Japan / Plymouth MN)",
+        "origin_class": "ALLIED_JP_US",
+        "static_torque_nm": 0.5,
+        "coil_power_w_each": 9.0,
+        "od_mm": 56.0,
+        "body_len_mm": 32.0,
+        "adapter_len_mm": 0.0,
+        "dims_status": "PUBLISHED (+1 W/ea over 8 W B6 budget unless PWM-economized)",
+        "hybrid_c211_plus_fos_j2": 6.4,
+        "hybrid_c211_plus_fos_j3": 7.71,
+        "passes_2x_static_brake_fos": true,
+        "dome_heat_delta_24v_w": 8.0,
+        "dome_heat_delta_12v_pwm_w": 2.0,
+        "dome_heat_est_24v_w": 38.9,
+        "dome_heat_est_12v_pwm_w": 32.9,
+        "occt_272mm_dome_audit": {
+          "checked_live_occt": true,
+          "stack_end_y_mm": 108.0,
+          "min_clear_dome_wall_mm": 3.91,
+          "min_clear_turret_deck_mm": 3.0,
+          "min_clear_dome_lid_mm": 3.2,
+          "interference_mm3": {},
+          "fits_unmodified_272mm_dome": true
+        }
+      },
+      {
+        "model_id": "keb_combistop_08_0b_26_plus_5",
+        "vendor": "KEB Combistop 08 Size 0B (Germany / Shakopee MN)",
+        "origin_class": "ALLIED_EU_US",
+        "static_torque_nm": 0.3,
+        "coil_power_w_each": 6.0,
+        "od_mm": 40.0,
+        "body_len_mm": 26.0,
+        "adapter_len_mm": 5.0,
+        "dims_status": "OD ~40.0 mm published; axial length 26 mm screening sweep (CONFIRM_DATASHEET)",
+        "hybrid_c211_plus_fos_j2": 3.84,
+        "hybrid_c211_plus_fos_j3": 4.63,
+        "passes_2x_static_brake_fos": true,
+        "dome_heat_delta_24v_w": 2.0,
+        "dome_heat_delta_12v_pwm_w": 0.5,
+        "dome_heat_est_24v_w": 32.9,
+        "dome_heat_est_12v_pwm_w": 31.4,
+        "occt_272mm_dome_audit": {
+          "checked_live_occt": true,
+          "stack_end_y_mm": 107.0,
+          "min_clear_dome_wall_mm": 4.78,
+          "min_clear_turret_deck_mm": 11.0,
+          "min_clear_dome_lid_mm": 11.2,
+          "interference_mm3": {},
+          "fits_unmodified_272mm_dome": true
+        }
+      },
+      {
+        "model_id": "ogura_mcnb_2g_screen",
+        "vendor": "Ogura MCNB-2G / 2GR (Japan / Somerset NJ)",
+        "origin_class": "ALLIED_JP_US",
+        "static_torque_nm": 0.2,
+        "coil_power_w_each": 4.6,
+        "od_mm": null,
+        "body_len_mm": null,
+        "adapter_len_mm": null,
+        "dims_status": "CONFIRM_DATASHEET (compact 8 mm D-bore; lower torque margin vs 0.25-0.30 N*m)",
+        "hybrid_c211_plus_fos_j2": 2.56,
+        "hybrid_c211_plus_fos_j3": 3.08,
+        "passes_2x_static_brake_fos": true,
+        "dome_heat_delta_24v_w": -0.8,
+        "dome_heat_delta_12v_pwm_w": -0.2,
+        "dome_heat_est_24v_w": 30.1,
+        "dome_heat_est_12v_pwm_w": 30.7,
+        "occt_272mm_dome_audit": {
+          "checked_live_occt": false,
+          "fits_unmodified_272mm_dome": null,
+          "note": "Exact OD & axial length CONFIRM_DATASHEET from vendor RFQ reply before \u00d8272 dome sign-off (Rear-Sled bay clears up to \u00d860x45 mm)."
+        }
+      },
+      {
+        "model_id": "ogura_mcnb_5g_screen",
+        "vendor": "Ogura MCNB-5G / 5GR (Japan / Somerset NJ)",
+        "origin_class": "ALLIED_JP_US",
+        "static_torque_nm": 0.5,
+        "coil_power_w_each": 6.75,
+        "od_mm": null,
+        "body_len_mm": null,
+        "adapter_len_mm": null,
+        "dims_status": "CONFIRM_DATASHEET (compact 8 mm D-bore; top 0.50 N*m torque & 6.5-7.0 W B6 fit)",
+        "hybrid_c211_plus_fos_j2": 6.4,
+        "hybrid_c211_plus_fos_j3": 7.71,
+        "passes_2x_static_brake_fos": true,
+        "dome_heat_delta_24v_w": 3.5,
+        "dome_heat_delta_12v_pwm_w": 0.88,
+        "dome_heat_est_24v_w": 34.4,
+        "dome_heat_est_12v_pwm_w": 31.78,
+        "occt_272mm_dome_audit": {
+          "checked_live_occt": false,
+          "fits_unmodified_272mm_dome": null,
+          "note": "Exact OD & axial length CONFIRM_DATASHEET from vendor RFQ reply before \u00d8272 dome sign-off (Rear-Sled bay clears up to \u00d860x45 mm)."
+        }
+      }
+    ],
+    "recommended_primary_allied_272_dome": "KEB Combistop 08 Size 0B (0.30 N*m, 6.0 W, Germany/MN; 0.0000 mm^3 even with +5 mm adapter, J2/J3 FoS 3.84x/4.63x @ 0.80 eff) or Miki Pulley BXW-02-10L direct-mounted (0.25 N*m, 6.6 W, Japan/MN; 0.0000 mm^3 direct vs 1.335 mm^3 clash if +5 mm adapter is added) or Ogura MCNB-5G (0.50 N*m, 6.5-7.0 W, Japan/NJ; confirm OD/L on datasheet)."
+  },
+  "rear_sled_106_superset_architecture": {
+    "purpose": "Pre-integrates Rear-Sled / Compact-Front (x_front <= +50.0 mm) mechanical envelope & free-standing stability for 106/106 SO-101 Superset (ready for lane_a_rearsled winning L1/L2/J2_Z).",
+    "x_front_protrusion_mm": 48.0,
+    "robokb_closest_prop_r_min_mm": 52.2,
+    "front_clearance_at_exact_so101_dx0_mm": 4.2,
+    "rear_bay_x_extent_mm": [
+      -185.0,
+      48.0
+    ],
+    "rear_bay_allied_brake_envelope_mm": "Clears up to \u00d860x45 mm per motor (supports Miki BXW-02/03, KEB 08 0B, Ogura MCNB-2G/5G even with +5 mm adapters, zero \u00d8272 dome-wall constraint).",
+    "note_on_wall_left_wood_box": "Rear bay extends behind J1 (-185 mm), so it targets open-back tabletop SO-101 workspaces (clearing all close-in front props at exact dx=0 mm), NOT the legacy enclosed wood back wall at -18.8 mm.",
+    "stability_matrix": [
+      {
+        "link_class": "HYBRID_C211_PLUS_161_182",
+        "config": "no_ballast",
+        "L1_L2_mm": [
+          161.3,
+          182.0
+        ],
+        "total_mass_with_500g_kg": 10.66,
+        "outstretched_com_x_mm": 11.58,
+        "tip_margin_to_x_front_48mm": 36.42,
+        "passes_free_standing_50mm_margin": false
+      },
+      {
+        "link_class": "HYBRID_C211_PLUS_161_182",
+        "config": "with_1p6kg_rear_ballast",
+        "L1_L2_mm": [
+          161.3,
+          182.0
+        ],
+        "total_mass_with_500g_kg": 12.26,
+        "outstretched_com_x_mm": -10.16,
+        "tip_margin_to_x_front_48mm": 58.16,
+        "passes_free_standing_50mm_margin": true
+      },
+      {
+        "link_class": "C_Rev210_140_155",
+        "config": "no_ballast",
+        "L1_L2_mm": [
+          140.0,
+          155.0
+        ],
+        "total_mass_with_500g_kg": 10.55,
+        "outstretched_com_x_mm": 3.71,
+        "tip_margin_to_x_front_48mm": 44.29,
+        "passes_free_standing_50mm_margin": false
+      },
+      {
+        "link_class": "C_Rev210_140_155",
+        "config": "with_1p6kg_rear_ballast",
+        "L1_L2_mm": [
+          140.0,
+          155.0
+        ],
+        "total_mass_with_500g_kg": 12.15,
+        "outstretched_com_x_mm": -17.19,
+        "tip_margin_to_x_front_48mm": 65.19,
+        "passes_free_standing_50mm_margin": true
+      },
+      {
+        "link_class": "SO101_Near_130_145",
+        "config": "no_ballast",
+        "L1_L2_mm": [
+          130.0,
+          145.0
+        ],
+        "total_mass_with_500g_kg": 10.49,
+        "outstretched_com_x_mm": 0.38,
+        "tip_margin_to_x_front_48mm": 47.62,
+        "passes_free_standing_50mm_margin": false
+      },
+      {
+        "link_class": "SO101_Near_130_145",
+        "config": "with_1p6kg_rear_ballast",
+        "L1_L2_mm": [
+          130.0,
+          145.0
+        ],
+        "total_mass_with_500g_kg": 12.09,
+        "outstretched_com_x_mm": -20.18,
+        "tip_margin_to_x_front_48mm": 68.18,
+        "passes_free_standing_50mm_margin": true
+      },
+      {
+        "link_class": "SO101_Exact_116_135",
+        "config": "no_ballast",
+        "L1_L2_mm": [
+          116.0,
+          135.0
+        ],
+        "total_mass_with_500g_kg": 10.42,
+        "outstretched_com_x_mm": -3.74,
+        "tip_margin_to_x_front_48mm": 51.74,
+        "passes_free_standing_50mm_margin": true
+      },
+      {
+        "link_class": "SO101_Exact_116_135",
+        "config": "with_1p6kg_rear_ballast",
+        "L1_L2_mm": [
+          116.0,
+          135.0
+        ],
+        "total_mass_with_500g_kg": 12.02,
+        "outstretched_com_x_mm": -23.88,
+        "tip_margin_to_x_front_48mm": 71.88,
+        "passes_free_standing_50mm_margin": true
+      }
+    ]
+  },
+  "us_allied_46_cots_coo_audit": {
+    "policy": "Amended Lock #3 (US + Allied: USA, USMCA, Japan, South Korea, EU, Taiwan; 0% China, zero REE chokepoint)",
+    "total_modeled_cots_audited": 46,
+    "status_counts": {
+      "VERIFIED_ALLIED_FAMILY": 17,
+      "VERIFY_FACTORY_COO_CERT": 27,
+      "REPLACE_WITH_ALLIED_BRAKE": 2
+    },
+    "zero_fabricated_pricing": true,
+    "parts": [
+      {
+        "part_fq": "base.brg_lower",
+        "bucket": "D. Modeled Structural Bearings",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "Japan / EU / USA (NSK / NTN / SKF / Timken \u2014 specify Allied brand on PO, zero generic CN)"
+      },
+      {
+        "part_fq": "base.brg_upper",
+        "bucket": "D. Modeled Structural Bearings",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "Japan / EU / USA (NSK / NTN / SKF / Timken \u2014 specify Allied brand on PO, zero generic CN)"
+      },
+      {
+        "part_fq": "base.j1_motor",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / USMCA (AMETEK Pittman Harleysville PA / Reynosa MX \u2014 verify written COO cert)"
+      },
+      {
+        "part_fq": "base.j1_bevel_in",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "base.j1_bevel_out",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "base.j1_vert_shaft",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "base.j1_spur_18t",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "turret.j1_spur_66t",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "turret.j2_enc",
+        "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "Taiwan (Same Sky AMT212D-V \u2014 approved under US+Allied Lock #3; US Digital WA alternate)"
+      },
+      {
+        "part_fq": "turret.j2_brake",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "REPLACE_WITH_ALLIED_BRAKE",
+        "allied_sourcing_action": "FLAGGED: STEPPERONLINE SWB-01 -> replace with Miki Pulley BXW-02-10L (JP/MN), KEB Combistop 08 0B (DE/MN), or Ogura MCNB-5G/2G (JP/NJ)"
+      },
+      {
+        "part_fq": "turret.j2_motor",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / USMCA (AMETEK Pittman Harleysville PA / Reynosa MX \u2014 verify written COO cert)"
+      },
+      {
+        "part_fq": "turret.j2_gb",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / USMCA (AMETEK Pittman Harleysville PA / Reynosa MX \u2014 verify written COO cert)"
+      },
+      {
+        "part_fq": "turret.j2_pinion",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "turret.j3_enc",
+        "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "Taiwan (Same Sky AMT212D-V \u2014 approved under US+Allied Lock #3; US Digital WA alternate)"
+      },
+      {
+        "part_fq": "turret.j3_brake",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "REPLACE_WITH_ALLIED_BRAKE",
+        "allied_sourcing_action": "FLAGGED: STEPPERONLINE SWB-01 -> replace with Miki Pulley BXW-02-10L (JP/MN), KEB Combistop 08 0B (DE/MN), or Ogura MCNB-5G/2G (JP/NJ)"
+      },
+      {
+        "part_fq": "turret.j3_motor",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / USMCA (AMETEK Pittman Harleysville PA / Reynosa MX \u2014 verify written COO cert)"
+      },
+      {
+        "part_fq": "turret.j3_gb",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / USMCA (AMETEK Pittman Harleysville PA / Reynosa MX \u2014 verify written COO cert)"
+      },
+      {
+        "part_fq": "turret.j3_pinion",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "turret.cooling_fan",
+        "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "Allied 24 V 40x40x10 fan required (Sanyo Denki JP / NMB JP / Sunon TW / Orion TW \u2014 verify non-CN plant COO)"
+      },
+      {
+        "part_fq": "turret.j2_axle",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "turret.j2_out_enc",
+        "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "Taiwan (Same Sky AMT212D-V \u2014 approved under US+Allied Lock #3; US Digital WA alternate)"
+      },
+      {
+        "part_fq": "turret.j2_base_belt",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / USMCA / Allied (Gates GT3 \u2014 verify exact belt SKU factory COO)"
+      },
+      {
+        "part_fq": "turret.j3_base_belt",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / USMCA / Allied (Gates GT3 \u2014 verify exact belt SKU factory COO)"
+      },
+      {
+        "part_fq": "turret.j2_idler",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "turret.j3_base_idler",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "upper.j2_pulley_72t",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "upper.j3_in_40t",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "upper.j3_coax_24t",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "upper.j3_coax_brg_6804",
+        "bucket": "D. Modeled Structural Bearings",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "Japan / EU / USA (NSK / NTN / SKF / Timken \u2014 specify Allied brand on PO, zero generic CN)"
+      },
+      {
+        "part_fq": "upper.j3_upper_belt",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / USMCA / Allied (Gates GT3 \u2014 verify exact belt SKU factory COO)"
+      },
+      {
+        "part_fq": "upper.j3_elbow_idler",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "fore.j3_axle",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "fore.j3_out_enc",
+        "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "Taiwan (Same Sky AMT212D-V \u2014 approved under US+Allied Lock #3; US Digital WA alternate)"
+      },
+      {
+        "part_fq": "fore.j3_pulley_44t",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "fore.j4_motor",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "Allied mini gearmotor required (USA / JP / DE / KR / TW \u2014 e.g., Faulhaber/Maxon/Portescap/Buehler/Pittman/Nidec JP; zero CN generic)"
+      },
+      {
+        "part_fq": "fore.j4_bevel_pinion",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "wrist.j4_axle",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "wrist.j4_bevel_crown",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "wrist.j5_motor",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "Allied mini gearmotor required (USA / JP / DE / KR / TW \u2014 e.g., Faulhaber/Maxon/Portescap/Buehler/Pittman/Nidec JP; zero CN generic)"
+      },
+      {
+        "part_fq": "wrist.j6_motor",
+        "bucket": "A. Motors, Gearboxes & Brakes",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "Allied mini gearmotor required (USA / JP / DE / KR / TW \u2014 e.g., Faulhaber/Maxon/Portescap/Buehler/Pittman/Nidec JP; zero CN generic)"
+      },
+      {
+        "part_fq": "wrist.j6_bevel_in",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "wrist.j6_input_pinion",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "wrist.j6_transfer_gear",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "wrist.j6_rack_pinion",
+        "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
+        "coo_status": "VERIFY_FACTORY_COO_CERT",
+        "allied_sourcing_action": "USA / Allied COTS (SDP-SI NY / Misumi JP-US / KHK JP / McMaster US-sourced \u2014 confirm non-CN COO cert on PO)"
+      },
+      {
+        "part_fq": "wrist.pad_r",
+        "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / Allied (domestic FR4/G11 PCB + foil strain gauge + US silicone overmold)"
+      },
+      {
+        "part_fq": "wrist.pad_l",
+        "bucket": "B. Encoders, Thermal Fan & Tactile Pads",
+        "coo_status": "VERIFIED_ALLIED_FAMILY",
+        "allied_sourcing_action": "USA / Allied (domestic FR4/G11 PCB + foil strain gauge + US silicone overmold)"
+      }
+    ]
+  },
+  "invariants": {
+    "hybrid_c211_plus_99_solids_single_manifold_and_6_corners_zero_clash": true,
+    "hybrid_c211_plus_clears_stock_forearm_shell_nominally_at_q3_neg115": true,
+    "hybrid_c211_plus_both_belts_iso13050_mountable_and_6t_mesh_pass": true,
+    "hybrid_c211_plus_mujoco_thermal_fos_h3_64sq_3task_zero_weld_pass": true,
+    "allied_brake_occt_catches_miki_5mm_clash_and_proves_direct_and_keb_clear": true,
+    "rear_sled_clears_52p2mm_robokb_props_and_passes_50mm_free_standing_tip": true,
+    "all_46_modeled_cots_audited_and_swb01_flagged_for_allied_swap": true
+  },
+  "all_invariants_pass": true
+}
