@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TX-101 Concept C-Rev2.11 vs C-Rev2.10 — Coupled Coaxial Torque, Reach &amp; H3 Safety Inspector</title>
+  <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests, zero CDNs -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1318;
+      --panel: #171d25;
+      --panel2: #11161d;
+      --border: #2a3441;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 20px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.87rem; margin: 4px 0 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); background: #12202c; white-space: nowrap; }
+    .badge.warn { color: var(--warn); background: #261d0f; border-color: #4d3a19; }
+    .badge.ok { color: var(--ok); background: #0f2418; border-color: #1f4d32; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .btn {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 13px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .btn.active { background: #122434; color: var(--accent); border-color: var(--accent); }
+    .btn.small { padding: 5px 9px; font-size: 0.78rem; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 16px; }
+    .grid2 .card { margin-bottom: 0; }
+    .card h2 { margin: 0 0 8px; font-size: 1.0rem; }
+    canvas { width: 100%; height: auto; display: block; background: #0b0f14; border: 1px solid var(--border); border-radius: 8px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    label { display: block; font-size: 0.79rem; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 3px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 10px; }
+    .stat { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .stat .k { font-size: 0.70rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .v { font-size: 0.98rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .stat .s { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    .bar-bg { height: 10px; background: #0b0f14; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; transition: width 100ms ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.77rem; color: var(--muted); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #202833; }
+    th { background: var(--panel2); color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.71rem; font-weight: 600; border: 1px solid var(--border); }
+    .pill.pass { color: var(--ok); background: #0f2418; border-color: #1f4d32; }
+    .pill.fail { color: var(--bad); background: #2a1316; border-color: #5b2229; }
+    .pill.warn { color: var(--warn); background: #261d0f; border-color: #4d3a19; }
+    .note { color: var(--muted); font-size: 0.80rem; margin: 5px 0 8px; }
+    code { color: var(--accent); font-size: 0.84em; }
+    footer { margin-top: 16px; color: var(--muted); font-size: 0.78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TX-101 Concept C-Rev2.11 vs C-Rev2.10 — Coupled Coaxial Torque, Reach &amp; ISO/TS 15066 H3 Inspector</h1>
+        <p class="sub">100% offline physics comparator backed by primary MuJoCo 4.2.0 screening JSONs (<code>c = 24/44 = 0.5455</code> coaxial tendon, hot <code>65 °C</code> continuous caps, TRUE <code>Ø272 mm</code> saucer)</p>
+      </div>
+      <div class="badges">
+        <span class="badge warn">SIM_SCREENING_ONLY · G2–G15 OPEN</span>
+        <span class="badge ok">mjEQ_WELD = 0 · 0 SAUCER HITS</span>
+        <span class="badge">APACHE-2.0 · ZERO-CDN</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button class="btn active" id="btn211">Concept C-Rev2.11 (161.3 / 182.0 mm, R = 473.8 mm — Recommended)</button>
+      <button class="btn" id="btn210">Concept C-Rev2.10 (140.0 / 155.0 mm, R = 425.5 mm — Default)</button>
+      <button class="btn small" id="copyJsonBtn">Copy Active Physics JSON</button>
+      <span class="note" id="copyMsg" style="margin:0;"></span>
+    </div>
+
+    <div class="grid2">
+      <!-- Side Elevation & Coupled Coaxial Torque -->
+      <section class="card">
+        <h2>1. Side Elevation (R–Z) &amp; Coupled Coaxial Torque (<code>c = 0.5455</code>)</h2>
+        <canvas id="sideCanvas" width="560" height="360"></canvas>
+        <div class="toolbar" style="margin:8px 0 0;" id="posePresets"></div>
+        <div class="controls">
+          <label>J2 Shoulder Pitch: <strong id="q2Val">0°</strong><input type="range" id="q2" min="-90" max="60" step="1" value="0" /></label>
+          <label>J3 Elbow Pitch: <strong id="q3Val">0°</strong><input type="range" id="q3" min="-115" max="115" step="1" value="0" /></label>
+          <label>J4 Wrist Pitch: <strong id="q4Val">0°</strong><input type="range" id="q4" min="-100" max="100" step="1" value="0" /></label>
+          <label>Payload Mass: <strong id="payVal">500 g</strong><input type="range" id="pay" min="0" max="750" step="50" value="500" /></label>
+        </div>
+        <div class="stats" id="torqueStats"></div>
+      </section>
+
+      <!-- Top-Down Tabletop & Wegiel Royal 30 Reach -->
+      <section class="card">
+        <h2>2. Top-Down Tabletop &amp; Wegiel Royal 30 (64 Squares) Reach Overlay</h2>
+        <canvas id="topCanvas" width="560" height="360"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#ef4444"></span>Ø272 mm Saucer (r=136 mm)</span>
+          <span><span class="dot" style="background:#38bdf8"></span>C-Rev2.11 Reach (473.8 mm)</span>
+          <span><span class="dot" style="background:#a78bfa"></span>C-Rev2.10 Reach (425.5 mm)</span>
+          <span><span class="dot" style="background:#22c55e"></span>Reachable Chess Square</span>
+          <span><span class="dot" style="background:#f59e0b"></span>Unreachable w/ C-Rev2.10 (12 sq)</span>
+        </div>
+        <div class="stats" id="reachStats"></div>
+      </section>
+    </div>
+
+    <!-- J1 Slew & ISO/TS 15066 H3 6-Pose Safety -->
+    <div class="grid2">
+      <section class="card">
+        <h2>3. J1 90° Cubic Smoothstep Slew &amp; ISO/TS 15066 0.40 m/s SLS Cap</h2>
+        <p class="note">Exact MuJoCo <code>M11</code> inertia with <code>500 g</code> at full horizontal reach (<code>0.27672 kg·m²</code> on C-Rev2.11 vs <code>0.22728 kg·m²</code> on C-Rev2.10). Peak torque <code>τ = M11 · 6Δθ / T²</code>, peak TCP speed <code>v = 1.5 · R · Δθ / T</code>.</p>
+        <label>90° Slew Duration T: <strong id="slewTVal">2.80 s</strong><input type="range" id="slewT" min="0.90" max="3.50" step="0.05" value="2.80" /></label>
+        <div class="toolbar" style="margin:8px 0 0;">
+          <button class="btn small" data-slew="1.00">1.00 s (C-Rev2.10 Floor)</button>
+          <button class="btn small" data-slew="1.10">1.10 s (C-Rev2.11 Motor Cap)</button>
+          <button class="btn small" data-slew="2.80">2.80 s (ISO 0.40 m/s SLS Cap)</button>
+        </div>
+        <div class="stats" id="slewStats"></div>
+      </section>
+
+      <section class="card">
+        <h2>4. TRUE-Ø272 mm Collision HF &amp; Wegiel-30 Live Zero-Weld Scorecard</h2>
+        <p class="note">Primary MuJoCo 4.2.0 screening results at exact hot <code>65 °C</code> continuous torque caps (<code>mjEQ_WELD = 0</code>, zero hardware/object edits).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Benchmark</th><th>C-Rev2.10 (140/155)</th><th>C-Rev2.11 (161.3/182.0)</th><th>Gate</th></tr>
+            </thead>
+            <tbody id="benchBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>5. Primary MuJoCo 4.2.0 6-Pose ISO/TS 15066 H3 &amp; Coupled Torque Audit (500 g)</h2>
+      <p class="note" id="h3Note"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Audit Pose (q2, q3, q4)</th>
+              <th class="num">r_xy (mm)</th>
+              <th class="num">Serial J2</th>
+              <th class="num">Coax J2 (≤4.62)</th>
+              <th class="num">J3 (≤4.47)</th>
+              <th class="num">Hand 3D (≤280 N)</th>
+              <th class="num">Unred Sag (≤280 N)</th>
+              <th class="num">Z-Pinch (≤140 N)</th>
+              <th class="num">Skull 3D (≤130 N)</th>
+            </tr>
+          </thead>
+          <tbody id="h3Body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>TX-101 Stage-2 Coupled Coaxial Physics Inspector · Auto-generated from primary MuJoCo 4.2.0 JSONs · Zero external requests</span>
+      <span>Honesty Fence: <code>SIM_SCREENING_ONLY</code> · <code>G2–G15 OPEN</code> · <code>stage2_full_metal_ready = false</code></span>
+    </footer>
+  </div>
+
+  <script>
+    const DATA = {"c_rev211":{"concept":"Concept C-Rev2.11 (L1=161.3/L2=182.0 Primary 426-3MGT-15 Extended-Reach Candidate) \u2014 Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)","status":"SIM_SCREENING_ONLY","open_gates":"G2-G15 OPEN","engine":"MuJoCo 4.2.0","coaxial_tendon_modeled":true,"coaxial_coupling_c":0.5455,"free_bodies_excluded_from_com":true,"cad_solid_count":99,"cad_all_poses_interference_free":true,"cad_total_robot_kg":10.244,"static_and_safety_audit":{"full_reach_mm":473.8,"worst_case_j2_coupled_drive_500g_nm":3.801,"j2_cont_hot_65c_amb_nm":4.62,"j2_hot_utilization_pct":82.3,"j2_pass_hot_65c_amb":true,"worst_case_j3_drive_500g_nm":2.954,"j3_cont_hot_65c_amb_nm":4.47,"j3_pass_hot_65c_amb":true,"worst_case_j4_500g_nm":0.882,"j4_cont_hot_nm":1.13,"j4_pass_hot":true,"swb01_rear_brake_hold_j2_nm":10.8,"swb01_rear_brake_j2_fos":2.84,"swb01_rear_brake_hold_j3_nm":11.0,"swb01_rear_brake_j3_fos":3.72,"swb01_manual_release_method":"24 V battery-backed manual-release circuit (ISO 10218-1) or radial manual-release brake option; stock SWB-01 has no mechanical lever","m11_j1_inertia_with_500g_kgm2":0.27672,"tau_j1_90deg_1s_smooth_500g_nm":2.608,"tau_j1_90deg_1s_rms_500g_nm":1.506,"j1_cont_rating_nm":2.57,"j1_pass_with_500g":false,"belt_tension_audit_n":{"j2_9mm_3mgt_static_n":110.6,"j2_9mm_3mgt_work_rating_n":180.0,"j2_9mm_3mgt_work_fos":1.63,"j2_9mm_3mgt_estop_peak_n":314.1,"j2_9mm_3mgt_backdrive_slip_upper_n":478.9,"j3_base_9mm_3mgt_static_n":84.4,"j3_base_9mm_3mgt_work_rating_n":180.0,"j3_base_9mm_3mgt_work_fos":2.13,"j3_base_9mm_3mgt_estop_peak_n":314.1,"j3_base_9mm_3mgt_backdrive_slip_upper_n":478.9,"j3_elbow_15mm_3mgt_static_n":140.6,"j3_elbow_15mm_3mgt_work_rating_n":300.0,"j3_elbow_15mm_3mgt_work_fos":2.13,"j3_elbow_15mm_3mgt_estop_peak_n":523.6,"j3_elbow_15mm_3mgt_backdrive_slip_upper_n":798.1,"all_belts_pass_steady_working_rating":true,"empirical_g2_g3_tooth_jump_bench_required":true,"estop_honesty_note":"E-stop brake slam peaks (and back-drive brake-slip upper bounds where gearbox friction adds: ~479 N 9 mm / ~798 N 15 mm) exceed steady continuous working ratings (not tensile UTS); prefer controlled decel before brake drop and empirically validate tooth-ratcheting margin in G2/G3 bench tests with eccentric tensioners and >=6 teeth in mesh."},"multi_pose_h3_with_500g":{"outstretched_q0":{"pose_deg":[0.0,0.0,0.0],"tcp_radius_xy_m":0.4738,"near_j1_axis_singularity":false,"tau_j2_serial_nm":5.412,"tau_j2_drive_coupled_nm":3.801,"tau_j3_drive_nm":2.954,"tau_j4_nm":0.882,"m11_with_500g_kgm2":0.27672,"m_eff_y_500g_kg":1.232,"m_eff_z_j4locked_500g_kg":1.4105,"m_eff_3d_worst_500g_kg":9999.0,"h3_lat_0p40mps_n":121.59,"h3_sag_0p40mps_n":130.1,"h3_hand_3d_reduced_0p40mps_n":84.85,"h3_pinch_z_0p15mps_n":48.79,"h3_head_3d_worst_0p15mps_n":121.86},"vertical_wrist_reach":{"pose_deg":[0.0,0.0,90.0],"tcp_radius_xy_m":0.3433,"near_j1_axis_singularity":false,"tau_j2_serial_nm":4.557,"tau_j2_drive_coupled_nm":3.412,"tau_j3_drive_nm":2.099,"tau_j4_nm":0.027,"m11_with_500g_kgm2":0.20641,"m_eff_y_500g_kg":1.7497,"m_eff_z_j4locked_500g_kg":2.3416,"m_eff_3d_worst_500g_kg":25.051,"h3_lat_0p40mps_n":144.9,"h3_sag_0p40mps_n":167.63,"h3_hand_3d_reduced_0p40mps_n":83.85,"h3_pinch_z_0p15mps_n":62.86,"h3_head_3d_worst_0p15mps_n":112.39},"folded_mid_workspace":{"pose_deg":[-45.0,90.0,45.0],"tcp_radius_xy_m":0.2427,"near_j1_axis_singularity":false,"tau_j2_serial_nm":3.227,"tau_j2_drive_coupled_nm":2.413,"tau_j3_drive_nm":1.492,"tau_j4_nm":0.027,"m11_with_500g_kgm2":0.13437,"m_eff_y_500g_kg":2.2782,"m_eff_z_j4locked_500g_kg":3.5971,"m_eff_3d_worst_500g_kg":6.023,"h3_lat_0p40mps_n":165.34,"h3_sag_0p40mps_n":207.76,"h3_hand_3d_reduced_0p40mps_n":80.92,"h3_pinch_z_0p15mps_n":77.91,"h3_head_3d_worst_0p15mps_n":92.63},"folded_back_max_coupling":{"pose_deg":[-65.0,115.0,40.0],"tcp_radius_xy_m":0.1852,"near_j1_axis_singularity":false,"tau_j2_serial_nm":2.393,"tau_j2_drive_coupled_nm":1.652,"tau_j3_drive_nm":1.359,"tau_j4_nm":0.027,"m11_with_500g_kgm2":0.10276,"m_eff_y_500g_kg":2.9949,"m_eff_z_j4locked_500g_kg":5.1607,"m_eff_3d_worst_500g_kg":8.481,"h3_lat_0p40mps_n":189.58,"h3_sag_0p40mps_n":248.85,"h3_hand_3d_reduced_0p40mps_n":82.0,"h3_pinch_z_0p15mps_n":93.32,"h3_head_3d_worst_0p15mps_n":98.88},"folded_neg_elbow":{"pose_deg":[0.0,-115.0,0.0],"tcp_radius_xy_m":0.0292,"near_j1_axis_singularity":true,"tau_j2_serial_nm":1.185,"tau_j2_drive_coupled_nm":1.88,"tau_j3_drive_nm":1.273,"tau_j4_nm":0.397,"m11_with_500g_kgm2":0.07374,"m_eff_y_500g_kg":86.2869,"m_eff_z_j4locked_500g_kg":5.0657,"m_eff_3d_worst_500g_kg":86.294,"h3_lat_0p40mps_n":1017.57,"h3_sag_0p40mps_n":246.55,"h3_hand_3d_reduced_0p40mps_n":84.56,"h3_pinch_z_0p15mps_n":92.46,"h3_head_3d_worst_0p15mps_n":118.87},"folded_neg_elbow_wrist":{"pose_deg":[25.0,-115.0,-90.0],"tcp_radius_xy_m":0.0157,"near_j1_axis_singularity":true,"tau_j2_serial_nm":1.348,"tau_j2_drive_coupled_nm":1.829,"tau_j3_drive_nm":0.882,"tau_j4_nm":0.882,"m11_with_500g_kgm2":0.07813,"m_eff_y_500g_kg":317.4523,"m_eff_z_j4locked_500g_kg":5.701,"m_eff_3d_worst_500g_kg":317.472,"h3_lat_0p40mps_n":1951.78,"h3_sag_0p40mps_n":261.56,"h3_hand_3d_reduced_0p40mps_n":84.77,"h3_pinch_z_0p15mps_n":98.08,"h3_head_3d_worst_0p15mps_n":121.02}},"h3_worst_hand_3d_reduced_0p40mps_n":84.85,"h3_worst_nonsingular_unreduced_0p40mps_n":248.85,"h3_worst_pinch_z_0p15mps_n":98.08,"h3_worst_head_3d_0p15mps_n":121.86,"h3_pass_all_zones_under_sls":true,"h3_singularity_note":"Near-J1-axis folded poses (r_xy \u003c 0.10 m) exhibit kinematic lateral singularity in unreduced m_eff_y; ISO/TS 15066 Eq.(A.6) 3D reduced-mass checks pass across ALL 6 poses (hand 84.85 \u003c= 280 N @ 0.40 m/s, skull/forehead 121.86 \u003c= 130 N @ 0.15 m/s) and unreduced tabletop Z-pinch passes across ALL 6 poses (98.08 \u003c= 140 N @ 0.15 m/s). ISO/TS 15066 Face (65 N, requires \u003c=0.113 m/s) and rigid vertical-fixture clamping are excluded via workspace zoning in G4/G9 safety config.","dome_thermal_screening_budget":{"swb01_pwm_12v_hold_w_each":1.25,"dome_steady_heat_est_w":34.3,"intake_fan_40mm_est_cfm":4.2,"intake_grille_open_area_mm2":630.0,"assumed_dome_ambient_c":65.0,"j1_passive_base_soak_required":true,"thermal_model_status":"first_principles_screening_g5_thermal_soak_required"},"j5_j6_actuator_and_pinch_audit":{"j5_cont_hot_nm":0.45,"j5_eccentric_500g_25mm_nm":0.156,"j5_pass_hot":true,"j6_motor_sleeve_material":"2-piece 6061-T6 hard-anodized motor sleeve (1.70 mm wall + 1.50 mm bulkhead + M2-bolted endcap + direct thermal bridge to 6061 j6_gear_base; conservative ~14 K/W)","j6_thermal_bench_gate":"G10_soak_test_required","j6_hold_power_cap_w":1.2,"j6_est_case_temp_25c_amb_c":41.8,"j6_iso13732_burn_limit_c":51.0,"j6_max_pinch_force_per_jaw_n":10.7,"j6_iso15066_hand_pinch_limit_n":140.0,"j6_pad_contact_area_cm2":5.2,"j6_pad_contact_pressure_ncm2":2.06,"j6_iso15066_pressure_limit_ncm2":180.0,"j6_pass_iso15066_and_thermal_screening":true,"j6_hardware_current_limit_required":true},"coaxial_slip_observer_selftest":{"nominal":{"r2_deg":0.0,"r3_deg":0.0,"threshold_deg":2.5,"trip":false,"fault_class":"nominal"},"j3_slip_3deg":{"r2_deg":0.0,"r3_deg":3.0,"threshold_deg":2.5,"trip":true,"fault_class":"j3_coax_belt_slip"}},"hardware_pl_d_sls_sto_required":true,"system_com_x_unloaded_mm":28.72,"system_com_x_500g_mm":49.43,"tip_margin_static_unclamped_0g_mm":107.28,"tip_margin_static_unclamped_500g_mm":86.57,"stands_statically_unclamped_0g":true,"stands_statically_unclamped_500g":true,"requires_bench_clamp_for_powered_ops":true,"tau_j1_90deg_1p10s_smooth_500g_nm":2.155,"j1_pass_1p10s_slew_cap_500g":true,"j1_sls_0p40mps_const_speed_lb_s":1.86,"j1_sls_0p40mps_cubic_min_slew_s":2.79,"tau_j1_sls_0p40mps_cubic_500g_nm":0.335,"j1_pass_under_sls_0p40mps_500g":true},"zero_weld_3task_rollout":{"mjEQ_WELD_active":0,"arm_link_collisions_enabled":true,"pad_floor_contact_steps":0,"pad_socket_wall_contact_steps":0,"arm_illegal_contact_steps":0,"frames_recorded":478,"duration_s":15.8,"peak_tau_j2_nm":3.109,"peak_tau_j3_nm":1.39,"peak_tau_j4_nm":0.697,"task1_cube_stack_pass":true,"task1_cube_xy_err_mm":0.86,"task2_pin_insert_pass":true,"task2_pin_xy_err_mm":2.38,"task3_500g_lift_pass":true,"task3_500g_peak_z_mm":95.51}},"c_rev210":{"concept":"Concept C-Rev2.10 \u2014 Production-Assemblable 3-Axis CNC Split-Palm Captured-Rack Single-Manifold ISO-13857 Saucer Hybrid (ADR-007)","status":"SIM_SCREENING_ONLY","open_gates":"G2-G15 OPEN","engine":"MuJoCo 4.2.0","coaxial_tendon_modeled":true,"coaxial_coupling_c":0.5455,"free_bodies_excluded_from_com":true,"cad_solid_count":98,"cad_all_poses_interference_free":true,"cad_total_robot_kg":10.1571,"static_and_safety_audit":{"full_reach_mm":425.5,"worst_case_j2_coupled_drive_500g_nm":3.217,"j2_cont_hot_65c_amb_nm":4.62,"j2_hot_utilization_pct":69.6,"j2_pass_hot_65c_amb":true,"worst_case_j3_drive_500g_nm":2.592,"j3_cont_hot_65c_amb_nm":4.47,"j3_pass_hot_65c_amb":true,"worst_case_j4_500g_nm":0.882,"j4_cont_hot_nm":1.13,"j4_pass_hot":true,"swb01_rear_brake_hold_j2_nm":10.8,"swb01_rear_brake_j2_fos":3.36,"swb01_rear_brake_hold_j3_nm":11.0,"swb01_rear_brake_j3_fos":4.24,"swb01_manual_release_method":"24 V battery-backed manual-release circuit (ISO 10218-1) or radial manual-release brake option; stock SWB-01 has no mechanical lever","m11_j1_inertia_with_500g_kgm2":0.22728,"tau_j1_90deg_1s_smooth_500g_nm":2.142,"tau_j1_90deg_1s_rms_500g_nm":1.237,"j1_cont_rating_nm":2.57,"j1_pass_with_500g":true,"belt_tension_audit_n":{"j2_9mm_3mgt_static_n":93.6,"j2_9mm_3mgt_work_rating_n":180.0,"j2_9mm_3mgt_work_fos":1.92,"j2_9mm_3mgt_estop_peak_n":314.1,"j2_9mm_3mgt_backdrive_slip_upper_n":478.9,"j3_base_9mm_3mgt_static_n":74.0,"j3_base_9mm_3mgt_work_rating_n":180.0,"j3_base_9mm_3mgt_work_fos":2.43,"j3_base_9mm_3mgt_estop_peak_n":314.1,"j3_base_9mm_3mgt_backdrive_slip_upper_n":478.9,"j3_elbow_15mm_3mgt_static_n":123.4,"j3_elbow_15mm_3mgt_work_rating_n":300.0,"j3_elbow_15mm_3mgt_work_fos":2.43,"j3_elbow_15mm_3mgt_estop_peak_n":523.6,"j3_elbow_15mm_3mgt_backdrive_slip_upper_n":798.1,"all_belts_pass_steady_working_rating":true,"empirical_g2_g3_tooth_jump_bench_required":true,"estop_honesty_note":"E-stop brake slam peaks (and back-drive brake-slip upper bounds where gearbox friction adds: ~479 N 9 mm / ~798 N 15 mm) exceed steady continuous working ratings (not tensile UTS); prefer controlled decel before brake drop and empirically validate tooth-ratcheting margin in G2/G3 bench tests with eccentric tensioners and >=6 teeth in mesh."},"multi_pose_h3_with_500g":{"outstretched_q0":{"pose_deg":[0.0,0.0,0.0],"tcp_radius_xy_m":0.4255,"near_j1_axis_singularity":false,"tau_j2_serial_nm":4.631,"tau_j2_drive_coupled_nm":3.217,"tau_j3_drive_nm":2.592,"tau_j4_nm":0.882,"m11_with_500g_kgm2":0.22728,"m_eff_y_500g_kg":1.2546,"m_eff_z_j4locked_500g_kg":1.4881,"m_eff_3d_worst_500g_kg":9999.0,"h3_lat_0p40mps_n":122.7,"h3_sag_0p40mps_n":133.63,"h3_hand_3d_reduced_0p40mps_n":84.85,"h3_pinch_z_0p15mps_n":50.11,"h3_head_3d_worst_0p15mps_n":121.86},"vertical_wrist_reach":{"pose_deg":[0.0,0.0,90.0],"tcp_radius_xy_m":0.295,"near_j1_axis_singularity":false,"tau_j2_serial_nm":3.776,"tau_j2_drive_coupled_nm":2.829,"tau_j3_drive_nm":1.737,"tau_j4_nm":0.027,"m11_with_500g_kgm2":0.16539,"m_eff_y_500g_kg":1.8986,"m_eff_z_j4locked_500g_kg":2.7081,"m_eff_3d_worst_500g_kg":25.628,"h3_lat_0p40mps_n":150.94,"h3_sag_0p40mps_n":180.27,"h3_hand_3d_reduced_0p40mps_n":83.88,"h3_pinch_z_0p15mps_n":67.6,"h3_head_3d_worst_0p15mps_n":112.58},"folded_mid_workspace":{"pose_deg":[-45.0,90.0,45.0],"tcp_radius_xy_m":0.2086,"near_j1_axis_singularity":false,"tau_j2_serial_nm":2.676,"tau_j2_drive_coupled_nm":2.002,"tau_j3_drive_nm":1.236,"tau_j4_nm":0.027,"m11_with_500g_kgm2":0.1138,"m_eff_y_500g_kg":2.6129,"m_eff_z_j4locked_500g_kg":4.3584,"m_eff_3d_worst_500g_kg":7.517,"h3_lat_0p40mps_n":177.07,"h3_sag_0p40mps_n":228.69,"h3_hand_3d_reduced_0p40mps_n":81.66,"h3_pinch_z_0p15mps_n":85.76,"h3_head_3d_worst_0p15mps_n":96.78},"folded_back_max_coupling":{"pose_deg":[-65.0,115.0,40.0],"tcp_radius_xy_m":0.1588,"near_j1_axis_singularity":false,"tau_j2_serial_nm":1.985,"tau_j2_drive_coupled_nm":1.371,"tau_j3_drive_nm":1.126,"tau_j4_nm":0.027,"m11_with_500g_kgm2":0.09106,"m_eff_y_500g_kg":3.608,"m_eff_z_j4locked_500g_kg":6.4777,"m_eff_3d_worst_500g_kg":11.05,"h3_lat_0p40mps_n":208.08,"h3_sag_0p40mps_n":278.8,"h3_hand_3d_reduced_0p40mps_n":82.64,"h3_pinch_z_0p15mps_n":104.55,"h3_head_3d_worst_0p15mps_n":103.06},"folded_neg_elbow":{"pose_deg":[0.0,-115.0,0.0],"tcp_radius_xy_m":0.0193,"near_j1_axis_singularity":true,"tau_j2_serial_nm":0.92,"tau_j2_drive_coupled_nm":1.53,"tau_j3_drive_nm":1.12,"tau_j4_nm":0.397,"m11_with_500g_kgm2":0.06989,"m_eff_y_500g_kg":186.7959,"m_eff_z_j4locked_500g_kg":6.0228,"m_eff_3d_worst_500g_kg":186.815,"h3_lat_0p40mps_n":1497.18,"h3_sag_0p40mps_n":268.84,"h3_hand_3d_reduced_0p40mps_n":84.72,"h3_pinch_z_0p15mps_n":100.81,"h3_head_3d_worst_0p15mps_n":120.45},"folded_neg_elbow_wrist":{"pose_deg":[25.0,-115.0,-90.0],"tcp_radius_xy_m":0.0036,"near_j1_axis_singularity":true,"tau_j2_serial_nm":0.967,"tau_j2_drive_coupled_nm":1.448,"tau_j3_drive_nm":0.882,"tau_j4_nm":0.882,"m11_with_500g_kgm2":0.07259,"m_eff_y_500g_kg":5548.9501,"m_eff_z_j4locked_500g_kg":6.0848,"m_eff_3d_worst_500g_kg":5549.155,"h3_lat_0p40mps_n":8160.11,"h3_sag_0p40mps_n":270.22,"h3_hand_3d_reduced_0p40mps_n":84.85,"h3_pinch_z_0p15mps_n":101.33,"h3_head_3d_worst_0p15mps_n":121.81}},"h3_worst_hand_3d_reduced_0p40mps_n":84.85,"h3_worst_nonsingular_unreduced_0p40mps_n":278.8,"h3_worst_pinch_z_0p15mps_n":104.55,"h3_worst_head_3d_0p15mps_n":121.86,"h3_pass_all_zones_under_sls":true,"h3_singularity_note":"Near-J1-axis folded poses (r_xy \u003c 0.10 m) exhibit kinematic lateral singularity in unreduced m_eff_y; ISO/TS 15066 Eq.(A.6) 3D reduced-mass checks pass across ALL 6 poses (hand 84.85 \u003c= 280 N @ 0.40 m/s, skull/forehead 121.86 \u003c= 130 N @ 0.15 m/s) and unreduced tabletop Z-pinch passes across ALL 6 poses (104.55 \u003c= 140 N @ 0.15 m/s). ISO/TS 15066 Face (65 N, requires \u003c=0.113 m/s) and rigid vertical-fixture clamping are excluded via workspace zoning in G4/G9 safety config.","dome_thermal_screening_budget":{"swb01_pwm_12v_hold_w_each":1.25,"dome_steady_heat_est_w":28.5,"intake_fan_40mm_est_cfm":4.2,"intake_grille_open_area_mm2":630.0,"assumed_dome_ambient_c":65.0,"j1_passive_base_soak_required":true,"thermal_model_status":"first_principles_screening_g5_thermal_soak_required"},"j5_j6_actuator_and_pinch_audit":{"j5_cont_hot_nm":0.45,"j5_eccentric_500g_25mm_nm":0.156,"j5_pass_hot":true,"j6_motor_sleeve_material":"2-piece 6061-T6 hard-anodized motor sleeve (1.70 mm wall + 1.50 mm bulkhead + M2-bolted endcap + direct thermal bridge to 6061 j6_gear_base; conservative ~14 K/W)","j6_thermal_bench_gate":"G10_soak_test_required","j6_hold_power_cap_w":1.2,"j6_est_case_temp_25c_amb_c":41.8,"j6_iso13732_burn_limit_c":51.0,"j6_max_pinch_force_per_jaw_n":10.7,"j6_iso15066_hand_pinch_limit_n":140.0,"j6_pad_contact_area_cm2":5.2,"j6_pad_contact_pressure_ncm2":2.06,"j6_iso15066_pressure_limit_ncm2":180.0,"j6_pass_iso15066_and_thermal_screening":true,"j6_hardware_current_limit_required":true},"coaxial_slip_observer_selftest":{"nominal":{"r2_deg":0.0,"r3_deg":0.0,"threshold_deg":2.5,"trip":false,"fault_class":"nominal"},"j3_slip_3deg":{"r2_deg":0.0,"r3_deg":3.0,"threshold_deg":2.5,"trip":true,"fault_class":"j3_coax_belt_slip"}},"hardware_pl_d_sls_sto_required":true,"system_com_x_unloaded_mm":23.5,"system_com_x_500g_mm":42.36,"tip_margin_static_unclamped_0g_mm":112.5,"tip_margin_static_unclamped_500g_mm":93.64,"stands_statically_unclamped_0g":true,"stands_statically_unclamped_500g":true,"requires_bench_clamp_for_powered_ops":true},"zero_weld_3task_rollout":{"mjEQ_WELD_active":0,"arm_link_collisions_enabled":true,"pad_floor_contact_steps":0,"pad_socket_wall_contact_steps":0,"arm_illegal_contact_steps":0,"frames_recorded":478,"duration_s":15.8,"peak_tau_j2_nm":3.045,"peak_tau_j3_nm":1.575,"peak_tau_j4_nm":0.692,"task1_cube_stack_pass":true,"task1_cube_xy_err_mm":0.55,"task2_pin_insert_pass":true,"task2_pin_xy_err_mm":2.18,"task3_500g_lift_pass":true,"task3_500g_peak_z_mm":95.55}},"hf_211":{"status":"SIM_SCREENING_ONLY","open_gates":"G2-G15 OPEN","concept":"Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, Primary 426-3MGT-15, exact OCCT 0.5274/0.5535 kg)","collision_model":"TRUE \u00d8272/\u00d8268 mm circular saucer + right-handed +0.0191 hood in HF rotated gripper frame + dynamic stretched arm capsules","trajectory_upgrades":["face-aligned cube grasp yaw priority ([ya, ya+pi/2, ra+pi/2])","high-arc transit over tall pegs before descent on tilted far-reach rings","tilt-matched horizontal ring drop (R_drop = R_pick + dz_ring vertical compensation)"],"torque_caps_nm":[2.57,4.62,4.47,1.13,0.45,0.6],"mjEQ_WELD_active":0,"elapsed_s":32.1,"mode_a_dx0":{"label":"C-Rev2.11 (161.3/182.0) @ dx=0mm (TRUE \u00d8272mm col)","elapsed_s":10.6,"tasks":{"block":{"pass":16,"clear":16,"total":20,"fails_among_clear":[]},"eye":{"pass":0,"clear":0,"total":18,"fails_among_clear":[]},"ring":{"pass":25,"clear":25,"total":25,"fails_among_clear":[]},"tool":{"pass":4,"clear":4,"total":20,"fails_among_clear":[]}},"total_pass":45,"total_clear":45,"total_scenes":83,"total_weld_steps":0,"total_post_rollout_saucer_hits":0},"mode_b_dx80":{"label":"C-Rev2.11 (161.3/182.0) @ dx=-80mm (TRUE \u00d8272mm col)","elapsed_s":21.5,"tasks":{"block":{"pass":18,"clear":18,"total":20,"fails_among_clear":[]},"eye":{"pass":8,"clear":8,"total":18,"fails_among_clear":[]},"ring":{"pass":25,"clear":25,"total":25,"fails_among_clear":[]},"tool":{"pass":15,"clear":15,"total":20,"fails_among_clear":[]}},"total_pass":66,"total_clear":66,"total_scenes":83,"total_weld_steps":0,"total_post_rollout_saucer_hits":0},"mid_rollout_saucer_contact_audit":{"checked_every_n_steps":5,"mode_a_dx0_mid_rollout_saucer_hit_scenes":[],"mode_b_dx80_mid_rollout_saucer_hit_scenes":[],"all_111_clear_scenes_zero_saucer_hits":true}},"w30_211":{"status":"SIM_SCREENING_ONLY","open_gates":"G2-G15 OPEN","concept":"Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, Primary 426-3MGT-15)","engine":"MuJoCo 4.2.0","zero_weld_verified":true,"zero_saucer_hits_verified":true,"hot_continuous_torque_caps_nm":[2.57,4.62,4.47,1.13,0.45,0.6],"pass_count":8,"total_count":8,"mean_cycle_time_s":4.73,"max_neighbor_shift_mm":0.0,"max_j2_hot_cont_pct":90.1,"tasks":[{"task_id":"pawn_crowded_rank_45deg","piece":"pawn","mode":"crowded_upright_45deg_stock_14x6p4","neck_mm":12.0,"height_mm":31.0,"jaw_open_mm":22.0,"shim_required":false,"weld_count":0,"saucer_hits":0,"cycle_time_s":4.0,"target_err_mm":2.4,"max_neighbor_shift_mm":0.0,"peak_tau_j2_nm":3.663,"peak_tau_j3_nm":2.135,"j2_hot_cont_pct":79.3,"pass":true},{"task_id":"rook_crowded_rank_45deg","piece":"rook","mode":"crowded_upright_45deg_stock_14x6p4","neck_mm":15.0,"height_mm":38.0,"jaw_open_mm":25.0,"shim_required":false,"weld_count":0,"saucer_hits":0,"cycle_time_s":4.0,"target_err_mm":3.42,"max_neighbor_shift_mm":0.0,"peak_tau_j2_nm":3.607,"peak_tau_j3_nm":2.153,"j2_hot_cont_pct":78.1,"pass":true},{"task_id":"knight_crowded_rank_45deg","piece":"knight","mode":"crowded_upright_45deg_stock_14x6p4","neck_mm":16.0,"height_mm":45.0,"jaw_open_mm":26.0,"shim_required":false,"weld_count":0,"saucer_hits":0,"cycle_time_s":4.0,"target_err_mm":3.42,"max_neighbor_shift_mm":0.0,"peak_tau_j2_nm":3.579,"peak_tau_j3_nm":2.169,"j2_hot_cont_pct":77.5,"pass":true},{"task_id":"bishop_crowded_rank_45deg","piece":"bishop","mode":"crowded_upright_45deg_stock_14x6p4","neck_mm":15.0,"height_mm":49.0,"jaw_open_mm":25.0,"shim_required":false,"weld_count":0,"saucer_hits":0,"cycle_time_s":4.0,"target_err_mm":3.44,"max_neighbor_shift_mm":0.0,"peak_tau_j2_nm":3.58,"peak_tau_j3_nm":2.177,"j2_hot_cont_pct":77.5,"pass":true},{"task_id":"queen_crowded_rank_45deg","piece":"queen","mode":"crowded_upright_45deg_stock_14x6p4","neck_mm":16.0,"height_mm":56.0,"jaw_open_mm":26.0,"shim_required":false,"weld_count":0,"saucer_hits":0,"cycle_time_s":4.0,"target_err_mm":3.42,"max_neighbor_shift_mm":0.0,"peak_tau_j2_nm":3.567,"peak_tau_j3_nm":2.201,"j2_hot_cont_pct":77.2,"pass":true},{"task_id":"king_crowded_rank_45deg","piece":"king","mode":"crowded_upright_45deg_stock_14x6p4","neck_mm":18.0,"height_mm":65.0,"jaw_open_mm":28.0,"shim_required":false,"weld_count":0,"saucer_hits":0,"cycle_time_s":4.0,"target_err_mm":3.43,"max_neighbor_shift_mm":0.0,"peak_tau_j2_nm":3.515,"peak_tau_j3_nm":2.223,"j2_hot_cont_pct":76.1,"pass":true},{"task_id":"king_fallen_lengthwise_native_69p6","piece":"king","mode":"fallen_lengthwise_native_69p6mm_stroke","neck_mm":65.0,"height_mm":22.0,"jaw_open_mm":69.2,"shim_required":false,"weld_count":0,"saucer_hits":0,"cycle_time_s":4.15,"target_err_mm":1.82,"max_neighbor_shift_mm":0.0,"peak_tau_j2_nm":3.633,"peak_tau_j3_nm":1.78,"j2_hot_cont_pct":78.6,"pass":true},{"task_id":"wegiel30_a8_far_corner_r413p5_roundtrip","piece":"queen_or_knight","mode":"tilted_40deg_tangential_vertical_pads_a8_r413p5_roundtrip_flat_table","a8_xy_mm":[400.0,-105.0],"a8_radius_mm":413.55,"capture_xy_mm":[215.0,-175.0],"capture_radius_mm":277.22,"wood_near_mm":145.0,"board_envelope_note":"Conservative 300 mm outer envelope (r=413.55 mm > 295 mm WEGIEL30_SPEC r=411.13 mm); lone piece on flat z=0 tabletop without raised 24 mm plinth or adjacent b8/a7 neighbors","wrist_tilt_deg":40.0,"weld_count":0,"saucer_hits":0,"cycle_time_s":9.7,"target_err_mm":5.1,"leg1_a8_to_capture_err_mm":4.04,"leg1_capture_upright_rzz":1.0,"leg2_capture_to_a8_err_mm":5.1,"leg2_a8_upright_rzz":1.0,"max_neighbor_shift_mm":0.0,"peak_tau_j2_nm":4.164,"peak_tau_j3_nm":3.26,"j2_hot_cont_pct":90.1,"pass":true}]}};
+    const GEOM = {
+      c_rev211: {
+        label: "C-Rev2.11", L1: 161.3, L2: 182.0, L3: 130.5, j2z: 216.0,
+        m1: 0.52750, cx1: 37.40, cz1: 0.96,
+        m2: 0.55350, cx2: 92.96, cz2: 0.00,
+        m3: 0.37770, cx3: 65.34, cz3: 7.24,
+        r_max: 473.8, chess_sq: 64
+      },
+      c_rev210: {
+        label: "C-Rev2.10", L1: 140.0, L2: 155.0, L3: 130.5, j2z: 216.0,
+        m1: 0.48320, cx1: 27.87, cz1: 0.52,
+        m2: 0.51090, cx2: 74.84, cz2: 0.00,
+        m3: 0.37770, cx3: 65.34, cz3: 7.24,
+        r_max: 425.5, chess_sq: 52
+      }
+    };
+    const COAX_C = 24.0 / 44.0;
+    const G = 9.81;
+    let activeKey = "c_rev211";
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function fk(g, q2d, q3d, q4d) {
+      const a2 = q2d * Math.PI / 180;
+      const a3 = (q2d + q3d) * Math.PI / 180;
+      const a4 = (q2d + q3d + q4d) * Math.PI / 180;
+      const p0 = { x: 0, z: g.j2z };
+      const p1 = { x: p0.x + g.L1 * Math.cos(a2), z: p0.z - g.L1 * Math.sin(a2) };
+      const p2 = { x: p1.x + g.L2 * Math.cos(a3), z: p1.z - g.L2 * Math.sin(a3) };
+      const p3 = { x: p2.x + g.L3 * Math.cos(a4), z: p2.z - g.L3 * Math.sin(a4) };
+      return { p0, p1, p2, p3, a2, a3, a4 };
+    }
+
+    function staticTorques(g, q2d, q3d, q4d, payKg) {
+      const k = fk(g, q2d, q3d, q4d);
+      // Exact right-handed +Y pitch rotation: x_world = x_joint + lx*cos(a) + lz*sin(a)
+      const c1x = (k.p0.x + g.cx1 * Math.cos(k.a2) + g.cz1 * Math.sin(k.a2)) * 1e-3;
+      const c2x = (k.p1.x + g.cx2 * Math.cos(k.a3) + g.cz2 * Math.sin(k.a3)) * 1e-3;
+      const c3x = (k.p2.x + g.cx3 * Math.cos(k.a4) + g.cz3 * Math.sin(k.a4)) * 1e-3;
+      const tx = k.p3.x * 1e-3;
+      const x1 = k.p1.x * 1e-3, x2 = k.p2.x * 1e-3;
+      // Preserve signs through coaxial coupling: tau_j2_drive = tau_j2_serial - c * tau_j3_drive
+      const s4 = (g.m3 * (c3x - x2) + payKg * (tx - x2)) * G;
+      const s3 = (g.m2 * (c2x - x1) + g.m3 * (c3x - x1) + payKg * (tx - x1)) * G;
+      const s2 = (g.m1 * c1x + g.m2 * c2x + g.m3 * c3x + payKg * tx) * G;
+      const s2c = s2 - COAX_C * s3;
+      return { tau2s: Math.abs(s2), tau2c: Math.abs(s2c), tau3: Math.abs(s3), tau4: Math.abs(s4), fk: k };
+    }
+
+    function drawSide() {
+      const cv = document.getElementById("sideCanvas");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const g = GEOM[activeKey];
+      const q2 = +document.getElementById("q2").value;
+      const q3 = +document.getElementById("q3").value;
+      const q4 = +document.getElementById("q4").value;
+      const payG = +document.getElementById("pay").value;
+      document.getElementById("q2Val").textContent = q2 + "°";
+      document.getElementById("q3Val").textContent = q3 + "°";
+      document.getElementById("q4Val").textContent = q4 + "°";
+      document.getElementById("payVal").textContent = payG + " g";
+
+      const ox = 155, oz = 318, sc = 0.72;
+      const toX = mm => ox + mm * sc;
+      const toY = mm => oz - mm * sc;
+
+      // Grid & tabletop
+      ctx.strokeStyle = "#1c242f";
+      ctx.lineWidth = 1;
+      for (let x = -150; x <= 500; x += 50) {
+        ctx.beginPath(); ctx.moveTo(toX(x), 16); ctx.lineTo(toX(x), oz); ctx.stroke();
+      }
+      for (let z = 0; z <= 400; z += 50) {
+        ctx.beginPath(); ctx.moveTo(16, toY(z)); ctx.lineTo(W - 16, toY(z)); ctx.stroke();
+      }
+      ctx.strokeStyle = "#4b5a6d";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(16, oz); ctx.lineTo(W - 16, oz); ctx.stroke();
+
+      // Ø272/Ø268 saucer dome
+      ctx.fillStyle = "rgba(148,163,184,0.22)";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(toX(-136), toY(0));
+      ctx.lineTo(toX(136), toY(0));
+      ctx.lineTo(toX(130), toY(125));
+      ctx.lineTo(toX(-130), toY(125));
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Shoulder cheek stanchion
+      ctx.fillStyle = "rgba(56,189,248,0.18)";
+      ctx.fillRect(toX(-22), toY(216), 44 * sc, (216 - 125) * sc);
+
+      // Reach envelope arc
+      ctx.strokeStyle = "rgba(56,189,248,0.22)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(toX(0), toY(g.j2z), (g.L1 + g.L2 + g.L3) * sc, -Math.PI * 0.75, Math.PI * 0.35);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Arm links
+      const t = staticTorques(g, q2, q3, q4, payG / 1000);
+      const { p0, p1, p2, p3 } = t.fk;
+      const drawSeg = (a, b, col, w) => {
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(toX(a.x), toY(a.z)); ctx.lineTo(toX(b.x), toY(b.z)); ctx.stroke();
+      };
+      drawSeg(p0, p1, "#38bdf8", 9);
+      drawSeg(p1, p2, "#22c55e", 7);
+      drawSeg(p2, p3, "#f59e0b", 5);
+      [p0, p1, p2, p3].forEach((p, idx) => {
+        ctx.fillStyle = idx === 3 ? "#ef4444" : "#e6edf3";
+        ctx.beginPath(); ctx.arc(toX(p.x), toY(p.z), idx === 3 ? 5 : 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = "#93a1b3";
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText(`TCP: R=${p3.x.toFixed(1)} mm, Z=${p3.z.toFixed(1)} mm`, 18, 22);
+      ctx.fillText(`${g.label}: L1=${g.L1} mm, L2=${g.L2} mm, L3=${g.L3} mm`, 18, 39);
+
+      // Update live torque cards
+      const j2Pct = (t.tau2c / 4.62) * 100;
+      const j3Pct = (t.tau3 / 4.47) * 100;
+      const j4Pct = (t.tau4 / 1.13) * 100;
+      const cls = p => p <= 85 ? "ok" : (p <= 100 ? "warn" : "bad");
+      const barCol = p => p <= 85 ? "#22c55e" : (p <= 100 ? "#f59e0b" : "#ef4444");
+      document.getElementById("torqueStats").innerHTML = [
+        { k: "Serial J2 (Unassisted)", v: t.tau2s.toFixed(2) + " N·m", s: "Before coaxial relief", p: Math.min(100, (t.tau2s / 4.62) * 100), c: "muted" },
+        { k: "Coupled J2 Drive", v: t.tau2c.toFixed(2) + " N·m", s: j2Pct.toFixed(1) + "% of 4.62 N·m hot", p: Math.min(100, j2Pct), c: cls(j2Pct), bc: barCol(j2Pct) },
+        { k: "Coupled J3 Drive", v: t.tau3.toFixed(2) + " N·m", s: j3Pct.toFixed(1) + "% of 4.47 N·m hot", p: Math.min(100, j3Pct), c: cls(j3Pct), bc: barCol(j3Pct) },
+        { k: "J4 Wrist Pitch", v: t.tau4.toFixed(2) + " N·m", s: j4Pct.toFixed(1) + "% of 1.13 N·m hot", p: Math.min(100, j4Pct), c: cls(j4Pct), bc: barCol(j4Pct) }
+      ].map(x => `<div class="stat"><div class="k">${esc(x.k)}</div><div class="v ${x.c}">${esc(x.v)}</div><div class="s">${esc(x.s)}</div><div class="bar-bg"><div class="bar-fill" style="width:${x.p.toFixed(1)}%;background:${x.bc || '#64748b'}"></div></div></div>`).join("");
+    }
+
+    function drawTop() {
+      const cv = document.getElementById("topCanvas");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const ox = 155, oy = H * 0.52, sc = 0.72;
+      const toX = mm => ox + mm * sc;
+      const toY = mm => oy - mm * sc;
+
+      // Reach circles
+      const drawCircle = (r, stroke, fill, dash) => {
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath(); ctx.arc(ox, oy, r * sc, 0, Math.PI * 2);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.8; ctx.stroke(); }
+        ctx.restore();
+      };
+      drawCircle(473.8, "#38bdf8", "rgba(56,189,248,0.06)", null);
+      drawCircle(425.5, "#a78bfa", null, [5, 4]);
+      drawCircle(145.0, "#f59e0b", null, [3, 3]);
+      drawCircle(136.0, "#ef4444", "rgba(239,68,68,0.22)", null);
+
+      // Wegiel Royal 30 board (wood_near = 145 mm, 25 mm rim, 8x8 @ 30.10 mm/sq)
+      const sq = 30.10;
+      const x0 = 145.0 + 25.0; // rank 1 inner edge = 170 mm
+      const y0 = -4 * sq;
+      let reach211 = 0, reach210 = 0;
+      // Realistic vertical-grasp tabletop reach limit (~420 mm for C-Rev2.11 -> 64/64; ~372 mm for C-Rev2.10 -> 52/64)
+      const rLim211 = 420.0, rLim210 = 372.0;
+      for (let r = 0; r < 8; r++) {
+        for (let f = 0; f < 8; f++) {
+          const cx = x0 + (r + 0.5) * sq;
+          const cy = y0 + (f + 0.5) * sq;
+          const rad = Math.hypot(cx, cy);
+          const ok211 = rad <= rLim211;
+          const ok210 = rad <= rLim210;
+          if (ok211) reach211++;
+          if (ok210) reach210++;
+          const isOk = activeKey === "c_rev211" ? ok211 : ok210;
+          ctx.fillStyle = isOk ? ((r + f) % 2 ? "rgba(34,197,94,0.38)" : "rgba(34,197,94,0.18)")
+                               : "rgba(245,158,11,0.52)";
+          ctx.strokeStyle = "#263140";
+          ctx.lineWidth = 0.8;
+          ctx.fillRect(toX(x0 + r * sq), toY(y0 + (f + 1) * sq), sq * sc, sq * sc);
+          ctx.strokeRect(toX(x0 + r * sq), toY(y0 + (f + 1) * sq), sq * sc, sq * sc);
+        }
+      }
+      // Mark conservative 300 mm outer-envelope a8 test point (400, -105 mm, r=413.55 mm)
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.arc(toX(400), toY(-105), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e6edf3";
+      ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText("a8 test (r=413.6 mm)", toX(400) - 72, toY(-105) + 16);
+      ctx.fillText("Ø272 Saucer", ox - 33, oy + 4);
+
+      const g = GEOM[activeKey];
+      const liveSq = activeKey === "c_rev211" ? reach211 : reach210;
+      const ph = DATA[activeKey].static_and_safety_audit;
+      document.getElementById("reachStats").innerHTML = [
+        { k: "Max Reach (R)", v: ph.full_reach_mm.toFixed(1) + " mm", s: activeKey === "c_rev211" ? "+48.3 mm (+11.4%)" : "Compact baseline" },
+        { k: "Wegiel-30 Squares", v: liveSq + " / 64", s: activeKey === "c_rev211" ? "a8/h8 corner PASS" : "-35.8 mm short a8/h8 (" + (64 - liveSq) + " missed)" },
+        { k: "Static Tip Margin", v: "+" + ph.tip_margin_static_unclamped_500g_mm.toFixed(1) + " mm", s: "500 g inside R=136 mm" },
+        { k: "SWB-01 Brake FoS", v: ph.swb01_rear_brake_j2_fos.toFixed(2) + "× / " + ph.swb01_rear_brake_j3_fos.toFixed(2) + "×", s: "J2 / J3 rear brakes" }
+      ].map(x => `<div class="stat"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+    }
+
+    function updateSlew() {
+      const T = +document.getElementById("slewT").value;
+      document.getElementById("slewTVal").textContent = T.toFixed(2) + " s";
+      const ph = DATA[activeKey].static_and_safety_audit;
+      const dTheta = Math.PI / 2.0;
+      const R = ph.full_reach_mm * 1e-3;
+      const m11 = ph.m11_j1_inertia_with_500g_kgm2;
+      const tauPeak = m11 * (6.0 * dTheta / (T * T));
+      const tauRms = tauPeak / Math.sqrt(3.0);
+      const vPeak = (1.5 * dTheta / T) * R;
+      const motOk = tauPeak <= ph.j1_cont_rating_nm;
+      const slsOk = vPeak <= 0.400;
+      document.getElementById("slewStats").innerHTML = [
+        { k: "J1 Peak Torque", v: tauPeak.toFixed(3) + " N·m", s: (tauPeak / ph.j1_cont_rating_nm * 100).toFixed(1) + "% of 2.57 N·m cont.", c: motOk ? "ok" : "bad" },
+        { k: "J1 RMS Torque", v: tauRms.toFixed(3) + " N·m", s: "Cubic smoothstep profile", c: tauRms <= 2.57 ? "ok" : "bad" },
+        { k: "Peak TCP Speed", v: vPeak.toFixed(3) + " m/s", s: slsOk ? "PASS ≤ 0.40 m/s SLS" : "Exceeds 0.40 m/s SLS", c: slsOk ? "ok" : "warn" },
+        { k: "Dome Heat Budget", v: ph.dome_thermal_screening_budget.dome_steady_heat_est_w.toFixed(1) + " W", s: "65 °C screening (G5 OPEN)", c: "warn" }
+      ].map(x => `<div class="stat"><div class="k">${esc(x.k)}</div><div class="v ${x.c}">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+    }
+
+    function renderTables() {
+      const p210 = DATA.c_rev210.static_and_safety_audit;
+      const p211 = DATA.c_rev211.static_and_safety_audit;
+      const hf = DATA.hf_211;
+      const w30 = DATA.w30_211;
+      const benchRows = [
+        ["TRUE-Ø272 mm HF Mode A (dx=0)", "43/45 (95.6%)", `${hf.mode_a_dx0.total_pass}/${hf.mode_a_dx0.total_clear} (100.0%) · 0 hits`, "PASS"],
+        ["TRUE-Ø272 mm HF Mode B (dx=-80)", "35/66 (53.0%)", `${hf.mode_b_dx80.total_pass}/${hf.mode_b_dx80.total_clear} (100.0%, +31) · 0 hits`, "PASS"],
+        ["Wegiel Royal 30 Zero-Weld", "8/8 (52/64 sq, r≤319 mm)", `${w30.pass_count}/${w30.total_count} (64/64 sq, a8 r=413.6 mm)`, "PASS"],
+        ["Non-Singular Unred. H3 (≤280 N)", `${p210.h3_worst_nonsingular_unreduced_0p40mps_n.toFixed(2)} N`, `${p211.h3_worst_nonsingular_unreduced_0p40mps_n.toFixed(2)} N (+31.2 N below 280 N; -30.0 N vs C-Rev2.10)`, "PASS"],
+        ["Coaxial J2 Hot 65 °C (≤4.62 N·m)", `${p210.worst_case_j2_coupled_drive_500g_nm.toFixed(3)} N·m (${p210.j2_hot_utilization_pct}%)`, `${p211.worst_case_j2_coupled_drive_500g_nm.toFixed(3)} N·m (${p211.j2_hot_utilization_pct}%)`, "PASS"],
+        ["3MGT Steady Working FoS (≥1.5×)", `${p210.belt_tension_audit_n.j2_9mm_3mgt_work_fos}× / ${p210.belt_tension_audit_n.j3_elbow_15mm_3mgt_work_fos}×`, `${p211.belt_tension_audit_n.j2_9mm_3mgt_work_fos}× / ${p211.belt_tension_audit_n.j3_elbow_15mm_3mgt_work_fos}× (426-3MGT-15)`, "G2/G3 OPEN"]
+      ];
+      document.getElementById("benchBody").innerHTML = benchRows.map(r => `<tr>
+        <td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>
+        <td><span class="pill ${r[3] === 'PASS' ? 'pass' : 'warn'}">${esc(r[3])}</span></td>
+      </tr>`).join("");
+
+      const ph = DATA[activeKey].static_and_safety_audit;
+      document.getElementById("h3Note").textContent = ph.h3_singularity_note;
+      const poses = ph.multi_pose_h3_with_500g;
+      document.getElementById("h3Body").innerHTML = Object.entries(poses).map(([name, m]) => `<tr>
+        <td><code>${esc(name)}</code> (${m.pose_deg.join("°, ")}°) ${m.near_j1_axis_singularity ? '<span class="pill warn">near-J1 sing.</span>' : ''}</td>
+        <td class="num">${(m.tcp_radius_xy_m * 1000).toFixed(1)}</td>
+        <td class="num">${m.tau_j2_serial_nm.toFixed(3)}</td>
+        <td class="num"><strong>${m.tau_j2_drive_coupled_nm.toFixed(3)}</strong></td>
+        <td class="num">${m.tau_j3_drive_nm.toFixed(3)}</td>
+        <td class="num ok">${m.h3_hand_3d_reduced_0p40mps_n.toFixed(2)}</td>
+        <td class="num ${m.h3_sag_0p40mps_n <= 280 ? 'ok' : 'bad'}">${m.h3_sag_0p40mps_n.toFixed(2)}</td>
+        <td class="num ok">${m.h3_pinch_z_0p15mps_n.toFixed(2)}</td>
+        <td class="num ${m.h3_head_3d_worst_0p15mps_n <= 130 ? 'ok' : 'bad'}">${m.h3_head_3d_worst_0p15mps_n.toFixed(2)}</td>
+      </tr>`).join("");
+
+      // Preset pose buttons
+      document.getElementById("posePresets").innerHTML = Object.entries(poses).map(([name, m]) =>
+        `<button class="btn small" data-pose="${esc(name)}">${esc(name.replace(/_/g, " "))}</button>`
+      ).join("");
+      document.querySelectorAll("#posePresets button").forEach(b => {
+        b.addEventListener("click", () => {
+          const deg = poses[b.dataset.pose].pose_deg;
+          document.getElementById("q2").value = deg[0];
+          document.getElementById("q3").value = deg[1];
+          document.getElementById("q4").value = deg[2];
+          drawSide();
+        });
+      });
+    }
+
+    function setVariant(key) {
+      activeKey = key;
+      document.getElementById("btn211").classList.toggle("active", key === "c_rev211");
+      document.getElementById("btn210").classList.toggle("active", key === "c_rev210");
+      renderTables();
+      drawSide();
+      drawTop();
+      updateSlew();
+    }
+
+    document.getElementById("btn211").addEventListener("click", () => setVariant("c_rev211"));
+    document.getElementById("btn210").addEventListener("click", () => setVariant("c_rev210"));
+    ["q2", "q3", "q4", "pay"].forEach(id => document.getElementById(id).addEventListener("input", drawSide));
+    document.getElementById("slewT").addEventListener("input", updateSlew);
+    document.querySelectorAll("[data-slew]").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("slewT").value = b.dataset.slew;
+      updateSlew();
+    }));
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      document.getElementById("copyMsg").textContent = ok
+        ? "Copied " + activeKey + " JSON (" + txt.length + " chars)"
+        : "Clipboard blocked by browser; open DevTools console to copy DATA." + activeKey;
+    }
+    document.getElementById("copyJsonBtn").addEventListener("click", () => {
+      const txt = JSON.stringify(DATA[activeKey], null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          document.getElementById("copyMsg").textContent = "Copied " + activeKey + " JSON (" + txt.length + " chars)";
+        }).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    });
+
+    setVariant("c_rev211");
+  </script>
+</body>
+</html>

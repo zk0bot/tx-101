@@ -1,0 +1,709 @@
+{
+  "schema": "tx101_stage2_tolerance_stackup_v2",
+  "variant": "c_rev211",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "stage1_founder_hold_zero_spend": true,
+  "zero_fabricated_quotes": true,
+  "anchored_ssots": {
+    "cad_source": "cad/tx101_concept_c_rev2_dome_study.py",
+    "rfq_pack": "docs/concept_c_rev211_rfq_pack.json",
+    "hardware_kit": "docs/concept_c_rev211_hardware_kit.json",
+    "kit_belt_count_verified": 3,
+    "rfq_cmm_checkpoint_count": 12,
+    "live_cross_file_checks": {
+      "cad_l_wrist_63p7": true,
+      "cad_j6_mot_r_10p0": true,
+      "kit_has_426_3mgt_15": true,
+      "kit_c211_cd_161p3": true,
+      "rfq_cmm03_5p80mm_slot": true,
+      "rfq_cmm07_14p30mm_flush": true,
+      "rfq_cmm09_6p00_tol_0p03_and_tp": true,
+      "rfq_cmm10_tp_0p05": true,
+      "rfq_pcabs_guard_tol_0p20": true,
+      "rfq_f_shell_hi_s3_flagged": true,
+      "rfq_f_shell_lo_s3_flagged": true,
+      "rfq_wrist_flange_s4b1_flagged": true,
+      "rfq_grip_body_rear_s4b2_flagged": true
+    }
+  },
+  "total_chain_count": 16,
+  "linear_stack_count": 15,
+  "nonlinear_stack_count": 1,
+  "chains_pass_count": 13,
+  "chains_g6_cad_action_required_count": 3,
+  "g6_cad_action_required_ids": [
+    "S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE",
+    "S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE",
+    "S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL"
+  ],
+  "linear_stacks": [
+    {
+      "stack_id": "S1A_J1_6810_OUTER_RADIAL_FIT",
+      "subsystem": "J1 Base Spindle (6810-2RS)",
+      "units_note": "Diametral clearance (bore - OD); >=0 prevents outer-ring pinch",
+      "mean_mm": 0.0215,
+      "wc_min_mm": 0.0,
+      "wc_max_mm": 0.043,
+      "rss_applicable": true,
+      "rss_min_mm": 0.0052,
+      "rss_max_mm": 0.0378,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 0.0,
+      "req_max_mm": 0.05,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC 0.000..+0.043 mm): textbook stationary-outer-ring H7 slip fit; zero bore distortion.",
+      "contributors": [
+        {
+          "feature": "base.brg_housing \u00d865 H7 bore",
+          "sign": 1.0,
+          "min_mm": 65.0,
+          "max_mm": 65.03,
+          "midpoint_mm": 65.015,
+          "half_tol_mm": 0.015
+        },
+        {
+          "feature": "6810-2RS ISO 492 OD (0/-0.013)",
+          "sign": -1.0,
+          "min_mm": 64.987,
+          "max_mm": 65.0,
+          "midpoint_mm": 64.9935,
+          "half_tol_mm": 0.0065
+        }
+      ]
+    },
+    {
+      "stack_id": "S1B_J1_6810_INNER_RADIAL_FIT",
+      "subsystem": "J1 Base Spindle (6810-2RS)",
+      "units_note": "Diametral fit (bore - shaft); negative = light press interference",
+      "mean_mm": -0.006,
+      "wc_min_mm": -0.02,
+      "wc_max_mm": 0.008,
+      "rss_applicable": true,
+      "rss_min_mm": -0.016,
+      "rss_max_mm": 0.004,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": -0.025,
+      "req_max_mm": 0.015,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC -0.020..+0.008 mm): textbook rotating-inner-ring js6 light transition fit.",
+      "contributors": [
+        {
+          "feature": "6810-2RS ISO 492 bore (0/-0.012)",
+          "sign": 1.0,
+          "min_mm": 49.988,
+          "max_mm": 50.0,
+          "midpoint_mm": 49.994,
+          "half_tol_mm": 0.006
+        },
+        {
+          "feature": "turret.spindle \u00d850 js6 journal",
+          "sign": -1.0,
+          "min_mm": 49.992,
+          "max_mm": 50.008,
+          "midpoint_mm": 50.0,
+          "half_tol_mm": 0.008
+        }
+      ]
+    },
+    {
+      "stack_id": "S1C_J1_SPINDLE_BASEPLATE_AXIAL_GAP",
+      "subsystem": "J1 Base Spindle (6810-2RS)",
+      "units_note": "Physical axial datum loop from base_plate top face Datum A (independent of 6 mm laser plate thickness)",
+      "mean_mm": 1.94,
+      "wc_min_mm": 1.78,
+      "wc_max_mm": 2.1,
+      "rss_applicable": true,
+      "rss_min_mm": 1.8473,
+      "rss_max_mm": 2.0327,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 1.0,
+      "req_max_mm": 3.0,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC +1.78..+2.10 mm): real axial loop (brg_housing seat -> 6810-2RS width -> spindle skirt); 17.00 mm inner shoulder + 2x 7.0 mm seats fit cleanly inside 37.0 mm housing.",
+      "contributors": [
+        {
+          "feature": "base.brg_housing Datum-A-to-lower-seat height (4.00 +/-0.05 mm)",
+          "sign": 1.0,
+          "min_mm": 3.95,
+          "max_mm": 4.05,
+          "midpoint_mm": 4.0,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "6810-2RS ISO 492 lower bearing width (7.00 +0.00/-0.12 mm)",
+          "sign": 1.0,
+          "min_mm": 6.88,
+          "max_mm": 7.0,
+          "midpoint_mm": 6.94,
+          "half_tol_mm": 0.06
+        },
+        {
+          "feature": "turret.spindle lower-shoulder-to-bottom skirt (9.00 +/-0.05 mm)",
+          "sign": -1.0,
+          "min_mm": 8.95,
+          "max_mm": 9.05,
+          "midpoint_mm": 9.0,
+          "half_tol_mm": 0.05
+        }
+      ]
+    },
+    {
+      "stack_id": "S2A_J3_6804_OUTER_RADIAL_FIT",
+      "subsystem": "J3 Elbow Coaxial (6804-2RS)",
+      "units_note": "Diametral clearance (bore - OD) in 7.20 mm u_spine_neg boss",
+      "mean_mm": 0.018,
+      "wc_min_mm": 0.0,
+      "wc_max_mm": 0.036,
+      "rss_applicable": true,
+      "rss_min_mm": 0.0043,
+      "rss_max_mm": 0.0317,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 0.0,
+      "req_max_mm": 0.045,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC 0.000..+0.036 mm): zero outer-ring crush in 7.20 mm 6061 boss.",
+      "contributors": [
+        {
+          "feature": "upper.u_spine_neg \u00d832 H7 bore",
+          "sign": 1.0,
+          "min_mm": 32.0,
+          "max_mm": 32.025,
+          "midpoint_mm": 32.0125,
+          "half_tol_mm": 0.0125
+        },
+        {
+          "feature": "6804-2RS ISO 492 OD (0/-0.011)",
+          "sign": -1.0,
+          "min_mm": 31.989,
+          "max_mm": 32.0,
+          "midpoint_mm": 31.9945,
+          "half_tol_mm": 0.0055
+        }
+      ]
+    },
+    {
+      "stack_id": "S2B_J3_6804_INNER_RADIAL_FIT",
+      "subsystem": "J3 Elbow Coaxial (6804-2RS)",
+      "units_note": "Diametral fit (bore - shaft); negative = light press interference",
+      "mean_mm": -0.005,
+      "wc_min_mm": -0.0165,
+      "wc_max_mm": 0.0065,
+      "rss_applicable": true,
+      "rss_min_mm": -0.0132,
+      "rss_max_mm": 0.0032,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": -0.02,
+      "req_max_mm": 0.012,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC -0.0165..+0.0065 mm): textbook js6 light transition fit on hollow coaxial sleeve.",
+      "contributors": [
+        {
+          "feature": "6804-2RS ISO 492 bore (0/-0.010)",
+          "sign": 1.0,
+          "min_mm": 19.99,
+          "max_mm": 20.0,
+          "midpoint_mm": 19.995,
+          "half_tol_mm": 0.005
+        },
+        {
+          "feature": "upper.j3_coax_sleeve \u00d820 js6 journal",
+          "sign": -1.0,
+          "min_mm": 19.9935,
+          "max_mm": 20.0065,
+          "midpoint_mm": 20.0,
+          "half_tol_mm": 0.0065
+        }
+      ]
+    },
+    {
+      "stack_id": "S2C_J3_6804_TO_24T_PULLEY_AXIAL_GAP",
+      "subsystem": "J3 Elbow Coaxial (6804-2RS)",
+      "units_note": "Split physical axial loop between 6804-2RS outer ring and 24T pulley flange incl. 0.10 mm boss float",
+      "mean_mm": 0.31,
+      "wc_min_mm": 0.1,
+      "wc_max_mm": 0.52,
+      "rss_applicable": true,
+      "rss_min_mm": 0.2046,
+      "rss_max_mm": 0.4154,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 0.1,
+      "req_max_mm": 0.6,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC +0.10..+0.52 mm): zero pulley-to-outer-ring rub even if 7.00 mm bearing floats +0.10 mm toward +Y inside 7.20 mm boss; optional 0.20 mm inner-race shim at G6.",
+      "contributors": [
+        {
+          "feature": "j3_coax_24t -Y flange face (Y = -16.50 +/-0.05 mm)",
+          "sign": 1.0,
+          "min_mm": -16.55,
+          "max_mm": -16.45,
+          "midpoint_mm": -16.5,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "u_spine_neg -Y bearing seat datum (Y = -23.80 +/-0.05 mm)",
+          "sign": -1.0,
+          "min_mm": -23.85,
+          "max_mm": -23.75,
+          "midpoint_mm": -23.8,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "6804-2RS ISO 492 bearing width (7.00 +0.00/-0.12 mm)",
+          "sign": -1.0,
+          "min_mm": 6.88,
+          "max_mm": 7.0,
+          "midpoint_mm": 6.94,
+          "half_tol_mm": 0.06
+        },
+        {
+          "feature": "u_spine_neg 7.20 mm boss +Y axial float (0.00..0.10 mm)",
+          "sign": -1.0,
+          "min_mm": 0.0,
+          "max_mm": 0.1,
+          "midpoint_mm": 0.05,
+          "half_tol_mm": 0.05
+        }
+      ]
+    },
+    {
+      "stack_id": "S4A_J6_F684ZZ_RADIAL_POCKET_FIT",
+      "subsystem": "J6 Gearbox & Split Palm (4x F684ZZ + 2x MR74ZZ)",
+      "units_note": "Diametral clearance across 4x \u00d89 H7 F684ZZ pockets (3x j6_gear_base + 1x grip_body_rear Z=28.0 mm; Z=0.0/13.6 mm grip_body_rear seats use MR74ZZ \u00d86.985 +/-0.010 mm light POM press-fit per S4B_2)",
+      "mean_mm": 0.0115,
+      "wc_min_mm": 0.0,
+      "wc_max_mm": 0.023,
+      "rss_applicable": true,
+      "rss_min_mm": 0.003,
+      "rss_max_mm": 0.02,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 0.0,
+      "req_max_mm": 0.03,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC 0.000..+0.023 mm): textbook H7 slip fit across all 4x F684ZZ \u00d89 mm seats (2x opposing Z=0.0, 13.6 mm POM seats use -0.025..-0.005 mm light Delrin interference for MR74ZZ per S4B_2).",
+      "contributors": [
+        {
+          "feature": "j6_gear_base (3x) + grip_body_rear Z=28.0 (1x) \u00d89 H7 pockets",
+          "sign": 1.0,
+          "min_mm": 9.0,
+          "max_mm": 9.015,
+          "midpoint_mm": 9.0075,
+          "half_tol_mm": 0.0075
+        },
+        {
+          "feature": "F684ZZ ISO 492 OD (0/-0.008)",
+          "sign": -1.0,
+          "min_mm": 8.992,
+          "max_mm": 9.0,
+          "midpoint_mm": 8.996,
+          "half_tol_mm": 0.004
+        }
+      ]
+    },
+    {
+      "stack_id": "S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
+      "units_note": "Axial clearance of -X-seated F684ZZ 1.00 mm flange against solid wrist_flange (X=59.3..63.7, R=19.0 mm) at Z=0.0 & Z=13.6 mm",
+      "mean_mm": -0.975,
+      "wc_min_mm": -1.05,
+      "wc_max_mm": -0.9,
+      "rss_applicable": true,
+      "rss_min_mm": -1.0309,
+      "rss_max_mm": -0.9191,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 0.1,
+      "req_max_mm": 1.0,
+      "wc_pass": false,
+      "rss_pass": false,
+      "status": "G6_CAD_ACTION_REQUIRED",
+      "g6_action_note": "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -1.0500..-0.9000 mm CLASH into solid wrist_flange + blind shaft start X=66.00 gives only 0.90 mm engagement): Mandatory pre-machining G6 revision -> cut 2x \u00d811.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on wrist_flange +X face at Z=0.0 (closed circular) & Z=13.6 mm (intentional clean open-rim C-relief breaking R=19.00 mm OD by 0.35-0.40 mm to avoid fragile CNC burr lip; 3.15 mm solid 6061 web remaining; yields +0.20..+0.35 mm WC flange clearance) + extend 3x J6 shafts to X=63.00 mm (97.5% bore engagement, +0.35 mm clear of X=62.65 floor) with 0.30 mm inner-race thrust washers between gears and bearings (zero -X E-clip inside 0.25 mm counterbore gap).",
+      "contributors": [
+        {
+          "feature": "flush-bolted j6_gear_base -X face to wrist_flange +X face gap (0.00 +/-0.05 mm)",
+          "sign": 1.0,
+          "min_mm": -0.05,
+          "max_mm": 0.05,
+          "midpoint_mm": 0.0,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "F684ZZ outer flange width C1 (1.00 +0.00/-0.05 mm, \u00d810.3 mm)",
+          "sign": -1.0,
+          "min_mm": 0.95,
+          "max_mm": 1.0,
+          "midpoint_mm": 0.975,
+          "half_tol_mm": 0.025
+        }
+      ]
+    },
+    {
+      "stack_id": "S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
+      "units_note": "Radial clearance of +X-seated F684ZZ flange at Z=13.6 mm rear_ear against j6_bevel_cap -Z wall (Z=16.20 mm)",
+      "mean_mm": -2.525,
+      "wc_min_mm": -2.625,
+      "wc_max_mm": -2.425,
+      "rss_applicable": true,
+      "rss_min_mm": -2.5862,
+      "rss_max_mm": -2.4638,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 0.2,
+      "req_max_mm": 3.0,
+      "wc_pass": false,
+      "rss_pass": false,
+      "status": "G6_CAD_ACTION_REQUIRED",
+      "g6_action_note": "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; wider 4.00 mm unflanged 684ZZ lacks axial retention in 3.20/3.50 mm POM walls & clashes 1.957 mm3 when j6_bevel_cap bolts flush; and 3D statics at 10.7 N/jaw pinch shows 2x idler addition at Z=13.6 [25.03 N] & 2.144x cantilevered bevel overhang at Z=28.0 [81.22 N]): Mandatory pre-machining G6 revision -> hybrid opposing grip_body_rear seating (4x F684ZZ + 2x MR74ZZ total, zero extra SKU): (a) 2x catalog shielded MR74ZZ (\u00d84x\u00d87x2.50 mm, C0r=107-115 N -> 8.04x static FoS at Z=0.0 [13.32 N] & 4.28x at Z=13.6 [25.03 N]) in blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets from -X datum face (0.70 / 1.00 mm integral +X POM shoulders, \u00d85.20 mm clearance bore leaving 0.50 mm blind POM wall behind bore / 0.60 mm behind extended X=75.70 mm transfer shaft; flush clear +0.30 mm gears, +1.00 mm [+0.72 mm WC] j6_bevel_cap, +1.80 mm rack_l_track, +2.20 mm 14T pinion); (b) 1x +X-flanged F684ZZ (\u00d84x\u00d89x4.00 mm, C0r~225 N -> 2.77x static FoS vs 81.22 N cantilevered bevel load) at Z=28.0 mm in \u00d89 H7 bore (flush X=73.30..77.30 mm, 0.50 mm integral -X POM step, flange inside open j6_bevel_cap cavity clearing bcap_flush by +2.65 mm, bevel_out hub by +3.10 mm, 16T spur by +0.80 mm); enforce hardware J6 motor torque cap <= 0.16 N*m (10.7 N/jaw pinch ceiling, below 0.60 N*m legacy actuator-class cap).",
+      "contributors": [
+        {
+          "feature": "j6_bevel_cap -Z bottom wall (Z = 16.20 +/-0.05 mm)",
+          "sign": 1.0,
+          "min_mm": 16.15,
+          "max_mm": 16.25,
+          "midpoint_mm": 16.2,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "Z=13.60 +/-0.025 mm rear_ear pocket center",
+          "sign": -1.0,
+          "min_mm": 13.575,
+          "max_mm": 13.625,
+          "midpoint_mm": 13.6,
+          "half_tol_mm": 0.025
+        },
+        {
+          "feature": "F684ZZ flange outer radius (\u00d810.30/2 = 5.15 +0.00/-0.05 mm)",
+          "sign": -1.0,
+          "min_mm": 5.1,
+          "max_mm": 5.15,
+          "midpoint_mm": 5.125,
+          "half_tol_mm": 0.025
+        }
+      ]
+    },
+    {
+      "stack_id": "S4C_J6_RACK_AXIAL_GUIDANCE_CLEARANCE",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "units_note": "Axial guidance clearance when grip_body_front bolts flush POM-to-POM at X=83.55 mm (incl. 12.5 um/side hardcoat allowance)",
+      "mean_mm": 0.25,
+      "wc_min_mm": 0.19,
+      "wc_max_mm": 0.31,
+      "rss_applicable": true,
+      "rss_min_mm": 0.2076,
+      "rss_max_mm": 0.2924,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 0.15,
+      "req_max_mm": 0.35,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC +0.19..+0.31 mm): anchored to CMM-06 & CMM-09 (finish-grind rack 5.975 +/-0.020 mm pre-anodize -> 6.00 +/-0.03 mm post-hardcoat).",
+      "contributors": [
+        {
+          "feature": "grip_body_rear T-slot pocket depth (CMM-06: 6.25 +/-0.03 mm)",
+          "sign": 1.0,
+          "min_mm": 6.22,
+          "max_mm": 6.28,
+          "midpoint_mm": 6.25,
+          "half_tol_mm": 0.03
+        },
+        {
+          "feature": "rack_r/l post-Type-III-hard-anodize axial width (CMM-09: 6.00 +/-0.03 mm)",
+          "sign": -1.0,
+          "min_mm": 5.97,
+          "max_mm": 6.03,
+          "midpoint_mm": 6.0,
+          "half_tol_mm": 0.03
+        }
+      ]
+    },
+    {
+      "stack_id": "S4D_J6_ISO13857_SLOT_PINION_DEPTH",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "units_note": "True flush-bolted ISO 13857 Table 4 distance from front face (X=97.80) to 14T pinion (X=83.50); excludes 0.20 mm CAD B-Rep visualization gap",
+      "mean_mm": 14.3,
+      "wc_min_mm": 14.22,
+      "wc_max_mm": 14.38,
+      "rss_applicable": true,
+      "rss_min_mm": 14.2417,
+      "rss_max_mm": 14.3583,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 14.0,
+      "req_max_mm": 15.0,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC 14.22..14.38 mm): 7.11x ISO 13857 Table 4 2.0 mm minimum at worst-case minus corner; zero CAD-gap double-counting.",
+      "contributors": [
+        {
+          "feature": "grip_body_front standalone plate thickness (CMM-07: 14.25 +/-0.05 mm)",
+          "sign": 1.0,
+          "min_mm": 14.2,
+          "max_mm": 14.3,
+          "midpoint_mm": 14.25,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "14T rack pinion recess behind X=83.55 split plane (83.55 - 83.50 = 0.05 +/-0.03 mm)",
+          "sign": 1.0,
+          "min_mm": 0.02,
+          "max_mm": 0.08,
+          "midpoint_mm": 0.05,
+          "half_tol_mm": 0.03
+        }
+      ]
+    },
+    {
+      "stack_id": "S4E_J6_F684ZZ_INNER_SHAFT_FIT",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
+      "units_note": "Diametral inner-ring fit (bore - shaft) on 3x keyed \u00d84 mm J6 gear shafts",
+      "mean_mm": -0.004,
+      "wc_min_mm": -0.012,
+      "wc_max_mm": 0.004,
+      "rss_applicable": true,
+      "rss_min_mm": -0.0097,
+      "rss_max_mm": 0.0017,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": -0.015,
+      "req_max_mm": 0.01,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC -0.012..+0.004 mm): precision js6 light transition fit on \u00d84 mm gear shafts.",
+      "contributors": [
+        {
+          "feature": "F684ZZ / MR74ZZ ISO 492 inner bore (\u00d84.000 +0.000/-0.008 mm)",
+          "sign": 1.0,
+          "min_mm": 3.992,
+          "max_mm": 4.0,
+          "midpoint_mm": 3.996,
+          "half_tol_mm": 0.004
+        },
+        {
+          "feature": "J6 \u00d84.000 js6 (+/-0.004 mm) gear shafts",
+          "sign": -1.0,
+          "min_mm": 3.996,
+          "max_mm": 4.004,
+          "midpoint_mm": 4.0,
+          "half_tol_mm": 0.004
+        }
+      ]
+    },
+    {
+      "stack_id": "S5A_WRIST_ZLAP_M2_BOLT_RADIAL_CLEARANCE",
+      "subsystem": "Wrist Z-Lap Rack-to-Blade Joint",
+      "units_note": "Worst-case radial bolt drop-in clearance across 2x M2 bolts at X=101.50, 106.00 mm (cylindrical TP zones)",
+      "mean_mm": 0.075,
+      "wc_min_mm": 0.025,
+      "wc_max_mm": 0.125,
+      "rss_applicable": false,
+      "rss_min_mm": null,
+      "rss_max_mm": null,
+      "rss_method_note": "WC bounding governs: 2D cylindrical ASME Y14.5 true-position offsets are non-negative Rayleigh magnitudes, not 1D signed Gaussian variates",
+      "req_min_mm": 0.02,
+      "req_max_mm": 0.15,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC +0.025..+0.125 mm): anchored to CMM-09/CMM-10 ASME Y14.5 cylindrical TP \u00d80.05 mm per part; guaranteed drop-in assembly without hand reaming.",
+      "contributors": [
+        {
+          "feature": "rack_r/l \u00d82.20 +/-0.05 mm clearance hole radius (CMM-09)",
+          "sign": 1.0,
+          "min_mm": 1.075,
+          "max_mm": 1.125,
+          "midpoint_mm": 1.1,
+          "half_tol_mm": 0.025
+        },
+        {
+          "feature": "M2x0.4 bolt max major radius (1.000 mm)",
+          "sign": -1.0,
+          "min_mm": 1.0,
+          "max_mm": 1.0,
+          "midpoint_mm": 1.0,
+          "half_tol_mm": 0.0
+        },
+        {
+          "feature": "rack_r/l ASME Y14.5 cylindrical TP \u00d80.05 mm radial zone (CMM-09: 0..0.025 mm)",
+          "sign": -1.0,
+          "min_mm": 0.0,
+          "max_mm": 0.025,
+          "midpoint_mm": 0.0125,
+          "half_tol_mm": 0.0125
+        },
+        {
+          "feature": "blade_r/l ASME Y14.5 cylindrical TP \u00d80.05 mm radial zone (CMM-10: 0..0.025 mm)",
+          "sign": -1.0,
+          "min_mm": 0.0,
+          "max_mm": 0.025,
+          "midpoint_mm": 0.0125,
+          "half_tol_mm": 0.0125
+        }
+      ]
+    },
+    {
+      "stack_id": "S5B_DOWEL_PIN_3MM_H7_M6_FIT",
+      "subsystem": "Precision Alignment Dowels (Upper / Forearm / Split Palm)",
+      "units_note": "Diametral fit across 6x \u00d83x12 mm locating dowels (2x u_cross_tie + 2x f_cross_tie + 2x split palm)",
+      "mean_mm": 0.0,
+      "wc_min_mm": -0.008,
+      "wc_max_mm": 0.008,
+      "rss_applicable": true,
+      "rss_min_mm": -0.0058,
+      "rss_max_mm": 0.0058,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": -0.012,
+      "req_max_mm": 0.012,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC -0.008..+0.008 mm): textbook H7/m6 locating transition fit for repeatable field reassembly.",
+      "contributors": [
+        {
+          "feature": "u_cross_tie / f_cross_tie / grip_body \u00d83.000 H7 (+0.010/-0.000 mm) bores",
+          "sign": 1.0,
+          "min_mm": 3.0,
+          "max_mm": 3.01,
+          "midpoint_mm": 3.005,
+          "half_tol_mm": 0.005
+        },
+        {
+          "feature": "ISO 2338 \u00d83.000 m6 (+0.002/+0.008 mm) hardened alloy dowel pin",
+          "sign": -1.0,
+          "min_mm": 3.002,
+          "max_mm": 3.008,
+          "midpoint_mm": 3.005,
+          "half_tol_mm": 0.003
+        }
+      ]
+    },
+    {
+      "stack_id": "S5C_J6_MOTOR_SLEEVE_RADIAL_CLEARANCE",
+      "subsystem": "J6 Motor Thermal Sleeve",
+      "units_note": "Diametral thermal-grease clearance (0.125..0.200 mm radial film) for slide-in J6 motor insertion from -Y",
+      "mean_mm": 0.325,
+      "wc_min_mm": 0.25,
+      "wc_max_mm": 0.4,
+      "rss_applicable": true,
+      "rss_min_mm": 0.2691,
+      "rss_max_mm": 0.3809,
+      "rss_method_note": "3-sigma Gaussian RSS centered on midpoint mean",
+      "req_min_mm": 0.2,
+      "req_max_mm": 0.45,
+      "wc_pass": true,
+      "rss_pass": true,
+      "status": "PASS",
+      "g6_action_note": "PASS (WC +0.25..+0.40 mm diametral / +0.125..+0.200 mm radial): guarantees slide-in motor serviceability with high-k thermal grease.",
+      "contributors": [
+        {
+          "feature": "wrist.j6_motor_sleeve \u00d820.30 +/-0.05 mm bore (CMM-08)",
+          "sign": 1.0,
+          "min_mm": 20.25,
+          "max_mm": 20.35,
+          "midpoint_mm": 20.3,
+          "half_tol_mm": 0.05
+        },
+        {
+          "feature": "wrist.j6_motor housing OD (\u00d820.00 +0.00/-0.05 mm)",
+          "sign": -1.0,
+          "min_mm": 19.95,
+          "max_mm": 20.0,
+          "midpoint_mm": 19.975,
+          "half_tol_mm": 0.025
+        }
+      ]
+    }
+  ],
+  "belt_and_idler_nonlinear_stack": {
+    "stack_id": "S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL",
+    "subsystem": "J3 Elbow Drive (426-3MGT-15 + \u00d818.0 mm Backside Roller)",
+    "pulley_teeth": "24T -> 44T",
+    "center_distance_spec_mm": "161.30 +/-0.05",
+    "iso13050_belt_spec_mm": "426.00 +/-0.50",
+    "pcabs_guard_rfq_tol_mm": 0.2,
+    "z_tangent_nominal_mm": 28.207,
+    "corners": {
+      "nominal": {
+        "center_distance_mm": 161.3,
+        "belt_pitch_mm": 426.0,
+        "open_pitch_mm": 425.166,
+        "positive_takeup_slack_mm": 0.834,
+        "solved_idler_z_mm": 20.927
+      },
+      "belt_short_cd_nominal": {
+        "center_distance_mm": 161.3,
+        "belt_pitch_mm": 425.5,
+        "open_pitch_mm": 425.166,
+        "positive_takeup_slack_mm": 0.334,
+        "solved_idler_z_mm": 23.585
+      },
+      "belt_long_cd_nominal": {
+        "center_distance_mm": 161.3,
+        "belt_pitch_mm": 426.5,
+        "open_pitch_mm": 425.166,
+        "positive_takeup_slack_mm": 1.334,
+        "solved_idler_z_mm": 19.016
+      },
+      "wc_tight_short_belt_long_cd": {
+        "center_distance_mm": 161.35,
+        "belt_pitch_mm": 425.5,
+        "open_pitch_mm": 425.265,
+        "positive_takeup_slack_mm": 0.235,
+        "solved_idler_z_mm": 24.328
+      },
+      "wc_loose_long_belt_short_cd": {
+        "center_distance_mm": 161.25,
+        "belt_pitch_mm": 426.5,
+        "open_pitch_mm": 425.066,
+        "positive_takeup_slack_mm": 1.434,
+        "solved_idler_z_mm": 18.687
+      }
+    },
+    "belt_only_idler_travel_mm": 4.569,
+    "wc_combined_belt_plus_cd_travel_mm": 5.641,
+    "blister_z_stad_lo_mm": 17.1,
+    "blister_z_stad_hi_mm": 18.7,
+    "blister_inner_wall_z_limit_mm": 19.3,
+    "axle_slot_z_limit_mm": 19.0,
+    "frozen_cad_brk_cut_z_mm": 19.0,
+    "g6_slotted_bracket_top_edge_above_zi_mm": 5.0,
+    "wc_tight_nominal_wall_clearance_mm": -5.028,
+    "wc_tight_nominal_axle_clearance_mm": -5.328,
+    "wc_tight_wall_clearance_with_pcabs_tol_mm": -5.228,
+    "wc_tight_axle_clearance_with_pcabs_tol_mm": -5.528,
+    "wc_tight_top_boss_clearance_with_pcabs_tol_mm": -10.528,
+    "wc_tight_clears_guard_nominal_only": false,
+    "wc_tight_clears_guard_and_slot_with_pcabs_tol": false,
+    "wc_tight_still_short_mountable": true,
+    "recommended_g6_bracket_slot_travel_mm": 5.8,
+    "recommended_g6_bracket_z_range_mm": [
+      18.6,
+      24.4
+    ],
+    "mandatory_g6_guard_z_stad_range_mm": [
+      18.6,
+      24.8
+    ],
+    "mandatory_g6_guard_z_stad_hi_mm": 24.8,
+    "mandatory_g6_guard_brk_cut_z_min_mm": 29.8,
+    "g6_revised_wc_wall_clearance_with_pcabs_tol_mm": 0.872,
+    "g6_revised_wc_axle_clearance_with_pcabs_tol_mm": 0.572,
+    "g6_revised_wc_top_boss_clearance_with_pcabs_tol_mm": 0.272,
+    "status": "G6_CAD_ACTION_REQUIRED",
+    "g6_action_note": "G6_CAD_ACTION_REQUIRED (belt remains short-mountable at WC short belt + long CD with +0.235 mm slack, but frozen Rev2.11 dome_study.py:210 used b_bot=-pi/2+phi_bot [-1.131 mm systematic belt undercount]; exact b_bot=-pi/2-phi_bot shifts nominal z_i 17.10 -> 20.927 mm and WC tight z_i to 24.328 mm [WC loose 18.687 mm, combined travel 5.641 mm], clashing -5.528 mm into frozen z_stad_hi=18.70 mm guard under \u00b10.20 mm PC-ABS tol). MANDATORY pre-G6 revision: (1) fix b_bot=-pi/2-phi_bot in dome_study.py:210 & shift nominal u_idler_z to 20.93 mm; (2) cut 5.80 mm vertical M5 slot travel (z_i=18.60..24.40 mm) on hardened steel j3_elbow_idler bracket; (3) raise j3_elbow_belt_guard stadium to z_stad=18.60..24.80 mm (z_axle_limit=25.10 mm -> +0.572 mm WC clear, wall +0.872 mm WC clear) and raise brk_cut_z >= 29.80 mm (+0.272 mm WC clear over 5.00 mm M5 top boss); (4) trim fore.f_shell_hi & fore.f_shell_lo symmetrically +3.5 mm (f_sh_x0: 50.5 -> 54.0 mm) clearing the raised elbow guard at q3=-115 deg by +0.7563 mm 3D (> 0.40 mm dual PC-ABS tol) while covering 100% of f_cross_tie (X=54.0..70.0 mm)."
+  }
+}

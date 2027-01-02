@@ -113,3 +113,31 @@ def test_wegiel30_sensitivity_capture_zones_and_a8_current():
     assert a8["within_cont_limit"] is True
     assert a8["branch_a_i_motor_a"] < 2.0
     assert a8["cont_margin_pct"] > 50.0
+
+
+def test_concept_c_rev210_chess_parity_and_stretch_tradeoff():
+    import json
+    mod = _load()
+    cp = mod.compute_concept_c_rev210_chess_parity()
+    assert cp["saucer_keepout_mm"] == 145.0
+    # Stock Concept C-Rev2.10 14x6.4 mm 2xM2 Z-lap blades pass 100% of Bench v1 @ 45 deg & Wegiel30 @ 0+45 deg!
+    assert cp["c_rev210_stock_14mm_45deg_passes_all_v1"] is True
+    assert cp["c_rev210_stock_14mm_0deg_and_45deg_pass_all_wegiel30"] is True
+    # Chess Bench v1 (206.4 mm outer @ wood_near=145 mm): full 64/64 reach @ <=35 deg
+    assert cp["c_rev210_v1_full_64_at_35deg"] is True
+    # Honest Wegiel Royal 30 (295 mm outer @ wood_near=145 mm): stock L1=140/L2=155 reaches 52/64 @ 45 deg,
+    # whereas UNANIMOUS Round-11 R2 Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, 426-3MGT-15) achieves 64/64 @ <=40 deg & 45 deg!
+    assert cp["c_rev210_wegiel30"]["tilt_45deg"]["grasp_pass"] == 52
+    assert cp["c_rev211_stretch_wegiel30_full_64_at_40deg"] is True
+    assert cp["c_rev211_stretch_wegiel30_full_64_at_45deg"] is True
+
+    # Verify committed MuJoCo 4.2.0 8-task Wegiel30 zero-weld hot-continuous benchmark artifact
+    res_p = REPO_ROOT / "simulation" / "concept_c_rev210_wegiel30_parity_results.json"
+    assert res_p.exists()
+    res = json.loads(res_p.read_text(encoding="utf-8"))
+    assert res["status"] == "SIM_SCREENING_ONLY"
+    assert res["zero_weld_verified"] is True
+    assert res["zero_saucer_hits_verified"] is True
+    assert res["pass_count"] == 8 and res["total_count"] == 8
+    assert res["max_neighbor_shift_mm"] == 0.0
+    assert res["max_j2_hot_cont_pct"] < 100.0

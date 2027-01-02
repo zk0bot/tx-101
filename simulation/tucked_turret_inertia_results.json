@@ -1,0 +1,73 @@
+{
+  "revision": "Rev 3 (Panel-Remediated)",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "engine": "MuJoCo 4.2.0",
+  "model_source": "simulation/model_A_mu1p2_tilt12.xml",
+  "free_bodies_excluded_from_com": true,
+  "comparison_summary": {
+    "width_reduction_mm": 182.5,
+    "width_reduction_pct": 45.34,
+    "j2_grav_delta_nm": 0.0,
+    "j3_grav_delta_nm": 0.0,
+    "m11_delta_pct": -10.29,
+    "turret_izz_delta_pct": -45.36,
+    "com_x_shift_mm": -33.0,
+    "tip_margin_gain_mm": 33.0,
+    "h3_force_delta_n": -5.89
+  },
+  "layouts": [
+    {
+      "id": "before_outward_ears",
+      "label": "Before: Outward Ears (402.5 mm wide)",
+      "width_mm": 402.5,
+      "turret_chassis_kg": 0.45,
+      "turret_total_kg": 3.49,
+      "free_bodies_excluded": 1,
+      "turret_com_local_xyz_mm": [
+        -1.74,
+        0.0,
+        -66.94
+      ],
+      "turret_izz_kgm2": 0.054018,
+      "tau_j2_grav_500g_nm": 4.2808,
+      "tau_j3_grav_500g_nm": 2.6815,
+      "m11_j1_inertia_kgm2": 0.15553,
+      "tau_j1_90deg_1s_slew_nm": 0.977,
+      "j1_within_cont_4p72": true,
+      "h3_m_eff_lateral_kg": 0.6609,
+      "h3_force_at_0p5mps_n": 111.32,
+      "h3_pass_280n": true,
+      "system_com_x_500g_mm": 62.45,
+      "tip_margin_unclamped_500g_mm": 2.55,
+      "rear_tip_margin_unloaded_mm": 97.05,
+      "clamp_pull_at_100mm_n": 0.0
+    },
+    {
+      "id": "after_tucked_low_staggered_rev3",
+      "label": "After Rev 3: Tucked Low-Staggered (220.0 mm wide)",
+      "width_mm": 220.0,
+      "turret_chassis_kg": 1.9854,
+      "turret_total_kg": 5.0254,
+      "free_bodies_excluded": 1,
+      "turret_com_local_xyz_mm": [
+        -41.14,
+        0.0,
+        -34.24
+      ],
+      "turret_izz_kgm2": 0.029514,
+      "tau_j2_grav_500g_nm": 4.2808,
+      "tau_j3_grav_500g_nm": 2.6815,
+      "m11_j1_inertia_kgm2": 0.13952,
+      "tau_j1_90deg_1s_slew_nm": 0.877,
+      "j1_within_cont_4p72": true,
+      "h3_m_eff_lateral_kg": 0.5929,
+      "h3_force_at_0p5mps_n": 105.43,
+      "h3_pass_280n": true,
+      "system_com_x_500g_mm": 29.45,
+      "tip_margin_unclamped_500g_mm": 35.55,
+      "rear_tip_margin_unloaded_mm": 67.6,
+      "clamp_pull_at_100mm_n": 0.0
+    }
+  ]
+}

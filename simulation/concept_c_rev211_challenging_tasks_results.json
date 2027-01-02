@@ -1,0 +1,106 @@
+{
+  "concept": "Concept C-Rev2.11 (L1=161.3/L2=182.0, R=473.8 mm, Primary 426-3MGT-15)",
+  "status": "SIM_SCREENING_ONLY",
+  "open_physical_gates": "G2-G15",
+  "mujoco_version": "4.2.0",
+  "coaxial_tendon_modeled": true,
+  "hot_continuous_torque_caps_nm": [
+    2.57,
+    4.62,
+    4.47,
+    1.13,
+    0.45
+  ],
+  "passed": 8,
+  "total": 8,
+  "all_zero_weld": true,
+  "all_zero_saucer_hits": true,
+  "results": [
+    {
+      "task": "wire_routing_dual_clip",
+      "pass": true,
+      "weld_mode": false,
+      "saucer_hits": 0,
+      "peak_tau_j2_nm": 4.62,
+      "peak_tau_j3_nm": 2.811,
+      "j2_hot_cont_pct": 100.0,
+      "detail": "lifted_z=55.3mm final_y=-3.4mm x=252.3mm hits=0"
+    },
+    {
+      "task": "fragile_egg_soft_close",
+      "pass": true,
+      "weld_mode": false,
+      "saucer_hits": 0,
+      "max_jaw_force_n": 2.23,
+      "peak_tau_j2_nm": 2.763,
+      "peak_tau_j3_nm": 1.09,
+      "j2_hot_cont_pct": 59.8,
+      "detail": "horizontal_egg stopped=True f_jaw_max=2.23N (<6.0N) z_lift=83.0mm hits=0"
+    },
+    {
+      "task": "hex_driver_j5_socket_insert",
+      "pass": true,
+      "weld_mode": false,
+      "saucer_hits": 0,
+      "peak_tau_j2_nm": 3.805,
+      "peak_tau_j3_nm": 1.578,
+      "j2_hot_cont_pct": 82.3,
+      "detail": "final=(274.7,58.5,26.3)mm socket=(270,65)mm hits=0"
+    },
+    {
+      "task": "singularity_500g_hold",
+      "pass": true,
+      "weld_mode": false,
+      "saucer_hits": 0,
+      "reach_mm": 473.6,
+      "peak_tau_j2_nm": 3.802,
+      "peak_tau_j3_nm": 2.959,
+      "j2_hot_cont_pct": 82.3,
+      "min_sigma": 0.002,
+      "detail": "reach=473.6mm coax_tau_j2=3.802Nm (82.3%) tau_j3=2.959Nm sigma=0.002"
+    },
+    {
+      "task": "human_bump_backdrive",
+      "pass": true,
+      "weld_mode": false,
+      "saucer_hits": 0,
+      "backdrive_detected": true,
+      "max_ext_torque_nm": 2.57,
+      "max_lag_rad": 0.247,
+      "recovery_err_deg": 0.0,
+      "belt_slip_model": "rigid_joint_not_modeled",
+      "detail": "obs_tau=2.57Nm lag=0.247rad backdrive=True recover_err=0.00deg"
+    },
+    {
+      "task": "ring_peg_3block_tower",
+      "pass": true,
+      "weld_mode": false,
+      "saucer_hits": 0,
+      "peak_tau_j2_nm": 3.449,
+      "peak_tau_j3_nm": 1.557,
+      "j2_hot_cont_pct": 74.6,
+      "detail": "z_layers=(14.6,44.1,73.8)mm err_top=2.6mm hits=0"
+    },
+    {
+      "task": "occluded_broom_sweep_rescue",
+      "pass": true,
+      "weld_mode": false,
+      "saucer_hits": 0,
+      "displacement_mm": 80.6,
+      "peak_tau_j2_nm": 4.62,
+      "j2_hot_cont_pct": 100.0,
+      "detail": "swept_disp=80.6mm (>=30mm) final_xy=(339.6,78.2)mm hits=0"
+    },
+    {
+      "task": "chess_crowded_rank_pick_place",
+      "pass": true,
+      "weld_mode": false,
+      "saucer_hits": 0,
+      "target_err_mm": 1.28,
+      "max_neighbor_shift_mm": 0.0,
+      "peak_tau_j2_nm": 3.076,
+      "j2_hot_cont_pct": 66.6,
+      "detail": "45deg_stock_14mm_blades err=1.28mm (<8mm) max_nb_shift=0.00mm (<2mm) hits=0"
+    }
+  ]
+}

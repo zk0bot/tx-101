@@ -1,6 +1,6 @@
 # TX-101 Rev 3.3f — Full HF `zk0bot/sim-scene-solutions` (`corpus-20261201/`) Zero-Weld Benchmark
 
-> **Status:** `SIM_SCREENING_ONLY` · Physical Gates `G2–G15 OPEN` · **`HOLD_PRE_PO`**
+> **Status:** `SIM_SCREENING_ONLY` · Physical Gates `G2–G15 OPEN` · **`GO_STAGE1_BENCH_ONLY (Stage-2 HOLD)`**
 > **Strict Physics Hygiene:** **`mjEQ_WELD = 0`** across all runs · **zero `contype=0` hacks** · **zero scene object/fixture edits** · exact TX-101 Rev 3.3f limits (`simulation/tx101_rev33_dropin.xml`: `J2/J3 ±17 N·m`, `J6 ±0.60 N·m = 10.7 N/jaw`, `μ = 1.2`).
 
 ## 1. Corpus Coverage (`108` Published Packages)
@@ -29,11 +29,19 @@ Verified integrity check caught that an initial un-inlined regex patch left phys
 
 | Gripper Variant *(Verified Physics `geom_size`)* | `cable` Zero-Weld (`23` HF Scenes) | All-5 Total (`106` Scenes) | `mjEQ_WELD` Active | Honest Engineering Finding |
 | :--- | :---: | :---: | :---: | :--- |
-| Standard `G11-FTO` (`[0.0020, 0.0110, 0.0180]`, `6`-strat) | **`4 / 23` (`17.4%`)** | **`87 / 106` (`82.1%`)** | `0` | **`spec03`, `spec06`, `spec19`, `spec19-brave3` PASS** (`spec13-brave3 = 1.0 mm`); `8` floor-flat/far-anchor scenes un-graspable open-loop, `~9` rebound without upstream `mjEQ_WELD`. |
+| Standard `G11-FTO` (`[0.0020, 0.0110, 0.0180]`, `v8` `6`-strat) | **`4 / 23` (`17.4%`)** | **`87 / 106` (`82.1%`)** | `0` | **`spec03`, `spec06`, `spec19`, `spec19-brave3` PASS** (`spec13-brave3 = 1.0 mm`); baseline single-solver stock-pad headline retained. |
+| Standard `G11-FTO` (`v10` Track A, `15`-strat deep-jaw + re-seat, `condim=3`) | **`4 / 23` (`17.4%`)** | `87 / 106` (`82.1%`) | `0` | **`spec00-brave3fix` (`2.8 mm`), `spec03` (`2.5 mm`), `spec07` (`3.2 mm`), `spec21` (`1.5 mm`) PASS**; `v8 ∪ v10 std` union covers **`7 / 23` unique stock-pad scenes** (`+3` newly solved). Near-misses: `spec06` (`1.8 mm`), `spec19`/`spec19-brave3` (`2.1 mm`), `spec11` (`3.6 mm`), `spec10` (`3.7 mm`), `spec05` (`4.5 mm`), `spec13-brave3` (`5.6 mm`). |
+| Molded `Dragon Skin 10 NV` V-Groove (`v10` Track B, `+1.4 mm` cheek ribs / `7.0 mm` channel, `condim=4`) | **`5 / 23` (`21.7%`)** | `88 / 106` (`83.0%`)* | `0` | **Separate pad track (never mixed into stock-pad total):** **`spec00-brave3fix` (`4.0 mm`), `spec05` (`5.3 mm`), `spec06` (`2.7 mm`, try 1), `spec10` (`3.6 mm`), `spec21` (`9.0 mm`, try 5) PASS**. Tightened near-misses vs Track A: `spec04` (`40.6 → 7.1 mm`), `spec17-brave3` (`9.5 → 4.3 mm`), `spec11` (`3.6 → 2.1 mm`), `spec19`/`spec19-brave3` (`2.1 → 1.1 mm`), `spec08` (`12.4 → 9.7 mm`). **Rigid spot-check `4/4 PASS`** (`block/spec/spec01`, `eye/spec/spec00`, `ring/spec/rd_spec12`, `tool/spec/spec00`, `mjEQ_WELD=0`). |
 | Uncompensated Slim Blade (`[0.0006, 0.0032, 0.0110]`, `6`-strat) | `0 / 23` (`0.0%`) | `83 / 106` (`78.3%`) | `0` | Thinning pads without shifting `pos_x` adds `+2.8 mm` closed gap and `3.4×` narrower grip face → open-loop pickup slip (`85–158 mm`). |
 | Gap-Compensated Slim Blade *(Sprint 12 `spec06` proof)* | `1 / 23` (`4.3%`) | `84 / 106` (`79.2%`) | `0` | `cable/spec/spec06` PASS (`4.6 mm`). Slim blades only help when paired with shifted closed-gap origin + closed-loop visual re-grasp. |
 
-*Note on `100%` goal:* Every rigid/articulated task (`block`, `eye`, `ring`, `tool`) is now **`100.0%` (`83 / 83`)** zero-weld. Remaining `19` failures are **all in `cable`**, where upstream HF `gt` relied on dynamic `mjEQ_WELD` constraints and `8` scenes place the cable flat on the floor (`z = 2.4 mm`) or anchored beyond ideal grasp range. Closing `cable` further requires real closed-loop visual/tactile re-grasp (or compliant clip-lead-in fixtures in future scene revisions — NOT weakening zero-weld rules!).
+*\*Track B (`vgroove`) total assumes `83/83` rigid baseline (`4/4` spot-checked zero regression; full `83`-scene V-groove rerun pending before replacing stock `G11-FTO`). Verified integrity check also caught that an initial `<include>`-based patch left `vgroove_*` unapplied; Track B results above were re-run from a dedicated patched arm XML with runtime `MjModel` assertions confirming all `4` ribs and `condim=4` on both pads.*
+
+*Note on `100%` goal:* Every rigid/articulated task (`block`, `eye`, `ring`, `tool`) is now **`100.0%` (`83 / 83`)** zero-weld. Remaining `19` failures are **all in `cable`**, where upstream HF `gt` relied on dynamic `mjEQ_WELD` constraints. **Sprint 26 `v9` / `v9.1` contact-force probes (`mjEQ_WELD = 0`, stock `G11-FTO` pads)** preserved `v8` **`4/23` (`87/106`, `82.1%`)** as the best verified zero-weld score and quantified the exact 3 physical bottlenecks blocking `23/23`:
+1. **Floor-normal-force theft (`fn = 1.61 N` vs `11.85–15.54 N`):** On floor-flat segments (`z = 2.4 mm`, `floor z = -1.0 mm`, e.g. `spec00/01/02`), pressing the cable downward causes the table to absorb ~`86%` of jaw clamping force (`spec00`: `fn_sum = 1.61 N` vs `11.85–15.54 N` on elevated tip segments in `spec00-brave3fix`/`spec03`/`spec19`).
+2. **Shallow-tip peel-out under ball-joint damping (`v9 = 1/23`, `v9.1 = 0/23`):** All 27-segment cables (`0..26`) use `damping = 0.2 N·m·s/rad` per ball joint + `solref = [0.02, 1]` + `condim = 3` (no torsional grip). Tip-offset grasping (`GRIP_DZ = 14.5 mm`, only `3.5 mm` from bottom edge) peels out downward during carry (`spec19` trace: `s24_z = 84.9 → 63.8 → 34.8 mm` in 12% of carry); `v8`'s deeper jaw grip (`near = 1.0–14.2 mm` on `10+` scenes) outperforms tip-offset picks.
+3. **Shifted / 90°-rotated clip jaws (`5/23` HF scenes):** `spec17-brave3`, `spec19`, `spec19-brave3`, `spec20`, and `spec20-brave3` offset/rotate `clip_jaw_a/b` by `±11–15 mm` / `90°` relative to `clip_block` body center.
+- **Honest path to `23/23` (`100%`) zero-weld `cable`:** Deep-jaw centered grip + **`v8`-style `drape_past` / `taut_pull` routing** + **V-groove / compliant silicone pads** (anti-roll torsional grip) + closed-loop visual/tactile re-grasp — *never* enabling `mjEQ_WELD` or lowering `CRITERIA.md`.
 
 ## 3. Real Hardware & Retargeting Takeaways (Actionable)
 
@@ -47,6 +55,6 @@ Verified integrity check caught that an initial un-inlined regex patch left phys
 
 ## 4. Reproducible Artifacts & Honest Caveats
 
-- Full machine-readable sweep results kept outside git (zero binary HF blobs committed); scripts preserve `SIM_SCREENING_ONLY` / `G2–G15 OPEN` / `HOLD_PRE_PO`.
+- Full machine-readable sweep results kept outside git (zero binary HF blobs committed); scripts preserve `SIM_SCREENING_ONLY` / `G2–G15 OPEN` / `GO_STAGE1_BENCH_ONLY (Stage-2 HOLD)`.
 - **Explainer Video (`v8`, Unlisted):** [zk0.bot TX-101 Rev 3.3f Explainer v8 (4:41)](https://youtu.be/FaxWzGYV-Gw) — `100%` native `1920×1080` MuJoCo `4.2.0` EGL with 227-solid CAD overlay (`0.000 mm` pad alignment across all 5 HF tasks), single locked Kokoro voice, `0.45 s` cross-dissolves, and Round-2 blind 3-seat re-audit `3/3 PASS (0 P0)`.
-- Physical `PO-1` vendor quotes (`G2` brake + `G3` ferrite PMDC) and final `PO-4` blind freeze audit remain open prior to issuing any hardware PO.
+- Stage-1 off-the-shelf single-axis bench order is approved (`GO_STAGE1_BENCH_ONLY`, see [`po4_pre_po_audit_final.md`](po4_pre_po_audit_final.md)); Stage-2 full-metal / OEM batch RFQs remain on `HOLD` pending `G2–G15` bench gates.
