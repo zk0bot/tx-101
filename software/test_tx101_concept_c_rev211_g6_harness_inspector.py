@@ -41,6 +41,8 @@ def test_g6_harness_inspector_html_parity_zero_cdn_and_embedded_ssots() -> None:
     assert json.loads(m_har.group(1)) == json.loads(MOD.HARNESS_JSON.read_text(encoding="utf-8"))
     rfq_emb = json.loads(m_rfq.group(1))
     assert [p["part_id"] for p in rfq_emb["parts"]] == list(MOD.PRE_G6_PART_IDS)
+    assert [c["id"] for c in rfq_emb["cmms"]] == ["CMM-03", "CMM-05", "CMM-06", "CMM-07"]
+    assert 'id="tblCmmCrit"' in saved and "RFQ_CRIT.cmms.map" in saved
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
@@ -67,13 +69,49 @@ const rs4 = evaluateRs485Poll(4, 2000000, 1000, 50.0, 25.0, 1.2);
 const rs6 = evaluateRs485Poll(6, 2000000, 1000, 50.0, 25.0, 1.5);
 const rsSlow = evaluateRs485Poll(6, 115200, 1000, 50.0, 25.0, 1.5);
 const csvSafe = [csvCell("=CMD()"), csvCell(" +1+1"), csvCell("-2"), csvCell("@sum"), csvCell("plain")];
-console.log(JSON.stringify({ drops65, drops95, rs4, rs6, rsSlow, csvSafe }));
+
+function auditPack(boreId, circuits) {
+  const maxR = 114.0;
+  const res = packCorridorCircles(boreId, circuits, maxR);
+  let overlaps = 0, hemiViol = 0, boreViol = 0;
+  for (let i = 0; i < res.placed.length; i++) {
+    const a = res.placed[i];
+    if (a.sideSign < 0 && a.x + a.r > 0) hemiViol++;
+    if (a.sideSign > 0 && a.x - a.r < 0) hemiViol++;
+    if (Math.hypot(a.x, a.y) + a.r > maxR) boreViol++;
+    for (let j = i + 1; j < res.placed.length; j++) {
+      const b = res.placed[j];
+      if (Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r) overlaps++;
+    }
+  }
+  return { expected: res.pwrCount + res.sigCount, placed: res.placed.length, overlaps, hemiViol, boreViol };
+}
+const packA = auditPack(36.0, HARNESS.harness_circuits.filter((c) => c.corridor_a_spindle));
+const packB = auditPack(16.0, HARNESS.harness_circuits.filter((c) => c.corridor_b_lid_grommet));
+
+const storageTests = [];
+for (const rawVal of [null, "", "null", "[1,2,3]", "{bad", "42"]) {
+  globalThis.window = { localStorage: { getItem: () => rawVal } };
+  storageTests.push(JSON.stringify(safeLoadStorageObj("k")));
+}
+const guardThrows = {};
+for (const [name, fn] of [
+  ["loopHz0", () => evaluateRs485Poll(4, 2000000, 0, 50, 25, 1.2)],
+  ["baud0", () => evaluateRs485Poll(4, 0, 1000, 50, 25, 1.2)],
+  ["nEnc0", () => evaluateRs485Poll(0, 2000000, 1000, 50, 25, 1.2)],
+  ["vBus0", () => computeCopperDrops(65, 0)],
+]) {
+  let threw = false;
+  try { fn(); } catch (e) { threw = e instanceof RangeError; }
+  guardThrows[name] = threw;
+}
+console.log(JSON.stringify({ drops65, drops95, rs4, rs6, rsSlow, csvSafe, packA, packB, storageTests, guardThrows }));
 """
     )
     proc = subprocess.run(["node", "-e", driver], capture_output=True, text=True, check=True)
     res = json.loads(proc.stdout)
 
-    # 1. Exact parity against Python harness_audit.py at 65 C / 24 V
+    # 1. Exact parity against Python harness_audit.py at 65 C / 24 V (incl. 12 V brake hold drop)
     py_audit = HA.build_harness_audit()
     py_drops = py_audit["power_voltage_drop_65c_24v"]
     assert len(res["drops65"]) == len(py_drops) == 8
@@ -83,7 +121,8 @@ console.log(JSON.stringify({ drops65, drops95, rs4, rs6, rsSlow, csvSafe }));
         assert abs(js_r["v_drop_v"] - py_r["v_drop_65c_v"]) < 1e-6
         assert abs(js_r["v_drop_pct"] - py_r["v_drop_24v_pct"]) < 1e-6
         assert js_r["passes_3pct_drop"] is py_r["passes_3pct_drop"]
-    # High temp / low bus corner increases drop monotonically
+        if "v_drop_12v_hold_pct" in py_r:
+            assert abs(js_r["v_drop_12v_hold_pct"] - py_r["v_drop_12v_hold_pct"]) < 1e-6
     assert max(r["v_drop_pct"] for r in res["drops95"]) > max(r["v_drop_pct"] for r in res["drops65"])
 
     # 2. Exact parity against Python evaluate_rs485_poll()
@@ -97,5 +136,11 @@ console.log(JSON.stringify({ drops65, drops95, rs4, rs6, rsSlow, csvSafe }));
         assert js_rs["passes_80pct_budget"] is py_rs.passes_80pct_budget
     assert res["rsSlow"]["passes_80pct_budget"] is False
 
-    # 3. CSV formula neutralization
+    # 3. Corridor canvas packing: 19/19 A & 9/9 B placed, 0 overlaps, 0 hemisphere crossings, 0 bore breaches
+    assert res["packA"] == {"expected": 19, "placed": 19, "overlaps": 0, "hemiViol": 0, "boreViol": 0}
+    assert res["packB"] == {"expected": 9, "placed": 9, "overlaps": 0, "hemiViol": 0, "boreViol": 0}
+
+    # 4. CSV neutralization, localStorage resilience, and invalid-input RangeError guards
     assert res["csvSafe"] == ["'=CMD()", "' +1+1", "'-2", "'@sum", "plain"]
+    assert res["storageTests"] == ["{}"] * 6
+    assert all(res["guardThrows"].values()) and len(res["guardThrows"]) == 4

@@ -176,6 +176,10 @@ def build_g6_harness_inspector_html() -> str:
       <div style="overflow-x:auto;">
         <table id="tblRfqCrit"></table>
       </div>
+      <h3 style="margin:14px 0 8px;font-size:0.94rem;color:var(--muted);">4 Key Pre-G6 First-Article CMM Checkpoints (CMM-03 / CMM-05 / CMM-06 / CMM-07)</h3>
+      <div style="overflow-x:auto;">
+        <table id="tblCmmCrit"></table>
+      </div>
     </div>
 
     <div class="card">
@@ -370,11 +374,17 @@ function el(tag, attrs, children) {{
 }}
 
 function computeCopperDrops(tempC, vBus) {{
+  if (!Number.isFinite(tempC) || !Number.isFinite(vBus) || vBus <= 0) {{
+    throw new RangeError("tempC must be finite and vBus must be positive");
+  }}
   const tf = 1.0 + 0.00393 * (tempC - 20.0);
   const out = [];
   for (const h of HARNESS.harness_circuits) {{
     if (h.shielded) continue;
     const r20 = R_20C_OHM_PER_M[h.awg];
+    if (r20 === undefined) {{
+      throw new RangeError("Unsupported AWG: " + String(h.awg));
+    }}
     const rRt = 2.0 * h.run_len_m * r20 * tf;
     const vDrop = h.cont_current_a * rRt;
     const vDropPct = 100.0 * vDrop / vBus;
@@ -397,6 +407,16 @@ function computeCopperDrops(tempC, vBus) {{
 }}
 
 function evaluateRs485Poll(nEnc, baud, loopHz, turnaroundUs, interframeUs, harnessLenM) {{
+  if (
+    !Number.isFinite(nEnc) || nEnc < 1 ||
+    !Number.isFinite(baud) || baud <= 0 ||
+    !Number.isFinite(loopHz) || loopHz <= 0 ||
+    !Number.isFinite(turnaroundUs) || turnaroundUs < 0 ||
+    !Number.isFinite(interframeUs) || interframeUs < 0 ||
+    !Number.isFinite(harnessLenM) || harnessLenM < 0
+  ) {{
+    throw new RangeError("Invalid RS-485 poll parameters: nEnc>=1, baud>0, loopHz>0, timings/length>=0 required");
+  }}
   const bitUs = 1000000.0 / baud;
   const propRtUs = 0.0101 * harnessLenM;
   const txPerNodeUs = (1 + 2) * 10 * bitUs + turnaroundUs + interframeUs + propRtUs;
@@ -536,6 +556,17 @@ function initTab1() {{
     rfqRows
   );
 
+  const cmmRows = RFQ_CRIT.cmms.map((c) => [
+    el("span", {{ class: "pill info", text: c.id }}),
+    el("code", {{ text: c.part_id }}),
+    c.spec,
+  ]);
+  buildTable(
+    document.getElementById("tblCmmCrit"),
+    ["CMM ID", "Target Part(s)", "First-Article Inspection Specification"],
+    cmmRows
+  );
+
   renderChecklist();
 }}
 
@@ -572,6 +603,53 @@ function renderChecklist() {{
   buildTable(document.getElementById("tblChecklist"), ["Done", "ID", "Group", "Target", "Pre-Cutting Machinist / Harness Action"], rows);
 }}
 
+function packCorridorCircles(boreIdMm, circuits, maxRpx) {{
+  const scale = maxRpx / (boreIdMm * 0.5);
+  const pwrElems = [];
+  const sigElems = [];
+  for (const c of circuits) {{
+    const n = c.is_jacketed_cable ? 1 : c.conductors;
+    for (let i = 0; i < n; i++) {{
+      const entry = {{ d: c.jacket_od_mm, label: c.circuit.split(" ")[0], shielded: c.shielded }};
+      if (c.shielded) sigElems.push(entry);
+      else pwrElems.push(entry);
+    }}
+  }}
+
+  const allPlaced = [];
+  function placeSide(elems, sideSign) {{
+    elems.sort((a, b) => b.d - a.d);
+    for (const e of elems) {{
+      const r = e.d * 0.5 * scale;
+      let best = null;
+      const minX = sideSign < 0 ? -(maxRpx - r - 1) : (r + 1.5);
+      const maxX = sideSign < 0 ? -(r + 1.5) : (maxRpx - r - 1);
+      for (let rad = r + 2.0; rad <= maxRpx - r - 1.0; rad += 1.0) {{
+        for (let step = 0; step < 72; step++) {{
+          const ang = sideSign < 0
+            ? (Math.PI * 0.52 + (Math.PI * 0.96) * (step / 71))
+            : (-Math.PI * 0.48 + (Math.PI * 0.96) * (step / 71));
+          const x = rad * Math.cos(ang);
+          const y = rad * Math.sin(ang);
+          if (x < minX || x > maxX) continue;
+          if (Math.hypot(x, y) + r > maxRpx - 1.0) continue;
+          let clash = false;
+          for (const p of allPlaced) {{
+            if (Math.hypot(x - p.x, y - p.y) < r + p.r + 0.8) {{ clash = true; break; }}
+          }}
+          if (!clash) {{ best = {{ x, y, r, sideSign, shielded: e.shielded, d: e.d }}; break; }}
+        }}
+        if (best) break;
+      }}
+      if (best) allPlaced.push(best);
+    }}
+  }}
+
+  placeSide(pwrElems, -1);
+  placeSide(sigElems, +1);
+  return {{ placed: allPlaced, pwrCount: pwrElems.length, sigCount: sigElems.length }};
+}}
+
 function drawCorridorCanvas(canvasId, boreIdMm, circuits, noteEl, metrics) {{
   const cv = document.getElementById(canvasId);
   const ctx = cv.getContext("2d");
@@ -579,7 +657,6 @@ function drawCorridorCanvas(canvasId, boreIdMm, circuits, noteEl, metrics) {{
   ctx.clearRect(0, 0, W, H);
   const cx = W * 0.5, cy = H * 0.5;
   const maxRpx = Math.min(W, H) * 0.38;
-  const scale = maxRpx / (boreIdMm * 0.5);
 
   // Outer grommet/spindle ring
   ctx.beginPath();
@@ -609,61 +686,23 @@ function drawCorridorCanvas(canvasId, boreIdMm, circuits, noteEl, metrics) {{
   ctx.stroke();
   ctx.restore();
 
-  const pwrElems = [];
-  const sigElems = [];
-  for (const c of circuits) {{
-    const n = c.is_jacketed_cable ? 1 : c.conductors;
-    for (let i = 0; i < n; i++) {{
-      const entry = {{ d: c.jacket_od_mm, label: c.circuit.split(" ")[0], shielded: c.shielded }};
-      if (c.shielded) sigElems.push(entry);
-      else pwrElems.push(entry);
-    }}
+  const packed = packCorridorCircles(boreIdMm, circuits, maxRpx);
+  for (const p of packed.placed) {{
+    ctx.beginPath();
+    ctx.arc(cx + p.x, cy + p.y, p.r, 0, 2 * Math.PI);
+    ctx.fillStyle = p.shielded ? "#1e6e9e" : "#b84a39";
+    ctx.fill();
+    ctx.strokeStyle = p.shielded ? "#8fc7ff" : "#ff9c8a";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
   }}
-
-  function placeCluster(elems, sideSign, fillCol, strokeCol) {{
-    const placed = [];
-    elems.sort((a, b) => b.d - a.d);
-    for (const e of elems) {{
-      const r = e.d * 0.5 * scale;
-      let best = null;
-      for (let rad = r + 3; rad <= maxRpx - r - 1; rad += 1.5) {{
-        for (let step = 0; step < 36; step++) {{
-          const ang = sideSign < 0
-            ? (Math.PI * 0.60 + (Math.PI * 0.80) * (step / 35))
-            : (-Math.PI * 0.40 + (Math.PI * 0.80) * (step / 35));
-          const x = cx + rad * Math.cos(ang);
-          const y = cy + rad * Math.sin(ang);
-          if (Math.hypot(x - cx, y - cy) + r > maxRpx - 1) continue;
-          let clash = false;
-          for (const p of placed) {{
-            if (Math.hypot(x - p.x, y - p.y) < r + p.r + 1.0) {{ clash = true; break; }}
-          }}
-          if (!clash) {{ best = {{ x, y, r, e }}; break; }}
-        }}
-        if (best) break;
-      }}
-      if (best) {{
-        placed.push(best);
-        ctx.beginPath();
-        ctx.arc(best.x, best.y, best.r, 0, 2 * Math.PI);
-        ctx.fillStyle = fillCol;
-        ctx.fill();
-        ctx.strokeStyle = strokeCol;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }}
-    }}
-  }}
-
-  placeCluster(pwrElems, -1, "#b84a39", "#ff9c8a");
-  placeCluster(sigElems, +1, "#1e6e9e", "#8fc7ff");
 
   ctx.fillStyle = "#98a6bd";
   ctx.font = "11px monospace";
   ctx.textAlign = "left";
-  ctx.fillText("PWM / Power (" + pwrElems.length + ")", 8, 16);
+  ctx.fillText("PWM / Power (" + packed.pwrCount + ")", 8, 16);
   ctx.textAlign = "right";
-  ctx.fillText("Shielded Signal (" + sigElems.length + ")", W - 8, 16);
+  ctx.fillText("Shielded Signal (" + packed.sigCount + ")", W - 8, 16);
   ctx.textAlign = "center";
   ctx.fillText("Clear ID: Ø" + boreIdMm.toFixed(1) + " mm | Fill: " + metrics.conduit_fill_pct.toFixed(2) + "% (<=40%)", cx, H - 8);
 
