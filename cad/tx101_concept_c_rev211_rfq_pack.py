@@ -193,7 +193,7 @@ MATERIAL_CERTS: dict[str, dict[str, str]] = {
     },
     "PC-ABS (FR)": {
         "standard": "UL 94 V-0 flame-retardant PC-ABS (SLA/SLS/MJF/FDM prototype; injection mold at volume)",
-        "general_tolerance": "+/-0.20 mm general; verify 0.0000 mm3 clash clearance on j3_elbow_belt_guard +1.6 mm stadium blister",
+        "general_tolerance": "+/-0.20 mm general; verify 0.0000 mm3 clash clearance on j3_elbow_belt_guard (pre-G6 mandatory z_stad = 18.60..24.80 mm stadium blister & brk_cut_z >= 29.80 mm)",
         "default_finish": "Vapor-smoothed or fine bead-blasted matte charcoal; clean support removal on clamshell split seams",
     },
     "FR4/G11 + Silicone": {
@@ -312,7 +312,7 @@ def build_rfq_pack() -> dict[str, Any]:
             iso_fit = "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams"
             ra_um = 3.2
             finish = "UL 94 V-0 PC-ABS matte charcoal; clean support removal"
-            cmm = "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)"
+            cmm = "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)"
         elif p["process"] == "Custom G11-FTO Tactile Pad":
             iso_fit = "+/-0.10 mm (40.0 x 13.0 x 2.35 mm); G11-FTO strain-gauge default (LPS28DFW lab-only)"
             ra_um = 3.2

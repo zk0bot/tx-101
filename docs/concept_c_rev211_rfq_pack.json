@@ -58,7 +58,7 @@
     },
     "PC-ABS (FR)": {
       "standard": "UL 94 V-0 flame-retardant PC-ABS (SLA/SLS/MJF/FDM prototype; injection mold at volume)",
-      "general_tolerance": "+/-0.20 mm general; verify 0.0000 mm3 clash clearance on j3_elbow_belt_guard +1.6 mm stadium blister",
+      "general_tolerance": "+/-0.20 mm general; verify 0.0000 mm3 clash clearance on j3_elbow_belt_guard (pre-G6 mandatory z_stad = 18.60..24.80 mm stadium blister & brk_cut_z >= 29.80 mm)",
       "default_finish": "Vapor-smoothed or fine bead-blasted matte charcoal; clean support removal on clamshell split seams"
     },
     "FR4/G11 + Silicone": {
@@ -748,7 +748,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {
@@ -775,7 +775,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {
@@ -964,7 +964,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {
@@ -991,7 +991,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {
@@ -1099,7 +1099,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {
@@ -1126,7 +1126,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {
@@ -1153,7 +1153,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {
@@ -1261,7 +1261,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {
@@ -1450,7 +1450,7 @@
       "iso_fit_callout": "+/-0.20 mm general; confirm zero rub on guard/clamshell split seams",
       "surface_finish_ra_um": 3.2,
       "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal",
-      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check +1.6 mm stadium blister on elbow guard)",
+      "cmm_checkpoint": "Dry-fit assembly check on CAD datum bosses (check mandatory pre-G6 z_stad = 18.60..24.80 mm stadium blister on elbow guard)",
       "btf_flag": "STANDARD"
     },
     {

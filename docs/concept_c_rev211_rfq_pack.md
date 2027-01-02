@@ -27,7 +27,7 @@
 | :--- | :--- | :--- | :--- |
 | **6061-T6 Aluminum** | AMS 4027 / ASTM B209 (plate/bar) — USMCA / domestic mill test report (MTR) required | ISO 2768-mK (+/-0.10 mm CNC general; +/-0.13 mm fiber-laser plate profile) | MIL-A-8625 Type II matte anodize on exterior shells/links; raw deburred on internal thermal saddles & flat laser plates; mask all H7/js6 bores |
 | **Acetal / Delrin POM** | ASTM D6778 Homopolymer (DuPont Delrin 150 or equivalent; NO copolymer substitution on rack tracks) | ISO 2768-m (+/-0.08 mm general; +/-0.03 mm T-slot guidance; H7 on Ø3 mm dowel bores) | As-machined Ra <= 1.6 um from stress-relieved billet; dry-air or water-miscible coolant only (no stress-cracking solvents) |
-| **PC-ABS (FR)** | UL 94 V-0 flame-retardant PC-ABS (SLA/SLS/MJF/FDM prototype; injection mold at volume) | +/-0.20 mm general; verify 0.0000 mm3 clash clearance on j3_elbow_belt_guard +1.6 mm stadium blister | Vapor-smoothed or fine bead-blasted matte charcoal; clean support removal on clamshell split seams |
+| **PC-ABS (FR)** | UL 94 V-0 flame-retardant PC-ABS (SLA/SLS/MJF/FDM prototype; injection mold at volume) | +/-0.20 mm general; verify 0.0000 mm3 clash clearance on j3_elbow_belt_guard (pre-G6 mandatory z_stad = 18.60..24.80 mm stadium blister & brk_cut_z >= 29.80 mm) | Vapor-smoothed or fine bead-blasted matte charcoal; clean support removal on clamshell split seams |
 | **FR4/G11 + Silicone** | NEMA G11/FR4 carrier + foil strain-gauge bridge + Shore-A molded silicone elastomer (LPS28DFW strictly lab-only) | +/-0.10 mm footprint (40.0 x 13.0 x 2.35 mm); dead-weight calibrated per G11 | Bonded zero-delamination elastomer contact face; clean solder-mask strain-gauge relief |
 
 ---

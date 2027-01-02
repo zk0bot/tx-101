@@ -349,7 +349,7 @@ def render_test_cards_markdown(contract: dict[str, Any] | None = None) -> str:
         "| `zero_tooth_jump_backdrive_slip` | `true` across `478.9 / 798.1 N` back-drive slip upper bounds | `MEASURED_TBD` | `MEASURED_TBD` |",
         "| `min_teeth_in_mesh` | `>= 6` teeth on every `20T` / `24T` driving pinion | `MEASURED_TBD` | `MEASURED_TBD` |",
         "| `elbow_roller_tir_mm` | `<= 0.05 mm` TIR on ground `Ø18.0 mm` sleeve (`2× 625-2RS`) | `MEASURED_TBD` | `MEASURED_TBD` |",
-        "| `zero_shoulder_bolt_slip` | `true` on Class 10.9 `M5` shoulder bolt in `2.84 mm` vertical slot | `MEASURED_TBD` | `MEASURED_TBD` |",
+        "| `zero_shoulder_bolt_slip` | `true` on Class 10.9 `M5` shoulder bolt in `5.80 mm` G6 vertical slot (`z_i = 18.60..24.40 mm` per `S3` exact `b_bot = -pi/2 - phi_bot`) | `MEASURED_TBD` | `MEASURED_TBD` |",
         "",
         "### Card 2 — `G4 / G9`: Hardware PL d SLS/STO, Coaxial Slip Observer & `SWB-01` Release",
         "",
