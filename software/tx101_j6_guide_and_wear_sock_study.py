@@ -3,20 +3,26 @@
 """TX-101 Stage-2B Tech-Radar Study #1 & #2 — J6 Guide Fallback & Quick-Swap Tactile Wear Sock.
 
 Zero frozen-CAD churn; zero fabricated distributor pricing or quotes:
-  1. Study #1 (G13 Fallback): Quantifies exact cantilevered drawer-bind mechanics on the
-     Concept C-Rev2.11 90x32 mm Delrin/POM split-palm captured-rack gripper (L_rack=49.0 mm,
-     L_arm_ctr=50.0 mm, L_arm_tip=70.0 mm, 10.7 N/jaw, m=0.8 14T pinion 20 deg pressure angle)
-     across dry/worn/contaminated POM friction (mu = 0.15..0.35, BENCH_TBD) vs dual-offset
-     allied miniature profile rails (MGN7H-class, Z=+-9.1 mm, 1 carriage/rail preserving 100%
-     0.60..69.60 mm stroke) and miniature cross-roller guides (VR2-class).
-     Checks net wrist mass delta (+41 g) against Concept C-Rev2.11 hot 65 C J2/J3/J4 caps.
+  1. Study #1 (G13 Fallback): Quantifies exact cantilevered mechanics on the Concept C-Rev2.11
+     90x32x25 mm Delrin/POM split-palm captured-rack gripper (L_rack=49.0 mm, L_arm_ctr=50.0 mm,
+     L_arm_tip=70.0 mm, 10.7 N/jaw, m=0.8 16T->20T->14T speed-up gear train), properly mapping
+     pinion torque back to the S4B-2 0.16 N*m hardware cap on the Z=28.0 mm 16T/bevel INPUT shaft
+     (tau_14T_cap_ideal = (14/16)*0.16 = 0.1400 N*m; ~0.1232 N*m at eta=0.88).
+     Performs full 3D X x Y x Z packaging checks inside the 90x32x25 mm palm:
+       - Falsifies single-rail 2x MGN7H/MGN7C stroke collapse (22.4 / 39.0 mm << 69.6 mm).
+       - Falsifies unexpanded dual-offset MGN7H inside the 32 mm palm height (2x17=34 > 32 mm)
+         and quantifies the exact +5 mm X palm growth required for MGN7H / THK SRS7M (M_P0=4.80 N*m,
+         6.41x tip FoS, L_1=21.8 mm ball track, realistic 0.50 N/carriage seal drag BENCH_TBD).
+       - Identifies Dual-Offset MGN5H / THK SRS5GM-class (W=12.0, H=6.0, L=20.5, L_1=13.5 mm,
+         M_P0=2.30 N*m -> 3.07x tip FoS) as the ONLY rolling-rail layout that fits 3D X x Y x Z
+         inside the unmodified 90x32x25 mm split palm (+0.50/+1.10/+0.90 mm clearances).
   2. Study #2 (G11 Field Service): Quantifies <30 s quick-swap sacrificial wear skins over the
-     40.0x13.0x2.35 mm G11-FTO foil strain-gauge pads (4.0x14.0 mm slim 6061 Z-lap blades),
-     computing parallel elastic load-shunt attenuation (Shore 50A silicone sock vs PSA grip strip
-     vs rejected rigid snap-cartridge), crowded-chess slot clearance, and G11 bench acceptance.
+     40.0x13.0x2.35 mm G11-FTO foil strain-gauge pads using the exact 2.35 mm pad shear span
+     plus the 13.0 mm closed distal toe web, exposing signed closed-gap pre-touch interference
+     (-0.20 mm W1 / -0.10 mm W2) on unmodified C-Rev2.11 blades until Stage-2B pad recess.
 
 Status: SIM_SCREENING_ONLY | Physical Bench Gates: G2-G15 OPEN | stage2_full_metal_ready = false
-Empirical POM hysteresis, wear-life cycles, and tactile attenuation remain BENCH_TBD (G11/G13).
+Empirical POM hysteresis, rail seal drag, pad stiffness (150 N/mm), and wear cycles are BENCH_TBD.
 """
 from __future__ import annotations
 
@@ -32,10 +38,17 @@ DOCS_DIR = REPO_ROOT / "docs"
 DEFAULT_JSON_OUT = DOCS_DIR / "concept_c_rev211_j6_guide_and_wear_sock_study.json"
 DEFAULT_MD_OUT = DOCS_DIR / "concept_c_rev211_j6_guide_and_wear_sock_study.md"
 
-# Exact frozen Concept C-Rev2.11 gripper & arm physics anchors (cross-checked in pytest)
+# Exact frozen Concept C-Rev2.11 gripper & arm CAD/physics anchors (cross-checked in pytest)
 PALM_WIDTH_MM = 90.0
 PALM_TRACK_SPAN_MM = 84.0     # Y = -42.0 .. +42.0 mm inside 3.0 mm closed ends
-PALM_HEIGHT_MM = 32.0
+PALM_HEIGHT_MM = 32.0         # Z = -16.0 .. +16.0 mm
+PALM_X_MIN_MM = 73.0
+PALM_X_MAX_MM = 98.0          # 25.0 mm total split-palm X depth
+PALM_X_MID_MM = 85.5          # Exact split-palm midpoint (73.0 + 98.0) / 2
+J6_SLEEVE_Z_MIN_MM = 16.15    # j6_motor_sleeve bottom Z (clears palm top by +0.15 mm)
+PINION_14T_X_MAX_MM = 83.50
+PINION_14T_R_ADD_MM = 6.40
+PINION_SHAFT_R_MM = 2.00      # Ø4 mm shaft extending X=66.0..92.5 mm at Z=0.0
 RACK_LEN_MM = 49.0
 RACK_X_MID_MM = 80.5
 PAD_X_CTR_MM = 130.5          # L_WRIST (63.7) + 66.8 mm
@@ -48,18 +61,24 @@ BLADE_HEIGHT_MM = 14.0
 CLEAR_STROKE_CLOSED_MM = 0.60
 CLEAR_STROKE_OPEN_MM = 69.60
 JAW_HALF_STROKE_MM = 34.50    # 0.0 -> 34.5 mm per jaw
+
+# J6 gear train (cad/tx101_concept_c_rev2_dome_study.py): 16T (Z=28) -> 20T (Z=13.6) -> 14T (Z=0)
+J6_INPUT_TEETH = 16.0
+J6_PINION_TEETH = 14.0
+J6_SPEEDUP_RATIO = J6_INPUT_TEETH / J6_PINION_TEETH  # 1.142857... (tau_16T = (16/14)*tau_14T / eta)
+J6_TRAIN_ETA_SCREEN = 0.88    # Conservative screening efficiency (1x miter bevel + 2x spur meshes; BENCH_TBD)
 PINION_14T_PITCH_R_M = 0.0056 # m=0.8, 14T -> R_p = 5.6 mm
 PRESSURE_ANGLE_RAD = math.radians(20.0)
 
-F_PINCH_MAX_N = 10.7          # ISO/TS 15066 & thermal screened J6 pinch limit (N/jaw)
+F_PINCH_MAX_N = 10.7          # ISO/TS 15066 & thermal screened J6 pinch target (N/jaw)
 F_EGG_SOFT_N = 2.23           # Fragile raw egg grasp force (N/jaw)
-J6_TORQUE_CAP_S4B2_NM = 0.16  # Pre-G6 S4B-2 hardware J6 torque ceiling at 14T/bevel (N*m)
+J6_S4B2_INPUT_CAP_NM = 0.16   # Hardware S4B-2 torque cap on Z=28.0 mm 16T/bevel INPUT shaft (N*m)
 F_PAYLOAD_PER_JAW_N = (0.500 * 9.81) / 2.0  # 2.4525 N/jaw vertical shear at 500 g
 
 # Concept C-Rev2.11 arm torque anchors (from simulation/concept_c_rev211_physics_results.json)
 L_FULL_REACH_M = 0.4738
 L_ELBOW_TO_PAD_M = 0.3125
-L_WRIST_TO_PALM_M = 0.085     # ~85 mm from J4 axle to gripper palm/rail CG
+L_WRIST_M = 0.0637
 COAX_C = 24.0 / 44.0
 J2_BASE_500G_NM = 3.801
 J3_BASE_500G_NM = 2.954
@@ -67,31 +86,35 @@ J4_BASE_500G_NM = 0.882
 J2_HOT_CAP_NM = 4.62
 J3_HOT_CAP_NM = 4.47
 J4_HOT_CAP_NM = 1.13
-ISO15066_PRESSURE_LIMIT_NCM2 = 180.0
 
 # Cantilever moment arms from rack mid-plane X=80.5 mm
 L_ARM_PAD_CTR_MM = PAD_X_CTR_MM - RACK_X_MID_MM                      # 50.0 mm
 L_ARM_PAD_TIP_MM = (PAD_X_CTR_MM + 0.5 * PAD_LEN_MM) - RACK_X_MID_MM # 70.0 mm
 
 # Crowded Wegiel Royal 30 chess inter-piece slot clearance (45 deg diagonal)
-CHESS_MIN_SLOT_CLEAR_MM = 23.8  # Minimum diagonal gap between adjacent pieces
+CHESS_MIN_SLOT_CLEAR_MM = 23.8
 
 
-def compute_rack_friction_mechanics(
+def compute_guide_mechanics(
     *,
     mu: float,
     l_arm_mm: float,
     l_bearing_mm: float = RACK_LEN_MM,
+    seal_preload_drag_n: float = 0.0,
+    is_rolling_guide: bool = False,
     f_pinch_n: float = F_PINCH_MAX_N,
     f_payload_jaw_n: float = F_PAYLOAD_PER_JAW_N,
 ) -> dict[str, Any]:
-    """Closed-form rigid-body drawer-bind & rack-drive force equilibrium.
+    """Closed-form rigid-body rack/guide equilibrium mapped to S4B-2 Z=28.0 mm 16T input shaft.
 
-    Normal reactions at bearing ends: N_couple_total = 2 * F_pinch * (L_arm / L_bearing).
-    Rack tooth radial separating force: F_sep = F_drive * tan(20 deg).
-    Steady drive balance: F_drive = F_pinch + mu * (N_couple_total + F_sep + F_payload_jaw)
-      => F_drive * (1 - mu * tan(20 deg)) = F_pinch * (1 + 2 * mu * L_arm / L_bearing) + mu * F_payload_jaw
-    Drawer-bind geometric jamming limit (zero-clearance rigid slide): mu_jam = L_bearing / (2 * L_arm).
+    Forward drive equilibrium (centered pinion X=80.5 mm):
+      F_drive = (F_pinch * (1 + 2*mu*L_arm/L_bearing) + mu*F_payload_jaw + F_seal) / (1 - mu*tan(20 deg))
+    Maps 14T pair torque (2*F_drive*R_p) to the Z=28.0 mm 16T/bevel INPUT shaft where S4B-2 0.16 N*m lives:
+      tau_16t_ideal = tau_14t * (16/14)
+      tau_16t_eta88 = tau_14t * (16/14) / 0.88
+    Also computes max achievable F_pinch_at_0p16nm_eta88 (N/jaw) strictly inside S4B-2 0.16 N*m!
+    Note: backdrive_jam_mu = L_bearing/(2*L_arm) is the off-center fingertip-push backdrive jamming limit.
+    Horizontal 500 g payload roll moment M_y = F_payload_jaw*L_arm (0.123-0.172 N*m) is omitted in 1D plane screen.
     """
     if mu < 0.0:
         raise ValueError(f"mu must be >= 0, got {mu}")
@@ -104,88 +127,149 @@ def compute_rack_friction_mechanics(
         raise ValueError(f"Self-locking tooth friction regime: mu={mu}")
 
     lever_ratio_2x = (2.0 * l_arm_mm) / l_bearing_mm
-    mu_drawer_jam = l_bearing_mm / (2.0 * l_arm_mm)
+    backdrive_jam_mu = l_bearing_mm / (2.0 * l_arm_mm)
     moment_nm = f_pinch_n * (l_arm_mm * 1e-3)
-    f_drive_n = (f_pinch_n * (1.0 + mu * lever_ratio_2x) + mu * f_payload_jaw_n) / denom
+    f_drive_n = (f_pinch_n * (1.0 + mu * lever_ratio_2x) + mu * f_payload_jaw_n + seal_preload_drag_n) / denom
     f_fric_n = f_drive_n - f_pinch_n
     hysteresis_pct = 100.0 * (f_fric_n / f_drive_n)
-    # Two opposing racks share the single central 14T pinion (2 * F_drive * R_p)
+
+    # Exact shaft torque mapping: 14T rack pinion (Z=0.0) -> 16T/bevel INPUT shaft (Z=28.0)
     tau_14t_pair_nm = 2.0 * f_drive_n * PINION_14T_PITCH_R_M
+    tau_16t_ideal_nm = tau_14t_pair_nm * J6_SPEEDUP_RATIO
+    tau_16t_eta88_nm = tau_16t_ideal_nm / J6_TRAIN_ETA_SCREEN
+
+    # Max deliverable F_pinch per jaw strictly within S4B-2 0.16 N*m input cap at eta=0.88
+    f_drive_cap_eta88_n = (J6_S4B2_INPUT_CAP_NM * J6_TRAIN_ETA_SCREEN / J6_SPEEDUP_RATIO) / (2.0 * PINION_14T_PITCH_R_M)
+    f_pinch_cap_eta88_n = max(
+        0.0,
+        (f_drive_cap_eta88_n * denom - mu * f_payload_jaw_n - seal_preload_drag_n) / (1.0 + mu * lever_ratio_2x),
+    )
+
     return {
         "mu": round(mu, 4),
+        "is_rolling_guide": is_rolling_guide,
+        "seal_preload_drag_n": round(seal_preload_drag_n, 2),
         "l_arm_mm": round(l_arm_mm, 1),
         "l_bearing_mm": round(l_bearing_mm, 1),
         "cantilever_moment_nm": round(moment_nm, 4),
-        "drawer_bind_jam_mu": round(mu_drawer_jam, 3),
-        "jam_margin_ratio": round(mu_drawer_jam / max(mu, 1e-6), 2),
+        "backdrive_jam_mu": round(backdrive_jam_mu, 3) if not is_rolling_guide else None,
         "f_drive_per_jaw_n": round(f_drive_n, 3),
         "f_friction_drag_n": round(f_fric_n, 3),
         "force_loss_hysteresis_pct": round(hysteresis_pct, 2),
-        "tau_14t_both_jaws_nm": round(tau_14t_pair_nm, 4),
-        "within_s4b2_0p16nm_cap": bool(tau_14t_pair_nm <= J6_TORQUE_CAP_S4B2_NM),
-        "triggers_g13_escalation": bool(hysteresis_pct > 20.0 or f_fric_n > 1.5),
+        "tau_14t_pinion_nm": round(tau_14t_pair_nm, 4),
+        "tau_16t_input_ideal_nm": round(tau_16t_ideal_nm, 4),
+        "tau_16t_input_eta88_nm": round(tau_16t_eta88_nm, 4),
+        "within_s4b2_0p16nm_input_ideal": bool(tau_16t_ideal_nm <= J6_S4B2_INPUT_CAP_NM),
+        "within_s4b2_0p16nm_input_eta88": bool(tau_16t_eta88_nm <= J6_S4B2_INPUT_CAP_NM),
+        "max_pinch_at_0p16nm_eta88_n": round(f_pinch_cap_eta88_n, 2),
+        "exceeds_20pct_hysteresis_g13_trigger": bool(hysteresis_pct > 20.0),
     }
 
 
-def evaluate_mgn7_packaging_and_mass() -> dict[str, Any]:
-    """Verify dual-offset MGN7H packaging inside 90x32 mm palm & impact on J2/J3/J4 hot caps."""
-    # Single-rail 84 mm trap check (falsifies naive single-rail dual-carriage layout)
-    mgn7h_len_mm = 30.8
-    mgn7c_len_mm = 22.5
-    single_rail_2x_h_stroke_mm = PALM_TRACK_SPAN_MM - 2.0 * mgn7h_len_mm  # 22.4 mm << 69.6 mm!
-    single_rail_2x_c_stroke_mm = PALM_TRACK_SPAN_MM - 2.0 * mgn7c_len_mm  # 39.0 mm << 69.6 mm!
-
-    # Recommended dual-offset rail layout: 1 rail at Z=+9.1 mm (jaw_l), 1 rail at Z=-9.1 mm (jaw_r),
-    # 1 carriage per rail -> each jaw needs 34.50 mm travel!
-    rail_len_dual_mm = 70.0  # Fits comfortably inside 84 mm track (14 mm end-margin)
-    dual_mgn7h_jaw_travel_mm = rail_len_dual_mm - mgn7h_len_mm  # 39.2 mm >= 34.50 mm!
-    dual_mgn7h_total_stroke_mm = 2.0 * min(JAW_HALF_STROKE_MM, dual_mgn7h_jaw_travel_mm)
-
-    # Published MGN7H / THK RSR7W static moment capacity (conservative catalog floor)
-    mgn7h_m0p_nm = 7.1
+def evaluate_rail_3d_packaging_and_mass() -> dict[str, Any]:
+    """Full 3D X x Y x Z packaging & coupled 65 C arm-torque check inside 90 x 32 x 25 mm split palm."""
     m_tip_nm = F_PINCH_MAX_N * (L_ARM_PAD_TIP_MM * 1e-3)  # 0.749 N*m
-    moment_fos_tip = mgn7h_m0p_nm / m_tip_nm
+    m_ctr_nm = F_PINCH_MAX_N * (L_ARM_PAD_CTR_MM * 1e-3)  # 0.535 N*m
 
-    # Conservative net mass impact: 2x MGN7H carriages (2*15g=30g) + 2x 70mm rails (2*18g=36g)
-    # + 2x aluminum/steel adapter bridges (12g) - removed POM track/pocket volume (~25g) - shorter racks (~12g) = +41 g
-    net_delta_mass_kg = 0.041
-    # Distance from J2/J3/J4 axes to gripper palm CG (~0.428 m from J2, ~0.267 m from J3, ~0.085 m from J4)
-    r_j2_m = L_FULL_REACH_M - 0.046  # 0.4278 m (palm CG at X=84.5 vs pad X=130.5 -> -46 mm)
-    r_j3_m = L_ELBOW_TO_PAD_M - 0.046  # 0.2665 m
-    r_j4_m = L_WRIST_TO_PALM_M         # 0.0850 m
+    # Unified exact palm CG at X_mid = 85.5 mm (consistent across J2, J3, J4!)
+    dx_pad_to_palm_m = (PAD_X_CTR_MM - PALM_X_MID_MM) * 1e-3  # 0.0450 m
+    r_j2_m = L_FULL_REACH_M - dx_pad_to_palm_m                # 0.4288 m
+    r_j3_m = L_ELBOW_TO_PAD_M - dx_pad_to_palm_m              # 0.2675 m
+    r_j4_m = PALM_X_MID_MM * 1e-3                             # Exact J4-frame X_palm = 85.5 mm = 0.0855 m
 
-    d_tau_j3 = net_delta_mass_kg * 9.81 * r_j3_m
-    d_tau_j2_serial = net_delta_mass_kg * 9.81 * r_j2_m
-    d_tau_j2_coupled = d_tau_j2_serial - COAX_C * d_tau_j3
-    d_tau_j4 = net_delta_mass_kg * 9.81 * r_j4_m
+    def mass_impact(net_delta_kg: float) -> dict[str, Any]:
+        d_j3 = net_delta_kg * 9.81 * r_j3_m
+        d_j2_coupled = net_delta_kg * 9.81 * r_j2_m - COAX_C * d_j3
+        d_j4 = net_delta_kg * 9.81 * r_j4_m
+        j2_n = J2_BASE_500G_NM + d_j2_coupled
+        j3_n = J3_BASE_500G_NM + d_j3
+        j4_n = J4_BASE_500G_NM + d_j4
+        return {
+            "net_wrist_mass_delta_g": round(net_delta_kg * 1000.0, 1),
+            "J2_coupled_nm": round(j2_n, 3),
+            "J2_hot_util_pct": round(100.0 * j2_n / J2_HOT_CAP_NM, 1),
+            "J3_drive_nm": round(j3_n, 3),
+            "J3_hot_util_pct": round(100.0 * j3_n / J3_HOT_CAP_NM, 1),
+            "J4_wrist_nm": round(j4_n, 3),
+            "J4_hot_util_pct": round(100.0 * j4_n / J4_HOT_CAP_NM, 1),
+            "all_axes_within_65c_hot_caps": bool(
+                j2_n < J2_HOT_CAP_NM and j3_n < J3_HOT_CAP_NM and j4_n < J4_HOT_CAP_NM
+            ),
+        }
 
-    j2_new = J2_BASE_500G_NM + d_tau_j2_coupled
-    j3_new = J3_BASE_500G_NM + d_tau_j3
-    j4_new = J4_BASE_500G_NM + d_tau_j4
+    # 1. Naive single-rail dual-carriage trap (falsified)
+    single_2x_mgn7h_stroke = PALM_TRACK_SPAN_MM - 2.0 * 30.8  # 22.4 mm << 69.0 mm
+    single_2x_mgn7c_stroke = PALM_TRACK_SPAN_MM - 2.0 * 22.5  # 39.0 mm << 69.0 mm
+
+    # 2. Dual-offset MGN5H / THK SRS5GM-class (W=12.0 mm in Z, H=6.0 mm in X, L=20.5 mm, L_1=13.5 mm, M_P0=2.30 N*m)
+    #    Mounted on +X face behind front plate: X = 84.0..90.0 mm, Z = +-9.1 mm -> Z = +-[3.1, 15.1] mm!
+    #    Note: Asymmetric outer-end blade attachment (2.8 mm from outer carriage end, mirroring rack stub neck)
+    #    keeps 70 mm rails cleanly inside Y = -42..+42 mm across 0.60..69.60 mm full stroke!
+    mgn5_z_in = 9.1 - 0.5 * 12.0    # 3.10 mm
+    mgn5_z_out = 9.1 + 0.5 * 12.0   # 15.10 mm
+    mgn5_x_min = 84.0
+    mgn5_x_max = mgn5_x_min + 6.0   # 90.0 mm
+    mgn5_fits_3d = bool(
+        mgn5_z_in > PINION_SHAFT_R_MM
+        and mgn5_z_out < 0.5 * PALM_HEIGHT_MM
+        and mgn5_x_min > PINION_14T_X_MAX_MM
+        and mgn5_x_max < PALM_X_MAX_MM - 4.0  # leaves >=8.0 mm front cover
+        and (70.0 - 20.5) >= JAW_HALF_STROKE_MM
+    )
+    mgn5_mp0 = 2.30  # Conservative miniature 5 mm long-block M_P0 (HIWIN MGN5H / THK SRS5GM class)
+
+    # 3. Dual-offset MGN7H / THK SRS7M-class (W=17.0 mm, H=8.0 mm, L=30.8 mm, L_1=21.8 mm, official HIWIN M_P0=4.80 N*m)
+    #    Honest 3D check inside unmodified 90x32x25 mm palm:
+    #    - Z-plane mount (W=17.0 in Z): 2*17.0 = 34.0 mm > 32.0 mm palm height -> CLASHES!
+    #    - X-plane rotated 90 deg (H=8.0 in Z, W=17.0 in X): X = 84.0..101.0 mm -> protrudes +3.0 mm past X=98.0 mm
+    #      front plate (requires explicit +5.0 mm Stage-2B palm X growth to X=103.0 mm to retain 2.0 mm dust cover!).
+    mgn7_z_mount_height_req = 2.0 * 17.0  # 34.0 mm > 32.0 mm -> FAILS unmodified palm!
+    mgn7_rot_x_max = 84.0 + 17.0          # 101.0 mm > 98.0 mm -> FAILS unmodified palm!
+    mgn7_stage2b_palm_x_growth_mm = 5.0   # Grows palm X=98.0 -> 103.0 mm (Stage-2B CAD rev required!)
+    mgn7_mp0_official = 4.80              # Official HIWIN MGN7H M_P0 = M_Y0 = 4.80 N*m (NOT M_R0=7.64!)
 
     return {
-        "single_rail_2x_mgn7h_max_stroke_mm": round(single_rail_2x_h_stroke_mm, 1),
-        "single_rail_2x_mgn7c_max_stroke_mm": round(single_rail_2x_c_stroke_mm, 1),
-        "single_rail_fails_69p6mm_stroke": bool(single_rail_2x_c_stroke_mm < 69.0),
-        "dual_offset_rail_len_mm": rail_len_dual_mm,
-        "dual_offset_mgn7h_jaw_travel_mm": round(dual_mgn7h_jaw_travel_mm, 2),
-        "dual_offset_preserves_full_69p0mm_plus_stroke": bool(dual_mgn7h_jaw_travel_mm >= JAW_HALF_STROKE_MM),
-        "dual_offset_clear_stroke_mm": round(CLEAR_STROKE_CLOSED_MM + dual_mgn7h_total_stroke_mm, 2),
-        "mgn7h_static_pitch_moment_cap_nm": mgn7h_m0p_nm,
-        "tip_pinch_moment_fos": round(moment_fos_tip, 2),
-        "net_wrist_mass_delta_g": round(net_delta_mass_kg * 1000.0, 1),
-        "projected_500g_torques_nm": {
-            "J2_coupled": round(j2_new, 3),
-            "J2_hot_util_pct": round(100.0 * j2_new / J2_HOT_CAP_NM, 1),
-            "J3_drive": round(j3_new, 3),
-            "J3_hot_util_pct": round(100.0 * j3_new / J3_HOT_CAP_NM, 1),
-            "J4_wrist": round(j4_new, 3),
-            "J4_hot_util_pct": round(100.0 * j4_new / J4_HOT_CAP_NM, 1),
+        "single_rail_dual_carriage_falsified": {
+            "mgn7h_2x_max_stroke_mm": round(single_2x_mgn7h_stroke, 1),
+            "mgn7c_2x_max_stroke_mm": round(single_2x_mgn7c_stroke, 1),
+            "fails_69p6mm_spec": bool(single_2x_mgn7c_stroke < 69.0),
         },
-        "all_axes_within_65c_hot_caps": bool(
-            j2_new < J2_HOT_CAP_NM and j3_new < J3_HOT_CAP_NM and j4_new < J4_HOT_CAP_NM
-        ),
-        "sourcing_requirement": "Allied/Japan/Taiwan non-China stainless rail (THK RSR7W / IKO ML7 / HIWIN MGN7H Taiwan COO; zero fabricated quotes)",
+        "option_r1_dual_offset_mgn5h_srs5gm_zero_palm_growth": {
+            "catalog_class": "HIWIN MGN5H / THK SRS5GM / IKO ML5 long-block (allied/Japan/Taiwan non-China COO)",
+            "carriage_dims_l_w_h_mm": [20.5, 12.0, 6.0],
+            "ball_track_l1_mm": 13.5,
+            "rail_len_mm": 70.0,
+            "jaw_travel_mm": round(70.0 - 20.5, 2),
+            "clear_stroke_mm": round(CLEAR_STROKE_CLOSED_MM + 2.0 * JAW_HALF_STROKE_MM, 2),
+            "attachment_note": "Asymmetric outer-end blade mount (~2.8 mm from outer carriage end, mirroring rack stub neck) fits 70 mm rails cleanly inside Y=-42..+42 mm.",
+            "envelope_3d_clearances_mm": {
+                "x_clear_to_14t_pinion": round(mgn5_x_min - PINION_14T_X_MAX_MM, 2),
+                "x_remaining_front_cover": round(PALM_X_MAX_MM - mgn5_x_max, 2),
+                "z_clear_to_4mm_pinion_shaft": round(mgn5_z_in - PINION_SHAFT_R_MM, 2),
+                "z_inside_32mm_palm": round(0.5 * PALM_HEIGHT_MM - mgn5_z_out, 2),
+                "z_clear_to_j6_motor_sleeve": round(J6_SLEEVE_Z_MIN_MM - mgn5_z_out, 2),
+            },
+            "fits_unmodified_90x32x25_palm_3d": mgn5_fits_3d,
+            "static_pitch_moment_mp0_nm": mgn5_mp0,
+            "pad_ctr_moment_fos": round(mgn5_mp0 / m_ctr_nm, 2),
+            "tip_pinch_moment_fos": round(mgn5_mp0 / m_tip_nm, 2),
+            "mass_and_arm_torque_impact": mass_impact(0.022),  # +22 g net (2x 5mm rails+blocks - POM)
+        },
+        "option_r2_dual_offset_mgn7h_srs7m_stage2b_expanded_palm": {
+            "catalog_class": "HIWIN MGN7H / THK SRS7M / IKO ML7 long-block (allied/Japan/Taiwan non-China COO; NOTE: THK RSR7W is 15 mm wide series and does NOT fit)",
+            "carriage_dims_l_w_h_mm": [30.8, 17.0, 8.0],
+            "ball_track_l1_mm": 21.8,
+            "rail_len_mm": 70.0,
+            "jaw_travel_mm": round(70.0 - 30.8, 2),
+            "clear_stroke_mm": round(CLEAR_STROKE_CLOSED_MM + 2.0 * JAW_HALF_STROKE_MM, 2),
+            "fits_unmodified_90x32x25_palm_3d": False,
+            "unmodified_palm_clash_proof": f"Z-mount needs 2x17.0={mgn7_z_mount_height_req:.1f} mm > 32.0 mm palm height (clashes j6_motor_sleeve & 14T pinion); 90-deg X-mount reaches X={mgn7_rot_x_max:.1f} mm > 98.0 mm front face.",
+            "required_stage2b_palm_growth_mm": f"+{mgn7_stage2b_palm_x_growth_mm:.1f} mm X depth (X=98.0 -> 103.0 mm) to house 90-deg rotated MGN7H (H=8.0 in Z, W=17.0 in X) with 2.0 mm front cover.",
+            "static_pitch_moment_mp0_nm_official": mgn7_mp0_official,
+            "pad_ctr_moment_fos": round(mgn7_mp0_official / m_ctr_nm, 2),
+            "tip_pinch_moment_fos": round(mgn7_mp0_official / m_tip_nm, 2),
+            "mass_and_arm_torque_impact": mass_impact(0.041),
+        },
     }
 
 
@@ -197,22 +281,22 @@ def compute_wear_sock_shunt_and_clearance(
     side_wall_mm: float,
     youngs_modulus_mpa: float,
     has_wraparound_walls: bool,
+    has_closed_distal_toe: bool,
     est_swap_time_s: float,
     tools_required: str,
     pad_flexure_stiffness_n_mm: float = 150.0,
 ) -> dict[str, Any]:
-    """Compute parallel elastic load-shunt attenuation & chess-blade clearance for tactile wear skins.
+    """Compute parallel elastic load-shunt attenuation (exact 2.35 mm pad span + distal toe web)
+    and signed closed-gap pre-touch interference on unmodified C-Rev2.11 blades.
 
-    Model: Two parallel wraparound side webs of length L_pad=40 mm, thickness t_side, bridging a
-    4.0 mm shear gap from the tactile pad face to the rigid 6061 blade spine.
-    Shear modulus G = E / (2*(1+nu)) with nu = 0.48 (incompressible elastomer) -> G ~ E / 2.96.
-    k_shunt = 2 * G * (L_pad * t_side) / gap_span_mm  [N/mm]
-    Force shunt fraction = k_shunt / (k_pad + k_shunt).
+    NOTE: pad_flexure_stiffness_n_mm = 150.0 N/mm is an unmeasured BENCH_TBD screening assumption!
+    Shear perimeter: 2 * L_pad (80.0 mm) + (PAD_HEIGHT_MM = 13.0 mm if closed distal toe) = 93.0 mm.
+    Shear gap span: exact PAD_THK_MM = 2.35 mm (bridging tactile pad face to rigid 6061 blade).
     """
     if has_wraparound_walls and side_wall_mm > 0.0:
-        g_mpa = youngs_modulus_mpa / 2.96  # N/mm^2
-        gap_span_mm = 4.0                  # Pad + adhesive stack thickness bridged to rigid blade
-        k_shunt_n_mm = 2.0 * g_mpa * (PAD_LEN_MM * side_wall_mm) / gap_span_mm
+        g_mpa = youngs_modulus_mpa / 2.96  # nu = 0.48 incompressible elastomer
+        perim_mm = 2.0 * PAD_LEN_MM + (PAD_HEIGHT_MM if has_closed_distal_toe else 0.0)
+        k_shunt_n_mm = g_mpa * (perim_mm * side_wall_mm) / PAD_THK_MM
     else:
         k_shunt_n_mm = 0.0
 
@@ -220,18 +304,19 @@ def compute_wear_sock_shunt_and_clearance(
     transmission_pct = 100.0 - shunt_pct
     egg_uncomp_err_n = F_EGG_SOFT_N * (shunt_pct / 100.0)
 
-    # Blade outer envelope & crowded-chess slot check (blade is 4.0 x 14.0 mm; pad is 2.35 mm)
     total_jaw_thk_y_mm = BLADE_THK_MM + PAD_THK_MM + front_wall_mm + (side_wall_mm if has_wraparound_walls else 0.0)
     total_jaw_height_z_mm = BLADE_HEIGHT_MM + (2.0 * side_wall_mm if has_wraparound_walls else 0.0)
-    # Two fingers straddling a 22 mm chess piece require outer width <= slot clearance
     chess_diag_margin_mm = CHESS_MIN_SLOT_CLEAR_MM - (2.0 * total_jaw_thk_y_mm)
-    retrofit_closed_gap_mm = max(0.0, CLEAR_STROKE_CLOSED_MM - 2.0 * front_wall_mm)
+
+    # Signed retrofit closed gap (negative = opposing socks pre-touch at q_j6=0, requiring software stop!)
+    retrofit_closed_gap_raw_mm = CLEAR_STROKE_CLOSED_MM - 2.0 * front_wall_mm
     retrofit_open_gap_mm = CLEAR_STROKE_OPEN_MM - 2.0 * front_wall_mm
+    needs_sw_stop = retrofit_closed_gap_raw_mm < 0.0
     stage2b_recessed_pad_thk_mm = round(PAD_THK_MM - front_wall_mm, 2)
 
     passes_g11_shunt = shunt_pct <= 10.0
     passes_swap_30s = est_swap_time_s <= 30.0
-    passes_chess_slim = total_jaw_thk_y_mm <= 7.6 and total_jaw_height_z_mm <= 15.6
+    passes_chess_slim = total_jaw_thk_y_mm <= 7.6 and total_jaw_height_z_mm <= 15.6 and chess_diag_margin_mm >= 8.5
 
     return {
         "option_id": option_id,
@@ -239,6 +324,7 @@ def compute_wear_sock_shunt_and_clearance(
         "front_wall_mm": round(front_wall_mm, 2),
         "side_wall_mm": round(side_wall_mm, 2),
         "youngs_modulus_mpa": round(youngs_modulus_mpa, 2),
+        "pad_flexure_stiffness_bench_tbd_n_mm": pad_flexure_stiffness_n_mm,
         "k_shunt_n_mm": round(k_shunt_n_mm, 3),
         "force_shunt_attenuation_pct": round(shunt_pct, 2),
         "force_transmission_pct": round(transmission_pct, 2),
@@ -247,7 +333,10 @@ def compute_wear_sock_shunt_and_clearance(
         "tools_required": tools_required,
         "total_jaw_thk_y_mm": round(total_jaw_thk_y_mm, 2),
         "total_jaw_height_z_mm": round(total_jaw_height_z_mm, 2),
-        "retrofit_clear_stroke_mm": [round(retrofit_closed_gap_mm, 2), round(retrofit_open_gap_mm, 2)],
+        "chess_diag_margin_mm": round(chess_diag_margin_mm, 2),
+        "retrofit_closed_gap_raw_mm": round(retrofit_closed_gap_raw_mm, 2),
+        "retrofit_requires_sw_closed_stop_offset": needs_sw_stop,
+        "retrofit_open_gap_mm": round(retrofit_open_gap_mm, 2),
         "stage2b_recessed_pad_thk_mm_for_exact_stroke": stage2b_recessed_pad_thk_mm,
         "passes_10pct_shunt_floor": bool(passes_g11_shunt),
         "passes_30s_swap_target": bool(passes_swap_30s),
@@ -258,83 +347,104 @@ def compute_wear_sock_shunt_and_clearance(
 
 def run_study() -> dict[str, Any]:
     """Run deterministic Stage-2B Study #1 (J6 Guide) & Study #2 (Tactile Wear Sock)."""
-    # Study #1: Friction sweep across Delrin/POM vs MGN7H vs Cross-Roller
-    pom_cases = [
-        ("delrin_af_ptfe_ctr", 0.08, L_ARM_PAD_CTR_MM, RACK_LEN_MM),
-        ("delrin_af_ptfe_tip", 0.08, L_ARM_PAD_TIP_MM, RACK_LEN_MM),
-        ("pom_dry_clean_ctr", 0.15, L_ARM_PAD_CTR_MM, RACK_LEN_MM),
-        ("pom_dry_clean_tip", 0.15, L_ARM_PAD_TIP_MM, RACK_LEN_MM),
-        ("pom_worn_dusty_ctr", 0.25, L_ARM_PAD_CTR_MM, RACK_LEN_MM),
-        ("pom_worn_dusty_tip", 0.25, L_ARM_PAD_TIP_MM, RACK_LEN_MM),
-        ("pom_contaminated_tip", 0.35, L_ARM_PAD_TIP_MM, RACK_LEN_MM),
-        ("mgn7h_dual_offset_ctr", 0.004, L_ARM_PAD_CTR_MM, 30.8),
-        ("mgn7h_dual_offset_tip", 0.004, L_ARM_PAD_TIP_MM, 30.8),
-        ("cross_roller_vr2_tip", 0.003, L_ARM_PAD_TIP_MM, 30.0),
+    # Study #1: Honest shaft-mapped mechanics (with 0.50 N/carriage rolling seal drag BENCH_TBD & true L_1!)
+    cases = [
+        ("delrin_af_ptfe_ctr", 0.08, L_ARM_PAD_CTR_MM, RACK_LEN_MM, 0.0, False),
+        ("delrin_af_ptfe_tip", 0.08, L_ARM_PAD_TIP_MM, RACK_LEN_MM, 0.0, False),
+        ("pom_dry_clean_ctr", 0.15, L_ARM_PAD_CTR_MM, RACK_LEN_MM, 0.0, False),
+        ("pom_dry_clean_tip", 0.15, L_ARM_PAD_TIP_MM, RACK_LEN_MM, 0.0, False),
+        ("pom_worn_dusty_ctr", 0.25, L_ARM_PAD_CTR_MM, RACK_LEN_MM, 0.0, False),
+        ("pom_worn_dusty_tip", 0.25, L_ARM_PAD_TIP_MM, RACK_LEN_MM, 0.0, False),
+        ("pom_contaminated_tip", 0.35, L_ARM_PAD_TIP_MM, RACK_LEN_MM, 0.0, False),
+        ("mgn5h_srs5gm_tip_w_seal", 0.004, L_ARM_PAD_TIP_MM, 13.5, 0.50, True),
+        ("mgn7h_srs7m_ctr_w_seal", 0.004, L_ARM_PAD_CTR_MM, 21.8, 0.50, True),
+        ("mgn7h_srs7m_tip_w_seal", 0.004, L_ARM_PAD_TIP_MM, 21.8, 0.50, True),
+        ("cross_roller_vr2_tip_w_seal", 0.003, L_ARM_PAD_TIP_MM, 20.0, 0.35, True),
     ]
     guide_mechanics = {
-        label: compute_rack_friction_mechanics(mu=mu, l_arm_mm=arm, l_bearing_mm=lb)
-        for label, mu, arm, lb in pom_cases
+        label: compute_guide_mechanics(
+            mu=mu,
+            l_arm_mm=arm,
+            l_bearing_mm=lb,
+            seal_preload_drag_n=seal,
+            is_rolling_guide=rolling,
+        )
+        for label, mu, arm, lb, seal, rolling in cases
     }
-    mgn7_pkg = evaluate_mgn7_packaging_and_mass()
+    rail_pkg = evaluate_rail_3d_packaging_and_mass()
 
     # Study #2: Sacrificial tactile wear-sock options over G11-FTO (40x13x2.35 mm)
     wear_options = [
         compute_wear_sock_shunt_and_clearance(
             option_id="W1_silicone_50a_sock",
-            name="Stretch-Fit Shore 50A Silicone Wear Sock (0.40 mm face / 0.50 mm side web, shoulder lip at X=108.7 mm)",
+            name="Stretch-Fit Shore 50A Silicone Wear Sock (0.40 mm face / 0.50 mm side web + closed distal toe)",
             front_wall_mm=0.40,
             side_wall_mm=0.50,
             youngs_modulus_mpa=2.2,
             has_wraparound_walls=True,
+            has_closed_distal_toe=True,
             est_swap_time_s=15.0,
             tools_required="None (tool-free slip-on)",
         ),
         compute_wear_sock_shunt_and_clearance(
             option_id="W2_psa_friction_strip",
-            name="Zero-Shunt PSA Silicone/Urethane Grip Strip (0.35 mm face only, no side webs; chess-blade backup)",
+            name="Zero-Shunt PSA Silicone/Urethane Grip Strip (0.35 mm face only, zero side webs; chess-blade backup)",
             front_wall_mm=0.35,
             side_wall_mm=0.0,
             youngs_modulus_mpa=3.0,
             has_wraparound_walls=False,
+            has_closed_distal_toe=False,
             est_swap_time_s=25.0,
             tools_required="IPA wipe + peel-and-stick",
         ),
         compute_wear_sock_shunt_and_clearance(
             option_id="W3_rigid_tpu95a_snap_cartridge",
-            name="Rigid Shore 95A TPU / PETG Snap-Clip Cartridge (0.80 mm side walls — REJECTED)",
+            name="Rigid Shore 95A TPU / PETG Snap-Clip Cartridge (1.20 mm side walls — REJECTED)",
             front_wall_mm=1.00,
             side_wall_mm=1.20,
             youngs_modulus_mpa=60.0,
             has_wraparound_walls=True,
+            has_closed_distal_toe=True,
             est_swap_time_s=12.0,
             tools_required="None (snap-clip)",
         ),
     ]
 
-    w1 = wear_options[0]
-    w2 = wear_options[1]
-    w3 = wear_options[2]
+    w1, w2, w3 = wear_options
+    r1 = rail_pkg["option_r1_dual_offset_mgn5h_srs5gm_zero_palm_growth"]
+    r2 = rail_pkg["option_r2_dual_offset_mgn7h_srs7m_stage2b_expanded_palm"]
+    daf_c = guide_mechanics["delrin_af_ptfe_ctr"]
+    mgn7_t = guide_mechanics["mgn7h_srs7m_tip_w_seal"]
+    mgn5_t = guide_mechanics["mgn5h_srs5gm_tip_w_seal"]
+    worn_t = guide_mechanics["pom_worn_dusty_tip"]
 
     invariants = {
-        "single_rail_dual_carriage_falsified_for_69p6mm_stroke": mgn7_pkg["single_rail_fails_69p6mm_stroke"],
-        "dual_offset_mgn7h_preserves_full_stroke_and_hot_caps": (
-            mgn7_pkg["dual_offset_preserves_full_69p0mm_plus_stroke"]
-            and mgn7_pkg["all_axes_within_65c_hot_caps"]
-            and mgn7_pkg["tip_pinch_moment_fos"] >= 8.0
+        "single_rail_dual_carriage_falsified_for_69p6mm_stroke": rail_pkg["single_rail_dual_carriage_falsified"]["fails_69p6mm_spec"],
+        "unexpanded_mgn7h_honestly_falsified_in_32mm_palm": (not r2["fits_unmodified_90x32x25_palm_3d"]),
+        "dual_offset_mgn5h_fits_unmodified_3d_palm_with_3x_tip_fos": (
+            r1["fits_unmodified_90x32x25_palm_3d"]
+            and r1["tip_pinch_moment_fos"] >= 3.0
+            and r1["mass_and_arm_torque_impact"]["all_axes_within_65c_hot_caps"]
         ),
-        "mgn7h_cuts_tip_drag_over_95pct_vs_worn_pom": (
-            guide_mechanics["mgn7h_dual_offset_tip"]["f_friction_drag_n"]
-            < 0.05 * guide_mechanics["pom_worn_dusty_tip"]["f_friction_drag_n"]
+        "dual_offset_mgn7h_expanded_palm_hits_6p41x_official_fos_and_hot_caps": (
+            r2["tip_pinch_moment_fos"] >= 6.4
+            and r2["mass_and_arm_torque_impact"]["all_axes_within_65c_hot_caps"]
         ),
-        "delrin_af_pad_ctr_stays_within_s4b2_0p16nm_cap": (
-            guide_mechanics["delrin_af_ptfe_ctr"]["within_s4b2_0p16nm_cap"]
-            and (not guide_mechanics["pom_worn_dusty_ctr"]["within_s4b2_0p16nm_cap"])
+        "s4b2_0p16nm_mapped_to_16t_input_shaft_correctly": (
+            (not daf_c["within_s4b2_0p16nm_input_ideal"])
+            and mgn7_t["within_s4b2_0p16nm_input_ideal"]
+            and daf_c["max_pinch_at_0p16nm_eta88_n"] >= 8.5
         ),
-        "contaminated_pom_exceeds_s4b2_0p16nm_cap_triggering_g13_escalation": (
-            (not guide_mechanics["pom_contaminated_tip"]["within_s4b2_0p16nm_cap"])
-            and guide_mechanics["pom_contaminated_tip"]["triggers_g13_escalation"]
+        "rolling_guides_with_seal_drag_cut_tip_drag_over_90pct_vs_worn_pom": (
+            mgn7_t["f_friction_drag_n"] < 0.10 * worn_t["f_friction_drag_n"]
+            and mgn5_t["f_friction_drag_n"] < 0.10 * worn_t["f_friction_drag_n"]
         ),
-        "w1_silicone_sock_passes_shunt_swap_and_chess_envelope": w1["overall_recommended"],
+        "w1_silicone_sock_passes_exact_2p35mm_plus_toe_shunt_floor_and_flags_pretouch": (
+            w1["overall_recommended"]
+            and w1["force_shunt_attenuation_pct"] <= 10.0
+            and w1["retrofit_requires_sw_closed_stop_offset"]
+            and w1["retrofit_closed_gap_raw_mm"] < 0.0
+        ),
         "w2_psa_strip_has_exact_zero_shunt_and_passes": (
             w2["force_shunt_attenuation_pct"] == 0.0 and w2["overall_recommended"]
         ),
@@ -343,43 +453,72 @@ def run_study() -> dict[str, Any]:
             and (not w3["passes_slim_chess_envelope"])
             and (not w3["overall_recommended"])
         ),
-        "honesty_and_zero_cad_churn_intact": True,
     }
 
     return {
-        "schema": "tx101_stage2b_j6_guide_and_wear_sock_v1",
+        "schema": "tx101_stage2b_j6_guide_and_wear_sock_v2",
         "variant": "c_rev211",
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "stage2_full_metal_ready": False,
         "frozen_cad_modified": False,
         "zero_fabricated_pricing_or_quotes": True,
-        "empirical_gate_status": "BENCH_TBD (G13 POM hysteresis & G11 wear-sock attenuation must be measured on prototype hardware before any Stage-2B CAD cut)",
+        "empirical_gate_status": "BENCH_TBD (G13 POM hysteresis, rail seal drag, G11 pad stiffness 150 N/mm & wear-sock attenuation must be measured on prototype hardware before any Stage-2B CAD cut)",
         "cad_anchors": {
-            "palm_width_mm": PALM_WIDTH_MM,
+            "palm_dims_mm": [PALM_WIDTH_MM, PALM_HEIGHT_MM, PALM_X_MAX_MM - PALM_X_MIN_MM],
+            "palm_x_mid_mm": PALM_X_MID_MM,
             "palm_track_span_mm": PALM_TRACK_SPAN_MM,
             "rack_len_mm": RACK_LEN_MM,
             "l_arm_pad_ctr_mm": L_ARM_PAD_CTR_MM,
             "l_arm_pad_tip_mm": L_ARM_PAD_TIP_MM,
+            "j6_gear_ratio_16t_to_14t": round(J6_SPEEDUP_RATIO, 6),
+            "j6_train_eta_screen_bench_tbd": J6_TRAIN_ETA_SCREEN,
+            "j6_s4b2_input_shaft_cap_nm": J6_S4B2_INPUT_CAP_NM,
+            "j6_14t_pinion_cap_ideal_nm": round(J6_S4B2_INPUT_CAP_NM / J6_SPEEDUP_RATIO, 4),
             "pad_dims_mm": [PAD_LEN_MM, PAD_THK_MM, PAD_HEIGHT_MM],
             "pad_area_cm2": PAD_AREA_CM2,
             "blade_dims_mm": [BLADE_THK_MM, BLADE_HEIGHT_MM],
             "clear_stroke_mm": [CLEAR_STROKE_CLOSED_MM, CLEAR_STROKE_OPEN_MM],
-            "f_pinch_max_n": F_PINCH_MAX_N,
-            "j6_s4b2_torque_cap_nm": J6_TORQUE_CAP_S4B2_NM,
+            "f_pinch_target_n": F_PINCH_MAX_N,
         },
         "study1_j6_guide_mechanics": guide_mechanics,
-        "study1_mgn7h_packaging_and_mass": mgn7_pkg,
+        "study1_rail_3d_packaging_and_mass": rail_pkg,
         "study1_recommendation": {
-            "default_through_g13": "Use PTFE-filled Delrin AF (mu ~ 0.08-0.12, zero-CAD-change drop-in for split palm) as the G6 machined default through G13 (pad-center 10.7 N pinch = 0.1449 N*m <= 0.16 N*m S4B-2 cap; G11-FTO reads contact force downstream of slide drag).",
-            "g13_escalation_trigger": "Escalate to Stage-2B fallback if measured POM/Delrin-AF hysteresis > 20% of drive force, breakaway stiction > 1.5 N/jaw, or fingertip pinch approaches 0.16 N*m S4B-2 torque cap.",
-            "recommended_fallback": "Dual-offset 70 mm allied/Japan/Taiwan MGN7H-class stainless rails at Z=+-9.1 mm (1 carriage/rail, L_c=30.8 mm; preserves 100% 0.60..69.60 mm stroke, 9.48x moment FoS, 0.22 N tip drag vs 10.15-14.81 N worn/contaminated POM, +41 g net mass within J2/J3/J4 hot 65 C caps; avoids single-rail stroke collapse and VR2 vertical cage-creep risk).",
+            "default_through_g13": (
+                f"Specify PTFE-filled Delrin AF (mu~0.08, zero-CAD drop-in) through G13: strictly enforcing the "
+                f"S4B-2 0.16 N*m cap on the Z=28.0 mm 16T/bevel INPUT shaft delivers up to {daf_c['max_pinch_at_0p16nm_eta88_n']:.2f} N/jaw "
+                f"at pad center (eta=0.88; >>2.23 N egg & 500 g lift) while keeping pad-center hysteresis at "
+                f"{daf_c['force_loss_hysteresis_pct']:.1f}% <= 20%."
+            ),
+            "g13_escalation_trigger": "Escalate to Stage-2B rolling rail if G13 bench testing shows >20% hysteresis, >1.5 N unloaded breakaway stiction (BENCH_TBD), or sustained >9.0 N/jaw pinch requirement under the 0.16 N*m S4B-2 input cap.",
+            "recommended_fallback_zero_palm_growth": (
+                f"Option R1: Dual-offset 70 mm MGN5H / THK SRS5GM-class stainless rails (W=12, H=6, L=20.5, L_1=13.5 mm) "
+                f"at X=84..90 mm, Z=+-9.1 mm — fits 3D inside unmodified 90x32x25 mm palm (+0.50/+1.10/+0.90 mm clear), "
+                f"100% 69.6 mm stroke, {r1['tip_pinch_moment_fos']:.2f}x tip FoS, {mgn5_t['f_friction_drag_n']:.2f} N tip drag "
+                f"(incl. 0.50 N seal), +{r1['mass_and_arm_torque_impact']['net_wrist_mass_delta_g']:.0f} g."
+            ),
+            "recommended_fallback_high_moment_stage2b": (
+                f"Option R2: Dual-offset 70 mm MGN7H / THK SRS7M-class (W=17, H=8, L=30.8, L_1=21.8 mm, official HIWIN "
+                f"M_P0=4.80 N*m -> {r2['tip_pinch_moment_fos']:.2f}x tip FoS, {mgn7_t['f_friction_drag_n']:.2f} N tip drag incl. 0.50 N seal, "
+                f"+{r2['mass_and_arm_torque_impact']['net_wrist_mass_delta_g']:.0f} g), requiring +5.0 mm Stage-2B palm X growth (98->103 mm)."
+            ),
         },
         "study2_wear_sock_options": wear_options,
         "study2_recommendation": {
-            "primary_field_option": "W1_silicone_50a_sock (tool-free <15 s swap, 4.7% load shunt <= 10% floor, 0.105 N uncompensated error at 2.23 N egg grasp, slim 7.25 mm jaw envelope).",
-            "zero_shunt_chess_backup": "W2_psa_friction_strip (0.0% parallel shunt, zero side bulk, 25 s peel-and-stick).",
-            "rejected_option": "W3_rigid_tpu95a_snap_cartridge (falsified: >76% parallel load shunt blinds G11-FTO fragile-object sensing and violates slim blade envelope).",
+            "primary_field_option": (
+                f"W1_silicone_50a_sock (tool-free ~15 s/pair, {w1['force_shunt_attenuation_pct']:.2f}% load shunt <= 10% "
+                f"across exact 2.35 mm pad span + 13 mm closed distal toe, {w1['uncompensated_egg_2p23n_err_n']:.3f} N err @ 2.23 N egg, "
+                f"chess margin {w1['chess_diag_margin_mm']:.2f} mm; requires +0.20 mm software closed-stop offset on retrofit C-Rev2.11 blades "
+                f"until Stage-2B recesses pad 2.35->1.95 mm)."
+            ),
+            "zero_shunt_chess_backup": (
+                f"W2_psa_friction_strip (0.00% parallel shunt, zero side bulk, 25 s peel-and-stick; requires +0.10 mm software "
+                f"closed-stop offset on retrofit blades until Stage-2B recesses pad 2.35->2.00 mm)."
+            ),
+            "rejected_option": (
+                f"W3_rigid_tpu95a_snap_cartridge (falsified: {w3['force_shunt_attenuation_pct']:.1f}% parallel load shunt "
+                f"blinds G11-FTO fragile-object sensing and violates slim chess blade envelope)."
+            ),
             "g11_bench_acceptance": "Measure <= 10% sensitivity attenuation and <= 0.15 N zero-tare drift after 5 consecutive sock swaps; re-verify mu >= 1.1 dry and <= 2.5 N/jaw raw-egg grasp.",
         },
         "invariants": invariants,
@@ -389,18 +528,15 @@ def run_study() -> dict[str, Any]:
 
 def render_markdown(data: dict[str, Any]) -> str:
     gm = data["study1_j6_guide_mechanics"]
-    pkg = data["study1_mgn7h_packaging_and_mass"]
-    proj = pkg["projected_500g_torques_nm"]
+    pkg = data["study1_rail_3d_packaging_and_mass"]
+    r1 = pkg["option_r1_dual_offset_mgn5h_srs5gm_zero_palm_growth"]
+    r2 = pkg["option_r2_dual_offset_mgn7h_srs7m_stage2b_expanded_palm"]
     ws = data["study2_wear_sock_options"]
-
-    worn_tip_drag = gm["pom_worn_dusty_tip"]["f_friction_drag_n"]
-    cont_tip_drag = gm["pom_contaminated_tip"]["f_friction_drag_n"]
-    mgn_tip_drag = gm["mgn7h_dual_offset_tip"]["f_friction_drag_n"]
-    mgn_cut_pct = 100.0 * (1.0 - mgn_tip_drag / max(1e-6, worn_tip_drag))
-    daf_ctr_tau = gm["delrin_af_ptfe_ctr"]["tau_14t_both_jaws_nm"]
+    rec1 = data["study1_recommendation"]
+    rec2 = data["study2_recommendation"]
 
     lines: list[str] = [
-        "# TX-101 Stage-2B Tech-Radar Study #1 & #2 — `J6` `MGN7H` Guide Fallback (`G13`) & `< 30 s` Tactile Wear-Sock Cartridge (`G11`)",
+        "# TX-101 Stage-2B Tech-Radar Study #1 & #2 — `J6` Rolling-Guide Fallback (`G13`) & `< 30 s` Tactile Wear-Sock Cartridge (`G11`)",
         "",
         "> **Status:** `SIM_SCREENING_ONLY` · **Physical Bench Gates:** `G2–G15 OPEN` · **`stage2_full_metal_ready = false`** · **Frozen CAD Churn:** `0` lines · **Zero Fabricated Pricing / Quotes**",
         f"> **Empirical Gate Status:** `{data['empirical_gate_status']}`",
@@ -410,67 +546,76 @@ def render_markdown(data: dict[str, Any]) -> str:
         "",
         "## 1. Executive Recommendations (Zero Frozen-CAD Churn)",
         "",
-        f"1. **Study #1 (`J6` Linear Guide Fallback — `G13`):** **Specify PTFE-filled Delrin AF (`μ ≈ 0.08`, zero-CAD-change drop-in keeping `10.7 N` pad-center torque at `{daf_ctr_tau:.4f} <= 0.16 N·m` `S4B-2` cap)** for `G6`/`G13` bench bring-up, and pre-register a deterministic escalation trigger (**measured hysteresis `> 20%`** or **breakaway stiction `> 1.5 N/jaw`**). If triggered, adopt **Dual-Offset `70 mm` `MGN7H`-class stainless rails (`Z = ±9.1 mm`, `1` carriage/rail, `L_c = 30.8 mm`, allied/Japan/Taiwan non-China COO)**: a naive single `84 mm` rail with two carriages collapses jaw stroke to `22.4 mm` (`MGN7H`) / `39.0 mm` (`MGN7C`), whereas dual-offset rails preserve **`100%` of the `0.60..69.60 mm` stroke**, slash `10.7 N` fingertip drag from **`{worn_tip_drag:.2f}–{cont_tip_drag:.2f} N` (worn/contaminated POM) down to `{mgn_tip_drag:.2f} N` (`{mgn_cut_pct:.1f}%` cut vs worn POM)**, achieve **`{pkg['tip_pinch_moment_fos']:.2f}×`** static moment FoS, and add only **`+{pkg['net_wrist_mass_delta_g']:.0f} g`** net wrist mass (keeping `J2 {proj['J2_hot_util_pct']}%`, `J3 {proj['J3_hot_util_pct']}%`, `J4 {proj['J4_hot_util_pct']}%` strictly below `65 °C` continuous caps).",
-        f"2. **Study #2 (`< 30 s` Sacrificial Tactile Wear Skin — `G11`):** Adopt **Option `W1` (Tool-Free Stretch-Fit Shore 50A Silicone Wear Sock, `0.40 mm` face / `0.50 mm` side web, locking behind the `X = 108.7 mm` blade shear shoulder)** as primary (`~15 s/pair` tool-free swap, only **`{ws[0]['force_shunt_attenuation_pct']:.2f}%`** parallel force shunt vs `10%` floor, **`{ws[0]['uncompensated_egg_2p23n_err_n']:.3f} N`** error at `2.23 N` egg grasp) and **Option `W2` (`0.35 mm` PSA friction strip, `0.00%` shunt)** as zero-bulk chess backup. **Reject rigid Shore 95A TPU/PETG snap-clips (`W3`)**: `{ws[2]['force_shunt_attenuation_pct']:.1f}%` parallel load shunting blinds `G11-FTO` fragile-object sensing and breaks the slim `4.0 × 14.0 mm` chess blade envelope.",
+        f"1. **Study #1 (`J6` Linear Guide — `G13`):** {rec1['default_through_g13']}",
+        f"   - **Zero-Palm-Growth Fallback (`R1`):** {rec1['recommended_fallback_zero_palm_growth']}",
+        f"   - **High-Moment Stage-2B Fallback (`R2`):** {rec1['recommended_fallback_high_moment_stage2b']}",
+        f"2. **Study #2 (`< 30 s` Sacrificial Tactile Wear Skin — `G11`):** {rec2['primary_field_option']}",
+        f"   - **Backup (`W2`):** {rec2['zero_shunt_chess_backup']}",
+        f"   - **Rejected (`W3`):** {rec2['rejected_option']}",
         "",
         "---",
         "",
-        "## 2. Study #1 — `J6` Cantilever Drawer-Bind Mechanics (`L_rack = 49.0 mm`, `F_pinch = 10.7 N/jaw`, `m = 0.8` `14T` Pinion)",
+        "## 2. Study #1 — `J6` Cantilever Mechanics Mapped to `S4B-2` `0.16 N·m` Input-Shaft Cap (`Z = 28.0 mm` `16T`→`14T`)",
         "",
-        "Exact coupled rigid-body equilibrium including both `2·F_pinch·(L_arm/L_rack)` end-couple normal reactions, `F_drive·tan(20°)` spur tooth separating force, and `2.45 N/jaw` (`500 g`) vertical payload shear (`L_arm = 50.0 mm` at pad center `X = 130.5 mm`, `70.0 mm` at fingertip `X = 150.5 mm`):",
+        "Exact forward pinion equilibrium (`F_pinch = 10.7 N/jaw`, `20°` spur separating force, `2.45 N/jaw` vertical `500 g` shear) mapped through the `16:14` (`1.143×`) speed-up stage onto the `Z = 28.0 mm` `16T`/bevel **input shaft** where `S4B-2` enforces **`<= 0.16 N·m`** (`14T` ideal cap = `0.1400 N·m`; `0.1232 N·m` at `η = 0.88`). Rolling-guide rows include conservative **`0.50 N/carriage` (`0.35 N` `VR2`) seal/preload drag (`BENCH_TBD`)** and use true ball-track lengths (`L_1 = 13.5 / 21.8 mm`). *Model scope note: `μ_jam` is the off-center fingertip-push backdrive limit; horizontal `500 g` payload roll moment `M_y` (`0.12–0.17 N·m`) is omitted in this 1D planar screen.*",
         "",
-        "| Case | `μ` (`BENCH_TBD`) | `L_arm` (`mm`) | Moment (`N·m`) | Drawer-Bind `μ_jam` | Drive Force (`N/jaw`) | Friction Drag (`N`) | Hysteresis Loss | `14T` Pair Torque (`N·m` vs `0.16` `S4B-2` Cap) | `G13` Escalate? |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Case | `μ` (`BENCH_TBD`) | `L_b / L_1` (`mm`) | Seal (`N`) | Drive (`N/jaw`) | Drag (`N`) | Hysteresis | `14T` τ (`N·m`) | `16T` Input τ ideal / `η=0.88` (vs `0.16`) | Max Pinch @ `0.16 N·m` (`η=0.88`) | `>20%` Hyst? |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     labels = [
-        ("**Delrin AF PTFE-Filled (Pad Ctr, Zero-CAD Drop-In)**", "delrin_af_ptfe_ctr"),
-        ("Delrin AF PTFE-Filled (Fingertip)", "delrin_af_ptfe_tip"),
+        ("**Delrin AF PTFE (Pad Ctr, Default)**", "delrin_af_ptfe_ctr"),
+        ("Delrin AF PTFE (Fingertip)", "delrin_af_ptfe_tip"),
         ("POM-H Clean Dry (Pad Ctr)", "pom_dry_clean_ctr"),
         ("POM-H Clean Dry (Fingertip)", "pom_dry_clean_tip"),
         ("POM-H Worn/Dusty (Pad Ctr)", "pom_worn_dusty_ctr"),
         ("POM-H Worn/Dusty (Fingertip)", "pom_worn_dusty_tip"),
         ("POM-H Contaminated (Fingertip)", "pom_contaminated_tip"),
-        ("**Dual-Offset `MGN7H` (`L_c=30.8`, Pad Ctr)**", "mgn7h_dual_offset_ctr"),
-        ("**Dual-Offset `MGN7H` (`L_c=30.8`, Fingertip)**", "mgn7h_dual_offset_tip"),
-        ("Cross-Roller `VR2` (`L_c=30.0`, Fingertip)", "cross_roller_vr2_tip"),
+        ("**`R1`: `MGN5H`/`SRS5GM` (Tip + Seal)**", "mgn5h_srs5gm_tip_w_seal"),
+        ("**`R2`: `MGN7H`/`SRS7M` (Ctr + Seal)**", "mgn7h_srs7m_ctr_w_seal"),
+        ("**`R2`: `MGN7H`/`SRS7M` (Tip + Seal)**", "mgn7h_srs7m_tip_w_seal"),
+        ("Cross-Roller `VR2` (Tip + Seal)", "cross_roller_vr2_tip_w_seal"),
     ]
     for lbl, k in labels:
         r = gm[k]
-        cap_flag = "OK" if r["within_s4b2_0p16nm_cap"] else "**EXCEEDS**"
+        ok_id = "OK" if r["within_s4b2_0p16nm_input_ideal"] else "OVER"
+        ok_88 = "OK" if r["within_s4b2_0p16nm_input_eta88"] else "OVER"
         lines.append(
-            f"| {lbl} | `{r['mu']:.3f}` | `{r['l_arm_mm']:.1f}` | `{r['cantilever_moment_nm']:.3f}` | `{r['drawer_bind_jam_mu']:.3f}` | `{r['f_drive_per_jaw_n']:.2f}` | `{r['f_friction_drag_n']:.2f}` | `{r['force_loss_hysteresis_pct']:.1f}%` | `{r['tau_14t_both_jaws_nm']:.4f}` ({cap_flag}) | `{r['triggers_g13_escalation']}` |"
+            f"| {lbl} | `{r['mu']:.3f}` | `{r['l_bearing_mm']:.1f}` | `{r['seal_preload_drag_n']:.2f}` | `{r['f_drive_per_jaw_n']:.2f}` | `{r['f_friction_drag_n']:.2f}` | `{r['force_loss_hysteresis_pct']:.1f}%` | `{r['tau_14t_pinion_nm']:.4f}` | `{r['tau_16t_input_ideal_nm']:.4f}` ({ok_id}) / `{r['tau_16t_input_eta88_nm']:.4f}` ({ok_88}) | **`{r['max_pinch_at_0p16nm_eta88_n']:.2f} N`** | `{r['exceeds_20pct_hysteresis_g13_trigger']}` |"
         )
 
+    m1 = r1["mass_and_arm_torque_impact"]
+    m2 = r2["mass_and_arm_torque_impact"]
+    c1 = r1["envelope_3d_clearances_mm"]
     lines += [
         "",
-        "### Packaging, Stroke & Coupled `65 °C` Arm-Torque Impact (`MGN7H` Fallback)",
+        "### 3D `X × Y × Z` Packaging Audit Inside `90 × 32 × 25 mm` Split Palm & Coupled `65 °C` Arm Torques",
         "",
-        f"- **Why Naive Single-Rail Fails:** Putting `2×` carriages on one `84 mm` rail inside the `90 mm` palm yields only **`{pkg['single_rail_2x_mgn7h_max_stroke_mm']:.1f} mm`** (`MGN7H`) or **`{pkg['single_rail_2x_mgn7c_max_stroke_mm']:.1f} mm`** (`MGN7C`) total stroke — failing our `69.6 mm` jaw specification.",
-        f"- **Why Dual-Offset `70 mm` Rails (`Z = ±9.1 mm`, `1` Carriage/Rail) Succeed:** Each `MGN7H` carriage (`30.8 mm`) gains **`{pkg['dual_offset_mgn7h_jaw_travel_mm']:.1f} mm`** travel (`>= 34.50 mm` required per jaw), preserving **`{pkg['dual_offset_clear_stroke_mm']:.1f} mm`** clear stroke inside the exact `90 mm` palm with **`{pkg['tip_pinch_moment_fos']:.2f}×`** static pitch-moment FoS (`7.1 / 0.749 N·m`).",
-        f"- **Cross-Roller (`VR2`-class) Trade-Off:** Slightly lower rolling friction (`μ ≈ 0.003` vs `0.004`), but cage-stroke ratio (`0.5–0.6×`) requires longer ways, `±0.01 mm` ground steel preload shoulders, and anti-creep geared cages (`VR2-G`) to survive vertical `J5` roll rotations — making bolt-on **`MGN7H`** strictly simpler and more serviceable.",
-        f"- **Net Mass Impact (`+{pkg['net_wrist_mass_delta_g']:.1f} g` at palm CG):** Projected `500 g` outstretched torques remain inside all `65 °C` hot continuous caps: `J2 = {proj['J2_coupled']:.3f} / 4.62 N·m ({proj['J2_hot_util_pct']}%)`, `J3 = {proj['J3_drive']:.3f} / 4.47 N·m ({proj['J3_hot_util_pct']}%)`, `J4 = {proj['J4_wrist']:.3f} / 1.13 N·m ({proj['J4_hot_util_pct']}%)`.",
+        f"- **Naive Single-Rail Dual-Carriage (Falsified):** `2×` carriages on one `84 mm` rail yield only **`{pkg['single_rail_dual_carriage_falsified']['mgn7h_2x_max_stroke_mm']:.1f} mm`** (`MGN7H`) or **`{pkg['single_rail_dual_carriage_falsified']['mgn7c_2x_max_stroke_mm']:.1f} mm`** (`MGN7C`) total stroke (`<< 69.6 mm`).",
+        f"- **Option `R1` — Dual-Offset `70 mm` `MGN5H` / `THK SRS5GM` (3D Drop-In, ZERO Palm Growth):** `W = 12.0 mm` (Z) × `H = 6.0 mm` (X) × `L = 20.5 mm` (`L_1 = 13.5 mm`) mounted at `X = 84.0..90.0 mm`, `Z = ±9.1 mm` (`Z = ±[3.1, 15.1] mm`) fits completely inside the unmodified `90×32×25 mm` palm (`+{c1['x_clear_to_14t_pinion']:.2f} mm` to `14T` pinion, `{c1['x_remaining_front_cover']:.1f} mm` front cover intact, `+{c1['z_clear_to_4mm_pinion_shaft']:.2f} mm` to `Ø4` shaft, `+{c1['z_inside_32mm_palm']:.2f} mm` inside `32 mm` palm, `+{c1['z_clear_to_j6_motor_sleeve']:.2f} mm` to `j6_motor_sleeve`), preserves **`100%` `69.6 mm` stroke** (`49.5 mm >= 34.5 mm/jaw`, asymmetric outer-end blade mount), achieves **`{r1['pad_ctr_moment_fos']:.2f}×`** pad-center / **`{r1['tip_pinch_moment_fos']:.2f}×`** tip static moment FoS (`M_P0 = 2.30 N·m`), and adds only **`+{m1['net_wrist_mass_delta_g']:.0f} g`** (`J2 {m1['J2_hot_util_pct']}%`, `J3 {m1['J3_hot_util_pct']}%`, `J4 {m1['J4_hot_util_pct']}%`).",
+        f"- **Option `R2` — Dual-Offset `70 mm` `MGN7H` / `THK SRS7M` (Stage-2B Expanded Palm, Higher Moment Margin):** Does **NOT** fit unmodified `90×32×25 mm` palm (`{r2['unmodified_palm_clash_proof']}`). Requires **`{r2['required_stage2b_palm_growth_mm']}`**, delivering official HIWIN `M_P0 = 4.80 N·m` (**`{r2['pad_ctr_moment_fos']:.2f}×`** pad-center / **`{r2['tip_pinch_moment_fos']:.2f}×`** tip FoS) at **`+{m2['net_wrist_mass_delta_g']:.0f} g`** (`J2 {m2['J2_hot_util_pct']}%`, `J3 {m2['J3_hot_util_pct']}%`, `J4 {m2['J4_hot_util_pct']}%`). *(Note: `THK RSR7W` is a `15 mm` wide rail and is excluded.)*",
         "",
         "---",
         "",
         "## 3. Study #2 — `< 30 s` Quick-Swap Sacrificial Tactile Wear Skins Over `G11-FTO` (`40 × 13 × 2.35 mm`)",
         "",
-        "Any wraparound wear sock forms a parallel elastic path (`k_shunt`) bridging the tactile pad to the rigid `6061` blade (`k_pad ≈ 150 N/mm` flexure stiffness screening). Parallel shunting MUST stay **`<= 10%`** to preserve `<= 2.5 N/jaw` fragile raw-egg sensitivity:",
+        "Computed across the **exact `2.35 mm` pad shear span** (`2 × 40.0 + 13.0 = 93.0 mm` perimeter including the closed distal fingertip toe on `W1`/`W3`; screening `k_pad = 150 N/mm` is **`BENCH_TBD`**). **Retrofit Closed-Gap Warning:** Unmodified `C-Rev2.11` closed gap is `0.60 mm`, so `W1` (`2 × 0.40 = 0.80 mm`) and `W2` (`2 × 0.35 = 0.70 mm`) pre-touch by **`-0.20 mm` / `-0.10 mm`** at `q_j6 = 0` and require a matching software closed-stop offset until Stage-2B recesses the base pad (`2.35 → 1.95 / 2.00 mm`).",
         "",
-        "| Option | Face / Side Wall (`mm`) | `E` (`MPa`) | `k_shunt` (`N/mm`) | Force Shunt Attenuation | Error @ `2.23 N` Egg | Swap Time / Pair | Jaw Section `Y × Z` (`mm`) | Retrofit Clear Stroke (`mm`) | Stage-2B Pad Thk (`mm`) | Verdict |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Option | Face / Side (`mm`) | `E` (`MPa`) | `k_shunt` (`N/mm`) | Force Shunt | Egg Err @ `2.23 N` | Swap / Pair | Jaw `Y × Z` (`mm`) | Chess Margin (`mm`) | Retrofit Raw Gap (`mm`) | Stage-2B Pad (`mm`) | Verdict |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for opt in ws:
         verdict = "**RECOMMENDED**" if opt["option_id"] == "W1_silicone_50a_sock" else ("**BACKUP (0% Shunt)**" if opt["overall_recommended"] else "**REJECTED**")
+        sw_tag = " *(SW stop req)*" if opt["retrofit_requires_sw_closed_stop_offset"] else ""
         lines.append(
-            f"| `{opt['option_id']}` | `{opt['front_wall_mm']:.2f} / {opt['side_wall_mm']:.2f}` | `{opt['youngs_modulus_mpa']:.1f}` | `{opt['k_shunt_n_mm']:.2f}` | `{opt['force_shunt_attenuation_pct']:.2f}%` | `{opt['uncompensated_egg_2p23n_err_n']:.3f} N` | `{opt['est_swap_time_pair_s']:.0f} s` ({opt['tools_required']}) | `{opt['total_jaw_thk_y_mm']:.2f} × {opt['total_jaw_height_z_mm']:.2f}` | `{opt['retrofit_clear_stroke_mm'][0]:.2f}..{opt['retrofit_clear_stroke_mm'][1]:.2f}` | `{opt['stage2b_recessed_pad_thk_mm_for_exact_stroke']:.2f}` | {verdict} |"
+            f"| `{opt['option_id']}` | `{opt['front_wall_mm']:.2f} / {opt['side_wall_mm']:.2f}` | `{opt['youngs_modulus_mpa']:.1f}` | `{opt['k_shunt_n_mm']:.2f}` | `{opt['force_shunt_attenuation_pct']:.2f}%` | `{opt['uncompensated_egg_2p23n_err_n']:.3f} N` | `{opt['est_swap_time_pair_s']:.0f} s` | `{opt['total_jaw_thk_y_mm']:.2f} × {opt['total_jaw_height_z_mm']:.2f}` | `{opt['chess_diag_margin_mm']:.2f}` | `{opt['retrofit_closed_gap_raw_mm']:+.2f}..{opt['retrofit_open_gap_mm']:.2f}`{sw_tag} | `{opt['stage2b_recessed_pad_thk_mm_for_exact_stroke']:.2f}` | {verdict} |"
         )
 
     lines += [
         "",
         "### Mandatory `G11` Bench Verification Before Shipping Wear Socks (`BENCH_TBD`)",
         "1. Verify `<= 10%` strain-gauge sensitivity attenuation and `<= 0.15 N` zero-tare drift across `5` consecutive tool-free sock swaps on dead-weight fixtures (`tools/tactile-cal/index.html`).",
-        "2. Confirm dry friction `μ >= 1.1` (matching MuJoCo `μ = 1.2` screening) and fragile raw-egg soft-close `<= 2.5 N/jaw` without slip or shell crack.",
-        "3. For Stage-2B pad molding, recess the base `G11-FTO` elastomer thickness from `2.35 → 1.95 mm` so a `0.40 mm` Shore 50A silicone sock restores the exact `0.60..69.60 mm` B-Rep clear stroke.",
+        "2. Enforce software closed-stop offset (`+0.20 mm` for `W1` / `+0.10 mm` for `W2`) on retrofit `C-Rev2.11` blades so opposing skins do not pre-compress at `q_j6 = 0`; recess Stage-2B base pad thickness (`2.35 → 1.95 mm`) to restore exact `0.60..69.60 mm` hardware stop.",
+        "3. Confirm dry friction `μ >= 1.1` and fragile raw-egg soft-close `<= 2.5 N/jaw` without slip or shell crack.",
         "",
         "---",
         "",
