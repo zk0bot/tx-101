@@ -16,6 +16,7 @@ Honesty & Spend Fences:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -256,7 +257,7 @@ def build_g6_harness_inspector_html() -> str:
         </div>
         <div class="ctrl">
           <label><span>Supply Bus Voltage (V)</span><strong id="lblVbus">24.0 V</strong></label>
-          <input type="range" id="slVbus" min="20" max="28" step="0.5" value="24" />
+          <input type="range" id="slVbus" min="20" max="28" step="0.1" value="24" />
         </div>
         <div class="ctrl">
           <label><span>Max Allowed Steady Drop (%)</span><strong id="lblDropCap">3.0%</strong></label>
@@ -296,7 +297,7 @@ def build_g6_harness_inspector_html() -> str:
           </select>
         </div>
         <div class="ctrl">
-          <label><span>Turnaround / Interframe (&micro;s)</span><strong id="lblTurn">50 / 25 &micro;s</strong></label>
+          <label><span>Turnaround (&micro;s; interframe fixed 25 &micro;s)</span><strong id="lblTurn">50 / 25 &micro;s</strong></label>
           <input type="range" id="slTurn" min="15" max="80" step="5" value="50" />
         </div>
         <div class="ctrl">
@@ -319,13 +320,21 @@ const CHECKLIST = {checklist_js};
 const R_20C_OHM_PER_M = {{ 16: 0.01318, 18: 0.02095, 20: 0.03331, 22: 0.05296, 24: 0.08422, 26: 0.13390 }};
 const STORAGE_KEY = "tx101_rev211_pre_g6_signoff_v1";
 
+const ALLOWED_CHK_IDS = new Set(CHECKLIST.map((it) => it.id));
+
 function safeLoadStorageObj(key) {{
   try {{
     const raw = window.localStorage.getItem(key);
     if (!raw) return {{}};
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {{}};
-    return parsed;
+    const clean = Object.create(null);
+    for (const id of ALLOWED_CHK_IDS) {{
+      if (Object.prototype.hasOwnProperty.call(parsed, id) && typeof parsed[id] === "boolean") {{
+        clean[id] = parsed[id];
+      }}
+    }}
+    return clean;
   }} catch (_) {{
     return {{}};
   }}
@@ -337,7 +346,7 @@ function safeSaveStorageObj(key, obj) {{
 
 function csvCell(v) {{
   let s = v === null || v === undefined ? "" : String(v);
-  if (/^[\\s]*[=+\\-@\\t\\r]/.test(s)) s = "'" + s;
+  if (/^[\\s\\ufeff]*[=+\\-@\\t\\r|]/.test(s)) s = "'" + s;
   if (/[",\\n\\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
   return s;
 }}
@@ -889,8 +898,17 @@ if (typeof document !== "undefined") {{
 """
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Generate or check TX-101 Concept C-Rev2.11 Pre-G6 & Harness Inspector HTML.")
+    ap.add_argument("--check", action="store_true", help="Exit non-zero if committed HTML differs from freshly generated output.")
+    args = ap.parse_args(argv)
     html = build_g6_harness_inspector_html()
+    if args.check:
+        if not OUT_HTML.exists() or OUT_HTML.read_text(encoding="utf-8") != html:
+            print(f"DRIFT: {OUT_HTML.relative_to(REPO_ROOT)} does not match generator output", file=sys.stderr)
+            return 1
+        print(f"OK: {OUT_HTML.relative_to(REPO_ROOT)} matches generator bit-for-bit ({len(html):,} bytes)")
+        return 0
     OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(html, encoding="utf-8")
     print(f"OK: Wrote zero-CDN offline Pre-G6 & Harness Pinout Inspector -> {OUT_HTML.relative_to(REPO_ROOT)} ({len(html):,} bytes)")

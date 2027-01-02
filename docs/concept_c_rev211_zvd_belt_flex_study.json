@@ -1,0 +1,623 @@
+{
+  "schema": "tx101_stage2_zvd_belt_flex_control_v1",
+  "variant": "c_rev211",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "frozen_cad_modified": false,
+  "empirical_stiffness_and_damping_status": "BENCH_TBD (G2/G3/G12 static deflection + impulse-hammer identification required before hardware gain lock)",
+  "physics_anchors": {
+    "L1_mm": 161.3,
+    "L2_mm": 182.0,
+    "L3_mm": 130.5,
+    "full_reach_mm": 473.8,
+    "coaxial_coupling_c": 0.5455,
+    "gear_ratios": {
+      "J2": 54.0,
+      "J3": 55.0
+    },
+    "elbow_44t_one_tooth_deg": 8.1818,
+    "reflected_rotor_inertias_kgm2": {
+      "IA_J1": 0.012,
+      "IA_J2": 0.093312,
+      "IA_J3": 0.0968
+    },
+    "mujoco_link_inertias_kgm2": {
+      "J3_elbow": {
+        "outstretched_0g": 0.030057,
+        "vertical_wrist_0g": 0.022069,
+        "folded_mid_0g": 0.02813,
+        "outstretched_500g": 0.079025,
+        "vertical_wrist_500g": 0.047286,
+        "folded_mid_500g": 0.070141
+      },
+      "J2_shoulder": {
+        "outstretched_0g": 0.103396,
+        "folded_mid_0g": 0.049727,
+        "folded_back_0g": 0.031968,
+        "outstretched_500g": 0.215779,
+        "folded_mid_500g": 0.089863,
+        "folded_back_500g": 0.056905
+      },
+      "J1_base_full": {
+        "outstretched_0g": 0.164347,
+        "outstretched_500g": 0.27672,
+        "folded_mid_500g": 0.134373
+      }
+    },
+    "hot_65c_continuous_caps_nm": {
+      "J1": 2.57,
+      "J2": 4.62,
+      "J3": 4.47
+    },
+    "worst_case_500g_gravity_nm": {
+      "J1": 0.0,
+      "J2": 3.801,
+      "J3": 2.954
+    },
+    "ctrl_hz": 1000.0,
+    "amt21_bits": 14,
+    "amt21_lsb_deg": 0.02197,
+    "amt21_lsb_tcp_j3_mm": 0.1198,
+    "rs485_delay_ms": 1,
+    "slip_observer_sto_trip_deg": 2.5,
+    "min_j3_belt_stiffness_for_0p7deg_sto_margin_nm_rad": 94.0
+  },
+  "zvd_shapers": {
+    "J3_500g_nominal": {
+      "fn_hz": 7.161,
+      "zeta": 0.06,
+      "amplitudes": [
+        0.299285,
+        0.495569,
+        0.205146
+      ],
+      "times_s": [
+        0.0,
+        0.06994,
+        0.13989
+      ],
+      "damped_period_s": 0.13989
+    },
+    "J3_0g_nominal": {
+      "fn_hz": 11.612,
+      "zeta": 0.06,
+      "amplitudes": [
+        0.299285,
+        0.495569,
+        0.205146
+      ],
+      "times_s": [
+        0.0,
+        0.04314,
+        0.08627
+      ],
+      "damped_period_s": 0.08627
+    },
+    "J2_500g_nominal": {
+      "fn_hz": 5.733,
+      "zeta": 0.06,
+      "amplitudes": [
+        0.299285,
+        0.495569,
+        0.205146
+      ],
+      "times_s": [
+        0.0,
+        0.08737,
+        0.17474
+      ],
+      "damped_period_s": 0.17474
+    },
+    "analytical_sensitivity_curve": [
+      {
+        "freq_ratio": 0.7,
+        "residual_vib_pct": 17.968,
+        "suppression_pct": 82.032
+      },
+      {
+        "freq_ratio": 0.75,
+        "residual_vib_pct": 12.646,
+        "suppression_pct": 87.354
+      },
+      {
+        "freq_ratio": 0.8,
+        "residual_vib_pct": 8.168,
+        "suppression_pct": 91.832
+      },
+      {
+        "freq_ratio": 0.85,
+        "residual_vib_pct": 4.617,
+        "suppression_pct": 95.383
+      },
+      {
+        "freq_ratio": 0.9,
+        "residual_vib_pct": 2.054,
+        "suppression_pct": 97.946
+      },
+      {
+        "freq_ratio": 0.95,
+        "residual_vib_pct": 0.512,
+        "suppression_pct": 99.488
+      },
+      {
+        "freq_ratio": 1.0,
+        "residual_vib_pct": 0.0,
+        "suppression_pct": 100.0
+      },
+      {
+        "freq_ratio": 1.05,
+        "residual_vib_pct": 0.502,
+        "suppression_pct": 99.498
+      },
+      {
+        "freq_ratio": 1.1,
+        "residual_vib_pct": 1.978,
+        "suppression_pct": 98.022
+      },
+      {
+        "freq_ratio": 1.15,
+        "residual_vib_pct": 4.363,
+        "suppression_pct": 95.637
+      },
+      {
+        "freq_ratio": 1.2,
+        "residual_vib_pct": 7.574,
+        "suppression_pct": 92.426
+      },
+      {
+        "freq_ratio": 1.25,
+        "residual_vib_pct": 11.507,
+        "suppression_pct": 88.493
+      },
+      {
+        "freq_ratio": 1.3,
+        "residual_vib_pct": 16.044,
+        "suppression_pct": 83.956
+      }
+    ]
+  },
+  "core_benchmarks": {
+    "j3_500g_sls_trap_baseline_unshaped_motor_pd": {
+      "mode": "baseline_unshaped_motor_pd",
+      "axis": "J3_elbow",
+      "profile": "trapezoidal",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 160.0,
+      "k_theta_hat_nm_rad": 160.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 7.161,
+      "fn_shaper_hz": 0.0,
+      "move_s": 0.85,
+      "shaper_duration_s": 0.0,
+      "peak_cmd_vel_rad_s": 1.232,
+      "peak_tcp_speed_mps": 0.385,
+      "peak_torque_nm": 3.824,
+      "torque_cap_nm": 4.47,
+      "torque_saturated": false,
+      "steady_state_err_deg": 1.0574,
+      "steady_state_tcp_err_mm": 5.767,
+      "residual_vib_pk2pk_deg": 0.3305,
+      "residual_vib_tcp_pk2pk_mm": 1.802,
+      "settle_time_0p5mm_s": null,
+      "peak_elastic_twist_deg": 1.1817,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j3_500g_sls_quintic_baseline_unshaped_motor_pd": {
+      "mode": "baseline_unshaped_motor_pd",
+      "axis": "J3_elbow",
+      "profile": "quintic",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 160.0,
+      "k_theta_hat_nm_rad": 160.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 7.161,
+      "fn_shaper_hz": 0.0,
+      "move_s": 1.2,
+      "shaper_duration_s": 0.0,
+      "peak_cmd_vel_rad_s": 1.2272,
+      "peak_tcp_speed_mps": 0.3835,
+      "peak_torque_nm": 3.05,
+      "torque_cap_nm": 4.47,
+      "torque_saturated": false,
+      "steady_state_err_deg": 1.0574,
+      "steady_state_tcp_err_mm": 5.767,
+      "residual_vib_pk2pk_deg": 0.023,
+      "residual_vib_tcp_pk2pk_mm": 0.126,
+      "settle_time_0p5mm_s": null,
+      "peak_elastic_twist_deg": 1.0803,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j2_500g_sls_trap_baseline_unshaped_motor_pd": {
+      "mode": "baseline_unshaped_motor_pd",
+      "axis": "J2_shoulder",
+      "profile": "trapezoidal",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 280.0,
+      "k_theta_hat_nm_rad": 280.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 5.733,
+      "fn_shaper_hz": 0.0,
+      "move_s": 1.15,
+      "shaper_duration_s": 0.0,
+      "peak_cmd_vel_rad_s": 0.6071,
+      "peak_tcp_speed_mps": 0.2876,
+      "peak_torque_nm": 4.62,
+      "torque_cap_nm": 4.62,
+      "torque_saturated": true,
+      "steady_state_err_deg": 0.7775,
+      "steady_state_tcp_err_mm": 6.43,
+      "residual_vib_pk2pk_deg": 0.1541,
+      "residual_vib_tcp_pk2pk_mm": 1.274,
+      "settle_time_0p5mm_s": null,
+      "peak_elastic_twist_deg": 0.8993,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j3_500g_sls_trap_zvd_motor_pd": {
+      "mode": "zvd_motor_pd",
+      "axis": "J3_elbow",
+      "profile": "trapezoidal",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 160.0,
+      "k_theta_hat_nm_rad": 160.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 7.161,
+      "fn_shaper_hz": 7.161,
+      "move_s": 0.85,
+      "shaper_duration_s": 0.1399,
+      "peak_cmd_vel_rad_s": 1.232,
+      "peak_tcp_speed_mps": 0.385,
+      "peak_torque_nm": 3.435,
+      "torque_cap_nm": 4.47,
+      "torque_saturated": false,
+      "steady_state_err_deg": 1.0574,
+      "steady_state_tcp_err_mm": 5.767,
+      "residual_vib_pk2pk_deg": 0.0098,
+      "residual_vib_tcp_pk2pk_mm": 0.054,
+      "settle_time_0p5mm_s": null,
+      "peak_elastic_twist_deg": 1.0631,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j3_500g_sls_quintic_zvd_motor_pd": {
+      "mode": "zvd_motor_pd",
+      "axis": "J3_elbow",
+      "profile": "quintic",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 160.0,
+      "k_theta_hat_nm_rad": 160.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 7.161,
+      "fn_shaper_hz": 7.161,
+      "move_s": 1.2,
+      "shaper_duration_s": 0.1399,
+      "peak_cmd_vel_rad_s": 1.2108,
+      "peak_tcp_speed_mps": 0.3784,
+      "peak_torque_nm": 3.045,
+      "torque_cap_nm": 4.47,
+      "torque_saturated": false,
+      "steady_state_err_deg": 1.0574,
+      "steady_state_tcp_err_mm": 5.767,
+      "residual_vib_pk2pk_deg": 0.0006,
+      "residual_vib_tcp_pk2pk_mm": 0.003,
+      "settle_time_0p5mm_s": null,
+      "peak_elastic_twist_deg": 1.0559,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j2_500g_sls_trap_zvd_motor_pd": {
+      "mode": "zvd_motor_pd",
+      "axis": "J2_shoulder",
+      "profile": "trapezoidal",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 280.0,
+      "k_theta_hat_nm_rad": 280.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 5.733,
+      "fn_shaper_hz": 5.733,
+      "move_s": 1.15,
+      "shaper_duration_s": 0.1747,
+      "peak_cmd_vel_rad_s": 0.6071,
+      "peak_tcp_speed_mps": 0.2876,
+      "peak_torque_nm": 4.265,
+      "torque_cap_nm": 4.62,
+      "torque_saturated": false,
+      "steady_state_err_deg": 0.7775,
+      "steady_state_tcp_err_mm": 6.43,
+      "residual_vib_pk2pk_deg": 0.008,
+      "residual_vib_tcp_pk2pk_mm": 0.066,
+      "settle_time_0p5mm_s": null,
+      "peak_elastic_twist_deg": 0.8317,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j3_500g_sls_trap_zvd_plus_belt_ff_amt21": {
+      "mode": "zvd_plus_belt_ff_amt21",
+      "axis": "J3_elbow",
+      "profile": "trapezoidal",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 160.0,
+      "k_theta_hat_nm_rad": 160.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 7.161,
+      "fn_shaper_hz": 7.161,
+      "move_s": 0.85,
+      "shaper_duration_s": 0.1399,
+      "peak_cmd_vel_rad_s": 1.232,
+      "peak_tcp_speed_mps": 0.385,
+      "peak_torque_nm": 3.554,
+      "torque_cap_nm": 4.47,
+      "torque_saturated": false,
+      "steady_state_err_deg": 0.0097,
+      "steady_state_tcp_err_mm": 0.053,
+      "residual_vib_pk2pk_deg": 0.0217,
+      "residual_vib_tcp_pk2pk_mm": 0.118,
+      "settle_time_0p5mm_s": 0.918,
+      "peak_elastic_twist_deg": 1.0683,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j3_500g_sls_quintic_zvd_plus_belt_ff_amt21": {
+      "mode": "zvd_plus_belt_ff_amt21",
+      "axis": "J3_elbow",
+      "profile": "quintic",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 160.0,
+      "k_theta_hat_nm_rad": 160.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 7.161,
+      "fn_shaper_hz": 7.161,
+      "move_s": 1.2,
+      "shaper_duration_s": 0.1399,
+      "peak_cmd_vel_rad_s": 1.2108,
+      "peak_tcp_speed_mps": 0.3784,
+      "peak_torque_nm": 3.078,
+      "torque_cap_nm": 4.47,
+      "torque_saturated": false,
+      "steady_state_err_deg": 0.0089,
+      "steady_state_tcp_err_mm": 0.049,
+      "residual_vib_pk2pk_deg": 0.0083,
+      "residual_vib_tcp_pk2pk_mm": 0.045,
+      "settle_time_0p5mm_s": 1.211,
+      "peak_elastic_twist_deg": 1.0687,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j2_500g_sls_trap_zvd_plus_belt_ff_amt21": {
+      "mode": "zvd_plus_belt_ff_amt21",
+      "axis": "J2_shoulder",
+      "profile": "trapezoidal",
+      "payload_g": 500,
+      "k_theta_actual_nm_rad": 280.0,
+      "k_theta_hat_nm_rad": 280.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 5.733,
+      "fn_shaper_hz": 5.733,
+      "move_s": 1.15,
+      "shaper_duration_s": 0.1747,
+      "peak_cmd_vel_rad_s": 0.6071,
+      "peak_tcp_speed_mps": 0.2876,
+      "peak_torque_nm": 4.231,
+      "torque_cap_nm": 4.62,
+      "torque_saturated": false,
+      "steady_state_err_deg": 0.0069,
+      "steady_state_tcp_err_mm": 0.057,
+      "residual_vib_pk2pk_deg": 0.0304,
+      "residual_vib_tcp_pk2pk_mm": 0.252,
+      "settle_time_0p5mm_s": 1.244,
+      "peak_elastic_twist_deg": 0.8134,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    },
+    "j3_0g_sls_trap_zvd_plus_belt_ff_amt21": {
+      "mode": "zvd_plus_belt_ff_amt21",
+      "axis": "J3_elbow",
+      "profile": "trapezoidal",
+      "payload_g": 0,
+      "k_theta_actual_nm_rad": 160.0,
+      "k_theta_hat_nm_rad": 160.0,
+      "zeta_actual": 0.06,
+      "fn_actual_hz": 11.612,
+      "fn_shaper_hz": 11.612,
+      "move_s": 0.85,
+      "shaper_duration_s": 0.0863,
+      "peak_cmd_vel_rad_s": 1.232,
+      "peak_tcp_speed_mps": 0.385,
+      "peak_torque_nm": 2.094,
+      "torque_cap_nm": 4.47,
+      "torque_saturated": false,
+      "steady_state_err_deg": 0.0071,
+      "steady_state_tcp_err_mm": 0.039,
+      "residual_vib_pk2pk_deg": 0.0203,
+      "residual_vib_tcp_pk2pk_mm": 0.111,
+      "settle_time_0p5mm_s": 0.869,
+      "peak_elastic_twist_deg": 0.5281,
+      "slip_observer_tripped": false,
+      "slip_trip_time_s": null
+    }
+  },
+  "j3_stiffness_uncertainty_sweep": [
+    {
+      "k_theta_actual_nm_rad": 80.0,
+      "k_ratio_vs_nom": 0.5,
+      "fn_actual_hz": 5.064,
+      "fn_ratio_vs_shaper": 0.707,
+      "static_500g_twist_deg": 2.116,
+      "margin_below_2p5deg_sto_deg": 0.384,
+      "baseline_ss_tcp_err_mm": 11.528,
+      "zvd_amt21_ss_tcp_err_mm": 0.029,
+      "baseline_vib_tcp_mm": 1.979,
+      "zvd_amt21_vib_tcp_mm": 1.053,
+      "vib_reduction_pct": 46.8,
+      "zvd_amt21_peak_torque_nm": 3.662,
+      "zvd_amt21_peak_twist_deg": 2.1553,
+      "false_sto_trip": false
+    },
+    {
+      "k_theta_actual_nm_rad": 96.0,
+      "k_ratio_vs_nom": 0.6,
+      "fn_actual_hz": 5.547,
+      "fn_ratio_vs_shaper": 0.775,
+      "static_500g_twist_deg": 1.763,
+      "margin_below_2p5deg_sto_deg": 0.737,
+      "baseline_ss_tcp_err_mm": 9.61,
+      "zvd_amt21_ss_tcp_err_mm": 0.045,
+      "baseline_vib_tcp_mm": 2.051,
+      "zvd_amt21_vib_tcp_mm": 0.66,
+      "vib_reduction_pct": 67.8,
+      "zvd_amt21_peak_torque_nm": 3.514,
+      "zvd_amt21_peak_twist_deg": 1.7898,
+      "false_sto_trip": false
+    },
+    {
+      "k_theta_actual_nm_rad": 128.0,
+      "k_ratio_vs_nom": 0.8,
+      "fn_actual_hz": 6.405,
+      "fn_ratio_vs_shaper": 0.894,
+      "static_500g_twist_deg": 1.322,
+      "margin_below_2p5deg_sto_deg": 1.178,
+      "baseline_ss_tcp_err_mm": 7.209,
+      "zvd_amt21_ss_tcp_err_mm": 0.042,
+      "baseline_vib_tcp_mm": 2.064,
+      "zvd_amt21_vib_tcp_mm": 0.355,
+      "vib_reduction_pct": 82.8,
+      "zvd_amt21_peak_torque_nm": 3.523,
+      "zvd_amt21_peak_twist_deg": 1.3371,
+      "false_sto_trip": false
+    },
+    {
+      "k_theta_actual_nm_rad": 160.0,
+      "k_ratio_vs_nom": 1.0,
+      "fn_actual_hz": 7.161,
+      "fn_ratio_vs_shaper": 1.0,
+      "static_500g_twist_deg": 1.058,
+      "margin_below_2p5deg_sto_deg": 1.442,
+      "baseline_ss_tcp_err_mm": 5.767,
+      "zvd_amt21_ss_tcp_err_mm": 0.053,
+      "baseline_vib_tcp_mm": 1.802,
+      "zvd_amt21_vib_tcp_mm": 0.118,
+      "vib_reduction_pct": 93.5,
+      "zvd_amt21_peak_torque_nm": 3.554,
+      "zvd_amt21_peak_twist_deg": 1.0683,
+      "false_sto_trip": false
+    },
+    {
+      "k_theta_actual_nm_rad": 192.0,
+      "k_ratio_vs_nom": 1.2,
+      "fn_actual_hz": 7.845,
+      "fn_ratio_vs_shaper": 1.095,
+      "static_500g_twist_deg": 0.882,
+      "margin_below_2p5deg_sto_deg": 1.618,
+      "baseline_ss_tcp_err_mm": 4.806,
+      "zvd_amt21_ss_tcp_err_mm": 0.026,
+      "baseline_vib_tcp_mm": 1.431,
+      "zvd_amt21_vib_tcp_mm": 0.037,
+      "vib_reduction_pct": 97.4,
+      "zvd_amt21_peak_torque_nm": 3.565,
+      "zvd_amt21_peak_twist_deg": 0.8873,
+      "false_sto_trip": false
+    },
+    {
+      "k_theta_actual_nm_rad": 224.0,
+      "k_ratio_vs_nom": 1.4,
+      "fn_actual_hz": 8.473,
+      "fn_ratio_vs_shaper": 1.183,
+      "static_500g_twist_deg": 0.756,
+      "margin_below_2p5deg_sto_deg": 1.744,
+      "baseline_ss_tcp_err_mm": 4.12,
+      "zvd_amt21_ss_tcp_err_mm": 0.04,
+      "baseline_vib_tcp_mm": 1.127,
+      "zvd_amt21_vib_tcp_mm": 0.078,
+      "vib_reduction_pct": 93.1,
+      "zvd_amt21_peak_torque_nm": 3.892,
+      "zvd_amt21_peak_twist_deg": 0.7666,
+      "false_sto_trip": false
+    },
+    {
+      "k_theta_actual_nm_rad": 320.0,
+      "k_ratio_vs_nom": 2.0,
+      "fn_actual_hz": 10.128,
+      "fn_ratio_vs_shaper": 1.414,
+      "static_500g_twist_deg": 0.529,
+      "margin_below_2p5deg_sto_deg": 1.971,
+      "baseline_ss_tcp_err_mm": 2.884,
+      "zvd_amt21_ss_tcp_err_mm": 0.049,
+      "baseline_vib_tcp_mm": 0.74,
+      "zvd_amt21_vib_tcp_mm": 0.255,
+      "vib_reduction_pct": 65.5,
+      "zvd_amt21_peak_torque_nm": 4.47,
+      "zvd_amt21_peak_twist_deg": 0.5449,
+      "false_sto_trip": false
+    }
+  ],
+  "j3_damping_uncertainty_sweep": [
+    {
+      "zeta_actual": 0.03,
+      "baseline_vib_tcp_mm": 1.974,
+      "zvd_amt21_vib_tcp_mm": 0.112,
+      "zvd_amt21_ss_tcp_err_mm": 0.053,
+      "vib_reduction_pct": 94.3
+    },
+    {
+      "zeta_actual": 0.06,
+      "baseline_vib_tcp_mm": 1.802,
+      "zvd_amt21_vib_tcp_mm": 0.118,
+      "zvd_amt21_ss_tcp_err_mm": 0.053,
+      "vib_reduction_pct": 93.5
+    },
+    {
+      "zeta_actual": 0.12,
+      "baseline_vib_tcp_mm": 1.572,
+      "zvd_amt21_vib_tcp_mm": 0.128,
+      "zvd_amt21_ss_tcp_err_mm": 0.053,
+      "vib_reduction_pct": 91.9
+    }
+  ],
+  "fault_injection_coaxial_slip": {
+    "instant_3deg_registration_slip": {
+      "injected_offset_deg": 3.0,
+      "injected_at_s": 0.5,
+      "sto_tripped": true,
+      "sto_trip_time_s": 0.502,
+      "detection_latency_ms": 2.0,
+      "peak_observed_residual_deg": 4.0146
+    },
+    "dynamic_1tooth_44t_belt_jump": {
+      "injected_jump_deg": 8.1818,
+      "injected_at_s": 0.5,
+      "sto_tripped": true,
+      "sto_trip_time_s": 0.513,
+      "detection_latency_ms": 13.0,
+      "peak_observed_residual_deg": 14.341
+    }
+  },
+  "j1_sls_zvd_compatibility": {
+    "m11_500g_kgm2": 0.27672,
+    "j1_cont_cap_nm": 2.57,
+    "assumed_gear_stiffness_nm_rad_bench_tbd": 450.0,
+    "fn_screen_hz": 6.418,
+    "zvd_duration_s": 0.1563,
+    "cubic_2p80s_raw_peak_tcp_mps": 0.3987,
+    "cubic_2p80s_zvd_peak_tcp_mps": 0.3981,
+    "cubic_2p80s_zvd_peak_tau_nm": 0.333,
+    "quintic_3p50s_raw_peak_tcp_mps": 0.3987,
+    "quintic_3p50s_zvd_peak_tcp_mps": 0.3979,
+    "quintic_3p50s_zvd_peak_tau_nm": 0.204,
+    "preserves_0p40mps_sls_cap_both_profiles": true,
+    "within_j1_cont_cap_both_profiles": true
+  },
+  "invariants": {
+    "zvd_weights_sum_to_unity_and_positive": true,
+    "zvd_analytical_suppression_gt_95pct_pm15_and_gt_91pct_pm20": true,
+    "j3_500g_sls_steady_droop_reduced_below_0p25mm": true,
+    "j2_500g_sls_steady_droop_reduced_below_0p25mm": true,
+    "j3_500g_trap_vib_reduced_over_80pct": true,
+    "pm40pct_stiffness_sweep_zero_false_sto_and_sub_0p35mm_ss": true,
+    "all_sls_moves_respect_torque_and_0p40mps_caps": true,
+    "coaxial_slip_observer_trips_instant_3deg_le_2ms_and_dynamic_1tooth_le_20ms": true
+  },
+  "all_invariants_pass": true
+}

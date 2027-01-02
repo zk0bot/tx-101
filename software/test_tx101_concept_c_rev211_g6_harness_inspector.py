@@ -43,6 +43,9 @@ def test_g6_harness_inspector_html_parity_zero_cdn_and_embedded_ssots() -> None:
     assert [p["part_id"] for p in rfq_emb["parts"]] == list(MOD.PRE_G6_PART_IDS)
     assert [c["id"] for c in rfq_emb["cmms"]] == ["CMM-03", "CMM-05", "CMM-06", "CMM-07"]
     assert 'id="tblCmmCrit"' in saved and "RFQ_CRIT.cmms.map" in saved
+    assert 'id="slVbus" min="20" max="28" step="0.1"' in saved
+    assert "interframe fixed 25" in saved
+    assert MOD.main(["--check"]) == 0
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
@@ -68,7 +71,10 @@ const drops95 = computeCopperDrops(95, 20.0);
 const rs4 = evaluateRs485Poll(4, 2000000, 1000, 50.0, 25.0, 1.2);
 const rs6 = evaluateRs485Poll(6, 2000000, 1000, 50.0, 25.0, 1.5);
 const rsSlow = evaluateRs485Poll(6, 115200, 1000, 50.0, 25.0, 1.5);
-const csvSafe = [csvCell("=CMD()"), csvCell(" +1+1"), csvCell("-2"), csvCell("@sum"), csvCell("plain")];
+const csvSafe = [
+  csvCell("=CMD()"), csvCell(" +1+1"), csvCell("-2"), csvCell("@sum"),
+  csvCell("|pipe"), csvCell("\\ufeff=BOM"), csvCell("\\tlead"), csvCell("a,\\"b\\"\\nc"), csvCell(null), csvCell("plain")
+];
 
 function auditPack(boreId, circuits) {
   const maxR = 114.0;
@@ -94,6 +100,9 @@ for (const rawVal of [null, "", "null", "[1,2,3]", "{bad", "42"]) {
   globalThis.window = { localStorage: { getItem: () => rawVal } };
   storageTests.push(JSON.stringify(safeLoadStorageObj("k")));
 }
+globalThis.window = { localStorage: { getItem: () => JSON.stringify({ "G6-01": true, "G6-02": "yes", "__proto__": { polluted: true }, "EXTRA": true }) } };
+const cleanAllow = safeLoadStorageObj("k");
+const allowlistOk = cleanAllow["G6-01"] === true && !("G6-02" in cleanAllow) && !("EXTRA" in cleanAllow) && ({}).polluted === undefined;
 const guardThrows = {};
 for (const [name, fn] of [
   ["loopHz0", () => evaluateRs485Poll(4, 2000000, 0, 50, 25, 1.2)],
@@ -105,7 +114,7 @@ for (const [name, fn] of [
   try { fn(); } catch (e) { threw = e instanceof RangeError; }
   guardThrows[name] = threw;
 }
-console.log(JSON.stringify({ drops65, drops95, rs4, rs6, rsSlow, csvSafe, packA, packB, storageTests, guardThrows }));
+console.log(JSON.stringify({ drops65, drops95, rs4, rs6, rsSlow, csvSafe, packA, packB, storageTests, allowlistOk, guardThrows }));
 """
     )
     proc = subprocess.run(["node", "-e", driver], capture_output=True, text=True, check=True)
@@ -140,7 +149,10 @@ console.log(JSON.stringify({ drops65, drops95, rs4, rs6, rsSlow, csvSafe, packA,
     assert res["packA"] == {"expected": 19, "placed": 19, "overlaps": 0, "hemiViol": 0, "boreViol": 0}
     assert res["packB"] == {"expected": 9, "placed": 9, "overlaps": 0, "hemiViol": 0, "boreViol": 0}
 
-    # 4. CSV neutralization, localStorage resilience, and invalid-input RangeError guards
-    assert res["csvSafe"] == ["'=CMD()", "' +1+1", "'-2", "'@sum", "plain"]
+    # 4. CSV neutralization, localStorage resilience/allowlist, and invalid-input RangeError guards
+    assert res["csvSafe"] == [
+        "'=CMD()", "' +1+1", "'-2", "'@sum", "'|pipe", "'\ufeff=BOM", "'\tlead", '"a,""b""\nc"', "", "plain"
+    ]
     assert res["storageTests"] == ["{}"] * 6
+    assert res["allowlistOk"] is True
     assert all(res["guardThrows"].values()) and len(res["guardThrows"]) == 4

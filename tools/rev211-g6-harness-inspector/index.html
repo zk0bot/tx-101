@@ -173,7 +173,7 @@
         </div>
         <div class="ctrl">
           <label><span>Supply Bus Voltage (V)</span><strong id="lblVbus">24.0 V</strong></label>
-          <input type="range" id="slVbus" min="20" max="28" step="0.5" value="24" />
+          <input type="range" id="slVbus" min="20" max="28" step="0.1" value="24" />
         </div>
         <div class="ctrl">
           <label><span>Max Allowed Steady Drop (%)</span><strong id="lblDropCap">3.0%</strong></label>
@@ -213,7 +213,7 @@
           </select>
         </div>
         <div class="ctrl">
-          <label><span>Turnaround / Interframe (&micro;s)</span><strong id="lblTurn">50 / 25 &micro;s</strong></label>
+          <label><span>Turnaround (&micro;s; interframe fixed 25 &micro;s)</span><strong id="lblTurn">50 / 25 &micro;s</strong></label>
           <input type="range" id="slTurn" min="15" max="80" step="5" value="50" />
         </div>
         <div class="ctrl">
@@ -236,13 +236,21 @@ const CHECKLIST = [{"id":"G6-01","rev":"S4B_1","part":"wrist.wrist_flange","chec
 const R_20C_OHM_PER_M = { 16: 0.01318, 18: 0.02095, 20: 0.03331, 22: 0.05296, 24: 0.08422, 26: 0.13390 };
 const STORAGE_KEY = "tx101_rev211_pre_g6_signoff_v1";
 
+const ALLOWED_CHK_IDS = new Set(CHECKLIST.map((it) => it.id));
+
 function safeLoadStorageObj(key) {
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    return parsed;
+    const clean = Object.create(null);
+    for (const id of ALLOWED_CHK_IDS) {
+      if (Object.prototype.hasOwnProperty.call(parsed, id) && typeof parsed[id] === "boolean") {
+        clean[id] = parsed[id];
+      }
+    }
+    return clean;
   } catch (_) {
     return {};
   }
@@ -254,7 +262,7 @@ function safeSaveStorageObj(key, obj) {
 
 function csvCell(v) {
   let s = v === null || v === undefined ? "" : String(v);
-  if (/^[\s]*[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if (/^[\s\ufeff]*[=+\-@\t\r|]/.test(s)) s = "'" + s;
   if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
   return s;
 }
