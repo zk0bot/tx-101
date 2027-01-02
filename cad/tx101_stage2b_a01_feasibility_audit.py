@@ -10,29 +10,39 @@ candidate B03 (J1 = 18T/72T, +4.5 mm CD shift).
 
 Directly verifies in live OpenCASCADE (build123d) + live MuJoCo 4.2.0 WITHOUT modifying
 cad/tx101_concept_c_rev2_dome_study.py:
-  1. ISO 13050 Belt Mountability & Idler Packaging:
+  1. ISO 13050 Belt Mountability, Idler Packaging & PLG52 Output-Shaft Bore Audit:
      - J3 base belt b3 = 18T -> 48T at C_base = 134.134 mm: explicitly FALSIFIES 369-3MGT-09
-       (-0.300 mm unmountable at ISO 13050 -0.50 mm short belt) and proves stock 372-3MGT-09
-       (+3.200 mm nom / +2.70..+3.70 mm WC) with a Gates-compliant Ø18.0 mm smooth backside
-       roller (2.72 mm WC travel, R_lid = 121.3 <= 129.8 mm, 18T deflected TIM >> 6T).
+       (-0.399 mm unmountable at ISO 13050 -0.50 mm short belt + +0.05 mm CD) and verifies
+       stock 372-3MGT-09 (+3.200 mm nom / +2.601..+3.800 mm WC) with a Gates-compliant Ø18.0 mm
+       smooth backside roller across all 3 ISO 13050 corners in live OCCT.
+     - HARD HARDWARE CATCH (PLG52 Ø12 mm keyed output shaft): 18T 3MGT tooth-root radius is
+       only R_root = 6.99 mm (Ø13.99 mm), so a standard PLG52 Ø12 mm DIN 6885 4x1.8 mm keyway
+       (R_key = 7.80 mm) cuts -0.81 mm directly through the tooth roots (and even a stepped
+       Ø10 mm keyed shaft leaves only +0.59 mm steel ligament). Quantifies drop-in Stage-2B
+       upgrades: A01-20T (b3 = 20T/54T, 384-3MGT-09, J2/J3 = 68.4%/68.4%, SWB 3.60x, FoS 2.06x,
+       +1.55/+1.95 mm wall on Ø10 keyed / Ø12 D-flat, zero extra pinion SKU) and A01-22T
+       (b3 = 22T/58T, 393-3MGT-09, +1.10 mm wall over unmodified Ø12 mm DIN 6885 keyway; or
+       24T/60T for +2.06 mm wall).
      - J3 elbow belt c = 28T -> 40T at L1 = 143.0 mm: proves stock 390-3MGT-15 (+1.770 mm nom /
        +1.17..+2.37 mm WC) with a Gates-compliant Ø18.0 mm backside roller at xi = 95.0 mm
-       (WC z_i = 15.00..18.57 mm -> ONLY 3.57 mm slot travel, 37% less travel & 5.76 mm lower
+       (WC z_i = 15.00..18.57 mm -> ONLY 3.57 mm slot travel, 36.8% less travel & 5.76 mm lower
        blister than C-Rev2.11's S3-fixed 5.64 mm / 24.33 mm).
-  2. Live 99-Solid OpenCASCADE B-Rep All-Pairs (4,851 pairs) & Extreme ROM Sweep:
+  2. Live 99-Solid OpenCASCADE B-Rep All-Pairs (4,851 pairs), 3-Corner Base & Elbow Belt
+     Checks, & Extreme 9-Pose ROM Sweep:
      - Reuses exact unmodified base (12/12), wrist/gripper (24/24), and unchanged turret/arm
        solids from frozen dome_study.py, replacing ONLY the A01 modified solids (75/99 unchanged,
        24/99 modified; zero J1 base/spindle churn vs B03).
-     - Verifies 0.0000 mm^3 interference across all 4,851 zero-pose pairs, all 9 extreme ROM
-       poses, AND all 3 ISO 13050 belt tolerance corners at q3 = -115 deg with exact min 3D
-       clearance to fore.f_shell_hi.
-  3. Live MuJoCo 4.2.0 Coupled Physics Audit & Zero-Weld 3-Task Rollout:
+     - Verifies 0.0000 mm^3 interference across all 4,851 zero-pose pairs, all 34,146 9-pose
+       ROM pairs, AND all 3 ISO 13050 corners on BOTH the base (372-3MGT-09) and elbow
+       (390-3MGT-15) belts with exact min 3D clearance to fore.f_shell_hi.
+  3. Live MuJoCo 4.2.0 Coupled Physics Audit, Full 64/64 Wegiel-30 Board Sweep & Zero-Weld
+     3-Task Rollout:
      - Feeds exact live OCCT B-Rep link masses, COMs, and inertia tensors directly into MuJoCo
        4.2.0 with native coaxial tendon c = 28/40 = 0.70 and N_J3 = 57.1429 (15 * 48/18 * 40/28).
      - Verifies 6-pose coupled static torques (J2/J3/J4), SWB-01 brakes, all 3 Gates 3MGT
        working FoS, I^2*R dome heat budget, 3D-eigenvalue H3 impact, J1 M11 + SLS slew caps,
-       static anti-tip margins, Wegiel-30 64/64 & a8 (r = 413.55 mm) reach, AND 3/3 zero-weld
-       tasks (mjEQ_WELD = 0, 0 illegal contacts).
+       static anti-tip margins, live 64/64 Wegiel-30 grasp+transit sweep & a8 (r = 413.55 mm @
+       40 deg tilt), AND 3/3 zero-weld tasks (mjEQ_WELD = 0, 0 illegal contacts).
   4. ZVD & 2.5 deg STO Coaxial Slip Observer Transfer:
      - Quantifies exact A01 firmware parameter updates (c = 0.70, N_J3 = 57.1429, 1-tooth = 9.00 deg)
        and empirical G2/G3 elbow torsional stiffness floor K_theta,J3 vs C-Rev2.11 (94.1 N*m/rad).
@@ -292,10 +302,11 @@ def _audit_a01_belts() -> dict[str, Any]:
     turret_b_nom = (CAD.J23_X_OFF + xi_b * ux + z_b_nom * vx, CAD.J23_Z_MM + xi_b * uz + z_b_nom * vz)
     turret_b_hi = (CAD.J23_X_OFF + xi_b * ux + z_b_hi * vx, CAD.J23_Z_MM + xi_b * uz + z_b_hi * vz)
     turret_b_lo = (CAD.J23_X_OFF + xi_b * ux + z_b_lo * vx, CAD.J23_Z_MM + xi_b * uz + z_b_lo * vz)
-    base_guard_r_lid_hi_mm = math.hypot(turret_b_hi[0] + r_id_b + 1.8, 112.4)
+    base_roller_blister_r_lid_hi_mm = math.hypot(turret_b_hi[0] + 11.4, 112.4)
     base_wrap_nom = _deflected_wrap_and_tim(
         c_base, A01_R_J3_PINION_18T_MM, A01_R_J3_IN_48T_MM, 18, 48, xi_b, z_b_nom, r_id_b
     )
+    short_369_mm = b3_candidates["369-3MGT-09"]["iso13050_short_long_cd_slack_mm"]
 
     # 2. J3 Elbow Belt: c = 28T -> 40T at L1 = 143.0 mm, stock 390-3MGT-15
     l_el_open = _open_belt_pitch_mm(A01_L1_MM, A01_R_J3_COAX_28T_MM, A01_R_J3_ELBOW_40T_MM)
@@ -326,7 +337,9 @@ def _audit_a01_belts() -> dict[str, Any]:
             "open_pitch_mm": round(l_base_open, 4),
             "catalog_candidates": b3_candidates,
             "recommended_belt": "372-3MGT-09",
-            "falsified_belt": "369-3MGT-09 (-0.300 mm unmountable at ISO 13050 -0.50 mm short belt + +0.05 mm CD)",
+            "falsified_belt": (
+                f"369-3MGT-09 ({short_369_mm:+.3f} mm unmountable at ISO 13050 -0.50 mm short belt + +0.05 mm CD)"
+            ),
             "idler_roller_od_mm": 18.0,
             "idler_local_xi_mm": xi_b,
             "idler_local_z_tangent_mm": round(z_b_tan, 3),
@@ -337,9 +350,9 @@ def _audit_a01_belts() -> dict[str, Any]:
             "idler_turret_xz_wc_lo_mm": [round(turret_b_lo[0], 2), round(turret_b_lo[1], 2)],
             "idler_turret_xz_wc_hi_mm": [round(turret_b_hi[0], 2), round(turret_b_hi[1], 2)],
             "bottom_span_clearance_wc_mm": round(base_bot_gap_mm, 2),
-            "guard_outer_r_vs_dome_lid_mm": round(base_guard_r_lid_hi_mm, 2),
+            "roller_blister_r_vs_dome_lid_mm": round(base_roller_blister_r_lid_hi_mm, 2),
             "dome_lid_rim_limit_mm": 129.8,
-            "stays_inside_dome_lid_rim": bool(base_guard_r_lid_hi_mm < 129.8),
+            "stays_inside_dome_lid_rim": bool(base_roller_blister_r_lid_hi_mm < 129.8),
             "deflected_wrap_and_tim_nom": base_wrap_nom,
             "passes_6t_min_mesh": bool(base_wrap_nom["p1_tim"] >= 6.0),
         },
@@ -415,24 +428,37 @@ def _build_a01_cad_and_verify(belt_info: dict[str, Any]) -> tuple[dict[str, Any]
         + bd.Location((stem_x, -107.0, 0.5 * (59.2 + iz_b))) * bd.Box(5.0, 3.6, iz_b - 59.2)
     )
     # Expanded j3_belt_guard clearing 48T pulley (R=22.92 + 3.0 belt + 1.08 clear = R_in 27.0, R_out 28.8)
-    # and Ø18.0 mm backside roller while staying 100% inside R=129.8 mm dome_lid rim
+    # and Ø18.0 mm backside roller across all 3 ISO 13050 corners (raised stem-box ceiling iz_b+8.0 / +6.4
+    # for >=+2.4 mm nominal ceiling clearance over short-belt idler arm top) inside R=129.8 mm dome_lid rim
+    ix_b_lo, iz_b_lo = belt_info["j3_base_belt_18t_48t"]["idler_turret_xz_wc_lo_mm"]
+    ix_b_hi, iz_b_hi = belt_info["j3_base_belt_18t_48t"]["idler_turret_xz_wc_hi_mm"]
     lo_y, hi_y = -112.4, -89.0
     ym, yw = 0.5 * (lo_y + hi_y), hi_y - lo_y
     bx = 0.5 * (ix_b + stem_x)
     bw = abs(stem_x - ix_b) + 12.0
     outer_h = (
         _solid_taper_hull_xz(CAD.J23_X_OFF, CAD.J23_Z_MM, 23.8, 0.0, CAD.J2_Z_MM, 28.8, lo_y, hi_y)
-        + CAD._cyl_y(lo_y, hi_y, 11.4, x=ix_b, z=iz_b)
-        + bd.Location((bx, ym, 0.5 * (125.2 + iz_b + 6.0))) * bd.Box(bw, yw, (iz_b + 6.0) - 125.2)
+        + CAD._cyl_y(lo_y, hi_y, 11.4, x=ix_b_lo, z=iz_b_lo)
+        + CAD._cyl_y(lo_y, hi_y, 11.4, x=ix_b_hi, z=iz_b_hi)
+        + bd.Location((bx, ym, 0.5 * (125.2 + iz_b_hi + 8.0))) * bd.Box(bw, yw, (iz_b_hi + 8.0) - 125.2)
     )
     inner_h = (
         _solid_taper_hull_xz(CAD.J23_X_OFF, CAD.J23_Z_MM, 22.0, 0.0, CAD.J2_Z_MM, 27.0, lo_y + 1.6, hi_y - 1.6)
-        + CAD._cyl_y(lo_y + 1.6, hi_y - 1.6, 9.8, x=ix_b, z=iz_b)
-        + bd.Location((bx, ym, 0.5 * (124.2 + iz_b + 4.4))) * bd.Box(bw - 3.0, yw - 3.2, (iz_b + 4.4) - 124.2)
+        + CAD._cyl_y(lo_y + 1.6, hi_y - 1.6, 9.8, x=ix_b_lo, z=iz_b_lo)
+        + CAD._cyl_y(lo_y + 1.6, hi_y - 1.6, 9.8, x=ix_b_hi, z=iz_b_hi)
+        + bd.Location((bx, ym, 0.5 * (124.2 + iz_b_hi + 6.4))) * bd.Box(bw - 3.0, yw - 3.2, (iz_b_hi + 6.4) - 124.2)
     )
     turret["j3_belt_guard"] = (
         ((outer_h - inner_h) & CAD._cyl_z(125.2, 275.0, 129.8))
         - CAD._cyl_y(lo_y - 2.0, hi_y + 2.0, 12.5, x=0.0, z=CAD.J2_Z_MM)
+    )
+    # Exact live OCCT max radial vertex of post-clip j3_belt_guard & its inner cavity (closes P2-2)
+    guard_max_r_mm = round(
+        max(math.hypot(float(v.X), float(v.Y)) for v in turret["j3_belt_guard"].vertices()), 2
+    )
+    inner_cav_clipped = inner_h & CAD._cyl_z(125.2, 275.0, 129.8)
+    guard_inner_max_r_mm = round(
+        max(math.hypot(float(v.X), float(v.Y)) for v in inner_cav_clipped.vertices()), 2
     )
 
     # 3. Build A01 Upper Arm (L1 = 143.0 mm, j3_in_48t, j3_coax_28t, 390-3MGT-15, Ø18 mm backside roller)
@@ -646,7 +672,7 @@ def _build_a01_cad_and_verify(belt_info: dict[str, Any]) -> tuple[dict[str, Any]
         min_clear_guard_f_hi_neg115 = round(float(upper["j3_elbow_belt_guard"].distance(f_hi_neg115)), 4)
         min_clear_guard_f_lo_pos115 = round(float(upper["j3_elbow_belt_guard"].distance(f_lo_pos115)), 4)
 
-        # Also check ISO 13050 short/long belt extreme solids inside A01 elbow guard
+        # Also check ISO 13050 short/long belt extreme solids inside BOTH A01 elbow guard AND A01 base guard
         corner_clashes: dict[str, float] = {}
         for cname, zc, cc in (
             ("short_389p5_long_cd_143p05", zi_e_hi, A01_L1_MM + CD_TOL_MM),
@@ -659,6 +685,40 @@ def _build_a01_cad_and_verify(belt_info: dict[str, Any]) -> tuple[dict[str, Any]
             r_c = CAD._cyl_y(-15.5, -0.5, A01_ELBOW_IDLER_R_MM, x=xi_e, z=zc)
             corner_clashes[cname] = round(
                 CAD._inter_mm3(b_c, upper["j3_elbow_belt_guard"]) + CAD._inter_mm3(r_c, upper["j3_elbow_belt_guard"]), 4
+            )
+
+        base_corner_clashes: dict[str, float] = {}
+        base_corner_min_clear_mm: dict[str, float] = {}
+        zi_b_lo, zi_b_hi = belt_info["j3_base_belt_18t_48t"]["idler_local_z_wc_range_mm"]
+        for cname, zc, cc, (ixc, izc) in (
+            ("short_371p5_long_cd", zi_b_hi, c_base + CD_TOL_MM, (ix_b_hi, iz_b_hi)),
+            ("nom_372p0_nom_cd", zi_b, c_base, (ix_b, iz_b)),
+            ("long_372p5_short_cd", zi_b_lo, c_base - CD_TOL_MM, (ix_b_lo, iz_b_lo)),
+        ):
+            b_loc = _exact_deflected_belt_solid_xz(
+                cc, A01_R_J3_PINION_18T_MM, A01_R_J3_IN_48T_MM, xi_b, zc, A01_BASE_IDLER_R_MM, 95.5, 104.5, thick=2.4
+            )
+            b_tur = bd.Location((CAD.J23_X_OFF, 0.0, CAD.J23_Z_MM)) * bd.Rot(0, -ang_base_deg, 0) * bd.Rot(180.0, 0.0, 0.0) * b_loc
+            id_tur = (
+                CAD._cyl_y(-104.5, -95.5, A01_BASE_IDLER_R_MM, x=ixc, z=izc)
+                + CAD._cyl_y(-108.8, -95.5, 3.5, x=ixc, z=izc)
+                + bd.Location((0.5 * (ixc + stem_x), -107.0, izc)) * bd.Box(abs(stem_x - ixc) + 5.0, 3.6, 7.0)
+                + bd.Location((stem_x, -107.0, 0.5 * (59.2 + izc))) * bd.Box(5.0, 3.6, izc - 59.2)
+            )
+            clash_v = (
+                CAD._inter_mm3(b_tur, turret["j3_belt_guard"])
+                + CAD._inter_mm3(id_tur, turret["j3_belt_guard"])
+                + CAD._inter_mm3(b_tur, turret["dome_lid_pos"])
+                + CAD._inter_mm3(id_tur, turret["dome_lid_pos"])
+                + CAD._inter_mm3(b_tur, id_tur)
+            )
+            base_corner_clashes[cname] = round(clash_v, 4)
+            base_corner_min_clear_mm[cname] = round(
+                min(
+                    float(b_tur.distance(turret["j3_belt_guard"])),
+                    float(id_tur.distance(turret["j3_belt_guard"])),
+                ),
+                4,
             )
     finally:
         CAD.L1_MM, CAD.L2_MM = prev_l1, prev_l2
@@ -776,8 +836,16 @@ def _build_a01_cad_and_verify(belt_info: dict[str, Any]) -> tuple[dict[str, Any]
         "rom_9pose_pairs_checked": rom_pairs_total,
         "rom_9pose_clashes_mm3": rom_clashes,
         "iso13050_elbow_corner_clashes_mm3": corner_clashes,
+        "iso13050_base_corner_clashes_mm3": base_corner_clashes,
+        "iso13050_base_corner_min_guard_clear_mm": base_corner_min_clear_mm,
+        "j3_belt_guard_actual_max_r_mm": guard_max_r_mm,
+        "j3_belt_guard_inner_cavity_max_r_mm": guard_inner_max_r_mm,
+        "j3_belt_guard_min_rim_corner_wall_mm": round(guard_max_r_mm - guard_inner_max_r_mm, 2),
         "all_poses_interference_free": bool(
-            len(clashes_zero) == 0 and len(rom_clashes) == 0 and all(v == 0.0 for v in corner_clashes.values())
+            len(clashes_zero) == 0
+            and len(rom_clashes) == 0
+            and all(v == 0.0 for v in corner_clashes.values())
+            and all(v == 0.0 for v in base_corner_clashes.values())
         ),
         "min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm": min_clear_guard_f_hi_neg115,
         "min_3d_clear_elbow_guard_to_f_shell_lo_q3_pos115_mm": min_clear_guard_f_lo_pos115,
@@ -872,6 +940,43 @@ def _run_a01_mujoco_audit(a01_cad: dict[str, Any]) -> dict[str, Any]:
         a8_t3_ser = float(du_m.qfrc_bias[2])
         a8_t2_drv = abs(a8_t2_ser - A01_COAX_C * a8_t3_ser)
         a8_t3_drv = abs(a8_t3_ser)
+
+        # Full 64/64 Wegiel Royal 30 board grasp (z=0.032 m) + transit (z=0.115 m) IK/FK sweep (closes P2-4)
+        # Board at wood_near = 145 mm, border = 27.5 mm -> first rank center X = 172.5 + 15.05 = 187.55 mm,
+        # 8x8 grid pitch = 30.10 mm, Y in [-105.35..+105.35 mm], allowed wrist tilt in [0..40 deg].
+        sq_grasp_pass = 0
+        sq_transit_pass = 0
+        sq_min_joint_margin_deg = 999.0
+        for row in range(8):
+            sx = (187.55 + row * 30.10) * 1e-3
+            for col in range(8):
+                sy = (-105.35 + col * 30.10) * 1e-3
+                for mode, sz in (("grasp", 0.032), ("transit", 0.115)):
+                    ok_sq = False
+                    for tilt_deg in (0.0, 15.0, 28.0, 40.0):
+                        q_try = PHYS._solve_ik(np.array([sx, sy, sz]), math.pi / 2.0 - math.radians(tilt_deg), 0.0)
+                        if not (-1.92 <= q_try[1] <= 0.44 and -2.01 <= q_try[2] <= 2.01 and -1.75 <= q_try[3] <= 1.75):
+                            continue
+                        du_m.qpos[:5] = q_try
+                        mujoco.mj_forward(mu_m, du_m)
+                        err_mm = float(np.linalg.norm(du_m.site_xpos[tcp_id] - np.array([sx, sy, sz]))) * 1000.0
+                        if err_mm < 0.5:
+                            ok_sq = True
+                            m_deg = min(
+                                math.degrees(q_try[1] - (-1.92)),
+                                math.degrees(0.44 - q_try[1]),
+                                math.degrees(q_try[2] - (-2.01)),
+                                math.degrees(2.01 - q_try[2]),
+                                math.degrees(q_try[3] - (-1.75)),
+                                math.degrees(1.75 - q_try[3]),
+                            )
+                            sq_min_joint_margin_deg = min(sq_min_joint_margin_deg, m_deg)
+                            break
+                    if ok_sq:
+                        if mode == "grasp":
+                            sq_grasp_pass += 1
+                        else:
+                            sq_transit_pass += 1
 
         # 2. Live zero-weld 3-task manipulation rollout (cube, pin, 500 g lift)
         xml_task = PHYS._build_xml(a01_cad, with_tasks=True, with_static_payload=False)
@@ -1028,6 +1133,13 @@ def _run_a01_mujoco_audit(a01_cad: dict[str, Any]) -> dict[str, Any]:
         ),
         "tip_margin_static_0g_mm": round(tip_0g_mm, 2),
         "tip_margin_static_500g_mm": round(tip_500g_mm, 2),
+        "wegiel30_64sq_sweep": {
+            "grasp_pass_count": sq_grasp_pass,
+            "transit_pass_count": sq_transit_pass,
+            "total_squares": 64,
+            "min_joint_limit_margin_deg": round(sq_min_joint_margin_deg, 2),
+            "all_64_grasp_and_transit_pass": bool(sq_grasp_pass == 64 and sq_transit_pass == 64),
+        },
         "wegiel30_a8_reach_check": {
             "a8_radius_mm": 413.55,
             "ik_err_mm": round(a8_err_mm, 3),
@@ -1051,6 +1163,87 @@ def _run_a01_mujoco_audit(a01_cad: dict[str, Any]) -> dict[str, Any]:
             "task3_500g_peak_z_mm": round(pay_peak_z_mm, 2),
             "all_3_tasks_pass": bool(cube_ok and pin_ok and pay_ok and weld_steps == 0 and arm_illegal_hits == 0),
         },
+    }
+
+
+def _plg52_pinion_bore_audit(a01_phys: dict[str, Any]) -> dict[str, Any]:
+    """First-principles PLG52 output-shaft bore & keyway feasibility audit (closes P1-1).
+
+    Standard AMETEK Pittman / Dunkermotoren PLG52 output shaft is Ø12.0 mm (R=6.00 mm) with
+    DIN 6885 4x1.8 mm keyway (R_key = 7.80 mm); custom stepped Ø10 mm shaft matching
+    dome_study.py:409 outboard stanchion (R=5.2 mm bore) has DIN 6885 3x1.4 mm keyway (R_key=6.40 mm).
+    3MGT tooth root: R_root = R_pitch - 0.38 (PLD) - 1.22 (groove) = R_pitch - 1.60 mm.
+    """
+    c_base = math.hypot(CAD.J23_X_OFF, CAD.J2_Z_MM - CAD.J23_Z_MM)
+    t3_nm = a01_phys["worst_case_j3_drive_500g_nm"]
+    eta_j3 = 0.82 * (0.95 ** 2)
+    hot_fac = 0.88 * math.sqrt(90.0 / 130.0)
+
+    pinion_walls = {}
+    for z1 in (18, 20, 22, 24):
+        rp = z1 * 3.0 / (2.0 * math.pi)
+        rr = rp - 1.60
+        pinion_walls[f"{z1}T"] = {
+            "pitch_dia_mm": round(2.0 * rp, 2),
+            "tooth_root_dia_mm": round(2.0 * rr, 2),
+            "r_root_mm": round(rr, 2),
+            "wall_over_12mm_din6885_keyway_mm": round(rr - 7.80, 2),
+            "wall_over_12mm_d_flat_mm": round(rr - 6.00, 2),
+            "wall_over_10mm_din6885_keyway_mm": round(rr - 6.40, 2),
+            "viable_on_unmodified_12mm_keyed_plg52": bool((rr - 7.80) >= 1.0),
+            "viable_on_10mm_keyed_or_12mm_d_flat": bool((rr - 6.40) >= 1.5 and (rr - 6.00) >= 1.5),
+        }
+
+    # Drop-in Stage-2B base-stage upgrades preserving A01's 143/198 & c=28/40=0.70 elbow
+    variants = {}
+    for name, z1, z2, belt_pitch in (
+        ("A01_raw_18T_48T", 18, 48, 372),
+        ("A01_20T_54T", 20, 54, 384),
+        ("A01_22T_58T", 22, 58, 393),
+        ("A01_24T_60T", 24, 60, 399),
+    ):
+        r1 = z1 * 3.0 / (2.0 * math.pi)
+        r2 = z2 * 3.0 / (2.0 * math.pi)
+        l_open = _open_belt_pitch_mm(c_base, r1, r2)
+        l_open_hi = _open_belt_pitch_mm(c_base + CD_TOL_MM, r1, r2)
+        n3 = 15.0 * (z2 / z1) * (40.0 / 28.0)
+        j3_hot = 0.15 * n3 * eta_j3 * hot_fac
+        f_base = (t3_nm / (40.0 / 28.0)) / (r2 * 1e-3)
+        variants[name] = {
+            "b3_teeth": f"{z1}T/{z2}T",
+            "driven_pulley_r_mm": round(r2, 2),
+            "stock_belt": f"{belt_pitch}-3MGT-09",
+            "iso13050_short_long_cd_slack_mm": round((belt_pitch - ISO13050_TOL_MM) - l_open_hi, 2),
+            "n_j3_total": round(n3, 2),
+            "j3_hot_pct_at_a01_3p216nm": round(100.0 * t3_nm / j3_hot, 1),
+            "swb01_j3_fos": round((0.25 * n3 * 0.80) / t3_nm, 2),
+            "j3_base_belt_fos": round(PHYS.GT3_9MM_WORK_N / f_base, 2),
+            "plg52_shaft_status": (
+                "BLOCKED_ON_STD_12MM_KEYED_PLG52 (keyway cuts -0.81 mm through tooth roots; requires custom OEM integral-pinion or <=8 mm shaft)"
+                if z1 == 18
+                else (
+                    "VIABLE_ON_10MM_KEYED_OR_12MM_D_FLAT (same 20T pinion SKU as J2 & C-Rev2.11; +1.55/+1.95 mm wall)"
+                    if z1 == 20
+                    else (
+                        "VIABLE_ON_UNMODIFIED_12MM_KEYED_PLG52 (+1.10 mm wall over DIN 6885 4x1.8 keyway; still 6.7 mm smaller than J2 72T)"
+                        if z1 == 22
+                        else "VIABLE_ON_UNMODIFIED_12MM_KEYED_PLG52 (+2.06 mm wall over DIN 6885 4x1.8 keyway)"
+                    )
+                )
+            ),
+        }
+
+    return {
+        "raw_a01_18t_plg52_shaft_blocked": not pinion_walls["18T"]["viable_on_10mm_keyed_or_12mm_d_flat"],
+        "pinion_tooth_root_walls_mm": pinion_walls,
+        "base_stage_upgrade_matrix": variants,
+        "recommended_g6_resolution": (
+            "Do NOT release raw b3=18T/48T on a standard Ø12 mm keyed PLG52 output shaft (keyway breaks "
+            "through tooth roots by -0.81 mm). Adopt A01-20T (20T/54T, 384-3MGT-09: matches J2/C-Rev2.11 "
+            "20T pinion SKU on stepped Ø10 mm keyed or Ø12 mm D-flat shaft, 68.4%/68.4% J2/J3 balance, "
+            "SWB 3.60x, base FoS 2.06x) OR A01-22T (22T/58T, 393-3MGT-09: clears unmodified Ø12 mm "
+            "DIN 6885 4x1.8 keyed PLG52 with +1.10 mm wall, 70.0% J3, SWB 3.51x, base FoS 2.21x)."
+        ),
     }
 
 
@@ -1136,16 +1329,18 @@ def build_report() -> dict[str, Any]:
     belt_info = _audit_a01_belts()
     a01_cad, cad_audit = _build_a01_cad_and_verify(belt_info)
     a01_phys = _run_a01_mujoco_audit(a01_cad)
+    plg52_audit = _plg52_pinion_bore_audit(a01_phys)
     zvd_info = _zvd_and_sto_transfer(a01_phys)
     churn = _part_churn_inventory()
 
     invariants = {
         "all_99_solids_single_manifold": cad_audit["all_single_manifold"],
-        "zero_pose_and_9_rom_and_3_belt_corners_interference_free": cad_audit["all_poses_interference_free"],
+        "zero_pose_and_9_rom_and_all_base_elbow_belt_corners_interference_free": cad_audit["all_poses_interference_free"],
         "j3_base_369_falsified_and_372_iso13050_mountable": bool(
             not belt_info["j3_base_belt_18t_48t"]["catalog_candidates"]["369-3MGT-09"]["iso13050_mountable"]
             and belt_info["j3_base_belt_18t_48t"]["catalog_candidates"]["372-3MGT-09"]["iso13050_mountable"]
-            and belt_info["j3_base_belt_18t_48t"]["stays_inside_dome_lid_rim"]
+            and cad_audit["j3_belt_guard_actual_max_r_mm"] <= 129.8
+            and cad_audit["j3_belt_guard_min_rim_corner_wall_mm"] >= 1.5
             and belt_info["j3_base_belt_18t_48t"]["passes_6t_min_mesh"]
         ),
         "j3_elbow_390_iso13050_mountable_and_lower_travel_than_rev211": bool(
@@ -1153,6 +1348,11 @@ def build_report() -> dict[str, Any]:
             and belt_info["j3_elbow_belt_28t_40t"]["idler_wc_travel_mm"]
             < belt_info["j3_elbow_belt_28t_40t"]["rev211_s3_wc_travel_mm"]
             and belt_info["j3_elbow_belt_28t_40t"]["passes_6t_min_mesh"]
+        ),
+        "plg52_18t_shaft_blocker_flagged_and_20t_22t_upgrades_quantified": bool(
+            plg52_audit["raw_a01_18t_plg52_shaft_blocked"]
+            and plg52_audit["pinion_tooth_root_walls_mm"]["20T"]["viable_on_10mm_keyed_or_12mm_d_flat"]
+            and plg52_audit["pinion_tooth_root_walls_mm"]["22T"]["viable_on_unmodified_12mm_keyed_plg52"]
         ),
         "stock_f_shell_50p5mm_clears_a01_blister_at_q3_neg115": cad_audit["clears_stock_f_sh_x0_50p5mm_without_trim"],
         "j2_j3_j4_within_hot_65c_caps_and_j2_drops_over_13p5pts": bool(
@@ -1164,8 +1364,9 @@ def build_report() -> dict[str, Any]:
         "all_3_belts_fos_ge_1p75_and_h3_all_zones_pass": bool(
             a01_phys["belt_working_fos"]["min_belt_fos"] >= 1.75 and a01_phys["h3_pass_all_zones"]
         ),
-        "wegiel30_a8_reachable_and_3task_zero_weld_pass": bool(
-            a01_phys["wegiel30_a8_reach_check"]["reachable_inside_joint_limits"]
+        "wegiel30_64sq_and_a8_reachable_and_3task_zero_weld_pass": bool(
+            a01_phys["wegiel30_64sq_sweep"]["all_64_grasp_and_transit_pass"]
+            and a01_phys["wegiel30_a8_reach_check"]["reachable_inside_joint_limits"]
             and a01_phys["zero_weld_3task_rollout"]["all_3_tasks_pass"]
         ),
     }
@@ -1186,9 +1387,13 @@ def build_report() -> dict[str, Any]:
         "stage2_full_metal_ready": False,
         "frozen_cad_churn_lines": 0,
         "recommendation": (
-            f"RECOMMEND A01 (143/198, c=28/40=0.70, b3=18/48 w/ stock 372-3MGT-09 + 390-3MGT-15, "
-            f"J1=18/66 zero CD churn) as the preferred post-PR #7 Stage-2B OCCT rebuild over B03: "
-            f"live 99-solid OCCT + MuJoCo 4.2.0 delivers -{j2_drop_pts} pts J2 hot torque "
+            f"RECOMMEND A01-family geometry (143/198, c=28/40=0.70, 390-3MGT-15, J1=18/66 zero CD churn) "
+            f"as the preferred post-PR #7 Stage-2B OCCT rebuild over B03, WITH ONE MANDATORY BASE-PINION UPGRADE: "
+            f"raw b3=18T/48T is BLOCKED on a standard Ø12 mm keyed PLG52 output shaft (18T R_root=6.99 mm vs "
+            f"R_key=7.80 mm -> -0.81 mm tooth-root breakthrough), so step the J3 base stage up to A01-20T "
+            f"(20T/54T, 384-3MGT-09: zero extra pinion SKU on Ø10 keyed/Ø12 D-flat, 68.4%/68.4% balance, SWB 3.60x, "
+            f"base FoS 2.06x) or A01-22T (22T/58T, 393-3MGT-09: +1.10 mm wall over unmodified Ø12 DIN 6885 keyway). "
+            f"Live 99-solid OCCT + MuJoCo 4.2.0 proves -{j2_drop_pts} pts J2 hot torque "
             f"({p211_s['j2_hot_utilization_pct']}% -> {a01_phys['j2_hot_utilization_pct']}%), balanced J2/J3 "
             f"({a01_phys['j2_hot_utilization_pct']}%/{a01_phys['j3_hot_utilization_pct']}%), "
             f"-{a01_phys['dome_heat_savings_vs_rev211_w']} W I^2*R dome heat "
@@ -1200,12 +1405,12 @@ def build_report() -> dict[str, Any]:
             f"{belt_info['j3_elbow_belt_28t_40t']['blister_top_lower_than_rev211_mm']} mm lower blister clearing "
             f"stock f_sh_x0=50.5 mm at q3=-115 deg (+{cad_audit['min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm']} mm), "
             f"0.0000 mm^3 across all {cad_audit['zero_pose_pairs_checked']} zero-pose + "
-            f"{cad_audit['rom_9pose_pairs_checked']} ROM pairs, 3/3 zero-weld tasks, and "
-            f"{churn['a01_unchanged_count']}/99 ({churn['a01_unchanged_pct']}%) unchanged solids — "
-            f"with honest real-B-Rep trade-offs: +{h3_delta_n} N higher H3 unreduced "
-            f"({a01_phys['h3_nonsingular_unreduced_0p40mps_n']} <= 280 N), tighter G2/G3 elbow stiffness floor "
-            f"K_theta,J3 >= {zvd_info['k_theta_j3_sto_floor_a01_nm_rad']} N*m/rad (vs {zvd_info['k_theta_j3_sto_floor_rev211_nm_rad']}), "
-            f"and mandatory 372-3MGT-09 base belt (369-3MGT-09 falsified at ISO 13050 -0.50 mm)."
+            f"{cad_audit['rom_9pose_pairs_checked']} ROM + 3 base & 3 elbow ISO 13050 corners, "
+            f"64/64 Wegiel-30 grasp+transit + 3/3 zero-weld tasks, and {churn['a01_unchanged_count']}/99 "
+            f"({churn['a01_unchanged_pct']}%) unchanged solids — with honest trade-offs: +{h3_delta_n} N higher H3 "
+            f"unreduced ({a01_phys['h3_nonsingular_unreduced_0p40mps_n']} <= 280 N) and tighter G2/G3 elbow stiffness "
+            f"floor K_theta,J3 >= {zvd_info['k_theta_j3_sto_floor_a01_nm_rad']} N*m/rad "
+            f"(vs {zvd_info['k_theta_j3_sto_floor_rev211_nm_rad']})."
         ),
         "baseline_rev211_anchor": {
             "L1_L2_mm": [REV211_L1_MM, REV211_L2_MM],
@@ -1224,6 +1429,7 @@ def build_report() -> dict[str, Any]:
             "total_robot_kg": p211["cad_total_robot_kg"],
         },
         "belt_and_idler_audit": belt_info,
+        "plg52_pinion_bore_audit": plg52_audit,
         "live_occt_brep_audit": cad_audit,
         "live_mujoco_physics_audit": a01_phys,
         "zvd_and_sto_transfer": zvd_info,
@@ -1237,6 +1443,7 @@ def render_markdown(rep: dict[str, Any]) -> str:
     b211 = rep["baseline_rev211_anchor"]
     b_base = rep["belt_and_idler_audit"]["j3_base_belt_18t_48t"]
     b_el = rep["belt_and_idler_audit"]["j3_elbow_belt_28t_40t"]
+    plg = rep["plg52_pinion_bore_audit"]
     cad = rep["live_occt_brep_audit"]
     ph = rep["live_mujoco_physics_audit"]
     zvd = rep["zvd_and_sto_transfer"]
@@ -1258,7 +1465,7 @@ def render_markdown(rep: dict[str, Any]) -> str:
         "",
         "| Metric (500 g Rated Payload, `65 °C` Hot Caps) | Frozen `C-Rev2.11` Anchor | Stage-2B `A01` (Live OCCT + MuJoCo) | Delta / Verdict |",
         "| :--- | :---: | :---: | :--- |",
-        f"| Link Lengths `L1 / L2` & Full Reach `R` | `161.3 / 182.0 mm` (`R={b211['full_reach_mm']} mm`) | **`143.0 / 198.0 mm`** (`R={ph['full_reach_mm']} mm`) | `-2.3 mm` reach (`a8` `r=413.55 mm` @ `40°` tilt IK err `{ph['wegiel30_a8_reach_check']['ik_err_mm']} mm`) |",
+        f"| Link Lengths `L1 / L2` & Full Reach `R` | `161.3 / 182.0 mm` (`R={b211['full_reach_mm']} mm`) | **`143.0 / 198.0 mm`** (`R={ph['full_reach_mm']} mm`) | `-2.3 mm` reach (`64/64` grasp+transit, `a8` `r=413.55 mm` @ `40°` tilt IK err `{ph['wegiel30_a8_reach_check']['ik_err_mm']} mm`) |",
         f"| Coaxial Ratio `c` & Total `J3` Reduction `N_J3` | `24/44 = 0.5455` (`N_J3=55.0`) | **`28/40 = 0.7000`** (`N_J3={ph['n_j3_total']}`) | Balanced coupled torque split |",
         f"| Live OCCT B-Rep Solids & Total Mass | `99/99` (`{b211['total_robot_kg']} kg`) | **`{cad['solid_count']}/99`** (`{cad['total_robot_kg']} kg`, `0.0000 mm³`) | `{round((cad['total_robot_kg'] - b211['total_robot_kg'])*1000, 1):+.1f} g`; `75/99` (`{ch['a01_unchanged_pct']}%`) unchanged |",
         f"| Coupled `J2` Hot Utilization (`4.62 N·m` cap) | `{b211['j2_hot_pct']}%` (`3.801 N·m`) | **`{ph['j2_hot_utilization_pct']}%`** (`{ph['worst_case_j2_coupled_drive_500g_nm']} N·m`) | **`{ph['j2_hot_utilization_pct'] - b211['j2_hot_pct']:+.1f} pts`** major thermal/torque win |",
@@ -1273,16 +1480,27 @@ def render_markdown(rep: dict[str, Any]) -> str:
         "",
         "## 3. Critical Packaging Findings & Mechanical Traps Caught",
         "",
-        "1. **`J3` Base Belt (`b3 = 18T -> 48T` at `C_base = 134.134 mm`) — `369-3MGT-09` FALSIFIED, `372-3MGT-09` MANDATORY:**",
+        "1. **HARD `PLG52` OUTPUT-SHAFT BLOCKER ON RAW `b3 = 18T/48T` — Upgrade to `A01-20T` (`20T/54T`) or `A01-22T` (`22T/58T`):**",
+        f"   - Real `18T 3MGT` tooth-root diameter is only **`Ø{plg['pinion_tooth_root_walls_mm']['18T']['tooth_root_dia_mm']} mm`** (`R_root = {plg['pinion_tooth_root_walls_mm']['18T']['r_root_mm']} mm`). On a standard `PLG52` `Ø12.0 mm` output shaft with DIN 6885 `4×1.8 mm` keyway (`R_key = 7.80 mm`), the keyway cuts **`{plg['pinion_tooth_root_walls_mm']['18T']['wall_over_12mm_din6885_keyway_mm']} mm` directly through the tooth roots** (even a stepped `Ø10 mm` keyed shaft leaves only `+{plg['pinion_tooth_root_walls_mm']['18T']['wall_over_10mm_din6885_keyway_mm']} mm` steel ligament).",
+        f"   - **Resolution:** {plg['recommended_g6_resolution']}",
+        "",
+        "| Base-Stage Candidate (`c = 28T/40T`, `143/198 mm`) | Stock Belt (ISO 13050 Short+CD) | `N_J3` | `J3` Hot % | `SWB-01` `J3` | `J3` Base FoS | `PLG52` Shaft Feasibility |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
+        *(
+            f"| **`{v['b3_teeth']}` (`{k}`)** | `{v['stock_belt']}` (`{v['iso13050_short_long_cd_slack_mm']:+.2f} mm`) | `{v['n_j3_total']}` | `{v['j3_hot_pct_at_a01_3p216nm']}%` | `{v['swb01_j3_fos']}×` | `{v['j3_base_belt_fos']}×` | {v['plg52_shaft_status']} |"
+            for k, v in plg["base_stage_upgrade_matrix"].items()
+        ),
+        "",
+        "2. **`J3` Base Belt (`b3 = 18T -> 48T` at `C_base = 134.134 mm`) — `369-3MGT-09` FALSIFIED, `372-3MGT-09` MANDATORY:**",
         f"   - Exact open pitch is **`{b_base['open_pitch_mm']} mm`**. Stock `369-3MGT-09` (`+0.200 mm` nom) goes **`{b_base['catalog_candidates']['369-3MGT-09']['iso13050_short_long_cd_slack_mm']} mm` UNMOUNTABLE** at the ISO 13050 `-0.50 mm` short-belt + `+0.05 mm` CD corner.",
-        f"   - Stock **`372-3MGT-09`** (`+{b_base['catalog_candidates']['372-3MGT-09']['nominal_slack_mm']} mm` nom, `+{b_base['catalog_candidates']['372-3MGT-09']['iso13050_short_long_cd_slack_mm']}..+{b_base['catalog_candidates']['372-3MGT-09']['iso13050_long_short_cd_slack_mm']} mm` WC) tensions cleanly with a Gates-compliant **`Ø18.0 mm` smooth flat backside roller** at `xi = {b_base['idler_local_xi_mm']} mm` (turret `X = {b_base['idler_turret_xz_nom_mm'][0]}, Z = {b_base['idler_turret_xz_nom_mm'][1]} mm`, WC travel **`{b_base['idler_wc_travel_mm']} mm`**, bottom-span clear `+{b_base['bottom_span_clearance_wc_mm']} mm`, `18T` deflected TIM **`{b_base['deflected_wrap_and_tim_nom']['p1_tim']}T >> 6T`**). Expanded `j3_belt_guard` (`R_in = 27.0 / R_out = 28.8 mm` over `48T`) stays **`{b_base['guard_outer_r_vs_dome_lid_mm']} <= 129.8 mm`** inside the `dome_lid` rim with `0.0000 mm³` interference.",
-        "2. **`J3` Elbow Belt (`c = 28T -> 40T` at `L1 = 143.0 mm`, `390-3MGT-15`) — Cleaner Tensioning & Zero Forearm Shell Trim:**",
+        f"   - Stock **`372-3MGT-09`** (`+{b_base['catalog_candidates']['372-3MGT-09']['nominal_slack_mm']} mm` nom, `+{b_base['catalog_candidates']['372-3MGT-09']['iso13050_short_long_cd_slack_mm']}..+{b_base['catalog_candidates']['372-3MGT-09']['iso13050_long_short_cd_slack_mm']} mm` WC) tensions cleanly with a Gates-compliant **`Ø18.0 mm` smooth flat backside roller** at `xi = {b_base['idler_local_xi_mm']} mm` (turret `X = {b_base['idler_turret_xz_nom_mm'][0]}, Z = {b_base['idler_turret_xz_nom_mm'][1]} mm`, WC travel **`{b_base['idler_wc_travel_mm']} mm`**, bottom-span clear `+{b_base['bottom_span_clearance_wc_mm']} mm`, `18T` deflected TIM **`{b_base['deflected_wrap_and_tim_nom']['p1_tim']}T >> 6T`**). Expanded `j3_belt_guard` (`R_in = 27.0 / R_out = 28.8 mm` over `48T`, raised stem ceiling) clears ALL `3` ISO 13050 base corners with `0.0000 mm³` interference (roller blister `R = {b_base['roller_blister_r_vs_dome_lid_mm']} mm`; post-clip outer guard max vertex `R = {cad['j3_belt_guard_actual_max_r_mm']} <= 129.8 mm`, inner cavity max `R = {cad['j3_belt_guard_inner_cavity_max_r_mm']} mm`, min rim-corner wall `{cad['j3_belt_guard_min_rim_corner_wall_mm']} mm`).",
+        "3. **`J3` Elbow Belt (`c = 28T -> 40T` at `L1 = 143.0 mm`, `390-3MGT-15`) — Cleaner Tensioning & Zero Forearm Shell Trim:**",
         f"   - Open pitch **`{b_el['open_pitch_mm']} mm`** (`+{b_el['nominal_slack_mm']} mm` nom, `+{b_el['iso13050_short_long_cd_slack_mm']}..+{b_el['iso13050_long_short_cd_slack_mm']} mm` WC) puts the `Ø18.0 mm` backside roller at `xi = {b_el['idler_xi_mm']} mm, z_nom = {b_el['idler_z_nom_mm']} mm` (`WC [{b_el['idler_z_wc_range_mm'][0]}..{b_el['idler_z_wc_range_mm'][1]}] mm`, **`{b_el['idler_wc_travel_mm']} mm`** travel vs `C-Rev2.11`'s `{b_el['rev211_s3_wc_travel_mm']} mm`, `28T` TIM **`{b_el['deflected_wrap_and_tim_nom']['p1_tim']}T >> 6T`**).",
-        f"   - Live OCCT verifies **`0.0000 mm³`** across all `{cad['zero_pose_pairs_checked']}` zero-pose pairs, all `{cad['rom_9pose_pairs_checked']}` 9-pose ROM pairs, and all `3` ISO 13050 belt tolerance corners, with **`+{cad['min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm']} mm`** 3D clearance to stock `fore.f_shell_hi` (`f_sh_x0 = 50.5 mm`) at `q3 = -115°` and **`{cad['forearm_vierendeel_stiffness_gain_x']}×`** forearm Vierendeel stiffness gain (`f_cross_tie` at `X = {cad['forearm_f_cross_tie_x_mm']} mm`, max unbraced spine `{cad['forearm_max_unbraced_spine_span_mm']} mm`).",
-        "3. **ZVD & `2.5°` STO Coaxial Slip Observer Firmware Impact (`BENCH_TBD`):**",
+        f"   - Live OCCT verifies **`0.0000 mm³`** across all `{cad['zero_pose_pairs_checked']}` zero-pose pairs, all `{cad['rom_9pose_pairs_checked']}` 9-pose ROM pairs, all `3` base & `3` elbow ISO 13050 belt tolerance corners, with **`+{cad['min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm']} mm`** 3D clearance to stock `fore.f_shell_hi` (`f_sh_x0 = 50.5 mm`) at `q3 = -115°` and **`{cad['forearm_vierendeel_stiffness_gain_x']}×`** forearm Vierendeel stiffness gain (`f_cross_tie` at `X = {cad['forearm_f_cross_tie_x_mm']} mm`, max unbraced spine `{cad['forearm_max_unbraced_spine_span_mm']} mm`).",
+        "4. **ZVD & `2.5°` STO Coaxial Slip Observer Firmware Impact (`BENCH_TBD`):**",
         f"   - {zvd['sto_margin_note']}",
         f"   - `1-tooth` elbow jump angle increases from `{zvd['one_tooth_belt_jump_deg_rev211']}°` (`44T`) to **`{zvd['one_tooth_belt_jump_deg_a01']}°`** (`40T`) — even easier to trip the `2.5°` STO observer.",
-        "4. **Complete `99/99` Part Churn (`A01` vs `B03`):**",
+        "5. **Complete `99/99` Part Churn (`A01` vs `B03`):**",
         f"   - **`{ch['a01_unchanged_count']}/99` (`{ch['a01_unchanged_pct']}%`) UNCHANGED** (`base` `{ch['base_unchanged']}`, `wrist/gripper` `{ch['wrist_gripper_unchanged']}`) and **`{ch['a01_modified_or_repositioned_count']}/99`** modified/repositioned (`4` turret, `10` upper, `10` fore).",
         f"   - **Why `A01` beats `B03`:** {ch['b03_extra_j1_churn_note']}",
         "",
@@ -1305,7 +1523,7 @@ def main() -> int:
     if args.check:
         if OUT_JSON.read_text(encoding="utf-8") != json_txt or OUT_MD.read_text(encoding="utf-8") != md_txt:
             raise SystemExit("DRIFT: committed A01 feasibility JSON/MD do not match generator")
-        print("OK: concept_c_rev211_stage2b_a01_feasibility_audit.json and .md match generator bit-for-bit (8/8 invariants PASS)")
+        print("OK: concept_c_rev211_stage2b_a01_feasibility_audit.json and .md match generator bit-for-bit (all invariants PASS)")
         return 0
 
     OUT_JSON.write_text(json_txt, encoding="utf-8")

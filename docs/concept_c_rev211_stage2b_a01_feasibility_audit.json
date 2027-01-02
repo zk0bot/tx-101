@@ -4,7 +4,7 @@
   "open_gates": "G2-G15 OPEN",
   "stage2_full_metal_ready": false,
   "frozen_cad_churn_lines": 0,
-  "recommendation": "RECOMMEND A01 (143/198, c=28/40=0.70, b3=18/48 w/ stock 372-3MGT-09 + 390-3MGT-15, J1=18/66 zero CD churn) as the preferred post-PR #7 Stage-2B OCCT rebuild over B03: live 99-solid OCCT + MuJoCo 4.2.0 delivers -13.9 pts J2 hot torque (82.3% -> 68.4%), balanced J2/J3 (68.4%/69.2%), -3.3 W I^2*R dome heat (34.3 -> 31.0 W), +9.2% min 3MGT working FoS (1.63x -> 1.78x), 36.8% less elbow idler slot travel (5.641 -> 3.566 mm) & 5.76 mm lower blister clearing stock f_sh_x0=50.5 mm at q3=-115 deg (+2.2217 mm), 0.0000 mm^3 across all 4851 zero-pose + 34146 ROM pairs, 3/3 zero-weld tasks, and 75/99 (75.8%) unchanged solids \u2014 with honest real-B-Rep trade-offs: +15.77 N higher H3 unreduced (264.62 <= 280 N), tighter G2/G3 elbow stiffness floor K_theta,J3 >= 102.4 N*m/rad (vs 94.1), and mandatory 372-3MGT-09 base belt (369-3MGT-09 falsified at ISO 13050 -0.50 mm).",
+  "recommendation": "RECOMMEND A01-family geometry (143/198, c=28/40=0.70, 390-3MGT-15, J1=18/66 zero CD churn) as the preferred post-PR #7 Stage-2B OCCT rebuild over B03, WITH ONE MANDATORY BASE-PINION UPGRADE: raw b3=18T/48T is BLOCKED on a standard \u00d812 mm keyed PLG52 output shaft (18T R_root=6.99 mm vs R_key=7.80 mm -> -0.81 mm tooth-root breakthrough), so step the J3 base stage up to A01-20T (20T/54T, 384-3MGT-09: zero extra pinion SKU on \u00d810 keyed/\u00d812 D-flat, 68.4%/68.4% balance, SWB 3.60x, base FoS 2.06x) or A01-22T (22T/58T, 393-3MGT-09: +1.10 mm wall over unmodified \u00d812 DIN 6885 keyway). Live 99-solid OCCT + MuJoCo 4.2.0 proves -13.9 pts J2 hot torque (82.3% -> 68.4%), balanced J2/J3 (68.4%/69.2%), -3.3 W I^2*R dome heat (34.3 -> 31.0 W), +9.2% min 3MGT working FoS (1.63x -> 1.78x), 36.8% less elbow idler slot travel (5.641 -> 3.566 mm) & 5.76 mm lower blister clearing stock f_sh_x0=50.5 mm at q3=-115 deg (+2.2217 mm), 0.0000 mm^3 across all 4851 zero-pose + 34146 ROM + 3 base & 3 elbow ISO 13050 corners, 64/64 Wegiel-30 grasp+transit + 3/3 zero-weld tasks, and 75/99 (75.8%) unchanged solids \u2014 with honest trade-offs: +15.77 N higher H3 unreduced (264.62 <= 280 N) and tighter G2/G3 elbow stiffness floor K_theta,J3 >= 102.4 N*m/rad (vs 94.1).",
   "baseline_rev211_anchor": {
     "L1_L2_mm": [
       161.3,
@@ -50,7 +50,7 @@
         }
       },
       "recommended_belt": "372-3MGT-09",
-      "falsified_belt": "369-3MGT-09 (-0.300 mm unmountable at ISO 13050 -0.50 mm short belt + +0.05 mm CD)",
+      "falsified_belt": "369-3MGT-09 (-0.399 mm unmountable at ISO 13050 -0.50 mm short belt + +0.05 mm CD)",
       "idler_roller_od_mm": 18.0,
       "idler_local_xi_mm": 67.0,
       "idler_local_z_tangent_mm": 25.787,
@@ -73,7 +73,7 @@
         157.27
       ],
       "bottom_span_clearance_wc_mm": 13.76,
-      "guard_outer_r_vs_dome_lid_mm": 121.34,
+      "roller_blister_r_vs_dome_lid_mm": 121.56,
       "dome_lid_rim_limit_mm": 129.8,
       "stays_inside_dome_lid_rim": true,
       "deflected_wrap_and_tim_nom": {
@@ -117,11 +117,103 @@
       "passes_6t_min_mesh": true
     }
   },
+  "plg52_pinion_bore_audit": {
+    "raw_a01_18t_plg52_shaft_blocked": true,
+    "pinion_tooth_root_walls_mm": {
+      "18T": {
+        "pitch_dia_mm": 17.19,
+        "tooth_root_dia_mm": 13.99,
+        "r_root_mm": 6.99,
+        "wall_over_12mm_din6885_keyway_mm": -0.81,
+        "wall_over_12mm_d_flat_mm": 0.99,
+        "wall_over_10mm_din6885_keyway_mm": 0.59,
+        "viable_on_unmodified_12mm_keyed_plg52": false,
+        "viable_on_10mm_keyed_or_12mm_d_flat": false
+      },
+      "20T": {
+        "pitch_dia_mm": 19.1,
+        "tooth_root_dia_mm": 15.9,
+        "r_root_mm": 7.95,
+        "wall_over_12mm_din6885_keyway_mm": 0.15,
+        "wall_over_12mm_d_flat_mm": 1.95,
+        "wall_over_10mm_din6885_keyway_mm": 1.55,
+        "viable_on_unmodified_12mm_keyed_plg52": false,
+        "viable_on_10mm_keyed_or_12mm_d_flat": true
+      },
+      "22T": {
+        "pitch_dia_mm": 21.01,
+        "tooth_root_dia_mm": 17.81,
+        "r_root_mm": 8.9,
+        "wall_over_12mm_din6885_keyway_mm": 1.1,
+        "wall_over_12mm_d_flat_mm": 2.9,
+        "wall_over_10mm_din6885_keyway_mm": 2.5,
+        "viable_on_unmodified_12mm_keyed_plg52": true,
+        "viable_on_10mm_keyed_or_12mm_d_flat": true
+      },
+      "24T": {
+        "pitch_dia_mm": 22.92,
+        "tooth_root_dia_mm": 19.72,
+        "r_root_mm": 9.86,
+        "wall_over_12mm_din6885_keyway_mm": 2.06,
+        "wall_over_12mm_d_flat_mm": 3.86,
+        "wall_over_10mm_din6885_keyway_mm": 3.46,
+        "viable_on_unmodified_12mm_keyed_plg52": true,
+        "viable_on_10mm_keyed_or_12mm_d_flat": true
+      }
+    },
+    "base_stage_upgrade_matrix": {
+      "A01_raw_18T_48T": {
+        "b3_teeth": "18T/48T",
+        "driven_pulley_r_mm": 22.92,
+        "stock_belt": "372-3MGT-09",
+        "iso13050_short_long_cd_slack_mm": 2.6,
+        "n_j3_total": 57.14,
+        "j3_hot_pct_at_a01_3p216nm": 69.2,
+        "swb01_j3_fos": 3.55,
+        "j3_base_belt_fos": 1.83,
+        "plg52_shaft_status": "BLOCKED_ON_STD_12MM_KEYED_PLG52 (keyway cuts -0.81 mm through tooth roots; requires custom OEM integral-pinion or <=8 mm shaft)"
+      },
+      "A01_20T_54T": {
+        "b3_teeth": "20T/54T",
+        "driven_pulley_r_mm": 25.78,
+        "stock_belt": "384-3MGT-09",
+        "iso13050_short_long_cd_slack_mm": 2.17,
+        "n_j3_total": 57.86,
+        "j3_hot_pct_at_a01_3p216nm": 68.4,
+        "swb01_j3_fos": 3.6,
+        "j3_base_belt_fos": 2.06,
+        "plg52_shaft_status": "VIABLE_ON_10MM_KEYED_OR_12MM_D_FLAT (same 20T pinion SKU as J2 & C-Rev2.11; +1.55/+1.95 mm wall)"
+      },
+      "A01_22T_58T": {
+        "b3_teeth": "22T/58T",
+        "driven_pulley_r_mm": 27.69,
+        "stock_belt": "393-3MGT-09",
+        "iso13050_short_long_cd_slack_mm": 1.93,
+        "n_j3_total": 56.49,
+        "j3_hot_pct_at_a01_3p216nm": 70.0,
+        "swb01_j3_fos": 3.51,
+        "j3_base_belt_fos": 2.21,
+        "plg52_shaft_status": "VIABLE_ON_UNMODIFIED_12MM_KEYED_PLG52 (+1.10 mm wall over DIN 6885 4x1.8 keyway; still 6.7 mm smaller than J2 72T)"
+      },
+      "A01_24T_60T": {
+        "b3_teeth": "24T/60T",
+        "driven_pulley_r_mm": 28.65,
+        "stock_belt": "399-3MGT-09",
+        "iso13050_short_long_cd_slack_mm": 1.93,
+        "n_j3_total": 53.57,
+        "j3_hot_pct_at_a01_3p216nm": 73.9,
+        "swb01_j3_fos": 3.33,
+        "j3_base_belt_fos": 2.29,
+        "plg52_shaft_status": "VIABLE_ON_UNMODIFIED_12MM_KEYED_PLG52 (+2.06 mm wall over DIN 6885 4x1.8 keyway)"
+      }
+    },
+    "recommended_g6_resolution": "Do NOT release raw b3=18T/48T on a standard \u00d812 mm keyed PLG52 output shaft (keyway breaks through tooth roots by -0.81 mm). Adopt A01-20T (20T/54T, 384-3MGT-09: matches J2/C-Rev2.11 20T pinion SKU on stepped \u00d810 mm keyed or \u00d812 mm D-flat shaft, 68.4%/68.4% J2/J3 balance, SWB 3.60x, base FoS 2.06x) OR A01-22T (22T/58T, 393-3MGT-09: clears unmodified \u00d812 mm DIN 6885 4x1.8 keyed PLG52 with +1.10 mm wall, 70.0% J3, SWB 3.51x, base FoS 2.21x)."
+  },
   "live_occt_brep_audit": {
     "solid_count": 99,
     "all_single_manifold": true,
     "non_single_manifold_parts": [],
-    "total_robot_kg": 10.2819,
+    "total_robot_kg": 10.2821,
     "zero_pose_pairs_checked": 4851,
     "zero_pose_clashes_mm3": {},
     "rom_9pose_pairs_checked": 34146,
@@ -131,6 +223,19 @@
       "nom_390p0_nom_cd_143p00": 0,
       "long_390p5_short_cd_142p95": 0
     },
+    "iso13050_base_corner_clashes_mm3": {
+      "short_371p5_long_cd": 0,
+      "nom_372p0_nom_cd": 0,
+      "long_372p5_short_cd": 0
+    },
+    "iso13050_base_corner_min_guard_clear_mm": {
+      "short_371p5_long_cd": 1.0317,
+      "nom_372p0_nom_cd": 1.0816,
+      "long_372p5_short_cd": 1.0839
+    },
+    "j3_belt_guard_actual_max_r_mm": 129.8,
+    "j3_belt_guard_inner_cavity_max_r_mm": 128.21,
+    "j3_belt_guard_min_rim_corner_wall_mm": 1.59,
     "all_poses_interference_free": true,
     "min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm": 2.2217,
     "min_3d_clear_elbow_guard_to_f_shell_lo_q3_pos115_mm": 8.9646,
@@ -140,7 +245,7 @@
     "forearm_vierendeel_stiffness_gain_x": 6.68,
     "link_masses_kg": {
       "base": 1.9538,
-      "turret": 6.8427,
+      "turret": 6.8429,
       "upper": 0.5294,
       "fore": 0.5563,
       "wrist": 0.3997
@@ -185,8 +290,15 @@
     "h3_pinch_z_0p15mps_n": 100.34,
     "h3_head_3d_0p15mps_n": 121.86,
     "h3_pass_all_zones": true,
-    "tip_margin_static_0g_mm": 107.3,
+    "tip_margin_static_0g_mm": 107.29,
     "tip_margin_static_500g_mm": 86.76,
+    "wegiel30_64sq_sweep": {
+      "grasp_pass_count": 64,
+      "transit_pass_count": 64,
+      "total_squares": 64,
+      "min_joint_limit_margin_deg": 0.78,
+      "all_64_grasp_and_transit_pass": true
+    },
     "wegiel30_a8_reach_check": {
       "a8_radius_mm": 413.55,
       "ik_err_mm": 0.0,
@@ -268,13 +380,14 @@
   },
   "invariants": {
     "all_99_solids_single_manifold": true,
-    "zero_pose_and_9_rom_and_3_belt_corners_interference_free": true,
+    "zero_pose_and_9_rom_and_all_base_elbow_belt_corners_interference_free": true,
     "j3_base_369_falsified_and_372_iso13050_mountable": true,
     "j3_elbow_390_iso13050_mountable_and_lower_travel_than_rev211": true,
+    "plg52_18t_shaft_blocker_flagged_and_20t_22t_upgrades_quantified": true,
     "stock_f_shell_50p5mm_clears_a01_blister_at_q3_neg115": true,
     "j2_j3_j4_within_hot_65c_caps_and_j2_drops_over_13p5pts": true,
     "all_3_belts_fos_ge_1p75_and_h3_all_zones_pass": true,
-    "wegiel30_a8_reachable_and_3task_zero_weld_pass": true
+    "wegiel30_64sq_and_a8_reachable_and_3task_zero_weld_pass": true
   },
   "all_invariants_pass": true
 }
