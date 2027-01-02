@@ -231,17 +231,17 @@ MODELED_COTS_SPECS: dict[str, dict[str, Any]] = {
     "wrist.j6_input_pinion": {
         "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
         "spec": "Steel multi-piece keyed Ø4 mm shaft w/ m=0.6 16T bevel_out + m=0.8 16T spur pinion",
-        "coo_gate": "Keyed/pinned stock gears + E-clip grooves + 2× F684ZZ bearings",
+        "coo_gate": "Keyed/pinned stock gears + 0.30 mm inner-race thrust washers + F684ZZ (gear_base) & pre-G6 S4B-2 MR74ZZ (grip_body_rear)",
     },
     "wrist.j6_transfer_gear": {
         "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
-        "spec": "Steel m=0.8 20T transfer spur gear on Ø4 mm shaft",
-        "coo_gate": "Keyed/pinned stock gear + E-clip grooves + 2× F684ZZ bearings",
+        "spec": "Steel m=0.8 20T transfer spur gear on Ø4 mm shaft (pre-G6 extend X=63.00..75.70 mm)",
+        "coo_gate": "Keyed/pinned stock gear + 0.30 mm inner-race thrust washers + F684ZZ (gear_base) & pre-G6 S4B-2 MR74ZZ (grip_body_rear)",
     },
     "wrist.j6_rack_pinion": {
         "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
         "spec": "Steel m=0.8 14T rack-drive spur pinion (x=+0.18 profile shift) on Ø4 mm shaft",
-        "coo_gate": "Keyed/pinned stock gear + E-clip grooves + 2× F684ZZ bearings",
+        "coo_gate": "Keyed/pinned stock gear + 0.30 mm inner-race thrust washers + F684ZZ (gear_base) & pre-G6 S4B-2 MR74ZZ (grip_body_rear)",
     },
     "base.j1_vert_shaft": {
         "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
@@ -299,7 +299,7 @@ UNMODELED_G6_HARDWARE: list[dict[str, Any]] = [
         "subassembly": "upper",
         "qty_per_arm": 1,
         "recommended_bench_spares": 1,
-        "joint_location": "C-Rev2.11 Ø18.0 mm smooth flat elbow backside idler axle (50.4 N steady / 187.9 N E-stop)",
+        "joint_location": "C-Rev2.11 Ø18.0 mm smooth flat elbow backside idler axle (32.7 N steady / 121.6 N E-stop nominal 13.34 deg wrap; conservative 20.7 deg upper bounds 50.4 / 187.9 N)",
         "source_ref": "docs/concept_c_rev26_g6_detail_pack.md §3",
     },
     {
@@ -462,7 +462,7 @@ UNMODELED_G6_HARDWARE: list[dict[str, Any]] = [
         "subassembly": "wrist",
         "qty_per_arm": 6,
         "recommended_bench_spares": 2,
-        "joint_location": "2× dual-end support on each of 3 keyed Ø4 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion; pre-G6 S4B-1 wrist_flange relief & S4B-2 grip_body_rear seating/unflanged 684ZZ revision required before cutting)",
+        "joint_location": "2× dual-end support on each of 3 keyed Ø4 mm J6 gear shafts (frozen CAD 6× F684ZZ; pre-G6 S4B-1 adds 2× Ø11.50×1.25 mm wrist_flange counterbores for 3× j6_gear_base F684ZZ, & S4B-2 substitutes 3× catalog shielded MR74ZZ [Ø4×Ø7×2.50 mm] in grip_body_rear blind stepped Ø6.985 ±0.010×2.50 mm POM press-fit pockets before cutting)",
         "source_ref": "docs/concept_c_rev26_g6_detail_pack.md §1",
     },
     {

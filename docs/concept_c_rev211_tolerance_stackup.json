@@ -22,6 +22,8 @@
       "rfq_cmm09_6p00_tol_0p03_and_tp": true,
       "rfq_cmm10_tp_0p05": true,
       "rfq_pcabs_guard_tol_0p20": true,
+      "rfq_f_shell_hi_s3_flagged": true,
+      "rfq_f_shell_lo_s3_flagged": true,
       "rfq_wrist_flange_s4b1_flagged": true,
       "rfq_grip_body_rear_s4b2_flagged": true
     }
@@ -279,8 +281,8 @@
     },
     {
       "stack_id": "S4A_J6_F684ZZ_RADIAL_POCKET_FIT",
-      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
-      "units_note": "Diametral clearance across all 6x \u00d89 H7 pockets (3x gear_base + 3x grip_body_rear)",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
+      "units_note": "Diametral clearance across 3x \u00d89 H7 j6_gear_base pockets (3x opposing grip_body_rear seats use MR74ZZ \u00d86.985 +/-0.010 mm light POM press-fit per S4B_2)",
       "mean_mm": 0.0115,
       "wc_min_mm": 0.0,
       "wc_max_mm": 0.023,
@@ -293,10 +295,10 @@
       "wc_pass": true,
       "rss_pass": true,
       "status": "PASS",
-      "g6_action_note": "PASS (WC 0.000..+0.023 mm): textbook H7 slip fit across all 6x \u00d89 mm bearing pockets.",
+      "g6_action_note": "PASS (WC 0.000..+0.023 mm): textbook H7 slip fit in 6061 j6_gear_base (3x opposing POM seats use -0.025..-0.005 mm light Delrin interference for MR74ZZ per S4B_2).",
       "contributors": [
         {
-          "feature": "j6_gear_base / grip_body_rear \u00d89 H7 pockets",
+          "feature": "j6_gear_base \u00d89 H7 rear-wall pockets (3x F684ZZ)",
           "sign": 1.0,
           "min_mm": 9.0,
           "max_mm": 9.015,
@@ -304,7 +306,7 @@
           "half_tol_mm": 0.0075
         },
         {
-          "feature": "F684ZZ / 684ZZ ISO 492 OD (0/-0.008)",
+          "feature": "F684ZZ ISO 492 OD (0/-0.008)",
           "sign": -1.0,
           "min_mm": 8.992,
           "max_mm": 9.0,
@@ -315,7 +317,7 @@
     },
     {
       "stack_id": "S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE",
-      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
       "units_note": "Axial clearance of -X-seated F684ZZ 1.00 mm flange against solid wrist_flange (X=59.3..63.7, R=19.0 mm) at Z=0.0 & Z=13.6 mm",
       "mean_mm": -0.975,
       "wc_min_mm": -1.05,
@@ -329,7 +331,7 @@
       "wc_pass": false,
       "rss_pass": false,
       "status": "G6_CAD_ACTION_REQUIRED",
-      "g6_action_note": "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -1.0500..-0.9000 mm CLASH into solid wrist_flange + blind shaft start X=66.00 gives only 0.90 mm engagement): Mandatory pre-machining G6 revision -> cut 2x \u00d811.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on wrist_flange +X face at Z=0.0, 13.6 mm (3.15 mm solid 6061 web remaining; yields +0.20..+0.35 mm WC flange clearance) + extend 3x J6 shafts to X=63.20 mm w/ DIN 6799 E-clip grooves (retains +0.50..+0.77 mm WC barrel recess inside j6_gear_base 3.60 mm rear wall, +1.00..+1.27 mm clear of X=68.0..72.5 gears).",
+      "g6_action_note": "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -1.0500..-0.9000 mm CLASH into solid wrist_flange + blind shaft start X=66.00 gives only 0.90 mm engagement): Mandatory pre-machining G6 revision -> cut 2x \u00d811.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on wrist_flange +X face at Z=0.0 (closed circular) & Z=13.6 mm (intentional clean open-rim C-relief breaking R=19.00 mm OD by 0.35-0.40 mm to avoid fragile CNC burr lip; 3.15 mm solid 6061 web remaining; yields +0.20..+0.35 mm WC flange clearance) + extend 3x J6 shafts to X=63.00 mm (97.5% bore engagement, +0.35 mm clear of X=62.65 floor) with 0.30 mm inner-race thrust washers between gears and bearings (zero -X E-clip inside 0.25 mm counterbore gap).",
       "contributors": [
         {
           "feature": "flush-bolted j6_gear_base -X face to wrist_flange +X face gap (0.00 +/-0.05 mm)",
@@ -351,7 +353,7 @@
     },
     {
       "stack_id": "S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE",
-      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
       "units_note": "Radial clearance of +X-seated F684ZZ flange at Z=13.6 mm rear_ear against j6_bevel_cap -Z wall (Z=16.20 mm)",
       "mean_mm": -2.525,
       "wc_min_mm": -2.625,
@@ -365,7 +367,7 @@
       "wc_pass": false,
       "rss_pass": false,
       "status": "G6_CAD_ACTION_REQUIRED",
-      "g6_action_note": "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; -X seating at X=73.0 clashes -0.50 mm into gears; Z=0.0 3.20 mm wall leaves only +0.15..+0.37 mm barrel recess / +0.20..+0.45 mm to 14T pinion): Mandatory pre-machining G6 revision -> switch the 3x opposing grip_body_rear seats to unflanged 684ZZ (\u00d84x\u00d89x4.0 mm) in \u00d89 H7 pockets with axial retention (preferred: zero flange clash at both Z=0.0 and Z=13.6), OR retain 3.20 mm Z=0.0 web (+0.20..+0.45 mm WC to X=77.50 pinion) while relief-cutting j6_bevel_cap -X/-Z at Z=13.6/28.0 + extending transfer shaft to X=77.8 mm.",
+      "g6_action_note": "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; wider 4.00 mm unflanged 684ZZ also lacks axial retention in 3.20/3.50 mm POM walls and clashes 1.957 mm3 when j6_bevel_cap bolts flush): Mandatory pre-machining G6 revision -> switch the 3x opposing grip_body_rear seats to catalog shielded MR74ZZ (\u00d84x\u00d87x2.50 mm, Cr=255-310 N / C0r=107-115 N >7.5x stall FoS) seated in blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets (-0.025..-0.005 mm DuPont Delrin interference) from -X datum face with \u00d85.20 mm clearance bore behind (integral 0.70 mm Z=0 / 1.00 mm Z=13.6,28.0 solid +X POM shoulder; flush-bolted clearances +0.30 mm gears [>=+0.20 mm WC], +1.00 mm j6_bevel_cap [+0.72 mm WC], +1.80 mm rack_l_track web, +2.20 mm 14T pinion) + extend j6_transfer_gear shaft to X=75.70 mm (100% 2.50 mm bore engagement, 0.60 mm inside blind POM rear_ear wall).",
       "contributors": [
         {
           "feature": "j6_bevel_cap -Z bottom wall (Z = 16.20 +/-0.05 mm)",
@@ -467,7 +469,7 @@
     },
     {
       "stack_id": "S4E_J6_F684ZZ_INNER_SHAFT_FIT",
-      "subsystem": "J6 Gearbox & Split Palm (F684ZZ)",
+      "subsystem": "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
       "units_note": "Diametral inner-ring fit (bore - shaft) on 3x keyed \u00d84 mm J6 gear shafts",
       "mean_mm": -0.004,
       "wc_min_mm": -0.012,
@@ -484,7 +486,7 @@
       "g6_action_note": "PASS (WC -0.012..+0.004 mm): precision js6 light transition fit on \u00d84 mm gear shafts.",
       "contributors": [
         {
-          "feature": "F684ZZ / 684ZZ ISO 492 inner bore (\u00d84.000 +0.000/-0.008 mm)",
+          "feature": "F684ZZ / MR74ZZ ISO 492 inner bore (\u00d84.000 +0.000/-0.008 mm)",
           "sign": 1.0,
           "min_mm": 3.992,
           "max_mm": 4.0,
@@ -702,6 +704,6 @@
     "g6_revised_wc_axle_clearance_with_pcabs_tol_mm": 0.572,
     "g6_revised_wc_top_boss_clearance_with_pcabs_tol_mm": 0.272,
     "status": "G6_CAD_ACTION_REQUIRED",
-    "g6_action_note": "G6_CAD_ACTION_REQUIRED (belt remains short-mountable at WC short belt + long CD with +0.235 mm slack, but frozen Rev2.11 dome_study.py:210 used b_bot=-pi/2+phi_bot [-1.131 mm systematic belt undercount]; exact b_bot=-pi/2-phi_bot shifts nominal z_i 17.10 -> 20.927 mm and WC tight z_i to 24.328 mm [WC loose 18.687 mm, combined travel 5.641 mm], clashing -5.528 mm into frozen z_stad_hi=18.70 mm guard under \u00b10.20 mm PC-ABS tol). MANDATORY pre-G6 revision: (1) fix b_bot=-pi/2-phi_bot in dome_study.py:210 & shift nominal u_idler_z to 20.93 mm; (2) cut 5.80 mm vertical M5 slot travel (z_i=18.60..24.40 mm) on hardened steel j3_elbow_idler bracket; (3) raise j3_elbow_belt_guard stadium to z_stad=18.60..24.80 mm (z_axle_limit=25.10 mm -> +0.572 mm WC clear, wall +0.872 mm WC clear) and raise brk_cut_z >= 29.80 mm (+0.272 mm WC clear over 5.00 mm M5 top boss)."
+    "g6_action_note": "G6_CAD_ACTION_REQUIRED (belt remains short-mountable at WC short belt + long CD with +0.235 mm slack, but frozen Rev2.11 dome_study.py:210 used b_bot=-pi/2+phi_bot [-1.131 mm systematic belt undercount]; exact b_bot=-pi/2-phi_bot shifts nominal z_i 17.10 -> 20.927 mm and WC tight z_i to 24.328 mm [WC loose 18.687 mm, combined travel 5.641 mm], clashing -5.528 mm into frozen z_stad_hi=18.70 mm guard under \u00b10.20 mm PC-ABS tol). MANDATORY pre-G6 revision: (1) fix b_bot=-pi/2-phi_bot in dome_study.py:210 & shift nominal u_idler_z to 20.93 mm; (2) cut 5.80 mm vertical M5 slot travel (z_i=18.60..24.40 mm) on hardened steel j3_elbow_idler bracket; (3) raise j3_elbow_belt_guard stadium to z_stad=18.60..24.80 mm (z_axle_limit=25.10 mm -> +0.572 mm WC clear, wall +0.872 mm WC clear) and raise brk_cut_z >= 29.80 mm (+0.272 mm WC clear over 5.00 mm M5 top boss); (4) trim fore.f_shell_hi & fore.f_shell_lo symmetrically +3.5 mm (f_sh_x0: 50.5 -> 54.0 mm) clearing the raised elbow guard at q3=-115 deg by +0.7563 mm 3D (> 0.40 mm dual PC-ABS tol) while covering 100% of f_cross_tie (X=54.0..70.0 mm)."
   }
 }

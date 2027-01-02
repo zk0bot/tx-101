@@ -653,7 +653,7 @@
       ],
       "delta_vs_c_rev210": "UNCHANGED",
       "spec": "Steel multi-piece keyed \u00d84 mm shaft w/ m=0.6 16T bevel_out + m=0.8 16T spur pinion",
-      "coo_or_bench_gate": "Keyed/pinned stock gears + E-clip grooves + 2\u00d7 F684ZZ bearings"
+      "coo_or_bench_gate": "Keyed/pinned stock gears + 0.30 mm inner-race thrust washers + F684ZZ (gear_base) & pre-G6 S4B-2 MR74ZZ (grip_body_rear)"
     },
     {
       "part_fq": "wrist.j6_transfer_gear",
@@ -666,8 +666,8 @@
         15.7
       ],
       "delta_vs_c_rev210": "UNCHANGED",
-      "spec": "Steel m=0.8 20T transfer spur gear on \u00d84 mm shaft",
-      "coo_or_bench_gate": "Keyed/pinned stock gear + E-clip grooves + 2\u00d7 F684ZZ bearings"
+      "spec": "Steel m=0.8 20T transfer spur gear on \u00d84 mm shaft (pre-G6 extend X=63.00..75.70 mm)",
+      "coo_or_bench_gate": "Keyed/pinned stock gear + 0.30 mm inner-race thrust washers + F684ZZ (gear_base) & pre-G6 S4B-2 MR74ZZ (grip_body_rear)"
     },
     {
       "part_fq": "wrist.j6_rack_pinion",
@@ -681,7 +681,7 @@
       ],
       "delta_vs_c_rev210": "UNCHANGED",
       "spec": "Steel m=0.8 14T rack-drive spur pinion (x=+0.18 profile shift) on \u00d84 mm shaft",
-      "coo_or_bench_gate": "Keyed/pinned stock gear + E-clip grooves + 2\u00d7 F684ZZ bearings"
+      "coo_or_bench_gate": "Keyed/pinned stock gear + 0.30 mm inner-race thrust washers + F684ZZ (gear_base) & pre-G6 S4B-2 MR74ZZ (grip_body_rear)"
     },
     {
       "part_fq": "wrist.pad_r",
@@ -734,7 +734,7 @@
       "recommended_bench_spares": 1,
       "total_bench_kit_qty": 2,
       "locations": [
-        "upper: 1\u00d7 (C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler axle (50.4 N steady / 187.9 N E-stop))"
+        "upper: 1\u00d7 (C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler axle (32.7 N steady / 121.6 N E-stop nominal 13.34 deg wrap; conservative 20.7 deg upper bounds 50.4 / 187.9 N))"
       ]
     },
     {
@@ -860,7 +860,7 @@
       "recommended_bench_spares": 2,
       "total_bench_kit_qty": 8,
       "locations": [
-        "wrist: 6\u00d7 (2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion; pre-G6 S4B-1 wrist_flange relief & S4B-2 grip_body_rear seating/unflanged 684ZZ revision required before cutting))"
+        "wrist: 6\u00d7 (2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (frozen CAD 6\u00d7 F684ZZ; pre-G6 S4B-1 adds 2\u00d7 \u00d811.50\u00d71.25 mm wrist_flange counterbores for 3\u00d7 j6_gear_base F684ZZ, & S4B-2 substitutes 3\u00d7 catalog shielded MR74ZZ [\u00d84\u00d7\u00d87\u00d72.50 mm] in grip_body_rear blind stepped \u00d86.985 \u00b10.010\u00d72.50 mm POM press-fit pockets before cutting))"
       ]
     },
     {
@@ -930,7 +930,7 @@
       "subassembly": "upper",
       "qty_per_arm": 1,
       "recommended_bench_spares": 1,
-      "joint_location": "C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler axle (50.4 N steady / 187.9 N E-stop)",
+      "joint_location": "C-Rev2.11 \u00d818.0 mm smooth flat elbow backside idler axle (32.7 N steady / 121.6 N E-stop nominal 13.34 deg wrap; conservative 20.7 deg upper bounds 50.4 / 187.9 N)",
       "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a73"
     },
     {
@@ -1092,7 +1092,7 @@
       "subassembly": "wrist",
       "qty_per_arm": 6,
       "recommended_bench_spares": 2,
-      "joint_location": "2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (input_pinion, transfer_gear, rack_pinion; pre-G6 S4B-1 wrist_flange relief & S4B-2 grip_body_rear seating/unflanged 684ZZ revision required before cutting)",
+      "joint_location": "2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (frozen CAD 6\u00d7 F684ZZ; pre-G6 S4B-1 adds 2\u00d7 \u00d811.50\u00d71.25 mm wrist_flange counterbores for 3\u00d7 j6_gear_base F684ZZ, & S4B-2 substitutes 3\u00d7 catalog shielded MR74ZZ [\u00d84\u00d7\u00d87\u00d72.50 mm] in grip_body_rear blind stepped \u00d86.985 \u00b10.010\u00d72.50 mm POM press-fit pockets before cutting)",
       "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
     },
     {

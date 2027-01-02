@@ -1,5 +1,5 @@
 {
-  "schema": "tx101_stage2_pre_g6_cad_verification_v1",
+  "schema": "tx101_stage2_pre_g6_cad_verification_v2",
   "variant": "c_rev211",
   "status": "SIM_SCREENING_ONLY",
   "open_gates": "G2-G15 OPEN",
@@ -11,50 +11,86 @@
   "revisions": {
     "S4B_1": {
       "revision_id": "S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE",
-      "counterbore_spec": "2x \u00d811.50 +/-0.10 x 1.25 +/-0.05 mm on wrist_flange +X face at Z = 0.0, 13.6 mm",
+      "counterbore_spec": "2x \u00d811.50 +/-0.10 x 1.25 +/-0.05 mm on wrist_flange +X face at Z = 0.0 (closed circular) & Z = 13.6 mm (intentional clean open-rim C-relief breaking R = 19.00 mm OD by 0.35-0.40 mm to avoid fragile CNC burr lip)",
+      "z13p6_open_rim_breakthrough_mm": 0.35,
       "remaining_solid_web_mm": 3.15,
+      "extended_shaft_neg_x_start_mm": 63.0,
+      "shaft_bore_engagement_mm": 3.9,
+      "shaft_end_to_counterbore_floor_clearance_mm": 0.35,
+      "axial_retention_method": "0.30 mm inner-race thrust washers between spur gears & bearings (zero -X E-clip inside 0.25 mm flange-to-floor gap)",
       "revised_solid_is_valid": true,
+      "adjacent_part_clashes_mm3": {
+        "wrist_collar": 0.0,
+        "j5_motor": 0.0,
+        "j6_gear_base": 0.0,
+        "extended_j6_shafts": 0.0
+      },
       "frozen_total_clash_mm3": 141.513,
       "revised_total_clash_mm3": 0.0,
       "per_shaft": {
         "Z_0.0mm": {
           "frozen_wf_clash_mm3": 70.7565,
           "revised_wf_clash_mm3": 0.0,
-          "revised_gears_clash_mm3": 0.0
+          "revised_extended_gears_clash_mm3": 0.0
         },
         "Z_13.6mm": {
           "frozen_wf_clash_mm3": 70.7565,
           "revised_wf_clash_mm3": 0.0,
-          "revised_gears_clash_mm3": 0.0
+          "revised_extended_gears_clash_mm3": 0.0
         },
         "Z_28.0mm": {
           "frozen_wf_clash_mm3": 0.0,
           "revised_wf_clash_mm3": 0.0,
-          "revised_gears_clash_mm3": 0.0
+          "revised_extended_gears_clash_mm3": 0.0
         }
       },
       "verified_zero_clash": true
     },
     "S4B_2": {
       "revision_id": "S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE",
-      "bearing_revision_spec": "3x unflanged 684ZZ (\u00d84 x \u00d89 x 4.00 mm) seated at X = 72.70..76.70 mm (+0.20 mm clear of X=72.50 gears, +0.10 mm clear of X=76.80 bevel_cap, +0.80 mm clear of X=77.50 14T pinion)",
+      "bearing_revision_spec": "3x catalog shielded MR74ZZ (\u00d84 x \u00d87 x 2.50 mm, Cr=255-310 N / C0r=107-115 N > 7.5x stall FoS) seated in blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets at flush-bolted X = 72.80..75.30 mm with \u00d85.20 mm clearance bore behind & 0.30 mm inner-race thrust washers",
+      "revised_grip_body_rear_is_valid": true,
+      "flush_bolted_assembly_checked": true,
+      "integral_pos_x_pom_shoulder_mm": {
+        "Z_0.0mm": 0.7,
+        "Z_13.6mm": 1.0,
+        "Z_28.0mm": 1.0
+      },
+      "flush_bolted_clearances_mm": {
+        "to_m0p8_spur_gears_x72p50": 0.3,
+        "to_bcap_flush_x76p30": 1.0,
+        "to_bcap_flush_wc_after_dual_tol": 0.72,
+        "pom_web_to_rack_l_track": 1.8,
+        "to_14t_rack_pinion_x77p50": 2.2
+      },
+      "extended_transfer_shaft_pos_x_end_mm": 75.7,
+      "transfer_shaft_blind_pom_back_wall_mm": 0.6,
+      "rejected_unflanged_684zz_flush_bcap_clash_mm3": 1.957,
+      "adjacent_part_clashes_mm3": {
+        "gbr_rev_vs_j6_gear_base": 0.0,
+        "gbr_rev_vs_bcap_flush": 0.0,
+        "gbr_rev_vs_extended_j6_shafts": 0.0
+      },
       "frozen_total_clash_mm3": 11.247,
       "revised_total_clash_mm3": 0.0,
       "per_shaft": {
         "Z_0.0mm": {
           "frozen_f684zz_vs_bevel_cap_clash_mm3": 0.0,
-          "revised_684zz_vs_bevel_cap_clash_mm3": 0.0,
-          "revised_684zz_vs_gears_clash_mm3": 0.0
+          "revised_mr74zz_vs_gbr_rev_clash_mm3": 0.0,
+          "revised_mr74zz_vs_bcap_flush_clash_mm3": 0.0,
+          "revised_mr74zz_vs_extended_gears_clash_mm3": 0.0
         },
         "Z_13.6mm": {
           "frozen_f684zz_vs_bevel_cap_clash_mm3": 11.247,
-          "revised_684zz_vs_bevel_cap_clash_mm3": 0.0,
-          "revised_684zz_vs_gears_clash_mm3": 0.0
+          "revised_mr74zz_vs_gbr_rev_clash_mm3": 0.0,
+          "revised_mr74zz_vs_bcap_flush_clash_mm3": 0.0,
+          "revised_mr74zz_vs_extended_gears_clash_mm3": 0.0
         },
         "Z_28.0mm": {
           "frozen_f684zz_vs_bevel_cap_clash_mm3": 0.0,
-          "revised_684zz_vs_bevel_cap_clash_mm3": 0.0,
-          "revised_684zz_vs_gears_clash_mm3": 0.0
+          "revised_mr74zz_vs_gbr_rev_clash_mm3": 0.0,
+          "revised_mr74zz_vs_bcap_flush_clash_mm3": 0.0,
+          "revised_mr74zz_vs_extended_gears_clash_mm3": 0.0
         }
       },
       "verified_zero_clash": true
@@ -67,6 +103,7 @@
       ],
       "guard_brk_cut_z_mm": 29.8,
       "bracket_top_edge_above_zi_mm": 5.0,
+      "fixed_slotted_bracket_height_mm": 29.4,
       "revised_guard_is_valid": true,
       "revised_guard_volume_cm3": 41.03,
       "upper_arm_clashes_mm3": {
@@ -80,24 +117,30 @@
       },
       "belt_idler_extremes": {
         "wc_loose": {
+          "center_distance_mm": 161.25,
           "zi_mm": 18.687,
-          "frozen_guard_vs_idler_clash_mm3": 39.9073,
+          "fixed_bracket_height_mm": 29.4,
+          "frozen_guard_vs_idler_clash_mm3": 127.5247,
           "revised_guard_vs_belt_clash_mm3": 0.0,
           "revised_guard_vs_idler_clash_mm3": 0.0,
           "belt_vs_idler_clash_mm3": 0.0,
           "belt_vs_u_cross_tie_clash_mm3": 0.0
         },
         "nominal": {
+          "center_distance_mm": 161.3,
           "zi_mm": 20.927,
-          "frozen_guard_vs_idler_clash_mm3": 446.7252,
+          "fixed_bracket_height_mm": 29.4,
+          "frozen_guard_vs_idler_clash_mm3": 506.1186,
           "revised_guard_vs_belt_clash_mm3": 0.0,
           "revised_guard_vs_idler_clash_mm3": 0.0,
           "belt_vs_idler_clash_mm3": 0.0,
           "belt_vs_u_cross_tie_clash_mm3": 0.0
         },
         "wc_tight": {
+          "center_distance_mm": 161.35,
           "zi_mm": 24.328,
-          "frozen_guard_vs_idler_clash_mm3": 645.0922,
+          "fixed_bracket_height_mm": 29.4,
+          "frozen_guard_vs_idler_clash_mm3": 646.8159,
           "revised_guard_vs_belt_clash_mm3": 0.0,
           "revised_guard_vs_idler_clash_mm3": 0.0,
           "belt_vs_idler_clash_mm3": 0.0,
@@ -105,18 +148,49 @@
         }
       },
       "live_occt_rom_discovery": {
-        "frozen_f_shell_hi_x0_mm": 50.5,
+        "frozen_f_shell_x0_mm": 50.5,
         "q3_neg115_clash_with_frozen_f_shell_hi_mm3": 95.3891,
         "clash_max_x_in_forearm_frame_mm": 53.244,
-        "mandatory_f_shell_hi_proximal_trim_x0_mm": 54.0,
+        "mandatory_symmetric_f_shell_proximal_trim_x0_mm": 54.0,
+        "trimmed_exact_frozen_shells_no_radius_drift": true,
         "f_cross_tie_x_span_mm": [
           54.0,
           70.0
         ],
         "axial_margin_at_q3_neg115_mm": 0.756,
+        "exact_min_3d_euclidean_clearance_mm": 0.7563,
+        "exact_min_3d_clearance_q3_deg": -115,
         "dual_pcabs_worst_case_tol_mm": 0.4,
+        "remaining_3d_clearance_after_dual_pcabs_tol_mm": 0.3563,
         "revised_f_shell_hi_is_valid": true,
-        "revised_f_shell_hi_vs_f_cross_tie_clash_mm3": 0.0
+        "revised_f_shell_lo_is_valid": true,
+        "internal_fore_clashes_f_shell_hi_mm3": {
+          "j3_axle": 0.0,
+          "j3_out_enc": 0.0,
+          "j3_pulley_44t": 0.0,
+          "f_spine_pos": 0.0,
+          "f_spine_neg": 0.0,
+          "j4_motor": 0.0,
+          "j4_thermal_saddle": 0.0,
+          "j4_bevel_pinion": 0.0,
+          "j4_bevel_guard": 0.0,
+          "f_shell_lo": 0.0,
+          "f_cross_tie": 0.0
+        },
+        "internal_fore_clashes_f_shell_lo_mm3": {
+          "j3_axle": 0.0,
+          "j3_out_enc": 0.0,
+          "j3_pulley_44t": 0.0,
+          "f_spine_pos": 0.0,
+          "f_spine_neg": 0.0,
+          "j4_motor": 0.0,
+          "j4_thermal_saddle": 0.0,
+          "j4_bevel_pinion": 0.0,
+          "j4_bevel_guard": 0.0,
+          "f_shell_hi": 0.0,
+          "f_cross_tie": 0.0
+        },
+        "max_internal_fore_clash_mm3": 0.0
       },
       "q3_rom_angles_deg": [
         -115,
@@ -129,6 +203,8 @@
       ],
       "q3_rom_pairs_checked": 84,
       "q3_rom_max_clash_mm3": 0.0,
+      "dense_1deg_sweep_angles_checked": 231,
+      "dense_1deg_sweep_max_clash_mm3": 0.0,
       "verified_zero_clash": true
     }
   }

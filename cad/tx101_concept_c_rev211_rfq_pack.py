@@ -67,16 +67,16 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-04: Ø20 js6 OD, wall concentricity <= 0.020 mm across full 76.6 mm length",
     },
     "wrist.j6_gear_base": {
-        "iso_fit_callout": "3x rear-wall F684ZZ bearing pockets Ø9.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm (mates 3x opposing pockets in wrist.grip_body_rear = 6x total; G6 PRE-MACHINING ACTION S4B-1: add 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm flange relief counterbores on mating wrist.wrist_flange +X face & extend shafts to X=63.20 mm so 1.00 mm F684ZZ flange clears flush-bolted wrist_flange); 16T->20T->14T gear center true position +/-0.025 mm",
+        "iso_fit_callout": "3x rear-wall F684ZZ bearing pockets Ø9.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm (mates 3x opposing grip_body_rear seats; G6 PRE-MACHINING ACTION S4B-1: add 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm flange relief counterbores on mating wrist.wrist_flange +X face [closed circular at Z=0.0; intentional clean open-rim C-relief breaking R=19.00 mm by 0.35-0.40 mm at Z=13.6] & extend 3x shafts to X=63.00 mm w/ 0.30 mm inner-race thrust washers so 1.00 mm F684ZZ flange clears flush-bolted wrist_flange); 16T->20T->14T gear center true position +/-0.025 mm",
         "surface_finish_ra_um": 0.8,
         "finish_spec": "Raw 6061-T6 (preserves H7 pockets & direct thermal-bridge pad to j6_motor_sleeve)",
-        "cmm_checkpoint": "CMM-05: Mated pair 6x Ø9 H7 F684ZZ pockets (3x in j6_gear_base rear wall + 3x opposing in grip_body_rear; verify S4B-1 wrist_flange relief & S4B-2 grip_body_rear seating revision before cutting), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
+        "cmm_checkpoint": "CMM-05: Mated pair 3x Ø9 H7 F684ZZ pockets in j6_gear_base rear wall + 3x opposing grip_body_rear seats (verify S4B-1 wrist_flange relief & S4B-2 3x MR74ZZ Ø6.985 +/-0.010 x 2.50 mm blind POM press-fit pockets before cutting), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
     },
     "wrist.grip_body_rear": {
-        "iso_fit_callout": "3x opposing Ø9.000 +0.015/-0.000 mm (H7) bearing pockets at Z = 0.0, 13.6, 28.0 mm (G6 PRE-MACHINING ACTION S4B-2: switch opposing rear seats to unflanged 684ZZ [preferred], or retain 3.20 mm Z=0.0 web while adding j6_bevel_cap -X/-Z flange relief at Z=13.6/28.0 before cutting); 2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track depth 6.25 +/-0.03 mm (0.19-0.31 mm WC axial clearance); built-in 0.60/69.60 mm end stops",
+        "iso_fit_callout": "G6 PRE-MACHINING ACTION S4B-2: mill 3x opposing blind stepped Ø6.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets at Z = 0.0, 13.6, 28.0 mm for 3x catalog shielded MR74ZZ bearings (Ø4xØ7x2.50 mm; supersedes frozen Ø9 H7 F684ZZ seats; leaves integral 0.70 mm Z=0 / 1.00 mm Z=13.6,28.0 solid +X POM shoulder, Ø5.20 mm clearance bore behind, +0.30 mm flush gear / +1.00 mm flush j6_bevel_cap / +1.80 mm rack-track web clearances; extend j6_transfer_gear shaft to X=75.70 mm); 2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track depth 6.25 +/-0.03 mm (0.19-0.31 mm WC axial clearance); built-in 0.60/69.60 mm end stops",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, zero coolant crazing)",
-        "cmm_checkpoint": "CMM-06: 3x opposing Ø9 H7 pockets (per S4B-2 G6 revision) & 2x Ø3 H7 dowel alignment, T-slot pocket depth 6.25 +/-0.03 mm, 3.60 mm roof thickness",
+        "cmm_checkpoint": "CMM-06: 3x opposing S4B-2 MR74ZZ blind stepped Ø6.985 +/-0.010 x 2.50 mm POM press-fit pockets (0.70/1.00 mm solid +X shoulders) & 2x Ø3 H7 dowel alignment, T-slot pocket depth 6.25 +/-0.03 mm, 3.60 mm roof thickness",
     },
     "wrist.grip_body_front": {
         "iso_fit_callout": "2x Ø3.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; 3.40 +/-0.10 mm ISO 13857 front slots; standalone thickness 14.25 +/-0.05 mm (14.30 mm nominal / 14.22..14.38 mm WC flush-bolted distance from front face to 14T pinion at X=83.50 mm = 7.11x ISO 13857 Table 4 2.0 mm min)",
@@ -115,16 +115,28 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-10: Z-lap fit & 2x M2x0.4 tapped holes TP Ø0.05 mm at X=101.50, 106.00 mm to rack_r / rack_l, jaw-neck fillet >= R1.5 mm, pad mounting face parallelism <= 0.05 mm",
     },
     "wrist.wrist_flange": {
-        "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); 4x M3x10 bolt pattern to j6_gear_base; G6 PRE-MACHINING ACTION S4B-1: add 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on +X mating face at Z = 0.0, 13.6 mm (3.15 mm remaining solid web) to clear flush-bolted F684ZZ 1.00 mm flanges",
+        "iso_fit_callout": "ISO 2768-mK (+/-0.10 mm); 4x M3x10 bolt pattern to j6_gear_base; G6 PRE-MACHINING ACTION S4B-1: add 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on +X mating face at Z = 0.0 (closed circular pocket) & Z = 13.6 mm (intentional clean open-rim C-relief breaking R=19.00 mm OD by 0.35-0.40 mm to avoid fragile CNC burr lip; 3.15 mm remaining solid web) to clear flush-bolted F684ZZ 1.00 mm flanges",
         "surface_finish_ra_um": 1.6,
         "finish_spec": "MIL-A-8625 Type II matte anodize (mask +X j6_gear_base datum face)",
-        "cmm_checkpoint": "Standard FAI + verify S4B-1 2x Ø11.50 x 1.25 mm F684ZZ flange relief counterbores prior to cutting",
+        "cmm_checkpoint": "Standard FAI + verify S4B-1 2x Ø11.50 x 1.25 mm F684ZZ flange relief counterbores (incl. clean deburred open-rim C-relief at Z=13.6) prior to cutting",
     },
     "upper.j3_elbow_belt_guard": {
-        "iso_fit_callout": "+/-0.20 mm PC-ABS general; G6 PRE-FABRICATION ACTION S3: MANDATORY pre-G6 CAD revision (fix dome_study.py:210 b_bot=-pi/2-phi_bot, shift nominal u_idler_z 17.10 -> 20.93 mm, raise stadium span to z_stad = 18.60..24.80 mm [z_axle_limit = 25.10 mm] & brk_cut_z >= 29.80 mm) before printing/molding so WC short-belt + long-CD (z_i = 24.328 mm) + +/-0.20 mm PC-ABS tol stays >= +0.572 mm axle-slot clear & >= +0.272 mm top-boss clear",
+        "iso_fit_callout": "+/-0.20 mm PC-ABS general; G6 PRE-FABRICATION ACTION S3: MANDATORY pre-G6 CAD revision (fix dome_study.py:210 b_bot=-pi/2-phi_bot, shift nominal u_idler_z 17.10 -> 20.93 mm, raise stadium span to z_stad = 18.60..24.80 mm [z_axle_limit = 25.10 mm] & brk_cut_z >= 29.80 mm; paired w/ fore.f_shell_hi/lo proximal trim f_sh_x0: 50.5 -> 54.0 mm) before printing/molding so WC short-belt + long-CD (z_i = 24.328 mm) + +/-0.20 mm PC-ABS tol stays >= +0.572 mm axle-slot clear & >= +0.272 mm top-boss clear",
         "surface_finish_ra_um": 3.2,
         "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal on 2-piece clamshell split seams",
-        "cmm_checkpoint": "Dry-fit check verifying S3 mandatory z_stad = 18.60..24.80 mm stadium blister & brk_cut_z >= 29.80 mm across full 5.80 mm idler travel (z_i = 18.60..24.40 mm)",
+        "cmm_checkpoint": "Dry-fit check verifying S3 mandatory z_stad = 18.60..24.80 mm stadium blister & brk_cut_z >= 29.80 mm across full 5.80 mm idler travel (z_i = 18.60..24.40 mm) & q3=-115 deg clearance to trimmed fore.f_shell_hi",
+    },
+    "fore.f_shell_hi": {
+        "iso_fit_callout": "+/-0.20 mm PC-ABS general; G6 PRE-FABRICATION ACTION S3: MANDATORY +3.5 mm proximal trim (f_sh_x0: 50.5 -> 54.0 mm, span X = 54.0..149.0 mm, keeping R_out=33.0..32.5 / R_in=30.5..30.0 & vx=96,118,140 mm top vents) eliminating the 95.39 mm3 q3=-115 deg clash against raised S3 j3_elbow_belt_guard with +0.7563 mm 3D clearance (> 0.40 mm dual PC-ABS tol) while covering 100% of f_cross_tie (X = 54.0..70.0 mm)",
+        "surface_finish_ra_um": 3.2,
+        "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal on clamshell split seam",
+        "cmm_checkpoint": "Dry-fit check confirming S3 proximal edge at X = 54.0 mm clears raised j3_elbow_belt_guard at q3 = -115 deg by >= +0.35 mm after dual PC-ABS tolerances & covers f_cross_tie",
+    },
+    "fore.f_shell_lo": {
+        "iso_fit_callout": "+/-0.20 mm PC-ABS general; G6 PRE-FABRICATION ACTION S3 (symmetric clamshell match): trim proximal edge symmetrically with fore.f_shell_hi (f_sh_x0: 50.5 -> 54.0 mm, span X = 54.0..149.0 mm) eliminating the 3.5 mm proximal clamshell overhang step while retaining 100% f_cross_tie (X = 54.0..70.0 mm) coverage & zero internal forearm interference",
+        "surface_finish_ra_um": 3.2,
+        "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal on clamshell split seam",
+        "cmm_checkpoint": "Dry-fit check confirming flush proximal clamshell alignment with trimmed fore.f_shell_hi at X = 54.0 mm & zero internal interference",
     },
     "upper.u_cross_tie": {
         "iso_fit_callout": "2x Ø3.000 H7 dowel holes + 4x M4 tapped ends; 38.60 +/-0.05 mm spine-to-spine width",

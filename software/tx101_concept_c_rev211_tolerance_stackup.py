@@ -264,6 +264,8 @@ def _assert_live_cross_file_parity(kit: dict[str, Any], rfq: dict[str, Any]) -> 
         ),
         "rfq_cmm10_tp_0p05": "TP Ø0.05 mm" in cmm_by_id["CMM-10"],
         "rfq_pcabs_guard_tol_0p20": "+/-0.20 mm" in by_rfq["upper.j3_elbow_belt_guard"]["iso_fit_callout"],
+        "rfq_f_shell_hi_s3_flagged": "54.0 mm" in by_rfq["fore.f_shell_hi"]["iso_fit_callout"],
+        "rfq_f_shell_lo_s3_flagged": "54.0 mm" in by_rfq["fore.f_shell_lo"]["iso_fit_callout"],
         "rfq_wrist_flange_s4b1_flagged": "S4B-1" in by_rfq["wrist.wrist_flange"]["iso_fit_callout"],
         "rfq_grip_body_rear_s4b2_flagged": "S4B-2" in by_rfq["wrist.grip_body_rear"]["iso_fit_callout"],
     }
@@ -357,19 +359,19 @@ def build_tolerance_stackup() -> dict[str, Any]:
         ),
         _linear_stack(
             "S4A_J6_F684ZZ_RADIAL_POCKET_FIT",
-            "J6 Gearbox & Split Palm (F684ZZ)",
+            "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
             [
-                ("j6_gear_base / grip_body_rear Ø9 H7 pockets", +1.0, 9.000, 9.015),
-                ("F684ZZ / 684ZZ ISO 492 OD (0/-0.008)", -1.0, 8.992, 9.000),
+                ("j6_gear_base Ø9 H7 rear-wall pockets (3x F684ZZ)", +1.0, 9.000, 9.015),
+                ("F684ZZ ISO 492 OD (0/-0.008)", -1.0, 8.992, 9.000),
             ],
             req_min_mm=0.000,
             req_max_mm=0.030,
-            units_note="Diametral clearance across all 6x Ø9 H7 pockets (3x gear_base + 3x grip_body_rear)",
-            g6_note="PASS (WC 0.000..+0.023 mm): textbook H7 slip fit across all 6x Ø9 mm bearing pockets.",
+            units_note="Diametral clearance across 3x Ø9 H7 j6_gear_base pockets (3x opposing grip_body_rear seats use MR74ZZ Ø6.985 +/-0.010 mm light POM press-fit per S4B_2)",
+            g6_note="PASS (WC 0.000..+0.023 mm): textbook H7 slip fit in 6061 j6_gear_base (3x opposing POM seats use -0.025..-0.005 mm light Delrin interference for MR74ZZ per S4B_2).",
         ),
         _linear_stack(
             "S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE",
-            "J6 Gearbox & Split Palm (F684ZZ)",
+            "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
             [
                 ("flush-bolted j6_gear_base -X face to wrist_flange +X face gap (0.00 +/-0.05 mm)", +1.0, -0.05, 0.05),
                 ("F684ZZ outer flange width C1 (1.00 +0.00/-0.05 mm, Ø10.3 mm)", -1.0, 0.95, 1.00),
@@ -379,14 +381,14 @@ def build_tolerance_stackup() -> dict[str, Any]:
             units_note="Axial clearance of -X-seated F684ZZ 1.00 mm flange against solid wrist_flange (X=59.3..63.7, R=19.0 mm) at Z=0.0 & Z=13.6 mm",
             g6_note=(
                 "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -1.0500..-0.9000 mm CLASH into solid wrist_flange + blind shaft start X=66.00 gives only 0.90 mm engagement): "
-                "Mandatory pre-machining G6 revision -> cut 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on wrist_flange +X face at Z=0.0, 13.6 mm "
-                "(3.15 mm solid 6061 web remaining; yields +0.20..+0.35 mm WC flange clearance) + extend 3x J6 shafts to X=63.20 mm w/ DIN 6799 E-clip grooves "
-                "(retains +0.50..+0.77 mm WC barrel recess inside j6_gear_base 3.60 mm rear wall, +1.00..+1.27 mm clear of X=68.0..72.5 gears)."
+                "Mandatory pre-machining G6 revision -> cut 2x Ø11.50 +/-0.10 x 1.25 +/-0.05 mm relief counterbores on wrist_flange +X face at Z=0.0 (closed circular) & Z=13.6 mm "
+                "(intentional clean open-rim C-relief breaking R=19.00 mm OD by 0.35-0.40 mm to avoid fragile CNC burr lip; 3.15 mm solid 6061 web remaining; yields +0.20..+0.35 mm WC flange clearance) "
+                "+ extend 3x J6 shafts to X=63.00 mm (97.5% bore engagement, +0.35 mm clear of X=62.65 floor) with 0.30 mm inner-race thrust washers between gears and bearings (zero -X E-clip inside 0.25 mm counterbore gap)."
             ),
         ),
         _linear_stack(
             "S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE",
-            "J6 Gearbox & Split Palm (F684ZZ)",
+            "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
             [
                 ("j6_bevel_cap -Z bottom wall (Z = 16.20 +/-0.05 mm)", +1.0, 16.15, 16.25),
                 ("Z=13.60 +/-0.025 mm rear_ear pocket center", -1.0, 13.575, 13.625),
@@ -396,10 +398,11 @@ def build_tolerance_stackup() -> dict[str, Any]:
             req_max_mm=3.00,
             units_note="Radial clearance of +X-seated F684ZZ flange at Z=13.6 mm rear_ear against j6_bevel_cap -Z wall (Z=16.20 mm)",
             g6_note=(
-                "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; -X seating at X=73.0 clashes -0.50 mm into gears; "
-                "Z=0.0 3.20 mm wall leaves only +0.15..+0.37 mm barrel recess / +0.20..+0.45 mm to 14T pinion): "
-                "Mandatory pre-machining G6 revision -> switch the 3x opposing grip_body_rear seats to unflanged 684ZZ (Ø4xØ9x4.0 mm) in Ø9 H7 pockets with axial retention "
-                "(preferred: zero flange clash at both Z=0.0 and Z=13.6), OR retain 3.20 mm Z=0.0 web (+0.20..+0.45 mm WC to X=77.50 pinion) while relief-cutting j6_bevel_cap -X/-Z at Z=13.6/28.0 + extending transfer shaft to X=77.8 mm."
+                "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; wider 4.00 mm unflanged 684ZZ also lacks axial retention in 3.20/3.50 mm POM walls and clashes 1.957 mm3 when j6_bevel_cap bolts flush): "
+                "Mandatory pre-machining G6 revision -> switch the 3x opposing grip_body_rear seats to catalog shielded MR74ZZ (Ø4xØ7x2.50 mm, Cr=255-310 N / C0r=107-115 N >7.5x stall FoS) "
+                "seated in blind stepped Ø6.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets (-0.025..-0.005 mm DuPont Delrin interference) from -X datum face with Ø5.20 mm clearance bore behind "
+                "(integral 0.70 mm Z=0 / 1.00 mm Z=13.6,28.0 solid +X POM shoulder; flush-bolted clearances +0.30 mm gears [>=+0.20 mm WC], +1.00 mm j6_bevel_cap [+0.72 mm WC], +1.80 mm rack_l_track web, +2.20 mm 14T pinion) "
+                "+ extend j6_transfer_gear shaft to X=75.70 mm (100% 2.50 mm bore engagement, 0.60 mm inside blind POM rear_ear wall)."
             ),
         ),
         _linear_stack(
@@ -428,9 +431,9 @@ def build_tolerance_stackup() -> dict[str, Any]:
         ),
         _linear_stack(
             "S4E_J6_F684ZZ_INNER_SHAFT_FIT",
-            "J6 Gearbox & Split Palm (F684ZZ)",
+            "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
             [
-                ("F684ZZ / 684ZZ ISO 492 inner bore (Ø4.000 +0.000/-0.008 mm)", +1.0, 3.992, 4.000),
+                ("F684ZZ / MR74ZZ ISO 492 inner bore (Ø4.000 +0.000/-0.008 mm)", +1.0, 3.992, 4.000),
                 ("J6 Ø4.000 js6 (+/-0.004 mm) gear shafts", -1.0, 3.996, 4.004),
             ],
             req_min_mm=-0.015,
@@ -602,7 +605,8 @@ def build_tolerance_stackup() -> dict[str, Any]:
             f"MANDATORY pre-G6 revision: (1) fix b_bot=-pi/2-phi_bot in dome_study.py:210 & shift nominal u_idler_z to 20.93 mm; "
             f"(2) cut {recommended_bracket_slot_travel_mm:.2f} mm vertical M5 slot travel (z_i={recommended_bracket_slot_z_range[0]:.2f}..{recommended_bracket_slot_z_range[1]:.2f} mm) on hardened steel j3_elbow_idler bracket; "
             f"(3) raise j3_elbow_belt_guard stadium to z_stad={g6_revised_z_stad_lo:.2f}..{g6_revised_z_stad_hi:.2f} mm (z_axle_limit={g6_revised_axle_limit:.2f} mm -> +{g6_revised_wc_axle_clr:.3f} mm WC clear, wall +{g6_revised_wc_wall_clr:.3f} mm WC clear) "
-            f"and raise brk_cut_z >= {g6_revised_brk_cut_z_min:.2f} mm (+{g6_revised_wc_boss_clr:.3f} mm WC clear over {g6_slotted_bracket_top_edge_above_zi_mm:.2f} mm M5 top boss)."
+            f"and raise brk_cut_z >= {g6_revised_brk_cut_z_min:.2f} mm (+{g6_revised_wc_boss_clr:.3f} mm WC clear over {g6_slotted_bracket_top_edge_above_zi_mm:.2f} mm M5 top boss); "
+            f"(4) trim fore.f_shell_hi & fore.f_shell_lo symmetrically +3.5 mm (f_sh_x0: 50.5 -> 54.0 mm) clearing the raised elbow guard at q3=-115 deg by +0.7563 mm 3D (> 0.40 mm dual PC-ABS tol) while covering 100% of f_cross_tie (X=54.0..70.0 mm)."
         ),
     }
 
@@ -700,7 +704,7 @@ def verify_stackup_invariants(audit: dict[str, Any]) -> dict[str, Any]:
         ),
         "live_cross_file_cad_rfq_kit_parity_all_true": (
             all(audit["anchored_ssots"]["live_cross_file_checks"].values())
-            and len(audit["anchored_ssots"]["live_cross_file_checks"]) == 11
+            and len(audit["anchored_ssots"]["live_cross_file_checks"]) == 13
         ),
         "honesty_and_zero_quote_fences": (
             audit["status"] == "SIM_SCREENING_ONLY"
@@ -726,7 +730,7 @@ def render_markdown(audit: dict[str, Any], inv: dict[str, Any]) -> str:
         "# TX-101 Stage-2 `Concept C-Rev2.11` — First-Article Subassembly Tolerance Stack-Up & Fit-Sensitivity Audit",
         "",
         "> **Status:** `SIM_SCREENING_ONLY` · **Physical Bench Gates:** `G2–G15 OPEN` · **`stage2_full_metal_ready = false`** · **Stage-1 Bench Order:** `GO_STAGE1_BENCH_ONLY` *(Founder `HOLD`, zero spend)* · **Zero Fabricated Quotes**",
-        f"> **Deterministic Verification (`{audit['total_chain_count']}` Total Chains = `{audit['linear_stack_count']}` Linear + `{audit['nonlinear_stack_count']}` Nonlinear):** **`{audit['chains_pass_count']}` PASS** + **`{audit['chains_g6_cad_action_required_count']}` `G6_CAD_ACTION_REQUIRED`** pre-machining findings against the frozen Round-11 R2 CAD baseline · `{inv['checks_passed']}/{inv['checks_total']}` automated invariants PASS (`11/11` live CAD/RFQ/Kit cross-file checks).",
+        f"> **Deterministic Verification (`{audit['total_chain_count']}` Total Chains = `{audit['linear_stack_count']}` Linear + `{audit['nonlinear_stack_count']}` Nonlinear):** **`{audit['chains_pass_count']}` PASS** + **`{audit['chains_g6_cad_action_required_count']}` `G6_CAD_ACTION_REQUIRED`** pre-machining findings against the frozen Round-11 R2 CAD baseline · `{inv['checks_passed']}/{inv['checks_total']}` automated invariants PASS (`{len(audit['anchored_ssots']['live_cross_file_checks'])}/{len(audit['anchored_ssots']['live_cross_file_checks'])}` live CAD/RFQ/Kit cross-file checks).",
         "> **Primary Anchors:** [`cad/tx101_concept_c_rev2_dome_study.py`](../cad/tx101_concept_c_rev2_dome_study.py), [`docs/concept_c_rev211_rfq_pack.json`](concept_c_rev211_rfq_pack.json), [`docs/concept_c_rev211_hardware_kit.json`](concept_c_rev211_hardware_kit.json), ISO 286-2 (`H7`/`js6`/`m6`), ISO 492 (Normal bearing class), ISO 13050 (`±0.50 mm` belt length), ISO 13857 Table 4.",
         "",
         "---",
@@ -768,15 +772,15 @@ def render_markdown(audit: dict[str, Any], inv: dict[str, Any]) -> str:
         f"- **Belt-Only `±0.50 mm` Travel:** `{bs['belt_only_idler_travel_mm']:.3f} mm` (`z_i = {bs['corners']['belt_long_cd_nominal']['solved_idler_z_mm']:.3f} .. {bs['corners']['belt_short_cd_nominal']['solved_idler_z_mm']:.3f} mm`).",
         f"- **Combined Belt `±0.50 mm` + Center-Distance `±0.05 mm` Worst-Case Travel:** **`{bs['wc_combined_belt_plus_cd_travel_mm']:.3f} mm`** (`z_i = {bs['corners']['wc_loose_long_belt_short_cd']['solved_idler_z_mm']:.3f} .. {bs['corners']['wc_tight_short_belt_long_cd']['solved_idler_z_mm']:.3f} mm`); remains short-mountable (`+{bs['corners']['wc_tight_short_belt_long_cd']['positive_takeup_slack_mm']:.3f} mm` slack).",
         f"- **Frozen Rev2.11 Guard vs Exact `b_bot = -pi/2 - phi_bot` & `±{bs['pcabs_guard_rfq_tol_mm']:.2f} mm` PC-ABS RFQ Tolerance (`G6_CAD_ACTION_REQUIRED`):** Frozen Rev2.11 CAD (`dome_study.py:210`) used `b_bot = -pi/2 + phi_bot` (`-1.131 mm` systematic belt undercount, placing `z_stad = 17.10..18.70 mm`). Under exact `b_bot = -pi/2 - phi_bot`, nominal `z_i` shifts to **`{bs['corners']['nominal']['solved_idler_z_mm']:.3f} mm`** and WC tight `z_i` shifts to **`{bs['corners']['wc_tight_short_belt_long_cd']['solved_idler_z_mm']:.3f} mm`** (`{bs['wc_tight_nominal_axle_clearance_mm']:+.3f} mm` nominal / **`{bs['wc_tight_axle_clearance_with_pcabs_tol_mm']:+.3f} mm` WC interference** into frozen `-Y` axle slot under `±{bs['pcabs_guard_rfq_tol_mm']:.2f} mm` PC-ABS tol; `brk_cut_z = {bs['frozen_cad_brk_cut_z_mm']:.2f} mm` clashes `{bs['wc_tight_top_boss_clearance_with_pcabs_tol_mm']:+.3f} mm` into the `{bs['g6_slotted_bracket_top_edge_above_zi_mm']:.2f} mm` M5 top boss).",
-        f"- **MANDATORY Pre-G6 Revision (`S3`):** (1) Fix `b_bot = -pi/2 - phi_bot` in `dome_study.py:210` & shift nominal `u_idler_z` to `20.93 mm`; (2) cut **`{bs['recommended_g6_bracket_slot_travel_mm']:.2f} mm`** vertical `M5` slot travel (`z_i = {bs['recommended_g6_bracket_z_range_mm'][0]:.2f} .. {bs['recommended_g6_bracket_z_range_mm'][1]:.2f} mm`) on the hardened steel `j3_elbow_idler` bracket; (3) raise `j3_elbow_belt_guard` stadium to **`z_stad = {bs['mandatory_g6_guard_z_stad_range_mm'][0]:.2f} .. {bs['mandatory_g6_guard_z_stad_range_mm'][1]:.2f} mm`** (yielding **`+{bs['g6_revised_wc_axle_clearance_with_pcabs_tol_mm']:.3f} mm`** axle-slot & **`+{bs['g6_revised_wc_wall_clearance_with_pcabs_tol_mm']:.3f} mm`** wall WC clearance even with `±{bs['pcabs_guard_rfq_tol_mm']:.2f} mm` PC-ABS tolerance) and raise `brk_cut_z >= {bs['mandatory_g6_guard_brk_cut_z_min_mm']:.2f} mm` (`+{bs['g6_revised_wc_top_boss_clearance_with_pcabs_tol_mm']:.3f} mm` WC top-boss clear) before printing/molding.",
+        f"- **MANDATORY Pre-G6 Revision (`S3`):** (1) Fix `b_bot = -pi/2 - phi_bot` in `dome_study.py:210` & shift nominal `u_idler_z` to `20.93 mm`; (2) cut **`{bs['recommended_g6_bracket_slot_travel_mm']:.2f} mm`** vertical `M5` slot travel (`z_i = {bs['recommended_g6_bracket_z_range_mm'][0]:.2f} .. {bs['recommended_g6_bracket_z_range_mm'][1]:.2f} mm`) on the hardened steel `j3_elbow_idler` bracket; (3) raise `j3_elbow_belt_guard` stadium to **`z_stad = {bs['mandatory_g6_guard_z_stad_range_mm'][0]:.2f} .. {bs['mandatory_g6_guard_z_stad_range_mm'][1]:.2f} mm`** (yielding **`+{bs['g6_revised_wc_axle_clearance_with_pcabs_tol_mm']:.3f} mm`** axle-slot & **`+{bs['g6_revised_wc_wall_clearance_with_pcabs_tol_mm']:.3f} mm`** wall WC clearance even with `±{bs['pcabs_guard_rfq_tol_mm']:.2f} mm` PC-ABS tolerance) and raise `brk_cut_z >= {bs['mandatory_g6_guard_brk_cut_z_min_mm']:.2f} mm` (`+{bs['g6_revised_wc_top_boss_clearance_with_pcabs_tol_mm']:.3f} mm` WC top-boss clear); (4) trim `fore.f_shell_hi` & `fore.f_shell_lo` symmetrically `+3.5 mm` (`f_sh_x0: 50.5 → 54.0 mm`), clearing the raised elbow guard at `q3 = -115°` by `+0.7563 mm` 3D (`> 0.40 mm` dual PC-ABS tol) while covering `100%` of `f_cross_tie` (`X = 54.0..70.0 mm`) before printing/molding.",
         "",
         "---",
         "",
         "## 3. Summary of Mandatory Pre-G6 CAD Revisions (Before Cutting Stage-2 Metal)",
         "",
-        "1. **`S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE`:** Add `2× Ø11.50 ±0.10 × 1.25 ±0.05 mm` relief counterbores on `wrist.wrist_flange` `+X` face at `Z = 0.0, 13.6 mm` (`3.15 mm` solid web remaining) and extend the `3×` J6 gear shafts to `X = 63.20 mm` with DIN 6799 E-clip grooves.",
-        "2. **`S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE`:** Switch the `3×` opposing `wrist.grip_body_rear` bearing seats to unflanged `684ZZ` (`Ø4×Ø9×4.0 mm`) with axial retention (preferred), OR keep the `3.20 mm` `Z = 0.0` web (`+0.20..+0.45 mm` WC to `X = 77.50` pinion) while relief-cutting `wrist.j6_bevel_cap` `-X/-Z` at `Z = 13.6/28.0` + extending transfer shaft to `X = 77.8 mm`.",
-        "3. **`S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL`:** Fix `b_bot = -pi/2 - phi_bot` in `dome_study.py:210` & shift nominal `u_idler_z` to `20.93 mm`, cut `5.80 mm` vertical M5 slot travel (`z_i = 18.60..24.40 mm`) on `j3_elbow_idler` bracket, raise `upper.j3_elbow_belt_guard` stadium to `z_stad = 18.60..24.80 mm`, and raise `brk_cut_z >= 29.80 mm`.",
+        "1. **`S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE`:** Add `2× Ø11.50 ±0.10 × 1.25 ±0.05 mm` relief counterbores on `wrist.wrist_flange` `+X` face at `Z = 0.0` (closed circular) & `Z = 13.6 mm` (intentional clean open-rim C-relief breaking `R = 19.00 mm` OD by `0.35–0.40 mm` to avoid a fragile CNC burr lip; `3.15 mm` solid web remaining) and extend the `3×` J6 gear shafts to `X = 63.00 mm` (`97.5%` bore engagement, `+0.35 mm` clear of counterbore floor) with `0.30 mm` inner-race thrust washers (zero `-X` E-clip inside the `0.25 mm` flange-to-floor gap).",
+        "2. **`S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE`:** Switch the `3×` opposing `wrist.grip_body_rear` bearing seats to catalog shielded **`MR74ZZ`** (`Ø4×Ø7×2.50 mm`, `C_r = 255–310 N / C_0r = 107–115 N > 7.5×` stall FoS) in blind stepped `Ø6.985 ±0.010 × 2.50 +0.05/-0.00 mm` light Delrin/POM press-fit pockets (`-0.025..-0.005 mm` DuPont Delrin interference) with `Ø5.20 mm` clearance bore behind (`0.70 / 1.00 mm` integral solid `+X` POM shoulders; flush-bolted clearances `+0.30 mm` gears / `+1.00 mm` `j6_bevel_cap` / `+1.80 mm` `rack_l_track` web / `+2.20 mm` `14T` pinion) and extend `j6_transfer_gear` shaft to `X = 75.70 mm` (`0.60 mm` inside blind POM `rear_ear` wall).",
+        "3. **`S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL`:** Fix `b_bot = -pi/2 - phi_bot` in `dome_study.py:210` & shift nominal `u_idler_z` to `20.93 mm`, cut `5.80 mm` vertical M5 slot travel (`z_i = 18.60..24.40 mm`) on the fixed-height `29.40 mm` hardened steel `j3_elbow_idler` bracket, raise `upper.j3_elbow_belt_guard` stadium to `z_stad = 18.60..24.80 mm` & `brk_cut_z >= 29.80 mm`, and trim `fore.f_shell_hi` & `fore.f_shell_lo` symmetrically `+3.5 mm` (`f_sh_x0: 50.5 → 54.0 mm`, `+0.7563 mm` 3D clear at `q3 = -115°`, `100%` `f_cross_tie` coverage).",
         "",
         "---",
         "",

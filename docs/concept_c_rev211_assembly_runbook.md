@@ -85,7 +85,7 @@
 2. **Mount `J4` Gearmotor, Thermal Saddle & Bevel Pinion:**
    - Place **`1× 0.5 mm` silicone TIM pad (`>= 3.0 W/m·K`)** inside the split pinch bore of `j4_thermal_saddle`, seat `j4_motor` (`Ø28×64 mm`), bolt `j4_thermal_saddle` to `f_spine_pos/neg` (**`4× M3×10` SHCS**), and tighten the **`2× M3×8` pinch-clamp screws**. Confirm `19.0 mm` axial harness clearance to `f_cross_tie`.
    - Mount `j4_bevel_pinion` (`m=1.0`, `16T`) onto `j4_motor` shaft; after mating Stage 5's `j4_bevel_crown` (`24T`, `R_heel = 12.00 mm`), close the 2-piece split `j4_bevel_guard` clamshell with **`4× M3×8` stainless SHCS** (confirm `>= 0.8 mm` machining radial clearance at crown/nose).
-3. **Close Forearm Clamshells:** Install `f_shell_hi` & `f_shell_lo` (`X = 50.5..149.0 mm`), confirming all 3 cooling vent slots align directly over `j4_motor` (`vx = 96, 118, 140 mm`) and `>= 5.6 mm` internal clearance over `f_cross_tie`.
+3. **Close Forearm Clamshells:** Install `f_shell_hi` & `f_shell_lo` (pre-G6 `S3` symmetric trim `X = 54.0..149.0 mm` vs frozen Round-11 R2 CAD `50.5..149.0 mm`, clearing raised `z_stad = 18.60..24.80 mm` elbow guard at `q3 = -115°` by `+0.7563 mm` 3D while covering `100%` of `f_cross_tie`), confirming all 3 cooling vent slots align directly over `j4_motor` (`vx = 96, 118, 140 mm`) and `>= 5.6 mm` internal clearance over `f_cross_tie`.
 
 ---
 
@@ -97,15 +97,15 @@
    - Key `j4_bevel_crown` (`24T`) onto `j4_axle` (`Ø8×56 mm`) between `j4_yoke_pos` & `j4_yoke_neg` (`8.0 mm` laser plates) and verify smooth `16T → 24T` bevel mesh with Stage 4 across `q4 = ±100°`.
    - Mount `j5_motor` (`Ø22×44 mm`) inside `wrist_collar` and bolt `wrist_flange` to `j5_motor` output shaft.
 2. **Build `J6` Gearbox & Thermal-Bridged Motor Sleeve:**
-   - Press **`6× F684ZZ` (`Ø4×Ø9×4 mm`)** into `Ø9 H7` dual-end shaft pockets in `j6_gear_base`.
-   - Assemble keyed `Ø4 mm` shafts for `j6_input_pinion` (`m=0.6 16T bevel_out + m=0.8 16T spur`), `j6_transfer_gear` (`20T`), and `j6_rack_pinion` (`14T`, `x = +0.18` profile shift), retaining all 3 shafts axially with **`6× Ø4 mm` DIN 6799 E-clips** (`2×` per shaft).
+   - Press **`3× F684ZZ` (`Ø4×Ø9×4 mm`)** into `Ø9 H7` rear-wall pockets of `j6_gear_base` (applying pre-G6 `S4B_1` `2× Ø11.50×1.25 mm` relief counterbores on `wrist_flange` `+X` face) and **`3× MR74ZZ` (`Ø4×Ø7×2.50 mm`)** into blind stepped `Ø6.985 ±0.010 × 2.50 mm` light POM press-fit pockets in `grip_body_rear` (pre-G6 `S4B_2`, backed by `0.70 / 1.00 mm` integral solid `+X` POM shoulders).
+   - Assemble keyed `Ø4 mm` shafts (extended to `X = 63.00 mm` on `-X` and `X = 75.70 mm` on `j6_transfer_gear` `+X`) for `j6_input_pinion` (`m=0.6 16T bevel_out + m=0.8 16T spur`), `j6_transfer_gear` (`20T`), and `j6_rack_pinion` (`14T`, `x = +0.18` profile shift) with `0.30 mm` inner-race thrust washers between spur gears and bearings.
    - Bolt `j6_gear_base` to `wrist_flange` with **`4× M3×10` Class 12.9 SHCS**.
    - Coat the `0.15 mm` radial bore of `j6_motor_sleeve` with **high-k thermal grease**, insert `j6_motor` (`Ø20×36 mm`) with `j6_bevel_in` (`m=0.6 16T` w/ `Ø7.6×3.4 mm` hub) clearing the `1.50 mm` bulkhead by `+0.70 mm`, seat **`1× 0.5 mm` TIM pad** across the `0.40 mm` thermal-bridge lap to `j6_gear_base`, close `j6_motor_endcap` using **`2× M2×8` Class 12.9 SHCS** on symmetric `±X` ears, and fasten removable `j6_bevel_cap` with **`4× M2.5×8` Class 12.9 SHCS**.
 3. **Drop-In Open-Front Split-Palm Assembly (`X = 83.55 / 83.75 mm`):**
-   - Mate replaceable 6061 blades `blade_r`/`blade_l` (`4.0×14.0 mm`) into the interlocking `9.5×4.0 mm` Z-lap joints of `rack_r`/`rack_l` (`49.0 mm` captured T-slot racks) using **`4× M2×8` Class 12.9 SHCS** (`2×` vertical screws per jaw at `X = 101.5, 106.5 mm`; confirm `X = 108.7` shear shoulder seats flush).
+   - Mate replaceable 6061 blades `blade_r`/`blade_l` (`4.0×14.0 mm`) into the interlocking `9.5×4.0 mm` Z-lap joints of `rack_r`/`rack_l` (`49.0 mm` captured T-slot racks) using **`4× M2×8` Class 12.9 SHCS** (`2×` vertical screws per jaw at `X = 101.50, 106.00 mm`; confirm `X = 108.7` shear shoulder seats flush).
    - Bond/mount custom `G11-FTO` strain-gauge tactile pads `pad_r` & `pad_l` (`40.0×13.0×2.35 mm`, zero-crush default; `LPS28DFW` strictly lab-only) to jaw faces.
    - Drop `rack_r` and `rack_l` symmetrically from the open front into `grip_body_rear` (Delrin/POM) engaging central `j6_rack_pinion` (`>= 2.79` pitches on both sides), insert **`2× Ø3×12 mm` dowel pins**, and bolt `grip_body_front` flush with **`4× M3×20` Class 12.9 SHCS**.
-   - Hand-cycle jaws smoothly across full **`0.60–69.60 mm`** clear stroke against built-in Delrin stops; verify `3.4 mm` ISO 13857 front slots stay `14.5 mm` ahead of the `14T` pinion with zero protruding racks or side openings.
+   - Hand-cycle jaws smoothly across full **`0.60–69.60 mm`** clear stroke against built-in Delrin stops; verify `3.4 mm` ISO 13857 front slots stay `14.30 mm` flush-bolted (`14.5 mm` nominal CAD gap) ahead of the `14T` pinion with zero protruding racks or side openings.
 
 ---
 
