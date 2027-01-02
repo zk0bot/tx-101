@@ -42,6 +42,8 @@ DEFAULT_MD_OUT = DOCS_DIR / "concept_c_rev211_stage2b_tactile_recovery_report.md
 
 THREAD_PITCH_M = 0.0020  # 2.0 mm/rev right-hand M14-class pitch
 THREAD_RATIO_M_PER_RAD = THREAD_PITCH_M / (2.0 * math.pi)
+BOLT_ROT_DAMPING = 0.025       # N*m*s/rad thread viscous drag
+BOLT_ROT_FRICTIONLOSS = 0.045  # N*m Coulomb thread friction
 
 
 def _pad_forces_split(m: mujoco.MjModel, d: mujoco.MjData, target_substr: str) -> tuple[float, float]:
@@ -184,7 +186,7 @@ def task_9_perturbed_miss_and_recover() -> dict[str, Any]:
     obs_xy = (float(d.xpos[cyl_id][0]) + reobs_noise_xy[0], float(d.xpos[cyl_id][1]) + reobs_noise_xy[1])
     merge(_move_and_track(m, d, solve_top(obs_xy, 0.105) + [0.022], 0.45, cyl_id, "brass_cyl"))
     merge(_move_and_track(m, d, solve_top(obs_xy, 0.024) + [0.022], 0.45, cyl_id, "brass_cyl"))
-    # Tactile-gated close onto Ø22 mm cylinder (15.0 mm target -> symmetric pinch ~4.5-5.5 N/jaw <= 10.7 N)
+    # Tactile-gated close onto Ø22 mm cylinder (15.0 mm target -> symmetric pinch ~2.2-2.5 N/jaw <= 10.7 N)
     st_close = _move_and_track(m, d, solve_top(obs_xy, 0.024) + [0.0072], 0.40, cyl_id, "brass_cyl")
     merge(st_close)
     for _ in range(80):
@@ -255,7 +257,7 @@ def task_10_vision_touch_bolt_driving() -> dict[str, Any]:
     <geom name="table" type="plane" size="1 1 0.05" friction="1.0 0.02 0.01"/>
     <geom name="bolt_fixture" type="cylinder" pos="{bolt_xy[0]:.4f} {bolt_xy[1]:.4f} 0.008" size="0.028 0.008" rgba="0.22 0.25 0.30 1"/>
     <body name="hex_bolt" pos="{bolt_xy[0]:.4f} {bolt_xy[1]:.4f} {z_head_start:.4f}">
-      <joint name="bolt_rot" type="hinge" axis="0 0 -1" range="-1.0 12.566" damping="0.025" frictionloss="0.045" armature="0.0005"/>
+      <joint name="bolt_rot" type="hinge" axis="0 0 -1" range="-1.0 12.566" damping="{BOLT_ROT_DAMPING}" frictionloss="{BOLT_ROT_FRICTIONLOSS}" armature="0.0005"/>
       <joint name="bolt_z" type="slide" axis="0 0 1" range="-0.012 0.002" damping="0.5"/>
       <inertial pos="0 0 0" mass="0.045" diaginertia="8.0e-6 8.0e-6 6.0e-6"/>
       <geom name="bolt_shank" type="cylinder" pos="0 0 -0.020" size="0.0065 0.012" contype="0" conaffinity="0" rgba="0.55 0.58 0.62 1"/>
@@ -308,7 +310,8 @@ def task_10_vision_touch_bolt_driving() -> dict[str, Any]:
     CT211._set_qpos(m, d, solve_bolt_xy(bolt_xy, 0.096, -math.radians(120.0), jaw_open))
     for _ in range(120):
         mujoco.mj_step(m, d)
-    # 1-shot closed-loop visual-servoing gravity-sag compensation at bolt hover
+    # 1-shot closed-loop visual-servoing gravity-sag compensation at bolt hover + post-settle bolt_z baseline
+    bz0_settle_m = float(d.qpos[m.jnt_qposadr[bz_id]])
     tcp_now = d.site_xpos[tcp_id].copy()
     cmd_xy = (bolt_xy[0] + (bolt_xy[0] - float(tcp_now[0])), bolt_xy[1] + (bolt_xy[1] - float(tcp_now[1])))
     z_sag = 0.096 - float(tcp_now[2])
@@ -353,11 +356,11 @@ def task_10_vision_touch_bolt_driving() -> dict[str, Any]:
         for _ in range(100):
             mujoco.mj_step(m, d)
         j5_end_deg = math.degrees(float(d.qpos[m.jnt_qposadr[j5_id]]))
-        rot_after_deg = math.degrees(float(d.qpos[m.jnt_qposadr[brot_id]]))
-        z_adv_mm = -float(d.qpos[m.jnt_qposadr[bz_id]]) * 1000.0
-        # Open & retract for next ratchet cycle
+        # Open & retract for next ratchet cycle, then read settled post-retract bolt rotation & net thread advance
         merge(_move_and_track(m, d, solve_bolt_xy(cmd_xy, z_after_est + z_sag, j5_hi, jaw_open), 0.25, -1, "hex_flat"))
         merge(_move_and_track(m, d, solve_bolt_xy(cmd_xy, z_after_est + 0.042 + z_sag, j5_hi, jaw_open), 0.35, -1, "hex_flat"))
+        rot_after_deg = math.degrees(float(d.qpos[m.jnt_qposadr[brot_id]]))
+        z_adv_net_mm = -(float(d.qpos[m.jnt_qposadr[bz_id]]) - bz0_settle_m) * 1000.0
         cycle_logs.append({
             "cycle": cyc,
             "pad_forces_n": [round(fr, 2), round(fl, 2)],
@@ -365,12 +368,13 @@ def task_10_vision_touch_bolt_driving() -> dict[str, Any]:
             "j5_delta_deg": round(j5_end_deg - j5_start_deg, 2),
             "delta_rot_deg": round(rot_after_deg - rot_before_deg, 2),
             "cum_rot_deg": round(rot_after_deg, 2),
-            "cum_thread_advance_mm": round(z_adv_mm, 3),
+            "cum_net_thread_advance_mm": round(z_adv_net_mm, 3),
             "cycle_peak_j5_nm": round(st_turn["pk_tau"][4], 3),
         })
 
     cum_rot_deg = math.degrees(float(d.qpos[m.jnt_qposadr[brot_id]]))
-    cum_adv_mm = -float(d.qpos[m.jnt_qposadr[bz_id]]) * 1000.0
+    cum_adv_mm = -(float(d.qpos[m.jnt_qposadr[bz_id]]) - bz0_settle_m) * 1000.0
+    kinematic_adv_mm = (cum_rot_deg / 360.0) * (THREAD_PITCH_M * 1000.0)
     all_tactile = all(c["tactile_confirmed"] for c in cycle_logs)
     within_caps = all(pk_tau[i] <= CT211.HOT_CONT_TAU[i] + 1e-6 for i in range(5))
 
@@ -389,11 +393,16 @@ def task_10_vision_touch_bolt_driving() -> dict[str, Any]:
         "mjEQ_WELD_active": weld_cnt,
         "saucer_hits": saucer_hits,
         "thread_pitch_mm_per_rev": round(THREAD_PITCH_M * 1000.0, 2),
+        "bolt_rot_damping_nms_rad": BOLT_ROT_DAMPING,
+        "bolt_rot_frictionloss_nm": BOLT_ROT_FRICTIONLOSS,
+        "post_settle_gravity_sag_baseline_mm": round(-bz0_settle_m * 1000.0, 4),
         "hex_across_flats_mm": round(2.0 * af_half * 1000.0, 1),
         "ratchet_cycles": cycle_logs,
         "all_3_cycles_tactile_confirmed": all_tactile,
         "cumulative_rotation_deg": round(cum_rot_deg, 2),
         "cumulative_thread_advance_mm": round(cum_adv_mm, 3),
+        "kinematic_expected_advance_mm": round(kinematic_adv_mm, 3),
+        "cycle_coupling_and_cam_over_note": "Each 180 deg J5 stroke advances the hex bolt ~108-110 deg (~61% angular coupling) because J5 reaches its 0.45 N*m hot cap against joint damping (0.25 N*m*s/rad) and the ~3.3-5.1 N/jaw grip cleanly cams over 1 hex flat (60 deg) + ~10 deg compliance; material for G11/G13 wear-sock corner abrasion testing.",
         "peak_torques_nm": [round(v, 3) for v in pk_tau],
         "peak_j5_tau_nm": round(pk_tau[4], 3),
         "j5_hot_cap_nm": CT211.HOT_CONT_TAU[4],
@@ -449,7 +458,7 @@ def render_markdown(res: dict[str, Any]) -> str:
     ]
     for cyc in t10["ratchet_cycles"]:
         lines.append(
-            f"| `{cyc['cycle']}` | `{cyc['pad_forces_n'][0]:.2f} / {cyc['pad_forces_n'][1]:.2f}` | `{cyc['tactile_confirmed']}` | `{cyc['j5_delta_deg']:.2f}°` | `{cyc['delta_rot_deg']:.2f}°` | `{cyc['cum_rot_deg']:.2f}°` | `{cyc['cum_thread_advance_mm']:.3f}` | `{cyc['cycle_peak_j5_nm']:.3f}` |"
+            f"| `{cyc['cycle']}` | `{cyc['pad_forces_n'][0]:.2f} / {cyc['pad_forces_n'][1]:.2f}` | `{cyc['tactile_confirmed']}` | `{cyc['j5_delta_deg']:.2f}°` | `{cyc['delta_rot_deg']:.2f}°` | `{cyc['cum_rot_deg']:.2f}°` | `{cyc['cum_net_thread_advance_mm']:.3f}` | `{cyc['cycle_peak_j5_nm']:.3f}` |"
         )
     lines += [
         "",
@@ -457,7 +466,8 @@ def render_markdown(res: dict[str, Any]) -> str:
         "",
         "## 3. Honesty & Physical `G11`/`G13` Bench Transfer Notes",
         "- All results above are **`SIM_SCREENING_ONLY`** in `MuJoCo 4.2.0` with `mjEQ_WELD = 0`, TRUE `Ø272/Ø268 mm` saucer collision, native coaxial `J2/J3` tendon coupling (`c = 24/44`), and exact `65 °C` hot continuous torque caps.",
-        "- Task 10 models right-hand thread advance via mechanical joint constraint (`mjEQ_JOINT`, NOT `mjEQ_WELD`) plus Coulomb/viscous thread drag (`0.045 N·m` / `0.035 N·m·s/rad`); real cross-threading detection and wrench-flat slip margins remain **`BENCH_TBD` (`G11`/`G13`)**.",
+        f"- Task 10 models right-hand thread advance via mechanical joint constraint (`mjEQ_JOINT`, NOT `mjEQ_WELD`) plus Coulomb/viscous thread drag (`{t10['bolt_rot_frictionloss_nm']:.3f} N·m` / `{t10['bolt_rot_damping_nms_rad']:.3f} N·m·s/rad`), with net thread advance baselined against post-settle penalty sag (`{t10['post_settle_gravity_sag_baseline_mm']:.4f} mm`; net **`{t10['cumulative_thread_advance_mm']:.3f} mm`** vs kinematic `{t10['kinematic_expected_advance_mm']:.3f} mm`).",
+        f"- **Hex-Corner Cam-Over Disclosure:** {t10['cycle_coupling_and_cam_over_note']} Real cross-threading detection and wrench-flat slip margins remain **`BENCH_TBD` (`G11`/`G13`)**.",
         "",
     ]
     return "\n".join(lines)

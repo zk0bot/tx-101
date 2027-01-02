@@ -49,6 +49,9 @@
       "mjEQ_WELD_active": 0,
       "saucer_hits": 0,
       "thread_pitch_mm_per_rev": 2.0,
+      "bolt_rot_damping_nms_rad": 0.025,
+      "bolt_rot_frictionloss_nm": 0.045,
+      "post_settle_gravity_sag_baseline_mm": 0.0584,
       "hex_across_flats_mm": 18.0,
       "ratchet_cycles": [
         {
@@ -59,9 +62,9 @@
           ],
           "tactile_confirmed": true,
           "j5_delta_deg": 179.66,
-          "delta_rot_deg": 107.67,
-          "cum_rot_deg": 107.67,
-          "cum_thread_advance_mm": 0.655,
+          "delta_rot_deg": 107.87,
+          "cum_rot_deg": 107.88,
+          "cum_net_thread_advance_mm": 0.599,
           "cycle_peak_j5_nm": 0.45
         },
         {
@@ -72,9 +75,9 @@
           ],
           "tactile_confirmed": true,
           "j5_delta_deg": 179.65,
-          "delta_rot_deg": 109.4,
-          "cum_rot_deg": 217.27,
-          "cum_thread_advance_mm": 1.266,
+          "delta_rot_deg": 109.61,
+          "cum_rot_deg": 217.49,
+          "cum_net_thread_advance_mm": 1.208,
           "cycle_peak_j5_nm": 0.45
         },
         {
@@ -85,15 +88,17 @@
           ],
           "tactile_confirmed": true,
           "j5_delta_deg": 178.88,
-          "delta_rot_deg": 109.49,
-          "cum_rot_deg": 326.98,
-          "cum_thread_advance_mm": 1.876,
+          "delta_rot_deg": 109.71,
+          "cum_rot_deg": 327.2,
+          "cum_net_thread_advance_mm": 1.818,
           "cycle_peak_j5_nm": 0.45
         }
       ],
       "all_3_cycles_tactile_confirmed": true,
       "cumulative_rotation_deg": 327.2,
-      "cumulative_thread_advance_mm": 1.876,
+      "cumulative_thread_advance_mm": 1.818,
+      "kinematic_expected_advance_mm": 1.818,
+      "cycle_coupling_and_cam_over_note": "Each 180 deg J5 stroke advances the hex bolt ~108-110 deg (~61% angular coupling) because J5 reaches its 0.45 N*m hot cap against joint damping (0.25 N*m*s/rad) and the ~3.3-5.1 N/jaw grip cleanly cams over 1 hex flat (60 deg) + ~10 deg compliance; material for G11/G13 wear-sock corner abrasion testing.",
       "peak_torques_nm": [
         0.305,
         2.847,

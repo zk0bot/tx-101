@@ -10,7 +10,7 @@
 | Task | Result | `mjEQ_WELD` | Saucer Hits | Key Physical Evidence | Hot `65 °C` Caps |
 | :--- | :---: | :---: | :---: | :--- | :---: |
 | **Task 9 — Perturbed Miss-and-Recover Grasp** | **PASS** | `0` | `0` | `30.5 mm` stale offset → Attempt 1 empty-jaw miss detected (`F=0.0/0.0 N`, ap `4.6 mm`) → re-observed (`±0.8 mm` noise) & tactile-grasped (`2.44/2.26 N`), lifted `z=105.8 mm`, placed `err=0.80 mm` (`R_zz=1.0000`) | `PASS` |
-| **Task 10 — Vision+Touch Multi-Turn Hex-Bolt Driving** | **PASS** | `0` | `0` | `18.0 mm` hex on real `M14×2.0` screw joint (`0.045 N·m` thread friction) → `3/3` tactile-confirmed `180°` `J5` ratchet cycles → **`327.2°`** rotation & **`1.876 mm`** thread advance (`J5` peak `0.450 / 0.45 N·m`) | `PASS` |
+| **Task 10 — Vision+Touch Multi-Turn Hex-Bolt Driving** | **PASS** | `0` | `0` | `18.0 mm` hex on real `M14×2.0` screw joint (`0.045 N·m` thread friction) → `3/3` tactile-confirmed `180°` `J5` ratchet cycles → **`327.2°`** rotation & **`1.818 mm`** thread advance (`J5` peak `0.450 / 0.45 N·m`) | `PASS` |
 
 ---
 
@@ -18,12 +18,13 @@
 
 | Cycle | `pad_r / pad_l` Contact (`N`) | Tactile OK | `J5 Δθ` (`deg`) | Bolt `Δθ` (`deg`) | Cumulative `θ` (`deg`) | Thread Advance (`mm`) | Peak `J5` Torque (`N·m` vs `0.45` Cap) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `1` | `3.28 / 2.40` | `True` | `179.66°` | `107.67°` | `107.67°` | `0.655` | `0.450` |
-| `2` | `3.33 / 2.37` | `True` | `179.65°` | `109.40°` | `217.27°` | `1.266` | `0.450` |
-| `3` | `3.24 / 2.49` | `True` | `178.88°` | `109.49°` | `326.98°` | `1.876` | `0.450` |
+| `1` | `3.28 / 2.40` | `True` | `179.66°` | `107.87°` | `107.88°` | `0.599` | `0.450` |
+| `2` | `3.33 / 2.37` | `True` | `179.65°` | `109.61°` | `217.49°` | `1.208` | `0.450` |
+| `3` | `3.24 / 2.49` | `True` | `178.88°` | `109.71°` | `327.20°` | `1.818` | `0.450` |
 
 ---
 
 ## 3. Honesty & Physical `G11`/`G13` Bench Transfer Notes
 - All results above are **`SIM_SCREENING_ONLY`** in `MuJoCo 4.2.0` with `mjEQ_WELD = 0`, TRUE `Ø272/Ø268 mm` saucer collision, native coaxial `J2/J3` tendon coupling (`c = 24/44`), and exact `65 °C` hot continuous torque caps.
-- Task 10 models right-hand thread advance via mechanical joint constraint (`mjEQ_JOINT`, NOT `mjEQ_WELD`) plus Coulomb/viscous thread drag (`0.045 N·m` / `0.035 N·m·s/rad`); real cross-threading detection and wrench-flat slip margins remain **`BENCH_TBD` (`G11`/`G13`)**.
+- Task 10 models right-hand thread advance via mechanical joint constraint (`mjEQ_JOINT`, NOT `mjEQ_WELD`) plus Coulomb/viscous thread drag (`0.045 N·m` / `0.025 N·m·s/rad`), with net thread advance baselined against post-settle penalty sag (`0.0584 mm`; net **`1.818 mm`** vs kinematic `1.818 mm`).
+- **Hex-Corner Cam-Over Disclosure:** Each 180 deg J5 stroke advances the hex bolt ~108-110 deg (~61% angular coupling) because J5 reaches its 0.45 N*m hot cap against joint damping (0.25 N*m*s/rad) and the ~3.3-5.1 N/jaw grip cleanly cams over 1 hex flat (60 deg) + ~10 deg compliance; material for G11/G13 wear-sock corner abrasion testing. Real cross-threading detection and wrench-flat slip margins remain **`BENCH_TBD` (`G11`/`G13`)**.

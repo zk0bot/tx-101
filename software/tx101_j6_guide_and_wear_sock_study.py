@@ -201,22 +201,24 @@ def evaluate_rail_3d_packaging_and_mass() -> dict[str, Any]:
     single_2x_mgn7h_stroke = PALM_TRACK_SPAN_MM - 2.0 * 30.8  # 22.4 mm << 69.0 mm
     single_2x_mgn7c_stroke = PALM_TRACK_SPAN_MM - 2.0 * 22.5  # 39.0 mm << 69.0 mm
 
-    # 2. Dual-offset MGN5H / THK SRS5GM-class (W=12.0 mm in Z, H=6.0 mm in X, L=20.5 mm, L_1=13.5 mm, M_P0=2.30 N*m)
-    #    Mounted on +X face behind front plate: X = 84.0..90.0 mm, Z = +-9.1 mm -> Z = +-[3.1, 15.1] mm!
-    #    Note: Asymmetric outer-end blade attachment (2.8 mm from outer carriage end, mirroring rack stub neck)
-    #    keeps 70 mm rails cleanly inside Y = -42..+42 mm across 0.60..69.60 mm full stroke!
+    # 2. Dual-offset HIWIN MGN5H (W=12.0 mm in Z, H=6.0 mm in X, L=19.0 mm catalog / 20.5 mm conservative,
+    #    L_1=13.5 mm, official HIWIN M_P0 = M_Y0 = 2.30 N*m; note THK SRS5N is lower at M_B = 1.31 N*m -> 1.75x tip).
+    #    Fits inside the outer 90x32x25 mm bounding envelope (X=84..90, Z=+-[3.1, 15.1] mm), BUT requires internal
+    #    palm/bridge redesign (inverted rail bolted into grip_body_front at X=90 + offset carriage-to-blade bridge
+    #    routed inside the 3.5 mm Z bands +-[3.1, 6.6] or +-[11.6, 15.1] + M2 fastener clearance).
     mgn5_z_in = 9.1 - 0.5 * 12.0    # 3.10 mm
     mgn5_z_out = 9.1 + 0.5 * 12.0   # 15.10 mm
     mgn5_x_min = 84.0
     mgn5_x_max = mgn5_x_min + 6.0   # 90.0 mm
+    front_shaft_bore_r_mm = 2.30    # dome_study.py:809 grip_body_front R=2.30 mm shaft clearance bore
     mgn5_fits_3d = bool(
-        mgn5_z_in > PINION_SHAFT_R_MM
+        mgn5_z_in > front_shaft_bore_r_mm
         and mgn5_z_out < 0.5 * PALM_HEIGHT_MM
         and mgn5_x_min > PINION_14T_X_MAX_MM
         and mgn5_x_max < PALM_X_MAX_MM - 4.0  # leaves >=8.0 mm front cover
         and (70.0 - 20.5) >= JAW_HALF_STROKE_MM
     )
-    mgn5_mp0 = 2.30  # Conservative miniature 5 mm long-block M_P0 (HIWIN MGN5H / THK SRS5GM class)
+    mgn5_mp0 = 2.30  # Official HIWIN MGN5H M_P0 = M_Y0 = 2.30 N*m (THK SRS5N is 1.31 N*m -> 1.75x tip)
 
     # 3. Dual-offset MGN7H / THK SRS7M-class (W=17.0 mm, H=8.0 mm, L=30.8 mm, L_1=21.8 mm, official HIWIN M_P0=4.80 N*m)
     #    Honest 3D check inside unmodified 90x32x25 mm palm:
@@ -234,29 +236,32 @@ def evaluate_rail_3d_packaging_and_mass() -> dict[str, Any]:
             "mgn7c_2x_max_stroke_mm": round(single_2x_mgn7c_stroke, 1),
             "fails_69p6mm_spec": bool(single_2x_mgn7c_stroke < 69.0),
         },
-        "option_r1_dual_offset_mgn5h_srs5gm_zero_palm_growth": {
-            "catalog_class": "HIWIN MGN5H / THK SRS5GM / IKO ML5 long-block (allied/Japan/Taiwan non-China COO)",
+        "option_r1_dual_offset_mgn5h_zero_outer_palm_growth": {
+            "catalog_class": "HIWIN MGN5H (Taiwan COO, M_P0=2.30 N*m -> 3.07x tip FoS; note THK SRS5N caged long block is M_B=1.31 N*m -> 1.75x tip FoS)",
             "carriage_dims_l_w_h_mm": [20.5, 12.0, 6.0],
+            "catalog_hiwin_len_note": "HIWIN MGN5H catalog L=19.0 mm (20.5 mm modeled conservatively for stroke)",
             "ball_track_l1_mm": 13.5,
             "rail_len_mm": 70.0,
             "jaw_travel_mm": round(70.0 - 20.5, 2),
             "clear_stroke_mm": round(CLEAR_STROKE_CLOSED_MM + 2.0 * JAW_HALF_STROKE_MM, 2),
-            "attachment_note": "Asymmetric outer-end blade mount (~2.8 mm from outer carriage end, mirroring rack stub neck) fits 70 mm rails cleanly inside Y=-42..+42 mm.",
+            "attachment_and_internal_redesign_note": "Fits outer 90x32x25 mm bounding envelope only (NOT a zero-redesign internal swap): requires inverting rail into grip_body_front at X=90 mm, routing an offset carriage-to-blade bridge in the 3.5 mm Z bands (+-[3.1, 6.6] or +-[11.6, 15.1]) around the 5 mm rail, M2 fastener depth clearance, and asymmetric outer-end blade mount (~2.8 mm from carriage end).",
             "envelope_3d_clearances_mm": {
                 "x_clear_to_14t_pinion": round(mgn5_x_min - PINION_14T_X_MAX_MM, 2),
                 "x_remaining_front_cover": round(PALM_X_MAX_MM - mgn5_x_max, 2),
                 "z_clear_to_4mm_pinion_shaft": round(mgn5_z_in - PINION_SHAFT_R_MM, 2),
+                "z_pom_web_to_r2p30_front_bore": round(mgn5_z_in - front_shaft_bore_r_mm, 2),
                 "z_inside_32mm_palm": round(0.5 * PALM_HEIGHT_MM - mgn5_z_out, 2),
                 "z_clear_to_j6_motor_sleeve": round(J6_SLEEVE_Z_MIN_MM - mgn5_z_out, 2),
             },
-            "fits_unmodified_90x32x25_palm_3d": mgn5_fits_3d,
-            "static_pitch_moment_mp0_nm": mgn5_mp0,
+            "fits_unmodified_outer_90x32x25_palm_3d": mgn5_fits_3d,
+            "requires_internal_palm_bridge_redesign": True,
+            "static_pitch_moment_mp0_nm_hiwin": mgn5_mp0,
             "pad_ctr_moment_fos": round(mgn5_mp0 / m_ctr_nm, 2),
             "tip_pinch_moment_fos": round(mgn5_mp0 / m_tip_nm, 2),
             "mass_and_arm_torque_impact": mass_impact(0.022),  # +22 g net (2x 5mm rails+blocks - POM)
         },
-        "option_r2_dual_offset_mgn7h_srs7m_stage2b_expanded_palm": {
-            "catalog_class": "HIWIN MGN7H / THK SRS7M / IKO ML7 long-block (allied/Japan/Taiwan non-China COO; NOTE: THK RSR7W is 15 mm wide series and does NOT fit)",
+        "option_r2_dual_offset_mgn7h_stage2b_expanded_palm": {
+            "catalog_class": "HIWIN MGN7H (Taiwan COO, official M_P0=4.80 N*m -> 6.41x tip FoS; THK long-block analog is SRS7N, NOT standard SRS7M or 15 mm wide RSR7W)",
             "carriage_dims_l_w_h_mm": [30.8, 17.0, 8.0],
             "ball_track_l1_mm": 21.8,
             "rail_len_mm": 70.0,
@@ -356,9 +361,9 @@ def run_study() -> dict[str, Any]:
         ("pom_worn_dusty_ctr", 0.25, L_ARM_PAD_CTR_MM, RACK_LEN_MM, 0.0, False),
         ("pom_worn_dusty_tip", 0.25, L_ARM_PAD_TIP_MM, RACK_LEN_MM, 0.0, False),
         ("pom_contaminated_tip", 0.35, L_ARM_PAD_TIP_MM, RACK_LEN_MM, 0.0, False),
-        ("mgn5h_srs5gm_tip_w_seal", 0.004, L_ARM_PAD_TIP_MM, 13.5, 0.50, True),
-        ("mgn7h_srs7m_ctr_w_seal", 0.004, L_ARM_PAD_CTR_MM, 21.8, 0.50, True),
-        ("mgn7h_srs7m_tip_w_seal", 0.004, L_ARM_PAD_TIP_MM, 21.8, 0.50, True),
+        ("mgn5h_tip_w_seal", 0.004, L_ARM_PAD_TIP_MM, 13.5, 0.50, True),
+        ("mgn7h_ctr_w_seal", 0.004, L_ARM_PAD_CTR_MM, 21.8, 0.50, True),
+        ("mgn7h_tip_w_seal", 0.004, L_ARM_PAD_TIP_MM, 21.8, 0.50, True),
         ("cross_roller_vr2_tip_w_seal", 0.003, L_ARM_PAD_TIP_MM, 20.0, 0.35, True),
     ]
     guide_mechanics = {
@@ -411,18 +416,19 @@ def run_study() -> dict[str, Any]:
     ]
 
     w1, w2, w3 = wear_options
-    r1 = rail_pkg["option_r1_dual_offset_mgn5h_srs5gm_zero_palm_growth"]
-    r2 = rail_pkg["option_r2_dual_offset_mgn7h_srs7m_stage2b_expanded_palm"]
+    r1 = rail_pkg["option_r1_dual_offset_mgn5h_zero_outer_palm_growth"]
+    r2 = rail_pkg["option_r2_dual_offset_mgn7h_stage2b_expanded_palm"]
     daf_c = guide_mechanics["delrin_af_ptfe_ctr"]
-    mgn7_t = guide_mechanics["mgn7h_srs7m_tip_w_seal"]
-    mgn5_t = guide_mechanics["mgn5h_srs5gm_tip_w_seal"]
+    mgn7_t = guide_mechanics["mgn7h_tip_w_seal"]
+    mgn5_t = guide_mechanics["mgn5h_tip_w_seal"]
     worn_t = guide_mechanics["pom_worn_dusty_tip"]
 
     invariants = {
         "single_rail_dual_carriage_falsified_for_69p6mm_stroke": rail_pkg["single_rail_dual_carriage_falsified"]["fails_69p6mm_spec"],
         "unexpanded_mgn7h_honestly_falsified_in_32mm_palm": (not r2["fits_unmodified_90x32x25_palm_3d"]),
         "dual_offset_mgn5h_fits_unmodified_3d_palm_with_3x_tip_fos": (
-            r1["fits_unmodified_90x32x25_palm_3d"]
+            r1["fits_unmodified_outer_90x32x25_palm_3d"]
+            and r1["requires_internal_palm_bridge_redesign"]
             and r1["tip_pinch_moment_fos"] >= 3.0
             and r1["mass_and_arm_torque_impact"]["all_axes_within_65c_hot_caps"]
         ),
@@ -492,15 +498,16 @@ def run_study() -> dict[str, Any]:
             ),
             "g13_escalation_trigger": "Escalate to Stage-2B rolling rail if G13 bench testing shows >20% hysteresis, >1.5 N unloaded breakaway stiction (BENCH_TBD), or sustained >9.0 N/jaw pinch requirement under the 0.16 N*m S4B-2 input cap.",
             "recommended_fallback_zero_palm_growth": (
-                f"Option R1: Dual-offset 70 mm MGN5H / THK SRS5GM-class stainless rails (W=12, H=6, L=20.5, L_1=13.5 mm) "
-                f"at X=84..90 mm, Z=+-9.1 mm — fits 3D inside unmodified 90x32x25 mm palm (+0.50/+1.10/+0.90 mm clear), "
-                f"100% 69.6 mm stroke, {r1['tip_pinch_moment_fos']:.2f}x tip FoS, {mgn5_t['f_friction_drag_n']:.2f} N tip drag "
-                f"(incl. 0.50 N seal), +{r1['mass_and_arm_torque_impact']['net_wrist_mass_delta_g']:.0f} g."
+                f"Option R1: Dual-offset 70 mm HIWIN MGN5H stainless rails (W=12, H=6, L=19.0 cat / 20.5 mod, L_1=13.5 mm, "
+                f"M_P0=2.30 N*m -> {r1['tip_pinch_moment_fos']:.2f}x tip FoS; THK SRS5N is lower at 1.31 N*m) at X=84..90 mm, "
+                f"Z=+-9.1 mm — fits outer 90x32x25 mm bounding envelope (+0.50/+0.80/+0.90 mm clear; requires internal inverted-rail "
+                f"& offset blade-bridge redesign), 100% 69.6 mm stroke, {mgn5_t['f_friction_drag_n']:.2f} N tip drag (incl. 0.50 N seal), +{r1['mass_and_arm_torque_impact']['net_wrist_mass_delta_g']:.0f} g."
             ),
             "recommended_fallback_high_moment_stage2b": (
-                f"Option R2: Dual-offset 70 mm MGN7H / THK SRS7M-class (W=17, H=8, L=30.8, L_1=21.8 mm, official HIWIN "
-                f"M_P0=4.80 N*m -> {r2['tip_pinch_moment_fos']:.2f}x tip FoS, {mgn7_t['f_friction_drag_n']:.2f} N tip drag incl. 0.50 N seal, "
-                f"+{r2['mass_and_arm_torque_impact']['net_wrist_mass_delta_g']:.0f} g), requiring +5.0 mm Stage-2B palm X growth (98->103 mm)."
+                f"Option R2: Dual-offset 70 mm HIWIN MGN7H (W=17, H=8, L=30.8, L_1=21.8 mm, official HIWIN "
+                f"M_P0=4.80 N*m -> {r2['tip_pinch_moment_fos']:.2f}x tip FoS; THK long-block analog is SRS7N, NOT SRS7M/RSR7W; "
+                f"{mgn7_t['f_friction_drag_n']:.2f} N tip drag incl. 0.50 N seal, +{r2['mass_and_arm_torque_impact']['net_wrist_mass_delta_g']:.0f} g), "
+                f"requiring +5.0 mm Stage-2B palm X growth (98->103 mm)."
             ),
         },
         "study2_wear_sock_options": wear_options,
@@ -529,8 +536,8 @@ def run_study() -> dict[str, Any]:
 def render_markdown(data: dict[str, Any]) -> str:
     gm = data["study1_j6_guide_mechanics"]
     pkg = data["study1_rail_3d_packaging_and_mass"]
-    r1 = pkg["option_r1_dual_offset_mgn5h_srs5gm_zero_palm_growth"]
-    r2 = pkg["option_r2_dual_offset_mgn7h_srs7m_stage2b_expanded_palm"]
+    r1 = pkg["option_r1_dual_offset_mgn5h_zero_outer_palm_growth"]
+    r2 = pkg["option_r2_dual_offset_mgn7h_stage2b_expanded_palm"]
     ws = data["study2_wear_sock_options"]
     rec1 = data["study1_recommendation"]
     rec2 = data["study2_recommendation"]
@@ -570,9 +577,9 @@ def render_markdown(data: dict[str, Any]) -> str:
         ("POM-H Worn/Dusty (Pad Ctr)", "pom_worn_dusty_ctr"),
         ("POM-H Worn/Dusty (Fingertip)", "pom_worn_dusty_tip"),
         ("POM-H Contaminated (Fingertip)", "pom_contaminated_tip"),
-        ("**`R1`: `MGN5H`/`SRS5GM` (Tip + Seal)**", "mgn5h_srs5gm_tip_w_seal"),
-        ("**`R2`: `MGN7H`/`SRS7M` (Ctr + Seal)**", "mgn7h_srs7m_ctr_w_seal"),
-        ("**`R2`: `MGN7H`/`SRS7M` (Tip + Seal)**", "mgn7h_srs7m_tip_w_seal"),
+        ("**`R1`: HIWIN `MGN5H` (Tip + Seal)**", "mgn5h_tip_w_seal"),
+        ("**`R2`: HIWIN `MGN7H` (Ctr + Seal)**", "mgn7h_ctr_w_seal"),
+        ("**`R2`: HIWIN `MGN7H` (Tip + Seal)**", "mgn7h_tip_w_seal"),
         ("Cross-Roller `VR2` (Tip + Seal)", "cross_roller_vr2_tip_w_seal"),
     ]
     for lbl, k in labels:
@@ -591,8 +598,8 @@ def render_markdown(data: dict[str, Any]) -> str:
         "### 3D `X × Y × Z` Packaging Audit Inside `90 × 32 × 25 mm` Split Palm & Coupled `65 °C` Arm Torques",
         "",
         f"- **Naive Single-Rail Dual-Carriage (Falsified):** `2×` carriages on one `84 mm` rail yield only **`{pkg['single_rail_dual_carriage_falsified']['mgn7h_2x_max_stroke_mm']:.1f} mm`** (`MGN7H`) or **`{pkg['single_rail_dual_carriage_falsified']['mgn7c_2x_max_stroke_mm']:.1f} mm`** (`MGN7C`) total stroke (`<< 69.6 mm`).",
-        f"- **Option `R1` — Dual-Offset `70 mm` `MGN5H` / `THK SRS5GM` (3D Drop-In, ZERO Palm Growth):** `W = 12.0 mm` (Z) × `H = 6.0 mm` (X) × `L = 20.5 mm` (`L_1 = 13.5 mm`) mounted at `X = 84.0..90.0 mm`, `Z = ±9.1 mm` (`Z = ±[3.1, 15.1] mm`) fits completely inside the unmodified `90×32×25 mm` palm (`+{c1['x_clear_to_14t_pinion']:.2f} mm` to `14T` pinion, `{c1['x_remaining_front_cover']:.1f} mm` front cover intact, `+{c1['z_clear_to_4mm_pinion_shaft']:.2f} mm` to `Ø4` shaft, `+{c1['z_inside_32mm_palm']:.2f} mm` inside `32 mm` palm, `+{c1['z_clear_to_j6_motor_sleeve']:.2f} mm` to `j6_motor_sleeve`), preserves **`100%` `69.6 mm` stroke** (`49.5 mm >= 34.5 mm/jaw`, asymmetric outer-end blade mount), achieves **`{r1['pad_ctr_moment_fos']:.2f}×`** pad-center / **`{r1['tip_pinch_moment_fos']:.2f}×`** tip static moment FoS (`M_P0 = 2.30 N·m`), and adds only **`+{m1['net_wrist_mass_delta_g']:.0f} g`** (`J2 {m1['J2_hot_util_pct']}%`, `J3 {m1['J3_hot_util_pct']}%`, `J4 {m1['J4_hot_util_pct']}%`).",
-        f"- **Option `R2` — Dual-Offset `70 mm` `MGN7H` / `THK SRS7M` (Stage-2B Expanded Palm, Higher Moment Margin):** Does **NOT** fit unmodified `90×32×25 mm` palm (`{r2['unmodified_palm_clash_proof']}`). Requires **`{r2['required_stage2b_palm_growth_mm']}`**, delivering official HIWIN `M_P0 = 4.80 N·m` (**`{r2['pad_ctr_moment_fos']:.2f}×`** pad-center / **`{r2['tip_pinch_moment_fos']:.2f}×`** tip FoS) at **`+{m2['net_wrist_mass_delta_g']:.0f} g`** (`J2 {m2['J2_hot_util_pct']}%`, `J3 {m2['J3_hot_util_pct']}%`, `J4 {m2['J4_hot_util_pct']}%`). *(Note: `THK RSR7W` is a `15 mm` wide rail and is excluded.)*",
+        f"- **Option `R1` — Dual-Offset `70 mm` HIWIN `MGN5H` (Zero Outer-Palm Growth; Internal Bridge Redesign Required):** `W = 12.0 mm` (Z) × `H = 6.0 mm` (X) × `L = 19.0 mm` catalog (`20.5 mm` conservative, `L_1 = 13.5 mm`) at `X = 84.0..90.0 mm`, `Z = ±9.1 mm` (`Z = ±[3.1, 15.1] mm`) fits inside the unmodified outer `90×32×25 mm` bounding envelope (`+{c1['x_clear_to_14t_pinion']:.2f} mm` to `14T` pinion, `{c1['x_remaining_front_cover']:.1f} mm` front cover intact, `+{c1['z_pom_web_to_r2p30_front_bore']:.2f} mm` POM web to `R = 2.30 mm` front bore / `+{c1['z_clear_to_4mm_pinion_shaft']:.2f} mm` to `Ø4` shaft, `+{c1['z_inside_32mm_palm']:.2f} mm` inside `32 mm` palm, `+{c1['z_clear_to_j6_motor_sleeve']:.2f} mm` to `j6_motor_sleeve`), preserves **`100%` `69.6 mm` stroke** (`49.5 mm >= 34.5 mm/jaw`), achieves **`{r1['pad_ctr_moment_fos']:.2f}×`** pad-center / **`{r1['tip_pinch_moment_fos']:.2f}×`** tip static moment FoS (official HIWIN `MGN5H` `M_P0 = 2.30 N·m`; `THK SRS5N` is lower at `1.31 N·m → 1.75×`), and adds only **`+{m1['net_wrist_mass_delta_g']:.0f} g`** (`J2 {m1['J2_hot_util_pct']}%`, `J3 {m1['J3_hot_util_pct']}%`, `J4 {m1['J4_hot_util_pct']}%`). *Internal CAD note: {r1['attachment_and_internal_redesign_note']}*",
+        f"- **Option `R2` — Dual-Offset `70 mm` HIWIN `MGN7H` (Stage-2B Expanded Palm, Higher Moment Margin):** Does **NOT** fit unmodified `90×32×25 mm` palm (`{r2['unmodified_palm_clash_proof']}`). Requires **`{r2['required_stage2b_palm_growth_mm']}`**, delivering official HIWIN `M_P0 = 4.80 N·m` (**`{r2['pad_ctr_moment_fos']:.2f}×`** pad-center / **`{r2['tip_pinch_moment_fos']:.2f}×`** tip FoS; THK long-block analog is `SRS7N`, NOT standard `SRS7M` or `15 mm` wide `RSR7W`) at **`+{m2['net_wrist_mass_delta_g']:.0f} g`** (`J2 {m2['J2_hot_util_pct']}%`, `J3 {m2['J3_hot_util_pct']}%`, `J4 {m2['J4_hot_util_pct']}%`).",
         "",
         "---",
         "",
