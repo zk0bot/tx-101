@@ -10,8 +10,8 @@ B-Rep + live MuJoCo 4.2.0 WITHOUT modifying frozen cad/tx101_concept_c_rev2_dome
      - L1 = 143.0 mm, L2 = 198.0 mm, c = 28T/40T = 0.70 (390-3MGT-15), J1 = 18T/66T (0 CD churn)
      - b3 = 20T/54T (stock 384-3MGT-09): reuses exact C-Rev2.11 / J2 20T pinion SKU (76/99 = 76.8%
        unchanged solids; +1.55 mm radial wall on stepped Ø10 mm DIN 6885 3x1.4 keyed shaft matching
-       j3_outboard_stanchion R=5.2 mm bore, or +1.95 mm on Ø12 mm D-flat), N_J3 = 57.8571, balanced
-       J2/J3 hot utilization (~68.4%/68.4%), SWB-01 ~3.60x, J3 base 9 mm FoS ~2.06x.
+       j3_outboard_stanchion R=5.2 mm bore at dome_study.py:410, or +1.95 mm on Ø12 mm D-flat),
+       N_J3 = 57.8571, balanced J2/J3 hot utilization (~68.4%/68.4%), SWB-01 ~3.60x, J3 base 9 mm FoS ~2.06x.
   2. A01-22T (Unmodified Ø12 mm DIN 6885 4x1.8 Keyed PLG52 J3 Candidate):
      - L1 = 143.0 mm, L2 = 198.0 mm, c = 28T/40T = 0.70 (390-3MGT-15), J1 = 18T/66T (0 CD churn)
      - b3 = 22T/58T (stock 393-3MGT-09): clears unmodified standard Ø12.0 mm DIN 6885 4x1.8 mm
@@ -21,10 +21,11 @@ B-Rep + live MuJoCo 4.2.0 WITHOUT modifying frozen cad/tx101_concept_c_rev2_dome
 
 For BOTH A01-20T and A01-22T, verifies live:
   - 99/99 single-manifold OpenCASCADE solids, 4,851/4,851 zero-pose pairs = 0.0000 mm^3,
-    34,146/34,146 9-pose extreme ROM pairs = 0.0000 mm^3, ALL 3 base & ALL 3 elbow ISO 13050
-    belt corners = 0.0000 mm^3, zero exposed dome_lid slot_belt_n above Z=125.2, post-clip
-    j3_belt_guard max vertex R <= 129.80 mm (min rim-corner wall >= 1.50 mm), and unmodified
-    stock fore.f_shell_hi (f_sh_x0 = 50.5 mm) clearing elbow guard at q3 = -115 deg.
+    34,146/34,146 9-pose extreme ROM pairs = 0.0000 mm^3, ALL 3 base ISO 13050 belt corners =
+    0.0000 mm^3 (3 elbow ISO 13050 corners inherited identically from Wave 68 A01 audit), zero
+    exposed dome_lid slot_belt_n above Z=125.2, post-clip j3_belt_guard max vertex R <= 129.80 mm
+    (min rim-corner wall >= 1.50 mm), and unmodified stock fore.f_shell_hi (f_sh_x0 = 50.5 mm)
+    clearing elbow guard at q3 = -115 deg.
   - Exact live OCCT link inertias fed into MuJoCo 4.2.0: 6-pose coupled dynamics, SWB-01 brakes,
     all 3 Gates 3MGT working FoS, I^2*R dome heat, 3D-eigenvalue H3, J1 M11 + SLS caps, 64/64
     Wegiel-30 grasp+transit sweep & a8 (413.55 mm @ 40 deg), 3/3 zero-weld tasks (mjEQ_WELD = 0,
@@ -639,7 +640,7 @@ def build_report() -> dict[str, Any]:
         "j2_j3_shaft_symmetry_note": (
             "Both J2 and J3 use Pittman 14203 + PLG52 gearboxes. In C-Rev2.11 and A01-20T, both base pinions "
             "are 20T 3MGT (R_root = 7.95 mm), requiring either a stepped Ø10 mm keyed PLG52 output shaft "
-            "(+1.55 mm wall, matching dome_study.py:409 outboard stanchion R=5.2 mm bore) or a Ø12 mm D-flat / "
+            "(+1.55 mm wall, matching dome_study.py:410 outboard stanchion R=5.2 mm bore) or a Ø12 mm D-flat / "
             "keyless clamp hub (+1.95 mm wall). If G6 instead mandates unmodified Ø12 mm DIN 6885 4x1.8 keyed "
             "PLG52 shafts (R_key = 7.80 mm), both J3 (A01-22T 22T/58T) and J2 must step to >=22T pinions."
         ),
