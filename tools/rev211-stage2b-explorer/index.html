@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TX-101 Stage-2B Tech-Radar &amp; A01-20T/22T Engineering Explorer</title>
+<style>
+:root {
+  --bg: #0f141c; --panel: #171f2b; --panel2: #1d2736; --border: #2c394d;
+  --text: #e6edf5; --muted: #93a4ba; --accent: #38bdf8; --ok: #34d399;
+  --warn: #fbbf24; --bad: #f87171; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+header { background: linear-gradient(180deg, #162031, #111823); border-bottom: 1px solid var(--border); padding: 14px 20px; }
+header h1 { margin: 0 0 6px; font-size: 1.2rem; letter-spacing: 0.01em; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; }
+.badge { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-family: var(--mono); }
+.badge.ok { border-color: #1f6b53; color: var(--ok); background: rgba(52,211,153,0.09); }
+.badge.warn { border-color: #785a1c; color: var(--warn); background: rgba(251,191,36,0.09); }
+.badge.bad { border-color: #7f2d2d; color: var(--bad); background: rgba(248,113,113,0.09); }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
+nav.tabs button { background: var(--panel2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 8px 13px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+nav.tabs button.active { background: rgba(56,189,248,0.14); color: var(--accent); border-color: var(--accent); }
+main { max-width: 1320px; margin: 0 auto; padding: 16px 20px 36px; }
+section.tab { display: none; }
+section.tab.active { display: block; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+.card h2 { margin: 0 0 8px; font-size: 1.02rem; color: var(--accent); }
+.card h3 { margin: 10px 0 6px; font-size: 0.92rem; color: #c7d6ea; }
+.note { font-size: 0.83rem; color: var(--muted); margin: 4px 0 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
+th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: var(--panel2); color: #cbd8e8; font-weight: 600; }
+td.num, th.num { text-align: right; font-family: var(--mono); }
+.ctrl { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; margin-bottom: 8px; font-size: 0.84rem; }
+.ctrl input[type="range"], .ctrl select { grid-column: 1 / -1; width: 100%; }
+select, button.act { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 6px 10px; font-size: 0.83rem; }
+button.act { cursor: pointer; font-weight: 600; }
+button.act:hover { border-color: var(--accent); color: var(--accent); }
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.kpi { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+.kpi .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi .val { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; margin-top: 2px; }
+.ok-txt { color: var(--ok); } .warn-txt { color: var(--warn); } .bad-txt { color: var(--bad); }
+canvas { width: 100%; height: auto; background: #0b1017; border: 1px solid var(--border); border-radius: 6px; display: block; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.chk-row { display: grid; grid-template-columns: 24px 72px 130px 1fr; gap: 8px; padding: 7px 6px; border-bottom: 1px solid var(--border); font-size: 0.83rem; align-items: start; }
+footer { max-width: 1320px; margin: 0 auto; padding: 0 20px 24px; font-size: 0.78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>TX-101 Stage-2B Tech-Radar &amp; PLG52-Compliant A01-20T / A01-22T Explorer</h1>
+  <div class="badges" id="hdrBadges"></div>
+</header>
+<nav class="tabs" id="tabNav" role="tablist">
+  <button type="button" class="active" data-tab="t1">1. A01-20T / 22T &amp; PLG52 Shaft</button>
+  <button type="button" data-tab="t2">2. ZVD &amp; AMT212D-V Belt-Flex</button>
+  <button type="button" data-tab="t3">3. J6 Guide &amp; Wear-Sock Shunt</button>
+  <button type="button" data-tab="t4">4. Zero-Weld Tasks 9-10 &amp; Checklist</button>
+</nav>
+<main>
+  <!-- TAB 1: A01-20T/22T vs C-Rev2.11 + PLG52 Pinion Canvas -->
+  <section id="t1" class="tab active">
+    <div class="card">
+      <h2>Stage-2B Candidate Comparison (Live 99-Solid OCCT + MuJoCo 4.2.0)</h2>
+      <p class="note" id="a01RecNote"></p>
+      <div style="overflow-x:auto;"><table id="tblCandidates"></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Interactive PLG52 3MGT Pinion Tooth-Root &amp; Keyway Inspector</h2>
+        <p class="note">R_root = R_pitch - 0.38 (PLD) - 1.22 (groove) = R_pitch - 1.60 mm. Catches the raw 18T tooth-root breakthrough (-0.81 mm) on standard Ø12 mm DIN 6885 4x1.8 mm keyed PLG52 shafts.</p>
+        <div class="ctrl"><label for="slPinZ">Pinion Tooth Count (3MGT)</label><span id="valPinZ" style="font-family:var(--mono)"></span><input id="slPinZ" type="range" min="16" max="28" step="1" value="20" /></div>
+        <div class="ctrl"><label for="selShaft">PLG52 Output Shaft Interface</label><span id="valShaft" style="font-family:var(--mono)"></span>
+          <select id="selShaft">
+            <option value="d12_key">Standard Ø12.0 mm DIN 6885 4x1.8 Keyway (R_key=7.80 mm)</option>
+            <option value="d10_key" selected>Stepped Ø10.0 mm DIN 6885 3x1.4 Keyway (R_key=6.40 mm, stanchion match)</option>
+            <option value="d12_dflat">Ø12.0 mm D-Flat / Keyless Clamp Hub (R_bore=6.00 mm)</option>
+          </select>
+        </div>
+        <div class="kpi-row" id="kpiPinion"></div>
+        <p class="note" id="shaftSymNote" style="margin-top:10px;"></p>
+      </div>
+      <div class="card">
+        <h2>Scaled Pinion Root vs Shaft / Keyway Cross-Section</h2>
+        <canvas id="cvPinion" width="480" height="320"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ZVD & AMT212D-V Belt-Flex -->
+  <section id="t2" class="tab">
+    <div class="grid2">
+      <div class="card">
+        <h2>Interactive K_theta Torsional Stiffness &amp; 2.5 deg STO Floor Explorer</h2>
+        <p class="note">Empirical K_theta and damping zeta remain BENCH_TBD until G2/G3 hardware testing. Evaluates static twist theta_s = tau / K_theta, 2.50 deg STO margin, natural frequency fn, and ZVD duration Td.</p>
+        <div class="ctrl"><label for="selZvdVar">Variant Anchor</label><span id="valZvdVar" style="font-family:var(--mono)"></span>
+          <select id="selZvdVar">
+            <option value="rev211">C-Rev2.11 (J3 500 g = 2.954 N*m, c = 24/44, N_J3 = 55.0)</option>
+            <option value="a01_20t" selected>A01-20T (J3 500 g = 3.216 N*m, c = 28/40, N_J3 = 57.857)</option>
+          </select>
+        </div>
+        <div class="ctrl"><label for="slKth">Elbow Belt Stiffness K_theta (N*m/rad)</label><span id="valKth" style="font-family:var(--mono)"></span><input id="slKth" type="range" min="60" max="320" step="2" value="160" /></div>
+        <div class="ctrl"><label for="slTau3">Static J3 Elbow Torque (N*m)</label><span id="valTau3" style="font-family:var(--mono)"></span><input id="slTau3" type="range" min="1.5" max="4.5" step="0.05" value="3.22" /></div>
+        <div class="ctrl"><label for="slZeta">Modal Damping Ratio zeta (BENCH_TBD)</label><span id="valZeta" style="font-family:var(--mono)"></span><input id="slZeta" type="range" min="0.02" max="0.20" step="0.01" value="0.06" /></div>
+        <div class="kpi-row" id="kpiZvd"></div>
+      </div>
+      <div class="card">
+        <h2>C-Rev2.11 K_theta Sweep: Peak Twist vs 2.5 deg STO &amp; Droop Cut</h2>
+        <canvas id="cvZvd" width="520" height="320"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h2>1 kHz RK4 Core Benchmarks (Causal Delayed 14-bit AMT212D-V, Zero Plant Peeking)</h2>
+      <div style="overflow-x:auto;"><table id="tblZvdBench"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: J6 Guide & Wear-Sock Shunt -->
+  <section id="t3" class="tab">
+    <div class="grid2">
+      <div class="card">
+        <h2>Interactive J6 Guide Mechanics &amp; S4B-2 16T-Input Torque Solver</h2>
+        <p class="note">Maps 14T pinion torque back through the 16:14 speed-up stage onto the Z=28.0 mm 16T/bevel INPUT shaft (S4B-2 hardware ceiling <= 0.16 N*m).</p>
+        <div class="ctrl"><label for="selGuidePreset">Preset Regime</label><span id="valGuidePreset" style="font-family:var(--mono)"></span>
+          <select id="selGuidePreset">
+            <option value="delrin_ctr" selected>PTFE Delrin AF — Pad Center (mu=0.08, L_brg=49, L_arm=50)</option>
+            <option value="pom_worn_tip">Worn/Dusty POM — Fingertip (mu=0.25, L_brg=49, L_arm=70)</option>
+            <option value="mgn5h_tip">Option R1 HIWIN MGN5H — Tip + 0.50 N Seal (mu=0.004, L_brg=13.5, L_arm=70)</option>
+            <option value="mgn7h_tip">Option R2 HIWIN MGN7H — Tip + 0.50 N Seal (mu=0.004, L_brg=21.8, L_arm=70)</option>
+          </select>
+        </div>
+        <div class="ctrl"><label for="slMu">Guide Friction mu</label><span id="valMu" style="font-family:var(--mono)"></span><input id="slMu" type="range" min="0.004" max="0.35" step="0.002" value="0.08" /></div>
+        <div class="ctrl"><label for="slLbrg">Bearing / Rail Ball-Track Span L_brg (mm)</label><span id="valLbrg" style="font-family:var(--mono)"></span><input id="slLbrg" type="range" min="13.5" max="49.0" step="0.5" value="49.0" /></div>
+        <div class="ctrl"><label for="slLarm">Cantilever Lever Arm L_arm (mm)</label><span id="valLarm" style="font-family:var(--mono)"></span><input id="slLarm" type="range" min="45.0" max="75.0" step="1.0" value="50.0" /></div>
+        <div class="ctrl"><label for="slSeal">Seal Preload Drag per Carriage (N, BENCH_TBD)</label><span id="valSeal" style="font-family:var(--mono)"></span><input id="slSeal" type="range" min="0.0" max="1.0" step="0.05" value="0.0" /></div>
+        <div class="ctrl"><label for="slEta">Gear-Train Efficiency eta (BENCH_TBD)</label><span id="valEta" style="font-family:var(--mono)"></span><input id="slEta" type="range" min="0.75" max="0.95" step="0.01" value="0.88" /></div>
+        <div class="kpi-row" id="kpiGuide"></div>
+      </div>
+      <div class="card">
+        <h2>Interactive &lt;30 s Tactile Wear-Sock Parallel Load-Shunt Solver</h2>
+        <p class="note">Models exact 2.35 mm pad shear span + 13.0 mm closed distal toe web on 40x13x2.35 mm G11-FTO pads. Shunt floor <= 10.0%.</p>
+        <div class="ctrl"><label for="selSockPreset">Wear-Skin Preset</label><span id="valSockPreset" style="font-family:var(--mono)"></span>
+          <select id="selSockPreset">
+            <option value="w1" selected>W1 Shore-50A Silicone Sock (E=2.2 MPa, t_f=0.40, t_s=0.50 mm)</option>
+            <option value="w2">W2 Die-Cut PSA Friction Strip (E=0 MPa shunt, t_f=0.35, t_s=0.00 mm)</option>
+            <option value="w3">W3 Rigid TPU-95A Snap Cartridge (E=35.0 MPa, t_f=0.60, t_s=0.80 mm — FALSIFIED)</option>
+          </select>
+        </div>
+        <div class="ctrl"><label for="slE">Elastomer Young's Modulus E (MPa)</label><span id="valE" style="font-family:var(--mono)"></span><input id="slE" type="range" min="0.0" max="35.0" step="0.2" value="2.2" /></div>
+        <div class="ctrl"><label for="slTf">Front Pad Wall Thickness t_f (mm)</label><span id="valTf" style="font-family:var(--mono)"></span><input id="slTf" type="range" min="0.20" max="1.00" step="0.05" value="0.40" /></div>
+        <div class="ctrl"><label for="slTs">Side Web Thickness t_s (mm; 0 = open PSA strip)</label><span id="valTs" style="font-family:var(--mono)"></span><input id="slTs" type="range" min="0.0" max="1.20" step="0.05" value="0.50" /></div>
+        <div class="ctrl"><label for="slKpad">G11-FTO Pad Flexure Stiffness k_pad (N/mm, BENCH_TBD)</label><span id="valKpad" style="font-family:var(--mono)"></span><input id="slKpad" type="range" min="50" max="300" step="5" value="150" /></div>
+        <div class="kpi-row" id="kpiSock"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Committed J6 Guide &amp; Wear-Sock SSOT Comparison</h2>
+      <div style="overflow-x:auto;"><table id="tblJ6Summary"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Zero-Weld Tasks 9 & 10 + Persistent Checklist -->
+  <section id="t4" class="tab">
+    <div class="card">
+      <h2>Study #4 — Zero-Weld MuJoCo 4.2.0 Tactile Recovery &amp; Multi-Turn Hex-Bolt Driving</h2>
+      <p class="note" id="tacNote"></p>
+      <div style="overflow-x:auto;"><table id="tblTactile"></table></div>
+      <h3>Task 10 Cycle-by-Cycle Ratchet Telemetry (Post-Settle Gravity-Sag Baselined, 0.0584 mm)</h3>
+      <div style="overflow-x:auto;"><table id="tblBoltCycles"></table></div>
+    </div>
+    <div class="card">
+      <h2>Stage-2B Pre-Fork Engineering Gate Checklist (Offline localStorage)</h2>
+      <div class="toolbar">
+        <span id="chkCount" class="badge"></span>
+        <button type="button" class="act" id="btnExpCsv">Export CSV</button>
+        <button type="button" class="act" id="btnExpJson">Export JSON</button>
+        <button type="button" class="act" id="btnResetChk">Reset Checklist</button>
+      </div>
+      <div id="chkList"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  TX-101 Open-Source Hardware (Apache-2.0) · Offline Zero-CDN Engineering Workbook · Status: SIM_SCREENING_ONLY · Physical Bench Gates G2-G15 OPEN · stage2_full_metal_ready = false · Stage-1 Founder HOLD (zero spend) · Zero fabricated distributor quotes.
+</footer>
+<script>
+"use strict";
+const DATA = {"meta":{"status":"SIM_SCREENING_ONLY","open_gates":"G2-G15 OPEN","stage2_full_metal_ready":false,"frozen_cad_churn_lines":0,"schemas":{"plg52":"tx101_stage2b_a01_plg52_variants_v1","a01":"tx101_stage2b_a01_feasibility_audit_v1","zvd":"tx101_stage2_zvd_belt_flex_control_v1","j6":"tx101_stage2b_j6_guide_and_wear_sock_v2","tactile":"tx101_stage2b_tactile_recovery_tasks_v1"}},"rev211_anchor":{"L1_L2_mm":[161.3,182.0],"full_reach_mm":473.8,"coaxial_coupling_c":0.5455,"j2_hot_pct":82.3,"j3_hot_pct":66.1,"min_belt_fos":1.63,"swb01_j2_j3_fos":[2.84,3.72],"dome_heat_w":34.3,"h3_unred_n":248.85,"total_robot_kg":10.244},"a01_raw":{"plg52_audit":{"raw_a01_18t_plg52_shaft_blocked":true,"pinion_tooth_root_walls_mm":{"18T":{"pitch_dia_mm":17.19,"tooth_root_dia_mm":13.99,"r_root_mm":6.99,"wall_over_12mm_din6885_keyway_mm":-0.81,"wall_over_12mm_d_flat_mm":0.99,"wall_over_10mm_din6885_keyway_mm":0.59,"viable_on_unmodified_12mm_keyed_plg52":false,"viable_on_10mm_keyed_or_12mm_d_flat":false},"20T":{"pitch_dia_mm":19.1,"tooth_root_dia_mm":15.9,"r_root_mm":7.95,"wall_over_12mm_din6885_keyway_mm":0.15,"wall_over_12mm_d_flat_mm":1.95,"wall_over_10mm_din6885_keyway_mm":1.55,"viable_on_unmodified_12mm_keyed_plg52":false,"viable_on_10mm_keyed_or_12mm_d_flat":true},"22T":{"pitch_dia_mm":21.01,"tooth_root_dia_mm":17.81,"r_root_mm":8.9,"wall_over_12mm_din6885_keyway_mm":1.1,"wall_over_12mm_d_flat_mm":2.9,"wall_over_10mm_din6885_keyway_mm":2.5,"viable_on_unmodified_12mm_keyed_plg52":true,"viable_on_10mm_keyed_or_12mm_d_flat":true},"24T":{"pitch_dia_mm":22.92,"tooth_root_dia_mm":19.72,"r_root_mm":9.86,"wall_over_12mm_din6885_keyway_mm":2.06,"wall_over_12mm_d_flat_mm":3.86,"wall_over_10mm_din6885_keyway_mm":3.46,"viable_on_unmodified_12mm_keyed_plg52":true,"viable_on_10mm_keyed_or_12mm_d_flat":true}},"base_stage_upgrade_matrix":{"A01_raw_18T_48T":{"b3_teeth":"18T/48T","driven_pulley_r_mm":22.92,"stock_belt":"372-3MGT-09","iso13050_short_long_cd_slack_mm":2.6,"n_j3_total":57.14,"j3_hot_pct_at_a01_3p216nm":69.2,"swb01_j3_fos":3.55,"j3_base_belt_fos":1.83,"plg52_shaft_status":"BLOCKED_ON_STD_12MM_KEYED_PLG52 (keyway cuts -0.81 mm through tooth roots; requires custom OEM integral-pinion or <=8 mm shaft)"},"A01_20T_54T":{"b3_teeth":"20T/54T","driven_pulley_r_mm":25.78,"stock_belt":"384-3MGT-09","iso13050_short_long_cd_slack_mm":2.17,"n_j3_total":57.86,"j3_hot_pct_at_a01_3p216nm":68.4,"swb01_j3_fos":3.6,"j3_base_belt_fos":2.06,"plg52_shaft_status":"VIABLE_ON_10MM_KEYED_OR_12MM_D_FLAT (same 20T pinion SKU as J2 & C-Rev2.11; +1.55/+1.95 mm wall)"},"A01_22T_58T":{"b3_teeth":"22T/58T","driven_pulley_r_mm":27.69,"stock_belt":"393-3MGT-09","iso13050_short_long_cd_slack_mm":1.93,"n_j3_total":56.49,"j3_hot_pct_at_a01_3p216nm":70.0,"swb01_j3_fos":3.51,"j3_base_belt_fos":2.21,"plg52_shaft_status":"VIABLE_ON_UNMODIFIED_12MM_KEYED_PLG52 (+1.10 mm wall over DIN 6885 4x1.8 keyway; still 6.7 mm smaller than J2 72T)"},"A01_24T_60T":{"b3_teeth":"24T/60T","driven_pulley_r_mm":28.65,"stock_belt":"399-3MGT-09","iso13050_short_long_cd_slack_mm":1.93,"n_j3_total":53.57,"j3_hot_pct_at_a01_3p216nm":73.9,"swb01_j3_fos":3.33,"j3_base_belt_fos":2.29,"plg52_shaft_status":"VIABLE_ON_UNMODIFIED_12MM_KEYED_PLG52 (+2.06 mm wall over DIN 6885 4x1.8 keyway)"}},"recommended_g6_resolution":"Do NOT release raw b3=18T/48T on a standard Ø12 mm keyed PLG52 output shaft (keyway breaks through tooth roots by -0.81 mm). Adopt A01-20T (20T/54T, 384-3MGT-09: matches J2/C-Rev2.11 20T pinion SKU on stepped Ø10 mm keyed or Ø12 mm D-flat shaft, 68.4%/68.4% J2/J3 balance, SWB 3.60x, base FoS 2.06x) OR A01-22T (22T/58T, 393-3MGT-09: clears unmodified Ø12 mm DIN 6885 4x1.8 keyed PLG52 with +1.10 mm wall, 70.0% J3, SWB 3.51x, base FoS 2.21x)."},"belts":{"j3_base_belt_18t_48t":{"c_base_mm":134.1343,"r_18t_mm":8.5944,"r_48t_mm":22.9183,"open_pitch_mm":368.7996,"catalog_candidates":{"366-3MGT-09":{"nominal_slack_mm":-2.8,"iso13050_short_long_cd_slack_mm":-3.399,"iso13050_long_short_cd_slack_mm":-2.2,"iso13050_mountable":false},"369-3MGT-09":{"nominal_slack_mm":0.2,"iso13050_short_long_cd_slack_mm":-0.399,"iso13050_long_short_cd_slack_mm":0.8,"iso13050_mountable":false},"372-3MGT-09":{"nominal_slack_mm":3.2,"iso13050_short_long_cd_slack_mm":2.601,"iso13050_long_short_cd_slack_mm":3.8,"iso13050_mountable":true}},"recommended_belt":"372-3MGT-09","falsified_belt":"369-3MGT-09 (-0.399 mm unmountable at ISO 13050 -0.50 mm short belt + +0.05 mm CD)","idler_roller_od_mm":18.0,"idler_local_xi_mm":67.0,"idler_local_z_tangent_mm":25.787,"idler_local_z_nom_mm":11.222,"idler_local_z_wc_range_mm":[9.925,12.648],"idler_wc_travel_mm":2.723,"idler_turret_xz_nom_mm":[33.56,156.79],"idler_turret_xz_wc_lo_mm":[32.35,156.34],"idler_turret_xz_wc_hi_mm":[34.9,157.27],"bottom_span_clearance_wc_mm":13.76,"roller_blister_r_vs_dome_lid_mm":121.56,"dome_lid_rim_limit_mm":129.8,"stays_inside_dome_lid_rim":true,"deflected_wrap_and_tim_nom":{"p1_wrap_deg":180.15,"p1_tim":9.01,"p2_wrap_deg":205.46,"p2_tim":27.39,"idler_wrap_deg":25.61},"passes_6t_min_mesh":true},"j3_elbow_belt_28t_40t":{"l1_mm":143.0,"r_28t_mm":13.369,"r_40t_mm":19.0986,"open_pitch_mm":388.2296,"recommended_belt":"390-3MGT-15","nominal_slack_mm":1.77,"iso13050_short_long_cd_slack_mm":1.17,"iso13050_long_short_cd_slack_mm":2.37,"idler_roller_od_mm":18.0,"idler_xi_mm":95.0,"idler_z_tangent_mm":27.087,"idler_z_nom_mm":16.629,"idler_z_wc_range_mm":[15.002,18.568],"idler_wc_travel_mm":3.566,"rev211_s3_wc_travel_mm":5.641,"travel_reduction_vs_rev211_pct":36.8,"blister_top_lower_than_rev211_mm":5.76,"bottom_span_clearance_wc_mm":20.19,"deflected_wrap_and_tim_nom":{"p1_wrap_deg":181.73,"p1_tim":14.13,"p2_wrap_deg":197.98,"p2_tim":22.0,"idler_wrap_deg":19.71},"passes_6t_min_mesh":true}},"cad":{"solid_count":99,"all_single_manifold":true,"non_single_manifold_parts":[],"total_robot_kg":10.2821,"zero_pose_pairs_checked":4851,"zero_pose_clashes_mm3":{},"rom_9pose_pairs_checked":34146,"rom_9pose_clashes_mm3":{},"iso13050_elbow_corner_clashes_mm3":{"short_389p5_long_cd_143p05":0,"nom_390p0_nom_cd_143p00":0,"long_390p5_short_cd_142p95":0},"iso13050_base_corner_clashes_mm3":{"short_371p5_long_cd":0,"nom_372p0_nom_cd":0,"long_372p5_short_cd":0},"iso13050_base_corner_min_guard_clear_mm":{"short_371p5_long_cd":1.0317,"nom_372p0_nom_cd":1.0816,"long_372p5_short_cd":1.0839},"j3_belt_guard_actual_max_r_mm":129.8,"j3_belt_guard_inner_cavity_max_r_mm":128.21,"j3_belt_guard_min_rim_corner_wall_mm":1.59,"all_poses_interference_free":true,"min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm":2.2217,"min_3d_clear_elbow_guard_to_f_shell_lo_q3_pos115_mm":8.9646,"clears_stock_f_sh_x0_50p5mm_without_trim":true,"forearm_f_cross_tie_x_mm":68.0,"forearm_max_unbraced_spine_span_mm":60.0,"forearm_vierendeel_stiffness_gain_x":6.68,"link_masses_kg":{"base":1.9538,"turret":6.8429,"upper":0.5294,"fore":0.5563,"wrist":0.3997}},"phys":{"engine":"MuJoCo 4.2.0","coaxial_coupling_c":0.7,"n_j2_total":54.0,"n_j3_total":57.1429,"full_reach_mm":471.5,"worst_case_j2_coupled_drive_500g_nm":3.159,"j2_cont_hot_65c_amb_nm":4.62,"j2_hot_utilization_pct":68.4,"worst_case_j3_drive_500g_nm":3.216,"j3_cont_hot_65c_amb_nm":4.645,"j3_hot_utilization_pct":69.2,"worst_case_j4_500g_nm":0.89,"j4_hot_utilization_pct":78.8,"swb01_j2_hold_nm":10.8,"swb01_j2_fos":3.42,"swb01_j3_hold_nm":11.43,"swb01_j3_fos":3.55,"belt_working_fos":{"j2_9mm_static_n":91.9,"j2_9mm_fos":1.96,"j3_base_9mm_static_n":98.2,"j3_base_9mm_fos":1.83,"j3_elbow_15mm_static_n":168.4,"j3_elbow_15mm_fos":1.78,"min_belt_fos":1.78},"dome_heat_i2r_screening_w":31.0,"dome_heat_savings_vs_rev211_w":3.3,"m11_j1_500g_kgm2":0.27666,"tau_j1_1p00s_nm":2.607,"tau_j1_1p10s_nm":2.155,"tau_j1_2p80s_cubic_sls_nm":0.333,"tau_j1_3p50s_quintic_sls_nm":0.205,"h3_hand_3d_reduced_0p40mps_n":84.85,"h3_nonsingular_unreduced_0p40mps_n":264.62,"h3_pinch_z_0p15mps_n":100.34,"h3_head_3d_0p15mps_n":121.86,"h3_pass_all_zones":true,"tip_margin_static_0g_mm":107.29,"tip_margin_static_500g_mm":86.76,"wegiel30_64sq_sweep":{"grasp_pass_count":64,"transit_pass_count":64,"total_squares":64,"min_joint_limit_margin_deg":0.78,"all_64_grasp_and_transit_pass":true},"wegiel30_a8_reach_check":{"a8_radius_mm":413.55,"ik_err_mm":0.0,"q_deg":[0.0,9.7,7.92,32.38,0.0],"j2_static_0g_nm":1.914,"j2_static_0g_hot_pct":41.4,"j3_static_0g_nm":1.473,"j3_static_0g_hot_pct":31.7,"reachable_inside_joint_limits":true},"zero_weld_3task_rollout":{"mjEQ_WELD_active":0,"arm_illegal_contact_steps":0,"task1_cube_pass":true,"task1_cube_xy_err_mm":0.62,"task2_pin_pass":true,"task2_pin_xy_err_mm":2.44,"task3_500g_lift_pass":true,"task3_500g_peak_z_mm":97.29,"all_3_tasks_pass":true}},"zvd_transfer":{"coaxial_coupling_c_rev211":0.5455,"coaxial_coupling_c_a01":0.7,"n_j3_rev211":55.0,"n_j3_a01":57.1429,"one_tooth_belt_jump_deg_rev211":8.18,"one_tooth_belt_jump_deg_a01":9.0,"elbow_belt_stiffness_scale_a01_vs_rev211":0.932,"k_theta_j3_sto_floor_rev211_nm_rad":94.1,"k_theta_j3_sto_floor_a01_nm_rad":102.4,"sto_margin_note":"A01's 40T elbow pulley + 143 mm span scales passive belt torsional stiffness by 0.932x while raising worst-case 500 g J3 torque to 3.216 N*m, lifting the empirical G2/G3 STO stiffness floor from 94.1 to 102.4 N*m/rad (+8.8% tighter; empirical K_theta remains BENCH_TBD in G2/G3; firmware r3 equation must update c=0.70, N_J3=57.1429)."},"churn":{"total_solids":99,"a01_unchanged_count":75,"a01_modified_or_repositioned_count":24,"a01_unchanged_pct":75.8,"base_unchanged":"12/12 (ZERO J1 CD churn vs B03's +4.5 mm J1 18T/72T CD shift)","wrist_gripper_unchanged":"24/24 (ZERO wrist/gripper churn)","turret_modified_4_of_37":["j3_pinion","j3_base_belt","j3_base_idler","j3_belt_guard"],"upper_modified_10_of_14":["j3_in_48t (replaces j3_in_40t)","j3_coax_28t (replaces j3_coax_24t)","u_spine_pos","u_spine_neg","u_cross_tie","j3_upper_belt","j3_elbow_idler","j3_elbow_belt_guard","u_shell_hi","u_shell_lo"],"fore_modified_or_repositioned_10_of_12":["j3_pulley_40t (replaces j3_pulley_44t)","f_spine_pos","f_spine_neg","f_cross_tie","j4_motor (repositioned +16.0 mm)","j4_thermal_saddle (repositioned +16.0 mm)","j4_bevel_pinion (repositioned +16.0 mm)","j4_bevel_guard (repositioned +16.0 mm)","f_shell_hi","f_shell_lo"],"b03_extra_j1_churn_note":"Candidate B03 (J1=18T/72T = 90T at m=1.5) shifts J1 center distance by +4.5 mm (63.0 -> 67.5 mm), forcing rework on base_plate, j1_cradle, j1_vert_brg_tower, j1_spur_66t->72t, and spindle clearances for negligible dynamic benefit because ISO/TS 15066 0.40 m/s SLS already caps J1 slew at >=2.80 s cubic."}},"plg52_variants":{"recommendation":"PROMOTE A01-20T (143/198, c=28/40=0.70, b3=20T/54T w/ stock 384-3MGT-09 + 390-3MGT-15, J1=18/66 zero CD churn) as the PRIMARY post-PR #7 Stage-2B OCCT candidate: live 99-solid OCCT proves 0.0000 mm^3 across all 4,851 zero-pose + 34,146 9-pose ROM + 3 base corners (>=+1.07 mm guard clear, +2.50 mm dome_lid clear, 0.0000 mm^3 exposed slot, 129.80 mm max R / 1.59 mm rim wall), reuses the exact C-Rev2.11/J2 20T pinion SKU (76/99 = 76.8% unchanged solids; +1.55/+1.95 mm wall on stepped Ø10 keyed or Ø12 D-flat PLG52), and beats raw 18T/48T on every J3 metric (68.4%/68.4% exact J2/J3 balance, SWB-01 3.42x/3.6x, J3 base FoS 2.06x, dome heat 30.8 W, H3 265.58 <= 280 N, 64/64 Wegiel-30, 3/3 zero-weld). Retain A01-22T (22T/58T, 393-3MGT-09: also 0.0000 mm^3 live OCCT, 70.0% J3, base FoS 2.21x) as the verified fallback if G6 requires an unmodified Ø12 mm DIN 6885 4x1.8 keyed PLG52 shaft (noting J2's 20T pinion on PLG52 must share the same shaft interface policy).","j2_j3_shaft_symmetry_note":"Both J2 and J3 use Pittman 14203 + PLG52 gearboxes. In C-Rev2.11 and A01-20T, both base pinions are 20T 3MGT (R_root = 7.95 mm), requiring either a stepped Ø10 mm keyed PLG52 output shaft (+1.55 mm wall, matching dome_study.py:410 outboard stanchion R=5.2 mm bore) or a Ø12 mm D-flat / keyless clamp hub (+1.95 mm wall). If G6 instead mandates unmodified Ø12 mm DIN 6885 4x1.8 keyed PLG52 shafts (R_key = 7.80 mm), both J3 (A01-22T 22T/58T) and J2 must step to >=22T pinions.","A01_20T":{"label":"A01-20T","b3_teeth":"20T/54T","stock_base_belt":"384-3MGT-09","stock_elbow_belt":"390-3MGT-15","pinion_bore_walls_mm":{"r_pitch_mm":9.549,"r_root_mm":7.95,"wall_over_12mm_din6885_keyway_mm":0.15,"wall_over_12mm_d_flat_mm":1.95,"wall_over_10mm_din6885_keyway_mm":1.55,"reuses_c_rev211_20t_pinion_sku":true},"base_belt_and_idler":{"c_base_mm":134.1343,"open_pitch_mm":381.2357,"nominal_slack_mm":2.764,"iso13050_short_long_cd_slack_mm":2.165,"iso13050_long_short_cd_slack_mm":3.364,"idler_local_z_tangent_mm":27.752,"idler_local_z_nom_mm":14.221,"idler_local_z_wc_range_mm":[12.837,15.765],"idler_wc_travel_mm":2.928,"idler_turret_xz_nom_mm":[36.38,157.81],"bottom_span_clearance_wc_mm":18.63,"deflected_wrap_and_tim_nom":{"p1_wrap_deg":177.55,"p1_tim":9.86,"p2_wrap_deg":206.31,"p2_tim":30.95,"idler_wrap_deg":23.87},"passes_6t_min_mesh":true},"live_occt_brep":{"solid_count":99,"all_single_manifold":true,"non_single_manifold_parts":[],"total_robot_kg":10.3055,"unchanged_solids_vs_rev211":76,"unchanged_pct":76.8,"j3_belt_guard_r_in_out_mm":[29.9,31.7],"j3_belt_guard_actual_max_r_mm":129.8,"j3_belt_guard_inner_cavity_max_r_mm":128.21,"j3_belt_guard_min_rim_corner_wall_mm":1.59,"dome_lid_slot_belt_n_exposed_mm3":0.0,"zero_pose_pairs_checked":4851,"zero_pose_clashes_mm3":{},"rom_9pose_pairs_checked":34146,"rom_9pose_clashes_mm3":{},"iso13050_base_corner_clashes_mm3":{"short_long_cd":0,"nominal":0,"long_short_cd":0},"iso13050_base_corner_min_guard_clear_mm":{"short_long_cd":1.0669,"nominal":1.1169,"long_short_cd":1.1121},"iso13050_base_corner_lid_clear_mm":{"short_long_cd":2.5,"nominal":2.5,"long_short_cd":2.5},"min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm":2.2217,"all_poses_interference_free":true},"live_mujoco_physics":{"engine":"MuJoCo 4.2.0","coaxial_coupling_c":0.7,"n_j2_total":54.0,"n_j3_total":57.8571,"full_reach_mm":471.5,"worst_case_j2_coupled_drive_500g_nm":3.159,"j2_cont_hot_65c_amb_nm":4.62,"j2_hot_utilization_pct":68.4,"worst_case_j3_drive_500g_nm":3.216,"j3_cont_hot_65c_amb_nm":4.703,"j3_hot_utilization_pct":68.4,"worst_case_j4_500g_nm":0.89,"j4_hot_utilization_pct":78.8,"swb01_j2_hold_nm":10.8,"swb01_j2_fos":3.42,"swb01_j3_hold_nm":11.57,"swb01_j3_fos":3.6,"belt_working_fos":{"j2_9mm_static_n":91.9,"j2_9mm_fos":1.96,"j3_base_9mm_static_n":87.3,"j3_base_9mm_fos":2.06,"j3_elbow_15mm_static_n":168.4,"j3_elbow_15mm_fos":1.78,"min_belt_fos":1.78},"dome_heat_i2r_screening_w":30.8,"dome_heat_savings_vs_rev211_w":3.5,"m11_j1_500g_kgm2":0.27692,"tau_j1_1p00s_nm":2.61,"tau_j1_1p10s_nm":2.157,"tau_j1_2p80s_cubic_sls_nm":0.333,"tau_j1_3p50s_quintic_sls_nm":0.205,"h3_hand_3d_reduced_0p40mps_n":84.85,"h3_nonsingular_unreduced_0p40mps_n":265.58,"h3_pinch_z_0p15mps_n":100.82,"h3_head_3d_0p15mps_n":121.86,"h3_pass_all_zones":true,"tip_margin_static_0g_mm":107.33,"tip_margin_static_500g_mm":86.84,"wegiel30_64sq_sweep":{"grasp_pass_count":64,"transit_pass_count":64,"total_squares":64,"min_joint_limit_margin_deg":0.78,"all_64_grasp_and_transit_pass":true},"wegiel30_a8_reach_check":{"a8_radius_mm":413.55,"ik_err_mm":0.0,"q_deg":[0.0,9.7,7.92,32.38,0.0],"j2_static_0g_nm":1.914,"j2_static_0g_hot_pct":41.4,"j3_static_0g_nm":1.473,"j3_static_0g_hot_pct":31.3,"reachable_inside_joint_limits":true},"zero_weld_3task_rollout":{"mjEQ_WELD_active":0,"arm_illegal_contact_steps":0,"task1_cube_pass":true,"task1_cube_xy_err_mm":0.58,"task2_pin_pass":true,"task2_pin_xy_err_mm":2.45,"task3_500g_lift_pass":true,"task3_500g_peak_z_mm":97.29,"all_3_tasks_pass":true}},"zvd_sto_firmware":{"coaxial_coupling_c":0.7,"n_j3_total":57.8571,"one_tooth_elbow_jump_deg":9.0,"k_theta_j3_sto_floor_nm_rad":102.4}},"A01_22T":{"label":"A01-22T","b3_teeth":"22T/58T","stock_base_belt":"393-3MGT-09","stock_elbow_belt":"390-3MGT-15","pinion_bore_walls_mm":{"r_pitch_mm":10.504,"r_root_mm":8.9,"wall_over_12mm_din6885_keyway_mm":1.1,"wall_over_12mm_d_flat_mm":2.9,"wall_over_10mm_din6885_keyway_mm":2.5,"reuses_c_rev211_20t_pinion_sku":false},"base_belt_and_idler":{"c_base_mm":134.1343,"open_pitch_mm":390.4742,"nominal_slack_mm":2.526,"iso13050_short_long_cd_slack_mm":1.927,"iso13050_long_short_cd_slack_mm":3.125,"idler_local_z_tangent_mm":29.221,"idler_local_z_nom_mm":16.291,"idler_local_z_wc_range_mm":[14.852,17.915],"idler_wc_travel_mm":3.063,"idler_turret_xz_nom_mm":[38.33,158.52],"bottom_span_clearance_wc_mm":22.1,"deflected_wrap_and_tim_nom":{"p1_wrap_deg":176.17,"p1_tim":10.77,"p2_wrap_deg":206.68,"p2_tim":33.3,"idler_wrap_deg":22.86},"passes_6t_min_mesh":true},"live_occt_brep":{"solid_count":99,"all_single_manifold":true,"non_single_manifold_parts":[],"total_robot_kg":10.3246,"unchanged_solids_vs_rev211":75,"unchanged_pct":75.8,"j3_belt_guard_r_in_out_mm":[31.8,33.6],"j3_belt_guard_actual_max_r_mm":129.8,"j3_belt_guard_inner_cavity_max_r_mm":128.21,"j3_belt_guard_min_rim_corner_wall_mm":1.59,"dome_lid_slot_belt_n_exposed_mm3":0.0,"zero_pose_pairs_checked":4851,"zero_pose_clashes_mm3":{},"rom_9pose_pairs_checked":34146,"rom_9pose_clashes_mm3":{},"iso13050_base_corner_clashes_mm3":{"short_long_cd":0,"nominal":0,"long_short_cd":0},"iso13050_base_corner_min_guard_clear_mm":{"short_long_cd":0.8524,"nominal":1.1022,"long_short_cd":1.0959},"iso13050_base_corner_lid_clear_mm":{"short_long_cd":1.8932,"nominal":1.8909,"long_short_cd":1.8886},"min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm":2.2217,"all_poses_interference_free":true},"live_mujoco_physics":{"engine":"MuJoCo 4.2.0","coaxial_coupling_c":0.7,"n_j2_total":54.0,"n_j3_total":56.4935,"full_reach_mm":471.5,"worst_case_j2_coupled_drive_500g_nm":3.159,"j2_cont_hot_65c_amb_nm":4.62,"j2_hot_utilization_pct":68.4,"worst_case_j3_drive_500g_nm":3.216,"j3_cont_hot_65c_amb_nm":4.592,"j3_hot_utilization_pct":70.0,"worst_case_j4_500g_nm":0.89,"j4_hot_utilization_pct":78.8,"swb01_j2_hold_nm":10.8,"swb01_j2_fos":3.42,"swb01_j3_hold_nm":11.3,"swb01_j3_fos":3.51,"belt_working_fos":{"j2_9mm_static_n":91.9,"j2_9mm_fos":1.96,"j3_base_9mm_static_n":81.3,"j3_base_9mm_fos":2.21,"j3_elbow_15mm_static_n":168.4,"j3_elbow_15mm_fos":1.78,"min_belt_fos":1.78},"dome_heat_i2r_screening_w":31.2,"dome_heat_savings_vs_rev211_w":3.1,"m11_j1_500g_kgm2":0.27714,"tau_j1_1p00s_nm":2.612,"tau_j1_1p10s_nm":2.159,"tau_j1_2p80s_cubic_sls_nm":0.333,"tau_j1_3p50s_quintic_sls_nm":0.205,"h3_hand_3d_reduced_0p40mps_n":84.85,"h3_nonsingular_unreduced_0p40mps_n":263.77,"h3_pinch_z_0p15mps_n":99.91,"h3_head_3d_0p15mps_n":121.86,"h3_pass_all_zones":true,"tip_margin_static_0g_mm":107.35,"tip_margin_static_500g_mm":86.9,"wegiel30_64sq_sweep":{"grasp_pass_count":64,"transit_pass_count":64,"total_squares":64,"min_joint_limit_margin_deg":0.78,"all_64_grasp_and_transit_pass":true},"wegiel30_a8_reach_check":{"a8_radius_mm":413.55,"ik_err_mm":0.0,"q_deg":[0.0,9.7,7.92,32.38,0.0],"j2_static_0g_nm":1.914,"j2_static_0g_hot_pct":41.4,"j3_static_0g_nm":1.473,"j3_static_0g_hot_pct":32.1,"reachable_inside_joint_limits":true},"zero_weld_3task_rollout":{"mjEQ_WELD_active":0,"arm_illegal_contact_steps":0,"task1_cube_pass":true,"task1_cube_xy_err_mm":0.61,"task2_pin_pass":true,"task2_pin_xy_err_mm":2.44,"task3_500g_lift_pass":true,"task3_500g_peak_z_mm":97.29,"all_3_tasks_pass":true}},"zvd_sto_firmware":{"coaxial_coupling_c":0.7,"n_j3_total":56.4935,"one_tooth_elbow_jump_deg":9.0,"k_theta_j3_sto_floor_nm_rad":102.4}}},"zvd":{"physics_anchors":{"L1_mm":161.3,"L2_mm":182.0,"L3_mm":130.5,"full_reach_mm":473.8,"coaxial_coupling_c":0.5455,"gear_ratios":{"J2":54.0,"J3":55.0},"elbow_44t_one_tooth_deg":8.1818,"reflected_rotor_inertias_kgm2":{"IA_J1":0.012,"IA_J2":0.093312,"IA_J3":0.0968},"mujoco_link_inertias_kgm2":{"J3_elbow":{"outstretched_0g":0.030057,"vertical_wrist_0g":0.022069,"folded_mid_0g":0.02813,"outstretched_500g":0.079025,"vertical_wrist_500g":0.047286,"folded_mid_500g":0.070141},"J2_shoulder":{"outstretched_0g":0.103396,"folded_mid_0g":0.049727,"folded_back_0g":0.031968,"outstretched_500g":0.215779,"folded_mid_500g":0.089863,"folded_back_500g":0.056905},"J1_base_full":{"outstretched_0g":0.164347,"outstretched_500g":0.27672,"folded_mid_500g":0.134373}},"hot_65c_continuous_caps_nm":{"J1":2.57,"J2":4.62,"J3":4.47},"worst_case_500g_gravity_nm":{"J1":0.0,"J2":3.801,"J3":2.954},"ctrl_hz":1000.0,"amt21_bits":14,"amt21_lsb_deg":0.02197,"amt21_lsb_tcp_j3_mm":0.1198,"rs485_delay_ms":1,"slip_observer_sto_trip_deg":2.5,"min_j3_belt_stiffness_for_0p7deg_sto_margin_nm_rad":94.1,"model_scope_note":"Decoupled single-axis 2-mass elastic-joint screening with causal 80 Hz LPF motor velocity from delayed 14-bit AMT212D-V (zero plant-state peeking); J2 omits coaxial J3 elastic cross-stiffness (+c^2*K_theta3) & M_23 inertial coupling and uses locked-motor fn=sqrt(K/I_L)/(2*pi). Empirical closed-loop modes are BENCH_TBD."},"zvd_shapers":{"J3_500g_nominal":{"fn_hz":7.161,"zeta":0.06,"amplitudes":[0.299285,0.495569,0.205146],"times_s":[0.0,0.06994,0.13989],"damped_period_s":0.13989},"J2_500g_nominal":{"fn_hz":5.733,"zeta":0.06,"amplitudes":[0.299285,0.495569,0.205146],"times_s":[0.0,0.08737,0.17474],"damped_period_s":0.17474}},"core_benchmarks":{"j3_500g_sls_trap_baseline_unshaped_motor_pd":{"mode":"baseline_unshaped_motor_pd","axis":"J3_elbow","profile":"trapezoidal","payload_g":500,"k_theta_actual_nm_rad":160.0,"k_theta_hat_nm_rad":160.0,"zeta_actual":0.06,"fn_actual_hz":7.161,"fn_shaper_hz":0.0,"move_s":0.85,"shaper_duration_s":0.0,"peak_cmd_vel_rad_s":1.232,"peak_tcp_speed_mps":0.385,"peak_torque_nm":3.715,"torque_cap_nm":4.47,"torque_saturated":false,"steady_state_err_deg":1.0575,"steady_state_tcp_err_mm":5.768,"residual_vib_pk2pk_deg":0.2769,"residual_vib_tcp_pk2pk_mm":1.51,"settle_time_0p5mm_s":null,"peak_elastic_twist_deg":1.1709,"slip_observer_tripped":false,"slip_trip_time_s":null},"j3_500g_sls_quintic_baseline_unshaped_motor_pd":{"mode":"baseline_unshaped_motor_pd","axis":"J3_elbow","profile":"quintic","payload_g":500,"k_theta_actual_nm_rad":160.0,"k_theta_hat_nm_rad":160.0,"zeta_actual":0.06,"fn_actual_hz":7.161,"fn_shaper_hz":0.0,"move_s":1.2,"shaper_duration_s":0.0,"peak_cmd_vel_rad_s":1.2272,"peak_tcp_speed_mps":0.3835,"peak_torque_nm":3.064,"torque_cap_nm":4.47,"torque_saturated":false,"steady_state_err_deg":1.0575,"steady_state_tcp_err_mm":5.768,"residual_vib_pk2pk_deg":0.0329,"residual_vib_tcp_pk2pk_mm":0.18,"settle_time_0p5mm_s":null,"peak_elastic_twist_deg":1.0659,"slip_observer_tripped":false,"slip_trip_time_s":null},"j2_500g_sls_trap_baseline_unshaped_motor_pd":{"mode":"baseline_unshaped_motor_pd","axis":"J2_shoulder","profile":"trapezoidal","payload_g":500,"k_theta_actual_nm_rad":280.0,"k_theta_hat_nm_rad":280.0,"zeta_actual":0.06,"fn_actual_hz":5.733,"fn_shaper_hz":0.0,"move_s":1.15,"shaper_duration_s":0.0,"peak_cmd_vel_rad_s":0.6071,"peak_tcp_speed_mps":0.2876,"peak_torque_nm":4.27,"torque_cap_nm":4.62,"torque_saturated":false,"steady_state_err_deg":0.7776,"steady_state_tcp_err_mm":6.43,"residual_vib_pk2pk_deg":0.1312,"residual_vib_tcp_pk2pk_mm":1.085,"settle_time_0p5mm_s":null,"peak_elastic_twist_deg":0.826,"slip_observer_tripped":false,"slip_trip_time_s":null},"j3_500g_sls_trap_zvd_motor_pd":{"mode":"zvd_motor_pd","axis":"J3_elbow","profile":"trapezoidal","payload_g":500,"k_theta_actual_nm_rad":160.0,"k_theta_hat_nm_rad":160.0,"zeta_actual":0.06,"fn_actual_hz":7.161,"fn_shaper_hz":7.161,"move_s":0.85,"shaper_duration_s":0.1399,"peak_cmd_vel_rad_s":1.232,"peak_tcp_speed_mps":0.385,"peak_torque_nm":3.406,"torque_cap_nm":4.47,"torque_saturated":false,"steady_state_err_deg":1.0575,"steady_state_tcp_err_mm":5.768,"residual_vib_pk2pk_deg":0.0393,"residual_vib_tcp_pk2pk_mm":0.214,"settle_time_0p5mm_s":null,"peak_elastic_twist_deg":1.0675,"slip_observer_tripped":false,"slip_trip_time_s":null},"j3_500g_sls_quintic_zvd_motor_pd":{"mode":"zvd_motor_pd","axis":"J3_elbow","profile":"quintic","payload_g":500,"k_theta_actual_nm_rad":160.0,"k_theta_hat_nm_rad":160.0,"zeta_actual":0.06,"fn_actual_hz":7.161,"fn_shaper_hz":7.161,"move_s":1.2,"shaper_duration_s":0.1399,"peak_cmd_vel_rad_s":1.2108,"peak_tcp_speed_mps":0.3784,"peak_torque_nm":3.06,"torque_cap_nm":4.47,"torque_saturated":false,"steady_state_err_deg":1.0575,"steady_state_tcp_err_mm":5.768,"residual_vib_pk2pk_deg":0.0106,"residual_vib_tcp_pk2pk_mm":0.058,"settle_time_0p5mm_s":null,"peak_elastic_twist_deg":1.0683,"slip_observer_tripped":false,"slip_trip_time_s":null},"j2_500g_sls_trap_zvd_motor_pd":{"mode":"zvd_motor_pd","axis":"J2_shoulder","profile":"trapezoidal","payload_g":500,"k_theta_actual_nm_rad":280.0,"k_theta_hat_nm_rad":280.0,"zeta_actual":0.06,"fn_actual_hz":5.733,"fn_shaper_hz":5.733,"move_s":1.15,"shaper_duration_s":0.1747,"peak_cmd_vel_rad_s":0.6071,"peak_tcp_speed_mps":0.2876,"peak_torque_nm":4.12,"torque_cap_nm":4.62,"torque_saturated":false,"steady_state_err_deg":0.7776,"steady_state_tcp_err_mm":6.43,"residual_vib_pk2pk_deg":0.0146,"residual_vib_tcp_pk2pk_mm":0.121,"settle_time_0p5mm_s":null,"peak_elastic_twist_deg":0.791,"slip_observer_tripped":false,"slip_trip_time_s":null},"j3_500g_sls_trap_zvd_plus_belt_ff_amt21":{"mode":"zvd_plus_belt_ff_amt21","axis":"J3_elbow","profile":"trapezoidal","payload_g":500,"k_theta_actual_nm_rad":160.0,"k_theta_hat_nm_rad":160.0,"zeta_actual":0.06,"fn_actual_hz":7.161,"fn_shaper_hz":7.161,"move_s":0.85,"shaper_duration_s":0.1399,"peak_cmd_vel_rad_s":1.232,"peak_tcp_speed_mps":0.385,"peak_torque_nm":3.453,"torque_cap_nm":4.47,"torque_saturated":false,"steady_state_err_deg":0.0079,"steady_state_tcp_err_mm":0.043,"residual_vib_pk2pk_deg":0.0426,"residual_vib_tcp_pk2pk_mm":0.232,"settle_time_0p5mm_s":0.933,"peak_elastic_twist_deg":1.0695,"slip_observer_tripped":false,"slip_trip_time_s":null},"j3_500g_sls_quintic_zvd_plus_belt_ff_amt21":{"mode":"zvd_plus_belt_ff_amt21","axis":"J3_elbow","profile":"quintic","payload_g":500,"k_theta_actual_nm_rad":160.0,"k_theta_hat_nm_rad":160.0,"zeta_actual":0.06,"fn_actual_hz":7.161,"fn_shaper_hz":7.161,"move_s":1.2,"shaper_duration_s":0.1399,"peak_cmd_vel_rad_s":1.2108,"peak_tcp_speed_mps":0.3784,"peak_torque_nm":3.092,"torque_cap_nm":4.47,"torque_saturated":false,"steady_state_err_deg":0.0095,"steady_state_tcp_err_mm":0.052,"residual_vib_pk2pk_deg":0.0089,"residual_vib_tcp_pk2pk_mm":0.049,"settle_time_0p5mm_s":1.215,"peak_elastic_twist_deg":1.0687,"slip_observer_tripped":false,"slip_trip_time_s":null},"j2_500g_sls_trap_zvd_plus_belt_ff_amt21":{"mode":"zvd_plus_belt_ff_amt21","axis":"J2_shoulder","profile":"trapezoidal","payload_g":500,"k_theta_actual_nm_rad":280.0,"k_theta_hat_nm_rad":280.0,"zeta_actual":0.06,"fn_actual_hz":5.733,"fn_shaper_hz":5.733,"move_s":1.15,"shaper_duration_s":0.1747,"peak_cmd_vel_rad_s":0.6071,"peak_tcp_speed_mps":0.2876,"peak_torque_nm":4.171,"torque_cap_nm":4.62,"torque_saturated":false,"steady_state_err_deg":0.0017,"steady_state_tcp_err_mm":0.014,"residual_vib_pk2pk_deg":0.0278,"residual_vib_tcp_pk2pk_mm":0.23,"settle_time_0p5mm_s":1.252,"peak_elastic_twist_deg":0.7943,"slip_observer_tripped":false,"slip_trip_time_s":null},"j3_0g_sls_trap_baseline_unshaped_motor_pd":{"mode":"baseline_unshaped_motor_pd","axis":"J3_elbow","profile":"trapezoidal","payload_g":0,"k_theta_actual_nm_rad":160.0,"k_theta_hat_nm_rad":160.0,"zeta_actual":0.06,"fn_actual_hz":11.612,"fn_shaper_hz":0.0,"move_s":0.85,"shaper_duration_s":0.0,"peak_cmd_vel_rad_s":1.232,"peak_tcp_speed_mps":0.385,"peak_torque_nm":2.149,"torque_cap_nm":4.47,"torque_saturated":false,"steady_state_err_deg":0.5087,"steady_state_tcp_err_mm":2.775,"residual_vib_pk2pk_deg":0.11,"residual_vib_tcp_pk2pk_mm":0.6,"settle_time_0p5mm_s":null,"peak_elastic_twist_deg":0.5613,"slip_observer_tripped":false,"slip_trip_time_s":null},"j3_0g_sls_trap_zvd_plus_belt_ff_amt21":{"mode":"zvd_plus_belt_ff_amt21","axis":"J3_elbow","profile":"trapezoidal","payload_g":0,"k_theta_actual_nm_rad":160.0,"k_theta_hat_nm_rad":160.0,"zeta_actual":0.06,"fn_actual_hz":11.612,"fn_shaper_hz":11.612,"move_s":0.85,"shaper_duration_s":0.0863,"peak_cmd_vel_rad_s":1.232,"peak_tcp_speed_mps":0.385,"peak_torque_nm":2.076,"torque_cap_nm":4.47,"torque_saturated":false,"steady_state_err_deg":0.0092,"steady_state_tcp_err_mm":0.05,"residual_vib_pk2pk_deg":0.0353,"residual_vib_tcp_pk2pk_mm":0.193,"settle_time_0p5mm_s":0.883,"peak_elastic_twist_deg":0.5269,"slip_observer_tripped":false,"slip_trip_time_s":null}},"j3_stiffness_sweep":[{"k_theta_actual_nm_rad":80.0,"k_ratio_vs_nom":0.5,"fn_actual_hz":5.064,"fn_ratio_vs_shaper":0.707,"static_500g_twist_deg":2.116,"margin_below_2p5deg_sto_deg":0.384,"baseline_ss_tcp_err_mm":11.528,"zvd_amt21_ss_tcp_err_mm":0.017,"baseline_vib_tcp_mm":1.334,"zvd_amt21_vib_tcp_mm":1.194,"vib_reduction_pct":10.5,"zvd_amt21_peak_torque_nm":3.854,"zvd_amt21_torque_saturated":false,"zvd_amt21_peak_twist_deg":2.1621,"false_sto_trip":false},{"k_theta_actual_nm_rad":96.0,"k_ratio_vs_nom":0.6,"fn_actual_hz":5.547,"fn_ratio_vs_shaper":0.775,"static_500g_twist_deg":1.763,"margin_below_2p5deg_sto_deg":0.737,"baseline_ss_tcp_err_mm":9.61,"zvd_amt21_ss_tcp_err_mm":0.032,"baseline_vib_tcp_mm":1.643,"zvd_amt21_vib_tcp_mm":0.64,"vib_reduction_pct":61.0,"zvd_amt21_peak_torque_nm":3.713,"zvd_amt21_torque_saturated":false,"zvd_amt21_peak_twist_deg":1.7838,"false_sto_trip":false},{"k_theta_actual_nm_rad":128.0,"k_ratio_vs_nom":0.8,"fn_actual_hz":6.405,"fn_ratio_vs_shaper":0.894,"static_500g_twist_deg":1.322,"margin_below_2p5deg_sto_deg":1.178,"baseline_ss_tcp_err_mm":7.209,"zvd_amt21_ss_tcp_err_mm":0.009,"baseline_vib_tcp_mm":1.69,"zvd_amt21_vib_tcp_mm":0.392,"vib_reduction_pct":76.8,"zvd_amt21_peak_torque_nm":3.5,"zvd_amt21_torque_saturated":false,"zvd_amt21_peak_twist_deg":1.3391,"false_sto_trip":false},{"k_theta_actual_nm_rad":160.0,"k_ratio_vs_nom":1.0,"fn_actual_hz":7.161,"fn_ratio_vs_shaper":1.0,"static_500g_twist_deg":1.058,"margin_below_2p5deg_sto_deg":1.442,"baseline_ss_tcp_err_mm":5.768,"zvd_amt21_ss_tcp_err_mm":0.043,"baseline_vib_tcp_mm":1.51,"zvd_amt21_vib_tcp_mm":0.232,"vib_reduction_pct":84.6,"zvd_amt21_peak_torque_nm":3.453,"zvd_amt21_torque_saturated":false,"zvd_amt21_peak_twist_deg":1.0695,"false_sto_trip":false},{"k_theta_actual_nm_rad":192.0,"k_ratio_vs_nom":1.2,"fn_actual_hz":7.845,"fn_ratio_vs_shaper":1.095,"static_500g_twist_deg":0.882,"margin_below_2p5deg_sto_deg":1.618,"baseline_ss_tcp_err_mm":4.807,"zvd_amt21_ss_tcp_err_mm":0.051,"baseline_vib_tcp_mm":1.185,"zvd_amt21_vib_tcp_mm":0.163,"vib_reduction_pct":86.2,"zvd_amt21_peak_torque_nm":3.445,"zvd_amt21_torque_saturated":false,"zvd_amt21_peak_twist_deg":0.8925,"false_sto_trip":false},{"k_theta_actual_nm_rad":224.0,"k_ratio_vs_nom":1.4,"fn_actual_hz":8.473,"fn_ratio_vs_shaper":1.183,"static_500g_twist_deg":0.756,"margin_below_2p5deg_sto_deg":1.744,"baseline_ss_tcp_err_mm":4.12,"zvd_amt21_ss_tcp_err_mm":0.05,"baseline_vib_tcp_mm":0.893,"zvd_amt21_vib_tcp_mm":0.176,"vib_reduction_pct":80.3,"zvd_amt21_peak_torque_nm":3.467,"zvd_amt21_torque_saturated":false,"zvd_amt21_peak_twist_deg":0.7674,"false_sto_trip":false},{"k_theta_actual_nm_rad":320.0,"k_ratio_vs_nom":2.0,"fn_actual_hz":10.128,"fn_ratio_vs_shaper":1.414,"static_500g_twist_deg":0.529,"margin_below_2p5deg_sto_deg":1.971,"baseline_ss_tcp_err_mm":2.884,"zvd_amt21_ss_tcp_err_mm":0.05,"baseline_vib_tcp_mm":0.546,"zvd_amt21_vib_tcp_mm":0.28,"vib_reduction_pct":48.7,"zvd_amt21_peak_torque_nm":3.822,"zvd_amt21_torque_saturated":false,"zvd_amt21_peak_twist_deg":0.5409,"false_sto_trip":false}],"fault_injection":{"instant_3deg_registration_slip":{"injected_offset_deg":3.0,"injected_at_s":0.5,"sto_tripped":true,"sto_trip_time_s":0.502,"detection_latency_ms":2.0,"peak_observed_residual_deg":4.0122},"dynamic_1tooth_44t_belt_jump":{"injected_jump_deg":8.1818,"injected_at_s":0.5,"sto_tripped":true,"sto_trip_time_s":0.513,"detection_latency_ms":13.0,"peak_observed_residual_deg":14.3745}},"j1_sls":{"m11_500g_kgm2":0.27672,"j1_cont_cap_nm":2.57,"assumed_gear_stiffness_nm_rad_bench_tbd":450.0,"fn_screen_hz":6.418,"zvd_duration_s":0.1563,"cubic_2p80s_raw_peak_tcp_mps":0.3987,"cubic_2p80s_zvd_peak_tcp_mps":0.3981,"cubic_2p80s_zvd_peak_tau_nm":0.316,"quintic_3p50s_raw_peak_tcp_mps":0.3987,"quintic_3p50s_zvd_peak_tcp_mps":0.3979,"quintic_3p50s_zvd_peak_tau_nm":0.204,"preserves_0p40mps_sls_cap_both_profiles":true,"within_j1_cont_cap_both_profiles":true}},"j6":{"cad_anchors":{"palm_dims_mm":[90.0,32.0,25.0],"palm_x_mid_mm":85.5,"palm_track_span_mm":84.0,"rack_len_mm":49.0,"l_arm_pad_ctr_mm":50.0,"l_arm_pad_tip_mm":70.0,"j6_gear_ratio_16t_to_14t":1.142857,"j6_train_eta_screen_bench_tbd":0.88,"j6_s4b2_input_shaft_cap_nm":0.16,"j6_14t_pinion_cap_ideal_nm":0.14,"pad_dims_mm":[40.0,2.35,13.0],"pad_area_cm2":5.2,"blade_dims_mm":[4.0,14.0],"clear_stroke_mm":[0.6,69.6],"f_pinch_target_n":10.7},"guide_mechanics":{"delrin_af_ptfe_ctr":{"mu":0.08,"is_rolling_guide":false,"seal_preload_drag_n":0.0,"l_arm_mm":50.0,"l_bearing_mm":49.0,"cantilever_moment_nm":0.535,"backdrive_jam_mu":0.49,"f_drive_per_jaw_n":13.022,"f_friction_drag_n":2.322,"force_loss_hysteresis_pct":17.83,"tau_14t_pinion_nm":0.1458,"tau_16t_input_ideal_nm":0.1667,"tau_16t_input_eta88_nm":0.1894,"within_s4b2_0p16nm_input_ideal":false,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":9.01,"exceeds_20pct_hysteresis_g13_trigger":false},"delrin_af_ptfe_tip":{"mu":0.08,"is_rolling_guide":false,"seal_preload_drag_n":0.0,"l_arm_mm":70.0,"l_bearing_mm":49.0,"cantilever_moment_nm":0.749,"backdrive_jam_mu":0.35,"f_drive_per_jaw_n":13.742,"f_friction_drag_n":3.042,"force_loss_hysteresis_pct":22.14,"tau_14t_pinion_nm":0.1539,"tau_16t_input_ideal_nm":0.1759,"tau_16t_input_eta88_nm":0.1999,"within_s4b2_0p16nm_input_ideal":false,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":8.53,"exceeds_20pct_hysteresis_g13_trigger":true},"pom_dry_clean_ctr":{"mu":0.15,"is_rolling_guide":false,"seal_preload_drag_n":0.0,"l_arm_mm":50.0,"l_bearing_mm":49.0,"cantilever_moment_nm":0.535,"backdrive_jam_mu":0.49,"f_drive_per_jaw_n":15.172,"f_friction_drag_n":4.472,"force_loss_hysteresis_pct":29.47,"tau_14t_pinion_nm":0.1699,"tau_16t_input_ideal_nm":0.1942,"tau_16t_input_eta88_nm":0.2207,"within_s4b2_0p16nm_input_ideal":false,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":7.68,"exceeds_20pct_hysteresis_g13_trigger":true},"pom_dry_clean_tip":{"mu":0.15,"is_rolling_guide":false,"seal_preload_drag_n":0.0,"l_arm_mm":70.0,"l_bearing_mm":49.0,"cantilever_moment_nm":0.749,"backdrive_jam_mu":0.35,"f_drive_per_jaw_n":16.558,"f_friction_drag_n":5.858,"force_loss_hysteresis_pct":35.38,"tau_14t_pinion_nm":0.1854,"tau_16t_input_ideal_nm":0.2119,"tau_16t_input_eta88_nm":0.2408,"within_s4b2_0p16nm_input_ideal":false,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":7.02,"exceeds_20pct_hysteresis_g13_trigger":true},"pom_worn_dusty_ctr":{"mu":0.25,"is_rolling_guide":false,"seal_preload_drag_n":0.0,"l_arm_mm":50.0,"l_bearing_mm":49.0,"cantilever_moment_nm":0.535,"backdrive_jam_mu":0.49,"f_drive_per_jaw_n":18.451,"f_friction_drag_n":7.751,"force_loss_hysteresis_pct":42.01,"tau_14t_pinion_nm":0.2067,"tau_16t_input_ideal_nm":0.2362,"tau_16t_input_eta88_nm":0.2684,"within_s4b2_0p16nm_input_ideal":false,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":6.22,"exceeds_20pct_hysteresis_g13_trigger":true},"pom_worn_dusty_tip":{"mu":0.25,"is_rolling_guide":false,"seal_preload_drag_n":0.0,"l_arm_mm":70.0,"l_bearing_mm":49.0,"cantilever_moment_nm":0.749,"backdrive_jam_mu":0.35,"f_drive_per_jaw_n":20.853,"f_friction_drag_n":10.153,"force_loss_hysteresis_pct":48.69,"tau_14t_pinion_nm":0.2336,"tau_16t_input_ideal_nm":0.2669,"tau_16t_input_eta88_nm":0.3033,"within_s4b2_0p16nm_input_ideal":false,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":5.48,"exceeds_20pct_hysteresis_g13_trigger":true},"pom_contaminated_tip":{"mu":0.35,"is_rolling_guide":false,"seal_preload_drag_n":0.0,"l_arm_mm":70.0,"l_bearing_mm":49.0,"cantilever_moment_nm":0.749,"backdrive_jam_mu":0.35,"f_drive_per_jaw_n":25.508,"f_friction_drag_n":14.808,"force_loss_hysteresis_pct":58.05,"tau_14t_pinion_nm":0.2857,"tau_16t_input_ideal_nm":0.3265,"tau_16t_input_eta88_nm":0.371,"within_s4b2_0p16nm_input_ideal":false,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":4.37,"exceeds_20pct_hysteresis_g13_trigger":true},"mgn5h_tip_w_seal":{"mu":0.004,"is_rolling_guide":true,"seal_preload_drag_n":0.5,"l_arm_mm":70.0,"l_bearing_mm":13.5,"cantilever_moment_nm":0.749,"backdrive_jam_mu":null,"f_drive_per_jaw_n":11.671,"f_friction_drag_n":0.971,"force_loss_hysteresis_pct":8.32,"tau_14t_pinion_nm":0.1307,"tau_16t_input_ideal_nm":0.1494,"tau_16t_input_eta88_nm":0.1698,"within_s4b2_0p16nm_input_ideal":true,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":10.06,"exceeds_20pct_hysteresis_g13_trigger":false},"mgn7h_ctr_w_seal":{"mu":0.004,"is_rolling_guide":true,"seal_preload_drag_n":0.5,"l_arm_mm":50.0,"l_bearing_mm":21.8,"cantilever_moment_nm":0.535,"backdrive_jam_mu":null,"f_drive_per_jaw_n":11.423,"f_friction_drag_n":0.723,"force_loss_hysteresis_pct":6.33,"tau_14t_pinion_nm":0.1279,"tau_16t_input_ideal_nm":0.1462,"tau_16t_input_eta88_nm":0.1661,"within_s4b2_0p16nm_input_ideal":true,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":10.29,"exceeds_20pct_hysteresis_g13_trigger":false},"mgn7h_tip_w_seal":{"mu":0.004,"is_rolling_guide":true,"seal_preload_drag_n":0.5,"l_arm_mm":70.0,"l_bearing_mm":21.8,"cantilever_moment_nm":0.749,"backdrive_jam_mu":null,"f_drive_per_jaw_n":11.501,"f_friction_drag_n":0.801,"force_loss_hysteresis_pct":6.97,"tau_14t_pinion_nm":0.1288,"tau_16t_input_ideal_nm":0.1472,"tau_16t_input_eta88_nm":0.1673,"within_s4b2_0p16nm_input_ideal":true,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":10.21,"exceeds_20pct_hysteresis_g13_trigger":false},"cross_roller_vr2_tip_w_seal":{"mu":0.003,"is_rolling_guide":true,"seal_preload_drag_n":0.35,"l_arm_mm":70.0,"l_bearing_mm":20.0,"cantilever_moment_nm":0.749,"backdrive_jam_mu":null,"f_drive_per_jaw_n":11.294,"f_friction_drag_n":0.594,"force_loss_hysteresis_pct":5.26,"tau_14t_pinion_nm":0.1265,"tau_16t_input_ideal_nm":0.1446,"tau_16t_input_eta88_nm":0.1643,"within_s4b2_0p16nm_input_ideal":true,"within_s4b2_0p16nm_input_eta88":false,"max_pinch_at_0p16nm_eta88_n":10.41,"exceeds_20pct_hysteresis_g13_trigger":false}},"rail_packaging":{"single_rail_dual_carriage_falsified":{"mgn7h_2x_max_stroke_mm":22.4,"mgn7c_2x_max_stroke_mm":39.0,"fails_69p6mm_spec":true},"option_r1_dual_offset_mgn5h_zero_outer_palm_growth":{"catalog_class":"HIWIN MGN5H (Taiwan COO, M_P0=2.30 N*m -> 3.07x tip FoS; note THK SRS5N caged long block is M_B=1.31 N*m -> 1.75x tip FoS)","carriage_dims_l_w_h_mm":[20.5,12.0,6.0],"catalog_hiwin_len_note":"HIWIN MGN5H catalog L=19.0 mm (20.5 mm modeled conservatively for stroke)","ball_track_l1_mm":13.5,"rail_len_mm":70.0,"jaw_travel_mm":49.5,"clear_stroke_mm":69.6,"attachment_and_internal_redesign_note":"Fits outer 90x32x25 mm bounding envelope only (NOT a zero-redesign internal swap): requires inverting rail into grip_body_front at X=90 mm, routing an offset carriage-to-blade bridge in the 3.5 mm Z bands (+-[3.1, 6.6] or +-[11.6, 15.1]) around the 5 mm rail, M2 fastener depth clearance, and asymmetric outer-end blade mount (~2.8 mm from carriage end).","envelope_3d_clearances_mm":{"x_clear_to_14t_pinion":0.5,"x_remaining_front_cover":8.0,"z_clear_to_4mm_pinion_shaft":1.1,"z_pom_web_to_r2p30_front_bore":0.8,"z_inside_32mm_palm":0.9,"z_clear_to_j6_motor_sleeve":1.05},"fits_unmodified_outer_90x32x25_palm_3d":true,"requires_internal_palm_bridge_redesign":true,"static_pitch_moment_mp0_nm_hiwin":2.3,"pad_ctr_moment_fos":4.3,"tip_pinch_moment_fos":3.07,"mass_and_arm_torque_impact":{"net_wrist_mass_delta_g":22.0,"J2_coupled_nm":3.862,"J2_hot_util_pct":83.6,"J3_drive_nm":3.012,"J3_hot_util_pct":67.4,"J4_wrist_nm":0.9,"J4_hot_util_pct":79.7,"all_axes_within_65c_hot_caps":true}},"option_r2_dual_offset_mgn7h_stage2b_expanded_palm":{"catalog_class":"HIWIN MGN7H (Taiwan COO, official M_P0=4.80 N*m -> 6.41x tip FoS; THK long-block analog is SRS7N, NOT standard SRS7M or 15 mm wide RSR7W)","carriage_dims_l_w_h_mm":[30.8,17.0,8.0],"ball_track_l1_mm":21.8,"rail_len_mm":70.0,"jaw_travel_mm":39.2,"clear_stroke_mm":69.6,"fits_unmodified_90x32x25_palm_3d":false,"unmodified_palm_clash_proof":"Z-mount needs 2x17.0=34.0 mm > 32.0 mm palm height (clashes j6_motor_sleeve & 14T pinion); 90-deg X-mount reaches X=101.0 mm > 98.0 mm front face.","required_stage2b_palm_growth_mm":"+5.0 mm X depth (X=98.0 -> 103.0 mm) to house 90-deg rotated MGN7H (H=8.0 in Z, W=17.0 in X) with 2.0 mm front cover.","static_pitch_moment_mp0_nm_official":4.8,"pad_ctr_moment_fos":8.97,"tip_pinch_moment_fos":6.41,"mass_and_arm_torque_impact":{"net_wrist_mass_delta_g":41.0,"J2_coupled_nm":3.915,"J2_hot_util_pct":84.7,"J3_drive_nm":3.062,"J3_hot_util_pct":68.5,"J4_wrist_nm":0.916,"J4_hot_util_pct":81.1,"all_axes_within_65c_hot_caps":true}}},"study1_recommendation":{"default_through_g13":"Specify PTFE-filled Delrin AF (mu~0.08, zero-CAD drop-in) through G13: strictly enforcing the S4B-2 0.16 N*m cap on the Z=28.0 mm 16T/bevel INPUT shaft delivers up to 9.01 N/jaw at pad center (eta=0.88; >>2.23 N egg & 500 g lift) while keeping pad-center hysteresis at 17.8% <= 20%.","g13_escalation_trigger":"Escalate to Stage-2B rolling rail if G13 bench testing shows >20% hysteresis, >1.5 N unloaded breakaway stiction (BENCH_TBD), or sustained >9.0 N/jaw pinch requirement under the 0.16 N*m S4B-2 input cap.","recommended_fallback_zero_palm_growth":"Option R1: Dual-offset 70 mm HIWIN MGN5H stainless rails (W=12, H=6, L=19.0 cat / 20.5 mod, L_1=13.5 mm, M_P0=2.30 N*m -> 3.07x tip FoS; THK SRS5N is lower at 1.31 N*m) at X=84..90 mm, Z=+-9.1 mm — fits outer 90x32x25 mm bounding envelope (+0.50/+0.80/+0.90 mm clear; requires internal inverted-rail & offset blade-bridge redesign), 100% 69.6 mm stroke, 0.97 N tip drag (incl. 0.50 N seal), +22 g.","recommended_fallback_high_moment_stage2b":"Option R2: Dual-offset 70 mm HIWIN MGN7H (W=17, H=8, L=30.8, L_1=21.8 mm, official HIWIN M_P0=4.80 N*m -> 6.41x tip FoS; THK long-block analog is SRS7N, NOT SRS7M/RSR7W; 0.80 N tip drag incl. 0.50 N seal, +41 g), requiring +5.0 mm Stage-2B palm X growth (98->103 mm)."},"wear_sock_options":[{"option_id":"W1_silicone_50a_sock","name":"Stretch-Fit Shore 50A Silicone Wear Sock (0.40 mm face / 0.50 mm side web + closed distal toe)","front_wall_mm":0.4,"side_wall_mm":0.5,"youngs_modulus_mpa":2.2,"pad_flexure_stiffness_bench_tbd_n_mm":150.0,"k_shunt_n_mm":14.707,"force_shunt_attenuation_pct":8.93,"force_transmission_pct":91.07,"uncompensated_egg_2p23n_err_n":0.199,"est_swap_time_pair_s":15.0,"tools_required":"None (tool-free slip-on)","total_jaw_thk_y_mm":7.25,"total_jaw_height_z_mm":15.0,"chess_diag_margin_mm":9.3,"retrofit_closed_gap_raw_mm":-0.2,"retrofit_requires_sw_closed_stop_offset":true,"retrofit_open_gap_mm":68.8,"stage2b_recessed_pad_thk_mm_for_exact_stroke":1.95,"passes_10pct_shunt_floor":true,"passes_30s_swap_target":true,"passes_slim_chess_envelope":true,"overall_recommended":true},{"option_id":"W2_psa_friction_strip","name":"Zero-Shunt PSA Silicone/Urethane Grip Strip (0.35 mm face only, zero side webs; chess-blade backup)","front_wall_mm":0.35,"side_wall_mm":0.0,"youngs_modulus_mpa":3.0,"pad_flexure_stiffness_bench_tbd_n_mm":150.0,"k_shunt_n_mm":0.0,"force_shunt_attenuation_pct":0.0,"force_transmission_pct":100.0,"uncompensated_egg_2p23n_err_n":0.0,"est_swap_time_pair_s":25.0,"tools_required":"IPA wipe + peel-and-stick","total_jaw_thk_y_mm":6.7,"total_jaw_height_z_mm":14.0,"chess_diag_margin_mm":10.4,"retrofit_closed_gap_raw_mm":-0.1,"retrofit_requires_sw_closed_stop_offset":true,"retrofit_open_gap_mm":68.9,"stage2b_recessed_pad_thk_mm_for_exact_stroke":2.0,"passes_10pct_shunt_floor":true,"passes_30s_swap_target":true,"passes_slim_chess_envelope":true,"overall_recommended":true},{"option_id":"W3_rigid_tpu95a_snap_cartridge","name":"Rigid Shore 95A TPU / PETG Snap-Clip Cartridge (1.20 mm side walls — REJECTED)","front_wall_mm":1.0,"side_wall_mm":1.2,"youngs_modulus_mpa":60.0,"pad_flexure_stiffness_bench_tbd_n_mm":150.0,"k_shunt_n_mm":962.622,"force_shunt_attenuation_pct":86.52,"force_transmission_pct":13.48,"uncompensated_egg_2p23n_err_n":1.929,"est_swap_time_pair_s":12.0,"tools_required":"None (snap-clip)","total_jaw_thk_y_mm":8.55,"total_jaw_height_z_mm":16.4,"chess_diag_margin_mm":6.7,"retrofit_closed_gap_raw_mm":-1.4,"retrofit_requires_sw_closed_stop_offset":true,"retrofit_open_gap_mm":67.6,"stage2b_recessed_pad_thk_mm_for_exact_stroke":1.35,"passes_10pct_shunt_floor":false,"passes_30s_swap_target":true,"passes_slim_chess_envelope":false,"overall_recommended":false}],"study2_recommendation":{"primary_field_option":"W1_silicone_50a_sock (tool-free ~15 s/pair, 8.93% load shunt <= 10% across exact 2.35 mm pad span + 13 mm closed distal toe, 0.199 N err @ 2.23 N egg, chess margin 9.30 mm; requires +0.20 mm software closed-stop offset on retrofit C-Rev2.11 blades until Stage-2B recesses pad 2.35->1.95 mm).","zero_shunt_chess_backup":"W2_psa_friction_strip (0.00% parallel shunt, zero side bulk, 25 s peel-and-stick; requires +0.10 mm software closed-stop offset on retrofit blades until Stage-2B recesses pad 2.35->2.00 mm).","rejected_option":"W3_rigid_tpu95a_snap_cartridge (falsified: 86.5% parallel load shunt blinds G11-FTO fragile-object sensing and violates slim chess blade envelope).","g11_bench_acceptance":"Measure <= 10% sensitivity attenuation and <= 0.15 N zero-tare drift after 5 consecutive sock swaps; re-verify mu >= 1.1 dry and <= 2.5 N/jaw raw-egg grasp."}},"tactile":{"engine":"MuJoCo 4.2.0","passed":2,"total":2,"all_zero_weld":true,"all_zero_saucer_hits":true,"tasks":[{"task":"task_9_perturbed_miss_and_recover","passed":true,"mjEQ_WELD_active":0,"saucer_hits":0,"stale_perturbation_mm":30.53,"attempt1_pad_forces_n":[0.0,0.0],"attempt1_aperture_mm":4.62,"attempt1_miss_detected":true,"attempt2_pad_forces_n":[2.442,2.258],"attempt2_aperture_mm":21.9,"attempt2_tactile_confirmed":true,"peak_lift_z_mm":105.76,"final_xy_err_mm":0.8,"upright_rzz":1.0,"peak_torques_nm":[1.026,3.632,1.865,0.544,0.004],"within_hot_65c_caps":true},{"task":"task_10_vision_touch_bolt_driving","passed":true,"mjEQ_WELD_active":0,"saucer_hits":0,"thread_pitch_mm_per_rev":2.0,"bolt_rot_damping_nms_rad":0.025,"bolt_rot_frictionloss_nm":0.045,"post_settle_gravity_sag_baseline_mm":0.0584,"hex_across_flats_mm":18.0,"ratchet_cycles":[{"cycle":1,"pad_forces_n":[3.28,2.4],"tactile_confirmed":true,"j5_delta_deg":179.66,"delta_rot_deg":107.87,"cum_rot_deg":107.88,"cum_net_thread_advance_mm":0.599,"cycle_peak_j5_nm":0.45},{"cycle":2,"pad_forces_n":[3.33,2.37],"tactile_confirmed":true,"j5_delta_deg":179.65,"delta_rot_deg":109.61,"cum_rot_deg":217.49,"cum_net_thread_advance_mm":1.208,"cycle_peak_j5_nm":0.45},{"cycle":3,"pad_forces_n":[3.24,2.49],"tactile_confirmed":true,"j5_delta_deg":178.88,"delta_rot_deg":109.71,"cum_rot_deg":327.2,"cum_net_thread_advance_mm":1.818,"cycle_peak_j5_nm":0.45}],"all_3_cycles_tactile_confirmed":true,"cumulative_rotation_deg":327.2,"cumulative_thread_advance_mm":1.818,"kinematic_expected_advance_mm":1.818,"cycle_coupling_and_cam_over_note":"Each 180 deg J5 stroke advances the hex bolt ~108-110 deg (~61% angular coupling) because J5 reaches its 0.45 N*m hot cap against joint damping (0.25 N*m*s/rad) and the ~3.3-5.1 N/jaw grip cleanly cams over 1 hex flat (60 deg) + ~10 deg compliance; material for G11/G13 wear-sock corner abrasion testing.","peak_torques_nm":[0.305,2.847,1.176,0.378,0.45],"peak_j5_tau_nm":0.45,"j5_hot_cap_nm":0.45,"within_hot_65c_caps":true}]},"checklist":[{"id":"S2B-01","area":"A01-20T / PLG52","item":"Confirm PLG52 J2 & J3 output shaft policy: stepped Ø10 mm keyed (+1.55 mm wall) or Ø12 mm D-flat (+1.95 mm) for A01-20T (20T/54T, 384-3MGT-09), OR step both J2 & J3 to >=22T (A01-22T 22T/58T) if unmodified Ø12 mm DIN 6885 4x1.8 keyway is mandated."},{"id":"S2B-02","area":"A01-20T / Belts","item":"Verify stock Gates GT3 384-3MGT-09 (+2.165 mm short+CD) & 390-3MGT-15 (+1.170 mm short+CD) availability and confirm Ø18.0 mm smooth flat backside rollers fit 2.93 / 3.57 mm ISO 13050 WC slots."},{"id":"S2B-03","area":"A01-20T / Guards","item":"Inspect post-clip j3_belt_guard (R_in=29.9 / R_out=31.7, max R=129.80 mm, 1.59 mm rim-corner wall, 0.0000 mm^3 exposed slot_belt_n) and confirm stock fore.f_shell_hi (f_sh_x0=50.5 mm) clears elbow guard by +2.22 mm at q3=-115 deg."},{"id":"S2B-04","area":"G2/G3 / ZVD","item":"Measure empirical elbow torsional stiffness K_theta,J3 and damping zeta on real hardware; confirm K_theta,J3 >= 94.1 N*m/rad (C-Rev2.11) or >= 102.4 N*m/rad (A01-20T) for >=0.70 deg static margin below 2.50 deg STO."},{"id":"S2B-05","area":"G4/G12 / STO","item":"Update coaxial slip observer firmware constants (c=0.70, N_J3=57.8571 for A01-20T; c=0.5455, N_J3=55.0 for C-Rev2.11) and verify 3.0 deg reg slip trips <=2 ms and 1-tooth dynamic jump trips <=20 ms."},{"id":"S2B-06","area":"G13 / J6 Guide","item":"Bench-measure PTFE-filled Delrin AF split-palm hysteresis at 10.7 N/jaw with S4B-2 <=0.16 N*m hardware cap on Z=28.0 mm 16T input shaft; escalate to Option R1 HIWIN MGN5H (+22 g, internal bridge redesign) or R2 MGN7H (+5 mm palm X) only if hysteresis >20%."},{"id":"S2B-07","area":"G11 / Wear Sock","item":"Validate W1 Shore-50A silicone wear sock (0.40/0.50 mm + 13 mm toe, <=10% load shunt, ~15 s tool-free swap) on live G11-FTO foil strain-gauge pad; apply +0.20 mm retrofit closed-stop SW offset until Stage-2B recesses pad 2.35->1.95 mm."},{"id":"S2B-08","area":"G11/G13 / Tactile","item":"Re-verify perturbed miss-recovery & multi-turn hex-bolt corner abrasion on physical G11-FTO pads + W1 silicone sock; log empirical cross-threading & wrench-flat slip margins (currently SIM_SCREENING_ONLY / BENCH_TBD)."}]};
+const STORAGE_KEY = "tx101_stage2b_explorer_v1";
+
+function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "className") node.className = v;
+      else if (k === "text") node.textContent = String(v);
+      else node.setAttribute(k, String(v));
+    }
+  }
+  if (children) {
+    for (const ch of children) {
+      if (typeof ch === "string") node.appendChild(document.createTextNode(ch));
+      else if (ch) node.appendChild(ch);
+    }
+  }
+  return node;
+}
+
+function clearNode(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+function safeLoadStorageObj(raw) {
+  const out = Object.create(null);
+  if (typeof raw !== "string" || !raw.trim()) return out;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return out;
+    for (const k of Object.keys(parsed)) {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+      if (typeof parsed[k] === "boolean") out[k] = parsed[k];
+    }
+  } catch (_e) {
+    return Object.create(null);
+  }
+  return out;
+}
+
+function csvCell(val) {
+  let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+  if (/^[\ufeff\s]*[=+\-@\t\r|]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+// === PURE ENGINEERING MATH SOLVERS (Verified < 1e-6 in Node.js vs Python SSOTs) ===
+function computePlg52PinionWalls(zTeeth, shaftMode) {
+  if (!Number.isFinite(zTeeth) || zTeeth < 12 || zTeeth > 60) throw new RangeError("zTeeth out of range");
+  const rPitch = (zTeeth * 3.0) / (2.0 * Math.PI);
+  const rRoot = rPitch - 1.60;
+  let rCut = 6.40;
+  let minWallReq = 1.50;
+  if (shaftMode === "d12_key") { rCut = 7.80; minWallReq = 1.00; }
+  else if (shaftMode === "d12_dflat") { rCut = 6.00; minWallReq = 1.50; }
+  else if (shaftMode === "d10_key") { rCut = 6.40; minWallReq = 1.50; }
+  else throw new RangeError("Unknown shaftMode");
+  const wallMm = rRoot - rCut;
+  return {
+    zTeeth,
+    rPitchMm: rPitch,
+    rRootMm: rRoot,
+    rCutMm: rCut,
+    wallMm,
+    viable: wallMm >= minWallReq,
+    breakthrough: wallMm < 0.0,
+  };
+}
+
+function computeZvdStoMetrics(kThetaNmRad, tauJ3Nm, jLinkKgm2, zeta) {
+  if (!Number.isFinite(kThetaNmRad) || kThetaNmRad <= 0) throw new RangeError("kTheta must be > 0");
+  if (!Number.isFinite(tauJ3Nm) || tauJ3Nm < 0) throw new RangeError("tauJ3 must be >= 0");
+  if (!Number.isFinite(jLinkKgm2) || jLinkKgm2 <= 0) throw new RangeError("jLink must be > 0");
+  if (!Number.isFinite(zeta) || zeta < 0 || zeta >= 0.99) throw new RangeError("zeta out of range");
+  const wn = Math.sqrt(kThetaNmRad / jLinkKgm2);
+  const wd = wn * Math.sqrt(1.0 - zeta * zeta);
+  const fnHz = wn / (2.0 * Math.PI);
+  const tdSec = Math.PI / wd; // ZVD total duration = 2 * (pi / wd) = T_d_cycle
+  const zvdDurSec = 2.0 * tdSec;
+  const staticTwistDeg = (tauJ3Nm / kThetaNmRad) * (180.0 / Math.PI);
+  const stoMarginDeg = 2.50 - staticTwistDeg;
+  const maxWindupRad = (1.80 * Math.PI) / 180.0; // >=0.70 deg below 2.50 deg STO
+  const kFloorNmRad = Math.ceil((tauJ3Nm / maxWindupRad) * 10.0) / 10.0;
+  return {
+    fnHz,
+    zvdDurMs: zvdDurSec * 1000.0,
+    staticTwistDeg,
+    stoMarginDeg,
+    kFloorNmRad,
+    passesStoFloor: stoMarginDeg >= 0.70,
+  };
+}
+
+function computeJ6GuideMechanics(mu, lBrgMm, lArmMm, sealDragN, eta, isRolling) {
+  if (!Number.isFinite(mu) || mu < 0 || mu > 1.0) throw new RangeError("mu out of range");
+  if (!Number.isFinite(lBrgMm) || lBrgMm <= 1.0) throw new RangeError("lBrg out of range");
+  if (!Number.isFinite(lArmMm) || lArmMm <= 1.0) throw new RangeError("lArm out of range");
+  if (!Number.isFinite(sealDragN) || sealDragN < 0) throw new RangeError("sealDrag out of range");
+  if (!Number.isFinite(eta) || eta <= 0.1 || eta > 1.0) throw new RangeError("eta out of range");
+  const fPinch = 10.7;
+  const fPayloadPerJaw = (0.500 * 9.81) / 2.0; // 2.4525 N/jaw vertical shear at 500 g
+  const rPinionM = 0.0056; // m=0.8 14T pitch radius = 5.6 mm
+  const tanAlpha = Math.tan((20.0 * Math.PI) / 180.0);
+  const s4b2Cap = 0.16;
+  const ratio16to14 = 16.0 / 14.0;
+  const momentRatio = (2.0 * lArmMm) / lBrgMm;
+  const denom = 1.0 - mu * tanAlpha;
+  if (denom <= 0.05) throw new RangeError("Self-locking tooth friction regime");
+  const fDrive = (fPinch * (1.0 + mu * momentRatio) + mu * fPayloadPerJaw + sealDragN) / denom;
+  const fDrag = fDrive - fPinch;
+  const hystPct = (100.0 * fDrag) / fDrive;
+  const tau14t = 2.0 * fDrive * rPinionM;
+  const tau16tIdeal = tau14t * ratio16to14;
+  const tau16tEta = tau16tIdeal / eta;
+  const tau14tCapEta = (s4b2Cap / ratio16to14) * eta;
+  const fDriveMax = tau14tCapEta / (2.0 * rPinionM);
+  const fPinchMax = Math.max(0.0, (fDriveMax * denom - mu * fPayloadPerJaw - sealDragN) / (1.0 + mu * momentRatio));
+  return {
+    fDriveN: fDrive,
+    fDragN: fDrag,
+    hystPct,
+    tau14tNm: tau14t,
+    tau16tIdealNm: tau16tIdeal,
+    tau16tEtaNm: tau16tEta,
+    fPinchMaxAt0p16Nm: fPinchMax,
+    exceeds20PctHyst: hystPct > 20.0,
+    withinCapEta: tau16tEta <= s4b2Cap,
+    isRolling: Boolean(isRolling),
+  };
+}
+
+function computeWearSockShunt(eMpa, frontWallMm, sideWallMm, kPadNmm) {
+  if (!Number.isFinite(eMpa) || eMpa < 0) throw new RangeError("eMpa must be >= 0");
+  if (!Number.isFinite(frontWallMm) || frontWallMm < 0) throw new RangeError("frontWallMm must be >= 0");
+  if (!Number.isFinite(sideWallMm) || sideWallMm < 0) throw new RangeError("sideWallMm must be >= 0");
+  if (!Number.isFinite(kPadNmm) || kPadNmm <= 1.0) throw new RangeError("kPadNmm must be > 1");
+  const padLen = 40.0;
+  const padHeight = 13.0;
+  const padSpan = 2.35; // exact C-Rev2.11 G11-FTO pad Y thickness
+  const gMpa = eMpa / 2.96; // incompressible elastomer nu=0.48 -> G = E / (2*(1+0.48)) = E / 2.96
+  let kShunt = 0.0;
+  if (sideWallMm > 0.0 && eMpa > 0.0) {
+    // Two long side webs (2 * 40 mm * t_s) + closed distal toe web (13 mm * t_s) in shear across exact 2.35 mm pad span
+    const areaShearMm2 = (2.0 * padLen + padHeight) * sideWallMm;
+    kShunt = (gMpa * areaShearMm2) / padSpan;
+  }
+  const shuntPct = (100.0 * kShunt) / (kPadNmm + kShunt);
+  const eggErrN = 2.23 * (shuntPct / 100.0);
+  const retrofitClosedGapMm = 0.60 - 2.0 * frontWallMm;
+  return {
+    kShuntNmm: kShunt,
+    shuntPct,
+    transmissionPct: 100.0 - shuntPct,
+    eggErrN,
+    retrofitClosedGapMm,
+    requiresSwStopOffset: retrofitClosedGapMm < 0.0,
+    passes10PctFloor: shuntPct <= 10.0,
+  };
+}
+
+// === DOM RENDERING (browser only) ===
+function renderTable(tbl, headers, rows) {
+  clearNode(tbl);
+  const thead = el("thead", null, [
+    el("tr", null, headers.map((h) => el("th", { className: h.num ? "num" : "", text: h.label })))
+  ]);
+  const tbody = el("tbody");
+  for (const r of rows) {
+    tbody.appendChild(el("tr", null, r.map((cell, idx) => {
+      const isObj = cell && typeof cell === "object";
+      const txt = isObj ? cell.text : cell;
+      const cls = (headers[idx].num ? "num " : "") + (isObj && cell.cls ? cell.cls : "");
+      return el("td", { className: cls.trim(), text: txt });
+    })));
+  }
+  tbl.appendChild(thead);
+  tbl.appendChild(tbody);
+}
+
+function renderKpis(container, items) {
+  clearNode(container);
+  for (const it of items) {
+    container.appendChild(el("div", { className: "kpi" }, [
+      el("div", { className: "lbl", text: it.lbl }),
+      el("div", { className: "val " + (it.cls || ""), text: it.val }),
+    ]));
+  }
+}
+
+function drawPinionCanvas(res) {
+  const cv = document.getElementById("cvPinion");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const cx = W * 0.45, cy = H * 0.52;
+  const scale = 10.0; // 10 px / mm
+
+  // Outer pitch circle
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.arc(cx, cy, res.rPitchMm * scale, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Tooth root solid ring
+  ctx.fillStyle = res.breakthrough ? "rgba(248,113,113,0.22)" : (res.viable ? "rgba(52,211,153,0.18)" : "rgba(251,191,36,0.20)");
+  ctx.strokeStyle = res.breakthrough ? "#f87171" : (res.viable ? "#34d399" : "#fbbf24");
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(cx, cy, res.rRootMm * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Shaft bore
+  const sel = document.getElementById("selShaft").value;
+  const rShaft = sel === "d10_key" ? 5.0 : 6.0;
+  ctx.fillStyle = "#0b1017"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(cx, cy, rShaft * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Keyway notch if keyed
+  if (sel === "d12_key" || sel === "d10_key") {
+    const kwW = (sel === "d12_key" ? 4.0 : 3.0) * scale;
+    const topY = cy - res.rCutMm * scale;
+    const kwH = (res.rCutMm - rShaft + 1.0) * scale;
+    ctx.fillStyle = res.breakthrough ? "rgba(248,113,113,0.8)" : "rgba(251,191,36,0.65)";
+    ctx.fillRect(cx - kwW / 2, topY, kwW, kwH);
+    ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.2;
+    ctx.strokeRect(cx - kwW / 2, topY, kwW, kwH);
+  }
+
+  // Legend text
+  ctx.fillStyle = "#e6edf5"; ctx.font = "12px monospace";
+  ctx.fillText(res.zTeeth + "T 3MGT", 14, 22);
+  ctx.fillStyle = "#38bdf8"; ctx.fillText("R_pitch = " + res.rPitchMm.toFixed(2) + " mm", 14, 40);
+  ctx.fillStyle = res.viable ? "#34d399" : (res.breakthrough ? "#f87171" : "#fbbf24");
+  ctx.fillText("R_root  = " + res.rRootMm.toFixed(2) + " mm", 14, 58);
+  ctx.fillText("R_cut   = " + res.rCutMm.toFixed(2) + " mm", 14, 76);
+  ctx.fillText("Wall    = " + (res.wallMm >= 0 ? "+" : "") + res.wallMm.toFixed(2) + " mm", 14, 94);
+  ctx.fillText(res.breakthrough ? "FAIL: CUTS TOOTH ROOTS" : (res.viable ? "PASS: VIABLE WALL" : "WARN: THIN LIGAMENT"), 14, 114);
+}
+
+function drawZvdCanvas(curK, curTwistDeg) {
+  const cv = document.getElementById("cvZvd");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 52, padR = 18, padT = 24, padB = 38;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const sweep = DATA.zvd.j3_stiffness_sweep;
+  const kMin = 60, kMax = 320, yMax = 3.2;
+
+  const tx = (k) => padL + ((k - kMin) / (kMax - kMin)) * pw;
+  const ty = (y) => padT + ph - (Math.min(yMax, Math.max(0, y)) / yMax) * ph;
+
+  // Grid & axes
+  ctx.strokeStyle = "#243044"; ctx.lineWidth = 1;
+  for (let y = 0; y <= 3.0; y += 0.5) {
+    ctx.beginPath(); ctx.moveTo(padL, ty(y)); ctx.lineTo(W - padR, ty(y)); ctx.stroke();
+    ctx.fillStyle = "#93a4ba"; ctx.font = "11px monospace";
+    ctx.fillText(y.toFixed(1) + "°", 8, ty(y) + 4);
+  }
+  for (let k = 80; k <= 320; k += 40) {
+    ctx.beginPath(); ctx.moveTo(tx(k), padT); ctx.lineTo(tx(k), padT + ph); ctx.stroke();
+    ctx.fillStyle = "#93a4ba"; ctx.font = "11px monospace";
+    ctx.fillText(String(k), tx(k) - 10, H - 14);
+  }
+
+  // 2.5 deg STO threshold line & 1.80 deg static floor line
+  ctx.strokeStyle = "#f87171"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, ty(2.5)); ctx.lineTo(W - padR, ty(2.5)); ctx.stroke();
+  ctx.fillStyle = "#f87171"; ctx.fillText("2.50° Non-Bypassable STO Trip", padL + 8, ty(2.5) - 6);
+
+  ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(padL, ty(1.8)); ctx.lineTo(W - padR, ty(1.8)); ctx.stroke();
+  ctx.fillStyle = "#fbbf24"; ctx.fillText("1.80° Static Max (0.70° Margin)", padL + 8, ty(1.8) - 6);
+  ctx.setLineDash([]);
+
+  // Embedded sweep peak twist curve
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  sweep.forEach((pt, idx) => {
+    const x = tx(pt.k_theta_actual_nm_rad);
+    const y = ty(pt.zvd_amt21_peak_twist_deg);
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Live operating dot
+  const dx = tx(curK), dy = ty(curTwistDeg);
+  ctx.fillStyle = curTwistDeg <= 1.8 ? "#34d399" : (curTwistDeg < 2.5 ? "#fbbf24" : "#f87171");
+  ctx.beginPath(); ctx.arc(dx, dy, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#e6edf5"; ctx.font = "11px monospace";
+  ctx.fillText("Live (" + curK + " N*m/rad, " + curTwistDeg.toFixed(2) + "°)", Math.min(dx + 10, W - 185), Math.max(dy - 8, 20));
+  ctx.fillStyle = "#93a4ba"; ctx.fillText("Elbow Stiffness K_theta (N*m/rad)", padL + pw * 0.30, H - 2);
+}
+
+function initApp() {
+  // Header badges
+  const hb = document.getElementById("hdrBadges");
+  [
+    ["SIM_SCREENING_ONLY", "warn"],
+    ["G2-G15 OPEN", "warn"],
+    ["stage2_full_metal_ready = false", "warn"],
+    ["mjEQ_WELD = 0", "ok"],
+    ["Frozen CAD Churn: 0 lines", "ok"],
+    ["Primary Stage-2B: A01-20T (20T/54T, 384-3MGT-09)", "ok"],
+  ].forEach(([txt, cls]) => hb.appendChild(el("span", { className: "badge " + cls, text: txt })));
+
+  // Tabs
+  const btns = Array.from(document.querySelectorAll("#tabNav button"));
+  const secs = Array.from(document.querySelectorAll("main section.tab"));
+  btns.forEach((b) => b.addEventListener("click", () => {
+    btns.forEach((x) => x.classList.remove("active"));
+    secs.forEach((s) => s.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById(b.getAttribute("data-tab")).classList.add("active");
+  }));
+
+  // Tab 1 table
+  document.getElementById("a01RecNote").textContent = DATA.plg52_variants.recommendation;
+  document.getElementById("shaftSymNote").textContent = DATA.plg52_variants.j2_j3_shaft_symmetry_note;
+  const r211 = DATA.rev211_anchor;
+  const rawP = DATA.a01_raw.phys;
+  const v20 = DATA.plg52_variants.A01_20T;
+  const v22 = DATA.plg52_variants.A01_22T;
+  renderTable(document.getElementById("tblCandidates"), [
+    { label: "Candidate" }, { label: "L1/L2 & c" }, { label: "J3 Base Belt" },
+    { label: "J2 / J3 Hot %", num: true }, { label: "SWB-01 J2/J3", num: true },
+    { label: "Min / J3b FoS", num: true }, { label: "Dome I^2R", num: true },
+    { label: "H3 Unred", num: true }, { label: "Unchanged", num: true }, { label: "PLG52 Shaft Status" }
+  ], [
+    ["C-Rev2.11 (Frozen PR #7)", "161.3/182, 24/44", "360-3MGT-09 (20/40)", r211.j2_hot_pct + "% / " + r211.j3_hot_pct + "%", r211.swb01_j2_j3_fos[0] + "x / " + r211.swb01_j2_j3_fos[1] + "x", r211.min_belt_fos + "x / 2.13x", r211.dome_heat_w + " W", r211.h3_unred_n + " N", "99/99 baseline", { text: "20T (Ø10 key / Ø12 D-flat)", cls: "ok-txt" }],
+    ["A01 Raw (18T/48T)", "143/198, 28/40", "372-3MGT-09 (18/48)", rawP.j2_hot_utilization_pct + "% / " + rawP.j3_hot_utilization_pct + "%", rawP.swb01_j2_fos + "x / " + rawP.swb01_j3_fos + "x", rawP.belt_working_fos.min_belt_fos + "x / " + rawP.belt_working_fos.j3_base_9mm_fos + "x", rawP.dome_heat_i2r_screening_w + " W", rawP.h3_nonsingular_unreduced_0p40mps_n + " N", "75/99 (75.8%)", { text: "BLOCKED (-0.81 mm Ø12 key cut)", cls: "bad-txt" }],
+    ["A01-20T (PROMOTED)", "143/198, 28/40", v20.stock_base_belt + " (20/54)", v20.live_mujoco_physics.j2_hot_utilization_pct + "% / " + v20.live_mujoco_physics.j3_hot_utilization_pct + "%", v20.live_mujoco_physics.swb01_j2_fos + "x / " + v20.live_mujoco_physics.swb01_j3_fos + "x", v20.live_mujoco_physics.belt_working_fos.min_belt_fos + "x / " + v20.live_mujoco_physics.belt_working_fos.j3_base_9mm_fos + "x", v20.live_mujoco_physics.dome_heat_i2r_screening_w + " W", v20.live_mujoco_physics.h3_nonsingular_unreduced_0p40mps_n + " N", "76/99 (76.8%)", { text: "PASS (reuses J2 20T SKU; +1.55/+1.95 mm)", cls: "ok-txt" }],
+    ["A01-22T (Ø12 Key Backup)", "143/198, 28/40", v22.stock_base_belt + " (22/58)", v22.live_mujoco_physics.j2_hot_utilization_pct + "% / " + v22.live_mujoco_physics.j3_hot_utilization_pct + "%", v22.live_mujoco_physics.swb01_j2_fos + "x / " + v22.live_mujoco_physics.swb01_j3_fos + "x", v22.live_mujoco_physics.belt_working_fos.min_belt_fos + "x / " + v22.live_mujoco_physics.belt_working_fos.j3_base_9mm_fos + "x", v22.live_mujoco_physics.dome_heat_i2r_screening_w + " W", v22.live_mujoco_physics.h3_nonsingular_unreduced_0p40mps_n + " N", "75/99 (75.8%)", { text: "PASS (+1.10 mm over Ø12 DIN 6885 key)", cls: "ok-txt" }],
+  ]);
+
+  function updatePinion() {
+    const z = Number(document.getElementById("slPinZ").value);
+    const mode = document.getElementById("selShaft").value;
+    document.getElementById("valPinZ").textContent = z + "T";
+    document.getElementById("valShaft").textContent = mode;
+    const r = computePlg52PinionWalls(z, mode);
+    renderKpis(document.getElementById("kpiPinion"), [
+      { lbl: "Pitch / Root Dia", val: (2 * r.rPitchMm).toFixed(2) + " / " + (2 * r.rRootMm).toFixed(2) + " mm" },
+      { lbl: "Radial Ligament", val: (r.wallMm >= 0 ? "+" : "") + r.wallMm.toFixed(2) + " mm", cls: r.viable ? "ok-txt" : (r.breakthrough ? "bad-txt" : "warn-txt") },
+      { lbl: "Shaft Gate", val: r.breakthrough ? "BLOCKED" : (r.viable ? "PASS" : "MARGINAL"), cls: r.viable ? "ok-txt" : (r.breakthrough ? "bad-txt" : "warn-txt") },
+    ]);
+    drawPinionCanvas(r);
+  }
+  document.getElementById("slPinZ").addEventListener("input", updatePinion);
+  document.getElementById("selShaft").addEventListener("change", updatePinion);
+  updatePinion();
+
+  // Tab 2 ZVD
+  const j3LinkI = DATA.zvd.physics_anchors.mujoco_link_inertias_kgm2.J3_elbow.outstretched_500g;
+  function updateZvd() {
+    const v = document.getElementById("selZvdVar").value;
+    const k = Number(document.getElementById("slKth").value);
+    const tau = Number(document.getElementById("slTau3").value);
+    const zeta = Number(document.getElementById("slZeta").value);
+    document.getElementById("valZvdVar").textContent = v;
+    document.getElementById("valKth").textContent = k + " N*m/rad";
+    document.getElementById("valTau3").textContent = tau.toFixed(2) + " N*m";
+    document.getElementById("valZeta").textContent = zeta.toFixed(2);
+    const r = computeZvdStoMetrics(k, tau, j3LinkI, zeta);
+    renderKpis(document.getElementById("kpiZvd"), [
+      { lbl: "fn / ZVD Dur", val: r.fnHz.toFixed(2) + " Hz / " + r.zvdDurMs.toFixed(0) + " ms" },
+      { lbl: "Static Twist", val: r.staticTwistDeg.toFixed(2) + "°", cls: r.passesStoFloor ? "ok-txt" : (r.staticTwistDeg < 2.5 ? "warn-txt" : "bad-txt") },
+      { lbl: "Margin < 2.5° STO", val: (r.stoMarginDeg >= 0 ? "+" : "") + r.stoMarginDeg.toFixed(2) + "°", cls: r.passesStoFloor ? "ok-txt" : "bad-txt" },
+      { lbl: "G2/G3 K_theta Floor", val: ">= " + r.kFloorNmRad.toFixed(1) + " N*m/rad" },
+    ]);
+    drawZvdCanvas(k, r.staticTwistDeg);
+  }
+  document.getElementById("selZvdVar").addEventListener("change", () => {
+    const v = document.getElementById("selZvdVar").value;
+    document.getElementById("slTau3").value = v === "rev211" ? "2.95" : "3.22";
+    updateZvd();
+  });
+  ["slKth", "slTau3", "slZeta"].forEach((id) => document.getElementById(id).addEventListener("input", updateZvd));
+  updateZvd();
+
+  const bRows = Object.entries(DATA.zvd.core_benchmarks).map(([k, b]) => [
+    k, b.axis + " / " + b.payload_g + " g", b.mode,
+    b.steady_state_tcp_err_mm.toFixed(3) + " mm",
+    b.residual_vib_tcp_pk2pk_mm.toFixed(3) + " mm",
+    b.peak_torque_nm.toFixed(3) + " / " + b.torque_cap_nm + " N*m",
+    { text: b.torque_saturated ? "SAT" : "OK", cls: b.torque_saturated ? "bad-txt" : "ok-txt" }
+  ]);
+  renderTable(document.getElementById("tblZvdBench"), [
+    { label: "Benchmark" }, { label: "Axis / Load" }, { label: "Controller" },
+    { label: "SS Droop", num: true }, { label: "Resid Vib", num: true },
+    { label: "Peak Torque", num: true }, { label: "Cap" }
+  ], bRows);
+
+  // Tab 3 J6 Guide & Wear-Sock
+  const guidePresets = {
+    delrin_ctr: [0.08, 49.0, 50.0, 0.0, 0.88, false],
+    pom_worn_tip: [0.25, 49.0, 70.0, 0.0, 0.88, false],
+    mgn5h_tip: [0.004, 13.5, 70.0, 0.50, 0.88, true],
+    mgn7h_tip: [0.004, 21.8, 70.0, 0.50, 0.88, true],
+  };
+  function updateGuide() {
+    const p = document.getElementById("selGuidePreset").value;
+    const isRoll = p === "mgn5h_tip" || p === "mgn7h_tip";
+    const mu = Number(document.getElementById("slMu").value);
+    const lBrg = Number(document.getElementById("slLbrg").value);
+    const lArm = Number(document.getElementById("slLarm").value);
+    const seal = Number(document.getElementById("slSeal").value);
+    const eta = Number(document.getElementById("slEta").value);
+    document.getElementById("valGuidePreset").textContent = isRoll ? "rolling" : "sliding";
+    document.getElementById("valMu").textContent = mu.toFixed(3);
+    document.getElementById("valLbrg").textContent = lBrg.toFixed(1) + " mm";
+    document.getElementById("valLarm").textContent = lArm.toFixed(1) + " mm";
+    document.getElementById("valSeal").textContent = seal.toFixed(2) + " N";
+    document.getElementById("valEta").textContent = eta.toFixed(2);
+    try {
+      const r = computeJ6GuideMechanics(mu, lBrg, lArm, seal, eta, isRoll);
+      renderKpis(document.getElementById("kpiGuide"), [
+        { lbl: "Hysteresis Loss", val: r.hystPct.toFixed(1) + "%", cls: r.exceeds20PctHyst ? "bad-txt" : "ok-txt" },
+        { lbl: "16T Input @ 10.7 N", val: r.tau16tEtaNm.toFixed(4) + " N*m", cls: r.withinCapEta ? "ok-txt" : "warn-txt" },
+        { lbl: "Max Pinch @ 0.16 N*m", val: r.fPinchMaxAt0p16Nm.toFixed(2) + " N/jaw", cls: r.fPinchMaxAt0p16Nm >= 8.0 ? "ok-txt" : "warn-txt" },
+        { lbl: "Drag per Jaw", val: r.fDragN.toFixed(2) + " N" },
+      ]);
+    } catch (err) {
+      renderKpis(document.getElementById("kpiGuide"), [{ lbl: "Regime", val: "JAM / LOCKED", cls: "bad-txt" }]);
+    }
+  }
+  document.getElementById("selGuidePreset").addEventListener("change", () => {
+    const vals = guidePresets[document.getElementById("selGuidePreset").value];
+    document.getElementById("slMu").value = vals[0];
+    document.getElementById("slLbrg").value = vals[1];
+    document.getElementById("slLarm").value = vals[2];
+    document.getElementById("slSeal").value = vals[3];
+    document.getElementById("slEta").value = vals[4];
+    updateGuide();
+  });
+  ["slMu", "slLbrg", "slLarm", "slSeal", "slEta"].forEach((id) => document.getElementById(id).addEventListener("input", updateGuide));
+  updateGuide();
+
+  const sockPresets = {
+    w1: [2.2, 0.40, 0.50, 150],
+    w2: [0.0, 0.35, 0.00, 150],
+    w3: [35.0, 0.60, 0.80, 150],
+  };
+  function updateSock() {
+    const e = Number(document.getElementById("slE").value);
+    const tf = Number(document.getElementById("slTf").value);
+    const ts = Number(document.getElementById("slTs").value);
+    const kpad = Number(document.getElementById("slKpad").value);
+    document.getElementById("valSockPreset").textContent = document.getElementById("selSockPreset").value.toUpperCase();
+    document.getElementById("valE").textContent = e.toFixed(1) + " MPa";
+    document.getElementById("valTf").textContent = tf.toFixed(2) + " mm";
+    document.getElementById("valTs").textContent = ts.toFixed(2) + " mm";
+    document.getElementById("valKpad").textContent = kpad + " N/mm";
+    const r = computeWearSockShunt(e, tf, ts, kpad);
+    renderKpis(document.getElementById("kpiSock"), [
+      { lbl: "Load Shunt (<=10%)", val: r.shuntPct.toFixed(2) + "%", cls: r.passes10PctFloor ? "ok-txt" : "bad-txt" },
+      { lbl: "2.23 N Egg Error", val: r.eggErrN.toFixed(3) + " N" },
+      { lbl: "Retrofit Closed Gap", val: (r.retrofitClosedGapMm >= 0 ? "+" : "") + r.retrofitClosedGapMm.toFixed(2) + " mm", cls: r.requiresSwStopOffset ? "warn-txt" : "ok-txt" },
+      { lbl: "SW Stop Offset?", val: r.requiresSwStopOffset ? "REQUIRED" : "NONE", cls: r.requiresSwStopOffset ? "warn-txt" : "ok-txt" },
+    ]);
+  }
+  document.getElementById("selSockPreset").addEventListener("change", () => {
+    const vals = sockPresets[document.getElementById("selSockPreset").value];
+    document.getElementById("slE").value = vals[0];
+    document.getElementById("slTf").value = vals[1];
+    document.getElementById("slTs").value = vals[2];
+    document.getElementById("slKpad").value = vals[3];
+    updateSock();
+  });
+  ["slE", "slTf", "slTs", "slKpad"].forEach((id) => document.getElementById(id).addEventListener("input", updateSock));
+  updateSock();
+
+  const j6Rows = Object.entries(DATA.j6.guide_mechanics).map(([k, g]) => [
+    k, g.mu.toFixed(3), g.l_bearing_mm.toFixed(1) + " / " + g.l_arm_mm.toFixed(1) + " mm",
+    g.force_loss_hysteresis_pct.toFixed(1) + "%",
+    g.tau_16t_input_eta88_nm.toFixed(4) + " N*m",
+    g.max_pinch_at_0p16nm_eta88_n.toFixed(2) + " N/jaw",
+    { text: g.exceeds_20pct_hyst_g13_trigger || g.exceeds_20pct_hysteresis_g13_trigger ? "ESCALATE" : "OK", cls: g.exceeds_20pct_hysteresis_g13_trigger ? "bad-txt" : "ok-txt" }
+  ]);
+  renderTable(document.getElementById("tblJ6Summary"), [
+    { label: "Regime" }, { label: "mu", num: true }, { label: "L_brg / L_arm", num: true },
+    { label: "Hysteresis", num: true }, { label: "16T Input (eta=0.88)", num: true },
+    { label: "Max Pinch @ 0.16 N*m", num: true }, { label: "G13 Trigger" }
+  ], j6Rows);
+
+  // Tab 4 Tactile & Checklist
+  const t9 = DATA.tactile.tasks.task_9_perturbed_miss_and_recover;
+  const t10 = DATA.tactile.tasks.task_10_vision_touch_bolt_driving;
+  document.getElementById("tacNote").textContent =
+    DATA.tactile.engine + " | " + DATA.tactile.passed + "/" + DATA.tactile.total + " PASS | mjEQ_WELD = 0 | Saucer hits = 0 | " + t10.cycle_coupling_and_cam_over_note;
+  renderTable(document.getElementById("tblTactile"), [
+    { label: "Task" }, { label: "Key Metrics (SIM_SCREENING_ONLY)" }, { label: "Welds", num: true }, { label: "Verdict" }
+  ], [
+    ["Task 9: Perturbed Miss-and-Recover", "Stale 30.5 mm offset -> empty-jaw miss detected (0.0/0.0 N @ 4.6 mm) -> re-observed -> " + t9.attempt2_pad_forces_n[0].toFixed(2) + "/" + t9.attempt2_pad_forces_n[1].toFixed(2) + " N grasp -> lift " + t9.peak_lift_z_mm.toFixed(1) + " mm -> place err " + t9.place_xy_err_mm.toFixed(2) + " mm (R_zz=" + t9.upright_rzz.toFixed(4) + ")", String(t9.mjEQ_WELD_active), { text: t9.pass ? "PASS" : "FAIL", cls: "ok-txt" }],
+    ["Task 10: Vision+Touch Multi-Turn Hex Bolt", "18.0 mm hex on M14x2.0 screw joint (0.045 N*m / 0.025 N*m*s/rad) -> 3/3 tactile 180° J5 cycles -> " + t10.cumulative_rotation_deg.toFixed(1) + "° & " + t10.cumulative_thread_advance_mm.toFixed(3) + " mm net advance (kinematic " + t10.kinematic_expected_advance_mm.toFixed(3) + " mm; sag baseline " + t10.post_settle_gravity_sag_baseline_mm.toFixed(4) + " mm)", String(t10.mjEQ_WELD_active), { text: t10.pass ? "PASS" : "FAIL", cls: "ok-txt" }],
+  ]);
+  renderTable(document.getElementById("tblBoltCycles"), [
+    { label: "Cycle", num: true }, { label: "Pad R/L (N)", num: true }, { label: "J5 Delta", num: true },
+    { label: "Bolt Delta", num: true }, { label: "Cum Angle", num: true }, { label: "Net Advance", num: true }, { label: "Peak J5", num: true }
+  ], t10.ratchet_cycles.map((c) => [
+    String(c.cycle),
+    c.pad_forces_n[0].toFixed(2) + " / " + c.pad_forces_n[1].toFixed(2),
+    c.j5_delta_deg.toFixed(2) + "°",
+    c.delta_rot_deg.toFixed(2) + "°",
+    c.cum_rot_deg.toFixed(2) + "°",
+    c.cum_net_thread_advance_mm.toFixed(3) + " mm",
+    c.cycle_peak_j5_nm.toFixed(3) + " N*m",
+  ]));
+
+  let state = safeLoadStorageObj((() => { try { return window.localStorage.getItem(STORAGE_KEY); } catch (_e) { return ""; } })());
+  function saveState() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+  }
+  function renderChecklist() {
+    const box = document.getElementById("chkList");
+    clearNode(box);
+    let done = 0;
+    for (const item of DATA.checklist) {
+      const checked = Boolean(state[item.id]);
+      if (checked) done += 1;
+      const cb = el("input", { type: "checkbox" });
+      cb.checked = checked;
+      cb.addEventListener("change", () => { state[item.id] = cb.checked; saveState(); renderChecklist(); });
+      box.appendChild(el("div", { className: "chk-row" }, [
+        cb,
+        el("span", { text: item.id, style: "font-family:var(--mono);color:var(--accent);" }),
+        el("span", { text: item.area, style: "font-weight:600;" }),
+        el("span", { text: item.item }),
+      ]));
+    }
+    document.getElementById("chkCount").textContent = done + " / " + DATA.checklist.length + " Gates Checked";
+  }
+  renderChecklist();
+
+  function downloadFile(name, mime, text) {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = el("a", { href: url, download: name });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  document.getElementById("btnExpCsv").addEventListener("click", () => {
+    const hdr = ["id", "area", "checked", "item"].map(csvCell).join(",");
+    const rows = DATA.checklist.map((it) => [it.id, it.area, Boolean(state[it.id]), it.item].map(csvCell).join(","));
+    downloadFile("tx101_stage2b_gate_checklist.csv", "text/csv;charset=utf-8", [hdr, ...rows].join("\n") + "\n");
+  });
+  document.getElementById("btnExpJson").addEventListener("click", () => {
+    const payload = {
+      schema: "tx101_stage2b_gate_checklist_v1",
+      status: DATA.meta.status,
+      open_gates: DATA.meta.open_gates,
+      checked: DATA.checklist.map((it) => ({ id: it.id, area: it.area, checked: Boolean(state[it.id]) })),
+    };
+    downloadFile("tx101_stage2b_gate_checklist.json", "application/json;charset=utf-8", JSON.stringify(payload, null, 2) + "\n");
+  });
+  document.getElementById("btnResetChk").addEventListener("click", () => {
+    state = Object.create(null);
+    saveState();
+    renderChecklist();
+  });
+}
+
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("DOMContentLoaded", initApp);
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    DATA,
+    safeLoadStorageObj,
+    csvCell,
+    computePlg52PinionWalls,
+    computeZvdStoMetrics,
+    computeJ6GuideMechanics,
+    computeWearSockShunt,
+  };
+}
+</script>
+</body>
+</html>
