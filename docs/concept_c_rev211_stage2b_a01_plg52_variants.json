@@ -1,0 +1,340 @@
+{
+  "schema": "tx101_stage2b_a01_plg52_variants_v1",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "frozen_cad_churn_lines": 0,
+  "recommendation": "PROMOTE A01-20T (143/198, c=28/40=0.70, b3=20T/54T w/ stock 384-3MGT-09 + 390-3MGT-15, J1=18/66 zero CD churn) as the PRIMARY post-PR #7 Stage-2B OCCT candidate: live 99-solid OCCT proves 0.0000 mm^3 across all 4,851 zero-pose + 34,146 9-pose ROM + 3 base corners (>=+1.07 mm guard clear, +2.50 mm dome_lid clear, 0.0000 mm^3 exposed slot, 129.80 mm max R / 1.59 mm rim wall), reuses the exact C-Rev2.11/J2 20T pinion SKU (76/99 = 76.8% unchanged solids; +1.55/+1.95 mm wall on stepped \u00d810 keyed or \u00d812 D-flat PLG52), and beats raw 18T/48T on every J3 metric (68.4%/68.4% exact J2/J3 balance, SWB-01 3.42x/3.6x, J3 base FoS 2.06x, dome heat 30.8 W, H3 265.58 <= 280 N, 64/64 Wegiel-30, 3/3 zero-weld). Retain A01-22T (22T/58T, 393-3MGT-09: also 0.0000 mm^3 live OCCT, 70.0% J3, base FoS 2.21x) as the verified fallback if G6 requires an unmodified \u00d812 mm DIN 6885 4x1.8 keyed PLG52 shaft (noting J2's 20T pinion on PLG52 must share the same shaft interface policy).",
+  "j2_j3_shaft_symmetry_note": "Both J2 and J3 use Pittman 14203 + PLG52 gearboxes. In C-Rev2.11 and A01-20T, both base pinions are 20T 3MGT (R_root = 7.95 mm), requiring either a stepped \u00d810 mm keyed PLG52 output shaft (+1.55 mm wall, matching dome_study.py:409 outboard stanchion R=5.2 mm bore) or a \u00d812 mm D-flat / keyless clamp hub (+1.95 mm wall). If G6 instead mandates unmodified \u00d812 mm DIN 6885 4x1.8 keyed PLG52 shafts (R_key = 7.80 mm), both J3 (A01-22T 22T/58T) and J2 must step to >=22T pinions.",
+  "variants": {
+    "A01_20T": {
+      "label": "A01-20T",
+      "b3_teeth": "20T/54T",
+      "stock_base_belt": "384-3MGT-09",
+      "stock_elbow_belt": "390-3MGT-15",
+      "pinion_bore_walls_mm": {
+        "r_pitch_mm": 9.549,
+        "r_root_mm": 7.95,
+        "wall_over_12mm_din6885_keyway_mm": 0.15,
+        "wall_over_12mm_d_flat_mm": 1.95,
+        "wall_over_10mm_din6885_keyway_mm": 1.55,
+        "reuses_c_rev211_20t_pinion_sku": true
+      },
+      "base_belt_and_idler": {
+        "c_base_mm": 134.1343,
+        "open_pitch_mm": 381.2357,
+        "nominal_slack_mm": 2.764,
+        "iso13050_short_long_cd_slack_mm": 2.165,
+        "iso13050_long_short_cd_slack_mm": 3.364,
+        "idler_local_z_tangent_mm": 27.752,
+        "idler_local_z_nom_mm": 14.221,
+        "idler_local_z_wc_range_mm": [
+          12.837,
+          15.765
+        ],
+        "idler_wc_travel_mm": 2.928,
+        "idler_turret_xz_nom_mm": [
+          36.38,
+          157.81
+        ],
+        "bottom_span_clearance_wc_mm": 18.63,
+        "deflected_wrap_and_tim_nom": {
+          "p1_wrap_deg": 177.55,
+          "p1_tim": 9.86,
+          "p2_wrap_deg": 206.31,
+          "p2_tim": 30.95,
+          "idler_wrap_deg": 23.87
+        },
+        "passes_6t_min_mesh": true
+      },
+      "live_occt_brep": {
+        "solid_count": 99,
+        "all_single_manifold": true,
+        "non_single_manifold_parts": [],
+        "total_robot_kg": 10.3055,
+        "unchanged_solids_vs_rev211": 76,
+        "unchanged_pct": 76.8,
+        "j3_belt_guard_r_in_out_mm": [
+          29.9,
+          31.7
+        ],
+        "j3_belt_guard_actual_max_r_mm": 129.8,
+        "j3_belt_guard_inner_cavity_max_r_mm": 128.21,
+        "j3_belt_guard_min_rim_corner_wall_mm": 1.59,
+        "dome_lid_slot_belt_n_exposed_mm3": 0.0,
+        "zero_pose_pairs_checked": 4851,
+        "zero_pose_clashes_mm3": {},
+        "rom_9pose_pairs_checked": 34146,
+        "rom_9pose_clashes_mm3": {},
+        "iso13050_base_corner_clashes_mm3": {
+          "short_long_cd": 0,
+          "nominal": 0,
+          "long_short_cd": 0
+        },
+        "iso13050_base_corner_min_guard_clear_mm": {
+          "short_long_cd": 1.0669,
+          "nominal": 1.1169,
+          "long_short_cd": 1.1121
+        },
+        "iso13050_base_corner_lid_clear_mm": {
+          "short_long_cd": 2.5,
+          "nominal": 2.5,
+          "long_short_cd": 2.5
+        },
+        "min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm": 2.2217,
+        "all_poses_interference_free": true
+      },
+      "live_mujoco_physics": {
+        "engine": "MuJoCo 4.2.0",
+        "coaxial_coupling_c": 0.7,
+        "n_j2_total": 54.0,
+        "n_j3_total": 57.8571,
+        "full_reach_mm": 471.5,
+        "worst_case_j2_coupled_drive_500g_nm": 3.159,
+        "j2_cont_hot_65c_amb_nm": 4.62,
+        "j2_hot_utilization_pct": 68.4,
+        "worst_case_j3_drive_500g_nm": 3.216,
+        "j3_cont_hot_65c_amb_nm": 4.703,
+        "j3_hot_utilization_pct": 68.4,
+        "worst_case_j4_500g_nm": 0.89,
+        "j4_hot_utilization_pct": 78.8,
+        "swb01_j2_hold_nm": 10.8,
+        "swb01_j2_fos": 3.42,
+        "swb01_j3_hold_nm": 11.57,
+        "swb01_j3_fos": 3.6,
+        "belt_working_fos": {
+          "j2_9mm_static_n": 91.9,
+          "j2_9mm_fos": 1.96,
+          "j3_base_9mm_static_n": 87.3,
+          "j3_base_9mm_fos": 2.06,
+          "j3_elbow_15mm_static_n": 168.4,
+          "j3_elbow_15mm_fos": 1.78,
+          "min_belt_fos": 1.78
+        },
+        "dome_heat_i2r_screening_w": 30.8,
+        "dome_heat_savings_vs_rev211_w": 3.5,
+        "m11_j1_500g_kgm2": 0.27692,
+        "tau_j1_1p00s_nm": 2.61,
+        "tau_j1_1p10s_nm": 2.157,
+        "tau_j1_2p80s_cubic_sls_nm": 0.333,
+        "tau_j1_3p50s_quintic_sls_nm": 0.205,
+        "h3_hand_3d_reduced_0p40mps_n": 84.85,
+        "h3_nonsingular_unreduced_0p40mps_n": 265.58,
+        "h3_pinch_z_0p15mps_n": 100.82,
+        "h3_head_3d_0p15mps_n": 121.86,
+        "h3_pass_all_zones": true,
+        "tip_margin_static_0g_mm": 107.33,
+        "tip_margin_static_500g_mm": 86.84,
+        "wegiel30_64sq_sweep": {
+          "grasp_pass_count": 64,
+          "transit_pass_count": 64,
+          "total_squares": 64,
+          "min_joint_limit_margin_deg": 0.78,
+          "all_64_grasp_and_transit_pass": true
+        },
+        "wegiel30_a8_reach_check": {
+          "a8_radius_mm": 413.55,
+          "ik_err_mm": 0.0,
+          "q_deg": [
+            0.0,
+            9.7,
+            7.92,
+            32.38,
+            0.0
+          ],
+          "j2_static_0g_nm": 1.914,
+          "j2_static_0g_hot_pct": 41.4,
+          "j3_static_0g_nm": 1.473,
+          "j3_static_0g_hot_pct": 31.3,
+          "reachable_inside_joint_limits": true
+        },
+        "zero_weld_3task_rollout": {
+          "mjEQ_WELD_active": 0,
+          "arm_illegal_contact_steps": 0,
+          "task1_cube_pass": true,
+          "task1_cube_xy_err_mm": 0.58,
+          "task2_pin_pass": true,
+          "task2_pin_xy_err_mm": 2.45,
+          "task3_500g_lift_pass": true,
+          "task3_500g_peak_z_mm": 97.29,
+          "all_3_tasks_pass": true
+        }
+      },
+      "zvd_sto_firmware": {
+        "coaxial_coupling_c": 0.7,
+        "n_j3_total": 57.8571,
+        "one_tooth_elbow_jump_deg": 9.0,
+        "k_theta_j3_sto_floor_nm_rad": 102.4
+      }
+    },
+    "A01_22T": {
+      "label": "A01-22T",
+      "b3_teeth": "22T/58T",
+      "stock_base_belt": "393-3MGT-09",
+      "stock_elbow_belt": "390-3MGT-15",
+      "pinion_bore_walls_mm": {
+        "r_pitch_mm": 10.504,
+        "r_root_mm": 8.9,
+        "wall_over_12mm_din6885_keyway_mm": 1.1,
+        "wall_over_12mm_d_flat_mm": 2.9,
+        "wall_over_10mm_din6885_keyway_mm": 2.5,
+        "reuses_c_rev211_20t_pinion_sku": false
+      },
+      "base_belt_and_idler": {
+        "c_base_mm": 134.1343,
+        "open_pitch_mm": 390.4742,
+        "nominal_slack_mm": 2.526,
+        "iso13050_short_long_cd_slack_mm": 1.927,
+        "iso13050_long_short_cd_slack_mm": 3.125,
+        "idler_local_z_tangent_mm": 29.221,
+        "idler_local_z_nom_mm": 16.291,
+        "idler_local_z_wc_range_mm": [
+          14.852,
+          17.915
+        ],
+        "idler_wc_travel_mm": 3.063,
+        "idler_turret_xz_nom_mm": [
+          38.33,
+          158.52
+        ],
+        "bottom_span_clearance_wc_mm": 22.1,
+        "deflected_wrap_and_tim_nom": {
+          "p1_wrap_deg": 176.17,
+          "p1_tim": 10.77,
+          "p2_wrap_deg": 206.68,
+          "p2_tim": 33.3,
+          "idler_wrap_deg": 22.86
+        },
+        "passes_6t_min_mesh": true
+      },
+      "live_occt_brep": {
+        "solid_count": 99,
+        "all_single_manifold": true,
+        "non_single_manifold_parts": [],
+        "total_robot_kg": 10.3246,
+        "unchanged_solids_vs_rev211": 75,
+        "unchanged_pct": 75.8,
+        "j3_belt_guard_r_in_out_mm": [
+          31.8,
+          33.6
+        ],
+        "j3_belt_guard_actual_max_r_mm": 129.8,
+        "j3_belt_guard_inner_cavity_max_r_mm": 128.21,
+        "j3_belt_guard_min_rim_corner_wall_mm": 1.59,
+        "dome_lid_slot_belt_n_exposed_mm3": 0.0,
+        "zero_pose_pairs_checked": 4851,
+        "zero_pose_clashes_mm3": {},
+        "rom_9pose_pairs_checked": 34146,
+        "rom_9pose_clashes_mm3": {},
+        "iso13050_base_corner_clashes_mm3": {
+          "short_long_cd": 0,
+          "nominal": 0,
+          "long_short_cd": 0
+        },
+        "iso13050_base_corner_min_guard_clear_mm": {
+          "short_long_cd": 0.8524,
+          "nominal": 1.1022,
+          "long_short_cd": 1.0959
+        },
+        "iso13050_base_corner_lid_clear_mm": {
+          "short_long_cd": 1.8932,
+          "nominal": 1.8909,
+          "long_short_cd": 1.8886
+        },
+        "min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm": 2.2217,
+        "all_poses_interference_free": true
+      },
+      "live_mujoco_physics": {
+        "engine": "MuJoCo 4.2.0",
+        "coaxial_coupling_c": 0.7,
+        "n_j2_total": 54.0,
+        "n_j3_total": 56.4935,
+        "full_reach_mm": 471.5,
+        "worst_case_j2_coupled_drive_500g_nm": 3.159,
+        "j2_cont_hot_65c_amb_nm": 4.62,
+        "j2_hot_utilization_pct": 68.4,
+        "worst_case_j3_drive_500g_nm": 3.216,
+        "j3_cont_hot_65c_amb_nm": 4.592,
+        "j3_hot_utilization_pct": 70.0,
+        "worst_case_j4_500g_nm": 0.89,
+        "j4_hot_utilization_pct": 78.8,
+        "swb01_j2_hold_nm": 10.8,
+        "swb01_j2_fos": 3.42,
+        "swb01_j3_hold_nm": 11.3,
+        "swb01_j3_fos": 3.51,
+        "belt_working_fos": {
+          "j2_9mm_static_n": 91.9,
+          "j2_9mm_fos": 1.96,
+          "j3_base_9mm_static_n": 81.3,
+          "j3_base_9mm_fos": 2.21,
+          "j3_elbow_15mm_static_n": 168.4,
+          "j3_elbow_15mm_fos": 1.78,
+          "min_belt_fos": 1.78
+        },
+        "dome_heat_i2r_screening_w": 31.2,
+        "dome_heat_savings_vs_rev211_w": 3.1,
+        "m11_j1_500g_kgm2": 0.27714,
+        "tau_j1_1p00s_nm": 2.612,
+        "tau_j1_1p10s_nm": 2.159,
+        "tau_j1_2p80s_cubic_sls_nm": 0.333,
+        "tau_j1_3p50s_quintic_sls_nm": 0.205,
+        "h3_hand_3d_reduced_0p40mps_n": 84.85,
+        "h3_nonsingular_unreduced_0p40mps_n": 263.77,
+        "h3_pinch_z_0p15mps_n": 99.91,
+        "h3_head_3d_0p15mps_n": 121.86,
+        "h3_pass_all_zones": true,
+        "tip_margin_static_0g_mm": 107.35,
+        "tip_margin_static_500g_mm": 86.9,
+        "wegiel30_64sq_sweep": {
+          "grasp_pass_count": 64,
+          "transit_pass_count": 64,
+          "total_squares": 64,
+          "min_joint_limit_margin_deg": 0.78,
+          "all_64_grasp_and_transit_pass": true
+        },
+        "wegiel30_a8_reach_check": {
+          "a8_radius_mm": 413.55,
+          "ik_err_mm": 0.0,
+          "q_deg": [
+            0.0,
+            9.7,
+            7.92,
+            32.38,
+            0.0
+          ],
+          "j2_static_0g_nm": 1.914,
+          "j2_static_0g_hot_pct": 41.4,
+          "j3_static_0g_nm": 1.473,
+          "j3_static_0g_hot_pct": 32.1,
+          "reachable_inside_joint_limits": true
+        },
+        "zero_weld_3task_rollout": {
+          "mjEQ_WELD_active": 0,
+          "arm_illegal_contact_steps": 0,
+          "task1_cube_pass": true,
+          "task1_cube_xy_err_mm": 0.61,
+          "task2_pin_pass": true,
+          "task2_pin_xy_err_mm": 2.44,
+          "task3_500g_lift_pass": true,
+          "task3_500g_peak_z_mm": 97.29,
+          "all_3_tasks_pass": true
+        }
+      },
+      "zvd_sto_firmware": {
+        "coaxial_coupling_c": 0.7,
+        "n_j3_total": 56.4935,
+        "one_tooth_elbow_jump_deg": 9.0,
+        "k_theta_j3_sto_floor_nm_rad": 102.4
+      }
+    }
+  },
+  "invariants": {
+    "a01_20t_99_solids_single_manifold_and_interference_free": true,
+    "a01_22t_99_solids_single_manifold_and_interference_free": true,
+    "both_base_belts_iso13050_mountable_and_6t_mesh_pass": true,
+    "a01_20t_physics_h3_64sq_3task_zero_weld_pass": true,
+    "a01_22t_physics_h3_64sq_3task_zero_weld_pass": true,
+    "a01_20t_reuses_j2_pinion_sku_and_beats_raw_18t_on_j3_swb_and_base_fos": true
+  },
+  "all_invariants_pass": true
+}
