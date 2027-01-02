@@ -121,15 +121,29 @@ assert.throws(() => api.computeJ6GuideMechanics(1.5, 49, 70, 0, 0.88, false), Ra
 assert.throws(() => api.computeWearSockShunt(-1, 0.4, 0.5, 150), RangeError);
 
 // --- Part B: Full Mock-DOM DOMContentLoaded + Preset + Tab + Export Runtime Verification ---
-function makeNode(tag, id, initVal) {
+function makeNode(tag, id, initVal, rangeSpec) {
   const classes = new Set();
   const listeners = Object.create(null);
   const attrs = Object.create(null);
   const children = [];
+  function sanitizeVal(v) {
+    if (!rangeSpec) return String(v);
+    let num = Number(v);
+    if (!Number.isFinite(num)) num = rangeSpec.min;
+    num = Math.min(rangeSpec.max, Math.max(rangeSpec.min, num));
+    if (rangeSpec.step > 0) {
+      const steps = Math.round((num - rangeSpec.min) / rangeSpec.step);
+      num = Math.min(rangeSpec.max, rangeSpec.min + steps * rangeSpec.step);
+      num = Number(num.toFixed(6));
+    }
+    return String(num);
+  }
+  let _val = initVal !== undefined ? sanitizeVal(initVal) : "";
   const node = {
     tagName: tag.toUpperCase(),
     id: id || "",
-    value: initVal !== undefined ? String(initVal) : "",
+    get value() { return _val; },
+    set value(v) { _val = sanitizeVal(v); },
     checked: false,
     textContent: "",
     className: "",
@@ -178,7 +192,18 @@ while ((m = tagRe.exec(html)) !== null) {
   const idM = /\bid="([^"]+)"/.exec(attrStr);
   if (!idM) continue;
   const valM = /\bvalue="([^"]*)"/.exec(attrStr);
-  byId[idM[1]] = makeNode(tag, idM[1], valM ? valM[1] : "");
+  let rangeSpec = null;
+  if (tag === "input" && /\btype="range"/.test(attrStr)) {
+    const minM = /\bmin="([^"]*)"/.exec(attrStr);
+    const maxM = /\bmax="([^"]*)"/.exec(attrStr);
+    const stepM = /\bstep="([^"]*)"/.exec(attrStr);
+    rangeSpec = {
+      min: minM ? Number(minM[1]) : 0,
+      max: maxM ? Number(maxM[1]) : 100,
+      step: stepM ? Number(stepM[1]) : 1,
+    };
+  }
+  byId[idM[1]] = makeNode(tag, idM[1], valM ? valM[1] : "", rangeSpec);
 }
 // Set initial selected values for <select> elements from HTML <option ... selected>
 const selRe = /<select\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/select>/gi;
@@ -190,12 +215,14 @@ while ((m = selRe.exec(html)) !== null) {
 }
 
 const navButtons = [];
-const navRe = /<button\b[^>]*class="tab-btn[^"]*"[^>]*data-tab="([^"]+)"[^>]*>/gi;
+const navRe = /<button\b[^>]*\bdata-tab="([^"]+)"[^>]*>/gi;
 while ((m = navRe.exec(html)) !== null) {
   const b = makeNode("button", "");
+  b.setAttribute("data-tab", m[1]);
   b.dataset.tab = m[1];
   navButtons.push(b);
 }
+assert.strictEqual(navButtons.length, 4, "Expected 4 tab nav buttons");
 const tabSections = ["t1", "t2", "t3", "t4"].map((id) => byId[id]);
 
 const storage = Object.create(null);
@@ -209,8 +236,8 @@ const mockDoc = {
     return byId[id];
   },
   querySelectorAll(sel) {
-    if (sel === "nav button") return navButtons;
-    if (sel === "section.tab") return tabSections;
+    if (sel === "#tabNav button" || sel === "nav button") return navButtons;
+    if (sel === "main section.tab" || sel === "section.tab") return tabSections;
     return [];
   },
   createElement(tag) { return makeNode(tag, ""); },
@@ -278,6 +305,13 @@ assert(sockKpiTxt.includes("86.52%") && sockKpiTxt.includes("-1.40 mm"), "W3 pre
 byId.selGuidePreset.value = "mgn7h_tip";
 byId.selGuidePreset.dispatch("change");
 assert(byId.valLbrg.textContent === "21.8 mm", "MGN7H L_brg mismatch: " + byId.valLbrg.textContent);
+
+// Exercise tab switching across all 4 tabs
+for (let i = 0; i < 4; i++) {
+  navButtons[i].click();
+  assert.strictEqual(navButtons[i].classList.contains("active"), true, "Tab button " + i + " not active");
+  assert.strictEqual(tabSections[i].classList.contains("active"), true, "Tab section " + i + " not active");
+}
 
 // Exercise CSV & JSON exports + Reset
 byId.btnExpCsv.click();

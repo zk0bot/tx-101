@@ -387,7 +387,7 @@ function drawPinionCanvas(res) {
   const ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
-  const cx = W * 0.45, cy = H * 0.52;
+  const cx = W * 0.65, cy = H * 0.52;
   const scale = 10.0; // 10 px / mm
 
   // Outer pitch circle
@@ -556,7 +556,7 @@ function initApp() {
     document.getElementById("valZeta").textContent = zeta.toFixed(2);
     const r = computeZvdStoMetrics(k, tau, j3LinkI, zeta);
     renderKpis(document.getElementById("kpiZvd"), [
-      { lbl: "fn / ZVD Dur", val: r.fnHz.toFixed(2) + " Hz / " + r.zvdDurMs.toFixed(0) + " ms" },
+      { lbl: v === "a01_20t" ? "fn / ZVD (C-Rev2.11 I_L)" : "fn / ZVD Dur", val: r.fnHz.toFixed(2) + " Hz / " + r.zvdDurMs.toFixed(0) + " ms" },
       { lbl: "Static Twist", val: r.staticTwistDeg.toFixed(2) + "°", cls: r.passesStoFloor ? "ok-txt" : (r.staticTwistDeg < 2.5 ? "warn-txt" : "bad-txt") },
       { lbl: "Margin < 2.5° STO", val: (r.stoMarginDeg >= 0 ? "+" : "") + r.stoMarginDeg.toFixed(2) + "°", cls: r.passesStoFloor ? "ok-txt" : "bad-txt" },
       { lbl: "G2/G3 K_theta Floor", val: ">= " + r.kFloorNmRad.toFixed(1) + " N*m/rad" },
