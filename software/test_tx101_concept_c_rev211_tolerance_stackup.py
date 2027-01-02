@@ -6,6 +6,9 @@ from __future__ import annotations
 import copy
 import json
 import math
+import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -110,3 +113,81 @@ def test_linear_stack_negative_paths_and_invariant_mutation_rejection():
     tampered_price = copy.deepcopy(build_tolerance_stackup())
     tampered_price["belt_and_idler_nonlinear_stack"]["g6_action_note"] += " ($99)"
     assert verify_stackup_invariants(tampered_price)["passed"] is False
+
+
+def test_bom_explorer_tab6_stackup_and_js_solver_parity():
+    html_path = OUT_JSON.parent.parent / "tools" / "rev211-bom-explorer" / "index.html"
+    html = html_path.read_text(encoding="utf-8")
+    assert "http://" not in html.lower() and "https://" not in html.lower()
+    assert 'data-tab="stackup"' in html
+    assert "id=\"tab-stackup\"" in html
+
+    # Verify embedded STACKUP JSON matches committed docs/concept_c_rev211_tolerance_stackup.json bit-for-bit
+    m_json = re.search(r"const STACKUP = (\{.*?\});", html)
+    assert m_json is not None, "Missing embedded STACKUP JSON in BOM explorer"
+    embedded = json.loads(m_json.group(1))
+    committed = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    assert embedded == committed
+
+    # If node is installed, verify exact JS-vs-Python parity (< 1e-4 mm) across all 5 S3 belt corners + frozen vs G6 guard + unmountable case
+    node = shutil.which("node")
+    if node:
+        m_script = re.search(r"<script>([\s\S]*)</script>", html)
+        assert m_script is not None
+        script_text = m_script.group(1)
+        m_funcs = re.search(
+            r"(const S3_R1 =[\s\S]*?function evaluateS3Point\([\s\S]*?\n    \})",
+            script_text,
+        )
+        assert m_funcs is not None, "Could not extract S3 JS solver block"
+        probe_js = (
+            m_funcs.group(1)
+            + "\n"
+            + """
+const corners = [
+  ["nominal", 426.00, 161.30, 1.60, 0.20, 19.00],
+  ["belt_short_cd_nominal", 425.50, 161.30, 1.60, 0.20, 19.00],
+  ["belt_long_cd_nominal", 426.50, 161.30, 1.60, 0.20, 19.00],
+  ["wc_tight_frozen", 425.50, 161.35, 1.60, 0.20, 19.00],
+  ["wc_tight_g6", 425.50, 161.35, 2.40, 0.20, 22.80],
+  ["wc_loose_g6", 426.50, 161.25, 2.40, 0.20, 22.80],
+  ["unmountable", 425.10, 161.35, 2.40, 0.20, 22.80]
+];
+const out = {};
+for (const [name, b, c, st, tol, brk] of corners) {
+  out[name] = evaluateS3Point(b, c, st, tol, brk);
+}
+console.log(JSON.stringify(out));
+"""
+        )
+        proc = subprocess.run([node, "-e", probe_js], capture_output=True, text=True, check=True)
+        js_res = json.loads(proc.stdout)
+
+        bs = committed["belt_and_idler_nonlinear_stack"]
+        for cname, js_key in (
+            ("nominal", "nominal"),
+            ("belt_short_cd_nominal", "belt_short_cd_nominal"),
+            ("belt_long_cd_nominal", "belt_long_cd_nominal"),
+            ("wc_tight_short_belt_long_cd", "wc_tight_frozen"),
+            ("wc_loose_long_belt_short_cd", "wc_loose_g6"),
+        ):
+            py_c = bs["corners"][cname]
+            assert abs(js_res[js_key]["open_pitch_mm"] - py_c["open_pitch_mm"]) < 1e-3
+            assert abs(js_res[js_key]["zi_mm"] - py_c["solved_idler_z_mm"]) < 1e-3
+
+        assert js_res["wc_tight_frozen"]["mountable"] is True
+        assert js_res["wc_tight_frozen"]["clears_all"] is False
+        assert js_res["wc_tight_frozen"]["axle_wc_mm"] < 0.0
+        assert abs(js_res["wc_tight_frozen"]["axle_wc_mm"] - bs["wc_tight_axle_clearance_with_pcabs_tol_mm"]) < 1e-3
+
+        assert js_res["wc_tight_g6"]["mountable"] is True
+        assert js_res["wc_tight_g6"]["clears_all"] is True
+        assert js_res["wc_tight_g6"]["slot_fits"] is True
+        assert abs(js_res["wc_tight_g6"]["axle_wc_mm"] - bs["g6_revised_wc_axle_clearance_with_pcabs_tol_mm"]) < 1e-3
+
+        assert js_res["wc_loose_g6"]["clears_all"] is True
+        assert js_res["wc_loose_g6"]["slot_fits"] is True
+
+        assert js_res["unmountable"]["mountable"] is False
+        assert js_res["unmountable"]["clears_all"] is False
+

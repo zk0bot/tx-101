@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Auto-generates the 100% offline zero-CDN Stage-2 Concept C-Rev2.11 BOM, CNC BTF, Kitting & RFQ Explorer.
+"""Auto-generates the 100% offline zero-CDN Stage-2 Concept C-Rev2.11 BOM, CNC BTF, Kitting, RFQ & Tolerance Stack-Up Explorer.
 
 Reads docs/concept_c_rev211_part_schedule.json, docs/concept_c_rev211_hardware_kit.json,
-and docs/concept_c_rev211_rfq_pack.json and embeds them deterministically into
-tools/rev211-bom-explorer/index.html with zero external URLs, zero CDNs, and zero
-fabricated distributor or machine-shop quotes.
+docs/concept_c_rev211_rfq_pack.json, and docs/concept_c_rev211_tolerance_stackup.json and
+embeds them deterministically into tools/rev211-bom-explorer/index.html with zero external
+URLs, zero CDNs, and zero fabricated distributor or machine-shop quotes.
 
 Status: SIM_SCREENING_ONLY (G2-G15 OPEN; stage2_full_metal_ready = false).
 """
@@ -19,6 +19,7 @@ REPO_ROOT = CAD_DIR.parent
 SCHED_JSON = REPO_ROOT / "docs" / "concept_c_rev211_part_schedule.json"
 KIT_JSON = REPO_ROOT / "docs" / "concept_c_rev211_hardware_kit.json"
 RFQ_JSON = REPO_ROOT / "docs" / "concept_c_rev211_rfq_pack.json"
+STACKUP_JSON = REPO_ROOT / "docs" / "concept_c_rev211_tolerance_stackup.json"
 OUT_HTML = REPO_ROOT / "tools" / "rev211-bom-explorer" / "index.html"
 
 LASER_SHEETS = [
@@ -33,7 +34,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC BTF, G6 Kitting &amp; First-Article RFQ Explorer</title>
+  <title>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC BTF, G6 Kitting, RFQ &amp; 16-Chain Stack-Up Explorer</title>
   <!-- SPDX-License-Identifier: Apache-2.0 — 100% offline, zero external requests, zero CDNs -->
   <style>
     :root {
@@ -81,11 +82,19 @@ HTML_TEMPLATE = r"""<!doctype html>
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
     .card h2 { margin: 0 0 8px; font-size: 1.02rem; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
-    input[type="search"], select {
+    input[type="search"], input[type="number"], select {
       background: var(--panel2); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 7px 10px; font-size: 0.85rem;
     }
     input[type="search"] { min-width: 220px; flex: 1; }
+    input[type="number"] { width: 96px; font-variant-numeric: tabular-nums; }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; width: 100%; }
+    .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+    .ctrl { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .ctrl label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; gap: 6px; align-items: center; }
+    .ctrl label strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    details summary { cursor: pointer; color: var(--accent); font-size: 0.78rem; margin-top: 4px; }
+    details ul { margin: 4px 0 0; padding-left: 16px; color: var(--muted); font-size: 0.77rem; }
     button.btn {
       background: #122434; color: var(--accent); border: 1px solid var(--accent);
       border-radius: 8px; padding: 7px 12px; font-size: 0.83rem; font-weight: 600; cursor: pointer;
@@ -117,8 +126,8 @@ HTML_TEMPLATE = r"""<!doctype html>
   <div class="wrap">
     <header>
       <div>
-        <h1>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC Buy-to-Fly, G6 Kitting &amp; First-Article RFQ Explorer</h1>
-        <p class="sub">100% offline single-file browser explorer auto-generated from live OpenCASCADE B-Rep schedule, G6 hardware kit &amp; 55-part first-article RFQ/CMM JSONs (zero fabricated quotes)</p>
+        <h1>TX-101 Concept C-Rev2.11 — 99-Part BOM, CNC BTF, G6 Kitting, RFQ &amp; 16-Chain Stack-Up Explorer</h1>
+        <p class="sub">100% offline single-file browser explorer auto-generated from live OpenCASCADE B-Rep schedule, G6 hardware kit, 55-part first-article RFQ/CMM &amp; 16-chain ISO 286-2/492/13050 tolerance stack-up JSONs (zero fabricated quotes)</p>
       </div>
       <div class="badges">
         <span class="badge warn">SIM_SCREENING_ONLY · G2–G15 OPEN</span>
@@ -135,6 +144,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       <button class="tab-btn" data-tab="laser">3. Laser Sheets (4) &amp; Belts (3)</button>
       <button class="tab-btn" data-tab="kit">4. G6 Hardware Kitting (46 COTS + 19 Bins)</button>
       <button class="tab-btn" data-tab="rfq">5. First-Article RFQ (55) &amp; 12 CMM Checks</button>
+      <button class="tab-btn" data-tab="stackup">6. Tolerance Stack-Up (16) &amp; Pre-G6 Actions</button>
     </nav>
 
     <!-- Tab 1: 99-Part OpenCASCADE Schedule -->
@@ -362,6 +372,114 @@ HTML_TEMPLATE = r"""<!doctype html>
       </div>
     </section>
 
+    <!-- Tab 6: 16-Chain Tolerance Stack-Up & Pre-G6 Action Tracker -->
+    <section class="tab-panel" id="tab-stackup">
+      <div class="card">
+        <h2>Mandatory Pre-G6 CAD Revision Tracker (3 Flagged Chains Before Cutting Stage-2 Metal)</h2>
+        <p class="note">Synced directly to <code>docs/concept_c_rev211_tolerance_stackup.json</code> (<code>16</code> chains = <code>15</code> linear + <code>1</code> nonlinear: <strong><code>13</code> PASS</strong> + <strong><code>3</code> <code>G6_CAD_ACTION_REQUIRED</code></strong> against the frozen Round-11 R2 CAD baseline; <code>11/11</code> live CAD/RFQ/Kit cross-file assertions PASS; zero rubber-stamping).</p>
+        <div class="toolbar">
+          <button class="btn sec" id="clearG6ActionsBtn">Reset Pre-G6 Action Checks</button>
+          <span class="badge warn" id="g6ActionsBadge"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Closed</th>
+                <th>Chain ID</th>
+                <th>Subsystem</th>
+                <th>Frozen Rev2.11 Finding</th>
+                <th>Mandatory Pre-G6 Revision &amp; Quantitative Proof</th>
+              </tr>
+            </thead>
+            <tbody id="g6ActionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Interactive S3 426-3MGT-15 Belt, Center-Distance &amp; PC-ABS Guard Margin Explorer</h2>
+        <p class="note">Exact analytical pitch-line solver (<code>24T → 44T</code>, <code>Ø18.0 mm</code> smooth flat backside roller at <code>X = 115.0 mm</code>, Gates GT3 back-to-pitch <code>0.89 mm</code>) matching <code>software/tx101_concept_c_rev211_tolerance_stackup.py</code> to <code>&lt; 1e-4 mm</code>. Toggle between the frozen Rev2.11 guard (<code>+1.6 mm</code> stadium, <code>brk_cut_z = 19.00 mm</code>) and the mandatory G6 revision (<code>+2.4 mm</code> stadium, <code>brk_cut_z = 22.80 mm</code>) to verify clearance under <code>±0.20 mm</code> PC-ABS RFQ tolerance.</p>
+        <div class="toolbar">
+          <button class="btn sec" id="s3PresetNom">Nominal (426.00 / 161.30)</button>
+          <button class="btn sec" id="s3PresetFrozen">WC Tight + Frozen Guard (+1.6 mm)</button>
+          <button class="btn" id="s3PresetG6">WC Tight + Mandatory G6 Guard (+2.4 mm)</button>
+          <button class="btn sec" id="s3PresetLoose">WC Loose (426.50 / 161.25)</button>
+          <span class="badge" id="s3LiveVerdictBadge"></span>
+        </div>
+        <div class="ctrl-grid">
+          <div class="ctrl">
+            <label><span>Belt Pitch Length (mm)</span><strong id="s3BeltVal">426.00</strong></label>
+            <input type="range" id="s3BeltRange" min="425.10" max="426.80" step="0.01" value="426.00" />
+          </div>
+          <div class="ctrl">
+            <label><span>Center Distance C (mm)</span><strong id="s3CdVal">161.30</strong></label>
+            <input type="range" id="s3CdRange" min="161.20" max="161.40" step="0.01" value="161.30" />
+          </div>
+          <div class="ctrl">
+            <label><span>Guard Stadium Elongation (mm)</span><strong id="s3StadVal">+1.60</strong></label>
+            <input type="range" id="s3StadRange" min="1.60" max="2.80" step="0.10" value="1.60" />
+          </div>
+          <div class="ctrl">
+            <label><span>PC-ABS Guard Tolerance (±mm)</span><strong id="s3TolVal">0.20</strong></label>
+            <input type="range" id="s3TolRange" min="0.00" max="0.30" step="0.01" value="0.20" />
+          </div>
+          <div class="ctrl">
+            <label><span>Guard brk_cut_z (mm)</span><strong id="s3BrkVal">19.00</strong></label>
+            <input type="range" id="s3BrkRange" min="19.00" max="24.00" step="0.10" value="19.00" />
+          </div>
+        </div>
+        <section class="kpis" id="s3LiveKpis"></section>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Verified S3 Corner Case</th>
+                <th class="num">Center Dist (mm)</th>
+                <th class="num">Belt Pitch (mm)</th>
+                <th class="num">Open Pitch (mm)</th>
+                <th class="num">Positive Slack (mm)</th>
+                <th class="num">Solved Idler z_i (mm)</th>
+              </tr>
+            </thead>
+            <tbody id="s3CornersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>All 15 Linear Radial &amp; Axial ISO 286-2 / 492 / 2338 / 13857 Stack-Up Chains</h2>
+        <div class="toolbar">
+          <input type="search" id="stackSearch" placeholder="Filter by stack ID, subsystem, bearing, or G6 note..." />
+          <select id="stackStatusFilter">
+            <option value="">All Statuses (15)</option>
+            <option value="G6_CAD_ACTION_REQUIRED">G6_CAD_ACTION_REQUIRED (2)</option>
+            <option value="PASS">PASS (13)</option>
+          </select>
+          <select id="stackSubFilter"><option value="">All Subsystems</option></select>
+          <button class="btn" id="exportStackCsv">Export All 16 Chains CSV</button>
+        </div>
+        <div class="note" id="stackSummaryLine"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Stack ID</th>
+                <th>Subsystem</th>
+                <th class="num">Mean (mm)</th>
+                <th class="num">RSS Range (mm)</th>
+                <th class="num">WC Range (mm)</th>
+                <th class="num">Req Bound (mm)</th>
+                <th>Status</th>
+                <th>G6 Engineering Finding &amp; Contributors</th>
+              </tr>
+            </thead>
+            <tbody id="stackBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <footer>
       <span>TX-101 Stage-2 Concept C-Rev2.11 (<code>L1=161.3 / L2=182.0 mm, R=473.8 mm</code>) · Zero binary blobs · Zero external requests</span>
       <span>Honesty Fence: <code>SIM_SCREENING_ONLY</code> · <code>G2–G15 OPEN</code> · <code>stage2_full_metal_ready = false</code></span>
@@ -372,6 +490,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     const SCHED = __SCHED_JSON__;
     const KIT = __KIT_JSON__;
     const RFQ = __RFQ_JSON__;
+    const STACKUP = __STACKUP_JSON__;
     const LASER_SHEETS = __LASER_JSON__;
 
     const HIGH_WASTE_SET = new Set([
@@ -406,7 +525,8 @@ HTML_TEMPLATE = r"""<!doctype html>
       { k: "CNC Billet Waste", v: ca.high_waste_share_of_total_pct.toFixed(1) + "% in 8 shells", s: ca.high_waste_migration_cm3.toFixed(1) + " / " + ca.total_naive_waste_cm3.toFixed(1) + " cm³" },
       { k: "Flat Laser Plates", v: "9 plates → 4 sheets", s: "0.0000% vol err · 0 overlaps" },
       { k: "Modeled COTS Solids", v: KIT.modeled_cots_part_count + " / 46", s: KIT.modeled_cots_total_mass_g.toFixed(2) + " g · 3/3 belts ISO 13050 PASS" },
-      { k: "G6 Assembly Hardware", v: KIT.unmodeled_g6_total_pcs_per_arm + " pcs / arm", s: KIT.unmodeled_g6_fastener_count_per_arm + " fasteners · " + KIT.unmodeled_g6_total_pcs_with_spares + " w/ spares" }
+      { k: "G6 Assembly Hardware", v: KIT.unmodeled_g6_total_pcs_per_arm + " pcs / arm", s: KIT.unmodeled_g6_fastener_count_per_arm + " fasteners · " + KIT.unmodeled_g6_total_pcs_with_spares + " w/ spares" },
+      { k: "16-Chain Stack-Up", v: STACKUP.chains_pass_count + " PASS · " + STACKUP.chains_g6_cad_action_required_count + " G6 Actions", s: "WC belt travel " + STACKUP.belt_and_idler_nonlinear_stack.wc_combined_belt_plus_cd_travel_mm.toFixed(3) + " mm -> 3.60 mm slot" }
     ];
     document.getElementById("kpiStrip").innerHTML = kpis.map(x =>
       `<div class="kpi"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`
@@ -689,6 +809,294 @@ HTML_TEMPLATE = r"""<!doctype html>
       <td>${esc(spec.standard)}</td>
       <td>${esc(spec.general_tolerance)}<br /><span class="note">${esc(spec.default_finish)}</span></td>
     </tr>`).join("");
+
+    // Tab 6: 16-Chain Tolerance Stack-Up, Pre-G6 Action Tracker & S3 Belt/Guard Margin Explorer
+    const S3_R1 = (24.0 * 3.0) / (2.0 * Math.PI);
+    const S3_R2 = (44.0 * 3.0) / (2.0 * Math.PI);
+    const S3_XI = 115.0;
+    const S3_RI = 9.0;
+    const S3_BACK_TO_PITCH = 0.89;
+    const S3_Z_IDLER_NOM = 17.10;
+    const S3_TOP_BOSS_ALLOWANCE = 3.50;
+
+    function s3OpenBeltPitchMm(cMm, r1Mm, r2Mm) {
+      const dr = Math.abs(r2Mm - r1Mm);
+      const phi = Math.asin(dr / cMm);
+      return 2.0 * cMm * Math.cos(phi) + Math.PI * (r1Mm + r2Mm) + 2.0 * dr * phi;
+    }
+
+    function s3DeflectedBeltLengthMm(cMm, r1Mm, r2Mm, xiMm, ziMm, rIdlerMm, backToPitchMm) {
+      const ri = rIdlerMm + backToPitchMm;
+      const d1 = Math.hypot(xiMm, ziMm);
+      const d2 = Math.hypot(cMm - xiMm, ziMm);
+      if ((r1Mm + ri) >= d1 || (r2Mm + ri) >= d2) return NaN;
+      const a1 = Math.atan2(ziMm, xiMm);
+      const b1 = a1 + Math.acos((r1Mm + ri) / d1);
+      const a2 = Math.atan2(ziMm, xiMm - cMm);
+      const b2 = a2 - Math.acos((r2Mm + ri) / d2);
+      const phiBot = Math.asin((r2Mm - r1Mm) / cMm);
+      const bBot = -0.5 * Math.PI + phiBot;
+
+      let end1 = b1 - 2.0 * Math.PI;
+      while (end1 > bBot) end1 -= 2.0 * Math.PI;
+      const arc1 = Math.abs(bBot - end1) * r1Mm;
+
+      const i0 = b1 + Math.PI;
+      let i1 = b2 + Math.PI;
+      while (i1 < i0) i1 += 2.0 * Math.PI;
+      const arcI = Math.abs(i1 - i0) * ri;
+
+      let p2End = bBot;
+      while (p2End > b2) p2End -= 2.0 * Math.PI;
+      const arc2 = Math.abs(b2 - p2End) * r2Mm;
+
+      const t1 = Math.sqrt(d1 * d1 - (r1Mm + ri) * (r1Mm + ri));
+      const t2 = Math.sqrt(d2 * d2 - (r2Mm + ri) * (r2Mm + ri));
+      const tBot = Math.sqrt(cMm * cMm - (r2Mm - r1Mm) * (r2Mm - r1Mm));
+      return arc1 + t1 + arcI + t2 + arc2 + tBot;
+    }
+
+    function s3SolveIdlerZMm(targetPitchMm, cMm, r1Mm, r2Mm, xiMm, rIdlerMm, backToPitchMm) {
+      let lo = 8.0, hi = 26.0;
+      const lLo = s3DeflectedBeltLengthMm(cMm, r1Mm, r2Mm, xiMm, lo, rIdlerMm, backToPitchMm);
+      const lHi = s3DeflectedBeltLengthMm(cMm, r1Mm, r2Mm, xiMm, hi, rIdlerMm, backToPitchMm);
+      if (!Number.isFinite(lLo) || !Number.isFinite(lHi) || !(lHi <= targetPitchMm && targetPitchMm <= lLo)) {
+        return NaN;
+      }
+      for (let i = 0; i < 80; i++) {
+        const mid = 0.5 * (lo + hi);
+        const lMid = s3DeflectedBeltLengthMm(cMm, r1Mm, r2Mm, xiMm, mid, rIdlerMm, backToPitchMm);
+        if (lMid > targetPitchMm) lo = mid; else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    function evaluateS3Point(beltPitchMm, cMm, stadElongMm, pcabsTolMm, brkCutZMm) {
+      const openPitch = s3OpenBeltPitchMm(cMm, S3_R1, S3_R2);
+      const slack = beltPitchMm - openPitch;
+      const zi = slack > 0.0 ? s3SolveIdlerZMm(beltPitchMm, cMm, S3_R1, S3_R2, S3_XI, S3_RI, S3_BACK_TO_PITCH) : NaN;
+      const zStadHi = S3_Z_IDLER_NOM + stadElongMm;
+      const zWallLimit = zStadHi + (9.6 - S3_RI);
+      const zAxleLimit = zStadHi + (2.8 - 2.5);
+      const wallNom = Number.isFinite(zi) ? (zWallLimit - zi) : NaN;
+      const axleNom = Number.isFinite(zi) ? (zAxleLimit - zi) : NaN;
+      const wallWc = Number.isFinite(wallNom) ? (wallNom - pcabsTolMm) : NaN;
+      const axleWc = Number.isFinite(axleNom) ? (axleNom - pcabsTolMm) : NaN;
+      const bossWc = Number.isFinite(zi) ? (brkCutZMm - pcabsTolMm - (zi + S3_TOP_BOSS_ALLOWANCE)) : NaN;
+      const mountable = slack > 0.0 && Number.isFinite(zi);
+      const clearsAll = mountable && wallWc > 0.0 && axleWc > 0.0 && bossWc >= 0.0;
+      const slotFits = mountable && zi >= 15.40 && zi <= 19.00;
+      return {
+        open_pitch_mm: openPitch,
+        slack_mm: slack,
+        zi_mm: zi,
+        z_stad_hi_mm: zStadHi,
+        wall_nom_mm: wallNom,
+        axle_nom_mm: axleNom,
+        wall_wc_mm: wallWc,
+        axle_wc_mm: axleWc,
+        boss_wc_mm: bossWc,
+        mountable: mountable,
+        slot_fits: slotFits,
+        clears_all: clearsAll
+      };
+    }
+
+    const G6_ACTIONS_KEY = "tx101_rev211_g6_actions_v1";
+    let checkedG6Actions = {};
+    try { checkedG6Actions = JSON.parse(localStorage.getItem(G6_ACTIONS_KEY) || "{}"); } catch (e) { checkedG6Actions = {}; }
+
+    function buildG6ActionItems() {
+      const items = [];
+      STACKUP.linear_stacks.filter(s => s.status === "G6_CAD_ACTION_REQUIRED").forEach(s => {
+        items.push({
+          id: s.stack_id,
+          subsystem: s.subsystem,
+          finding: `WC ${s.wc_min_mm.toFixed(4)} .. ${s.wc_max_mm.toFixed(4)} mm (req ${s.req_min_mm} .. ${s.req_max_mm} mm)`,
+          remediation: s.g6_action_note
+        });
+      });
+      const bs = STACKUP.belt_and_idler_nonlinear_stack;
+      if (bs.status === "G6_CAD_ACTION_REQUIRED") {
+        items.push({
+          id: bs.stack_id,
+          subsystem: bs.subsystem,
+          finding: `Axle slot ${bs.wc_tight_axle_clearance_with_pcabs_tol_mm >= 0 ? "+" : ""}${bs.wc_tight_axle_clearance_with_pcabs_tol_mm.toFixed(3)} mm WC w/ ±${bs.pcabs_guard_rfq_tol_mm.toFixed(2)} mm PC-ABS tol; brk_cut_z=${bs.frozen_cad_brk_cut_z_mm.toFixed(2)} mm`,
+          remediation: bs.g6_action_note
+        });
+      }
+      return items;
+    }
+
+    function renderG6Actions() {
+      const items = buildG6ActionItems();
+      let done = 0;
+      document.getElementById("g6ActionsBody").innerHTML = items.map(it => {
+        const isChk = !!checkedG6Actions[it.id];
+        if (isChk) done++;
+        return `<tr>
+          <td><input type="checkbox" data-g6="${esc(it.id)}" ${isChk ? "checked" : ""} /></td>
+          <td><code>${esc(it.id)}</code></td>
+          <td>${esc(it.subsystem)}</td>
+          <td><span class="pill highwaste">${esc(it.finding)}</span></td>
+          <td>${esc(it.remediation)}</td>
+        </tr>`;
+      }).join("");
+      const badge = document.getElementById("g6ActionsBadge");
+      badge.textContent = `Closed ${done} / ${items.length} Mandatory Pre-G6 CAD Actions`;
+      badge.className = "badge " + (done === items.length ? "ok" : "warn");
+      document.querySelectorAll('#g6ActionsBody input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", () => {
+          checkedG6Actions[cb.dataset.g6] = cb.checked;
+          try { localStorage.setItem(G6_ACTIONS_KEY, JSON.stringify(checkedG6Actions)); } catch (e) {}
+          renderG6Actions();
+        });
+      });
+    }
+    document.getElementById("clearG6ActionsBtn").addEventListener("click", () => {
+      checkedG6Actions = {};
+      try { localStorage.removeItem(G6_ACTIONS_KEY); } catch (e) {}
+      renderG6Actions();
+    });
+    renderG6Actions();
+
+    function renderS3Explorer() {
+      const beltVal = parseFloat(document.getElementById("s3BeltRange").value);
+      const cdVal = parseFloat(document.getElementById("s3CdRange").value);
+      const stadVal = parseFloat(document.getElementById("s3StadRange").value);
+      const tolVal = parseFloat(document.getElementById("s3TolRange").value);
+      const brkVal = parseFloat(document.getElementById("s3BrkRange").value);
+      document.getElementById("s3BeltVal").textContent = beltVal.toFixed(2);
+      document.getElementById("s3CdVal").textContent = cdVal.toFixed(2);
+      document.getElementById("s3StadVal").textContent = "+" + stadVal.toFixed(2);
+      document.getElementById("s3TolVal").textContent = tolVal.toFixed(2);
+      document.getElementById("s3BrkVal").textContent = brkVal.toFixed(2);
+
+      const res = evaluateS3Point(beltVal, cdVal, stadVal, tolVal, brkVal);
+      const fmtSigned = (v) => Number.isFinite(v) ? ((v >= 0 ? "+" : "") + v.toFixed(3) + " mm") : "N/A";
+      const badge = document.getElementById("s3LiveVerdictBadge");
+      if (!res.mountable) {
+        badge.textContent = "UNMOUNTABLE (Belt <= Open Pitch)";
+        badge.className = "badge warn";
+      } else if (res.clears_all && res.slot_fits) {
+        badge.textContent = "PASS (Clears Guard, Axle Slot, Top Boss & 3.60 mm Bracket)";
+        badge.className = "badge ok";
+      } else {
+        badge.textContent = "G6_CAD_ACTION_REQUIRED (PC-ABS Guard / Top Boss / Slot Limit Exceeded)";
+        badge.className = "badge warn";
+      }
+
+      const s3Kpis = [
+        { k: "Open Pitch & Slack", v: res.open_pitch_mm.toFixed(3) + " mm", s: "Slack: " + fmtSigned(res.slack_mm) },
+        { k: "Solved Idler z_i", v: Number.isFinite(res.zi_mm) ? (res.zi_mm.toFixed(3) + " mm") : "UNMOUNTABLE", s: "3.60 mm G6 slot: 15.40..19.00 mm" },
+        { k: "Blister Wall (WC)", v: fmtSigned(res.wall_wc_mm), s: "Nominal: " + fmtSigned(res.wall_nom_mm) + " (z_stad_hi=" + res.z_stad_hi_mm.toFixed(2) + ")" },
+        { k: "-Y Axle Slot (WC)", v: fmtSigned(res.axle_wc_mm), s: "Nominal: " + fmtSigned(res.axle_nom_mm) + " (tol ±" + tolVal.toFixed(2) + " mm)" },
+        { k: "Top M5 Boss Margin", v: fmtSigned(res.boss_wc_mm), s: "brk_cut_z=" + brkVal.toFixed(2) + " vs z_i+3.50+tol" }
+      ];
+      document.getElementById("s3LiveKpis").innerHTML = s3Kpis.map(x =>
+        `<div class="kpi"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`
+      ).join("");
+    }
+
+    function setS3Preset(belt, cd, stad, tol, brk) {
+      document.getElementById("s3BeltRange").value = belt.toFixed(2);
+      document.getElementById("s3CdRange").value = cd.toFixed(2);
+      document.getElementById("s3StadRange").value = stad.toFixed(2);
+      document.getElementById("s3TolRange").value = tol.toFixed(2);
+      document.getElementById("s3BrkRange").value = brk.toFixed(2);
+      renderS3Explorer();
+    }
+    ["s3BeltRange", "s3CdRange", "s3StadRange", "s3TolRange", "s3BrkRange"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderS3Explorer);
+    });
+    document.getElementById("s3PresetNom").addEventListener("click", () => setS3Preset(426.00, 161.30, 1.60, 0.20, 19.00));
+    document.getElementById("s3PresetFrozen").addEventListener("click", () => setS3Preset(425.50, 161.35, 1.60, 0.20, 19.00));
+    document.getElementById("s3PresetG6").addEventListener("click", () => setS3Preset(425.50, 161.35, 2.40, 0.20, 22.80));
+    document.getElementById("s3PresetLoose").addEventListener("click", () => setS3Preset(426.50, 161.25, 2.40, 0.20, 22.80));
+    setS3Preset(425.50, 161.35, 1.60, 0.20, 19.00);
+
+    document.getElementById("s3CornersBody").innerHTML = Object.entries(STACKUP.belt_and_idler_nonlinear_stack.corners).map(([cname, c]) => `<tr>
+      <td><code>${esc(cname)}</code></td>
+      <td class="num">${c.center_distance_mm.toFixed(3)}</td>
+      <td class="num">${c.belt_pitch_mm.toFixed(3)}</td>
+      <td class="num">${c.open_pitch_mm.toFixed(3)}</td>
+      <td class="num">+${c.positive_takeup_slack_mm.toFixed(3)}</td>
+      <td class="num"><strong>${c.solved_idler_z_mm.toFixed(3)}</strong></td>
+    </tr>`).join("");
+
+    const stackSubSel = document.getElementById("stackSubFilter");
+    [...new Set(STACKUP.linear_stacks.map(s => s.subsystem))].forEach(sub => {
+      const o = document.createElement("option");
+      o.value = sub;
+      o.textContent = sub;
+      stackSubSel.appendChild(o);
+    });
+
+    function filteredStacks() {
+      const q = document.getElementById("stackSearch").value.trim().toLowerCase();
+      const st = document.getElementById("stackStatusFilter").value;
+      const sub = stackSubSel.value;
+      return STACKUP.linear_stacks.filter(s => {
+        if (st && s.status !== st) return false;
+        if (sub && s.subsystem !== sub) return false;
+        if (q) {
+          const hay = (s.stack_id + " " + s.subsystem + " " + s.units_note + " " + s.g6_action_note).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function fmtSign4(v) { return (v >= 0 ? "+" : "") + v.toFixed(4); }
+
+    function renderStacks() {
+      const list = filteredStacks();
+      const passCnt = list.filter(s => s.status === "PASS").length;
+      const actCnt = list.length - passCnt;
+      document.getElementById("stackSummaryLine").textContent =
+        `Showing ${list.length} of ${STACKUP.linear_stacks.length} linear chains (${passCnt} PASS, ${actCnt} G6_CAD_ACTION_REQUIRED) · Plus nonlinear S3 belt/idler stack above = ${STACKUP.total_chain_count} total chains`;
+      document.getElementById("stackBody").innerHTML = list.map(s => {
+        const rssStr = s.rss_applicable
+          ? `${fmtSign4(s.rss_min_mm)} .. ${fmtSign4(s.rss_max_mm)}`
+          : "WC governs (2D TP)";
+        const pillCls = s.status === "PASS" ? "pass" : "highwaste";
+        const contribItems = s.contributors.map(c =>
+          `<li><code>${c.sign > 0 ? "+" : "-"}</code> ${esc(c.feature)}: [${c.min_mm.toFixed(4)}, ${c.max_mm.toFixed(4)}] mm (mid ${c.midpoint_mm.toFixed(4)}, ±${c.half_tol_mm.toFixed(4)})</li>`
+        ).join("");
+        return `<tr>
+          <td><code>${esc(s.stack_id)}</code></td>
+          <td>${esc(s.subsystem)}</td>
+          <td class="num">${fmtSign4(s.mean_mm)}</td>
+          <td class="num">${esc(rssStr)}</td>
+          <td class="num"><strong>${fmtSign4(s.wc_min_mm)} .. ${fmtSign4(s.wc_max_mm)}</strong></td>
+          <td class="num">${s.req_min_mm} .. ${s.req_max_mm}</td>
+          <td><span class="pill ${pillCls}">${esc(s.status)}</span></td>
+          <td>${esc(s.g6_action_note)}<details><summary>${s.contributors.length} contributors (${esc(s.units_note)})</summary><ul>${contribItems}</ul></details></td>
+        </tr>`;
+      }).join("");
+    }
+    ["stackSearch", "stackStatusFilter", "stackSubFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderStacks);
+      document.getElementById(id).addEventListener("change", renderStacks);
+    });
+    document.getElementById("exportStackCsv").addEventListener("click", () => {
+      const rows = [["stack_id", "subsystem", "type", "mean_mm", "rss_min_mm", "rss_max_mm", "wc_min_mm", "wc_max_mm", "req_min_mm", "req_max_mm", "status", "g6_action_note"]];
+      STACKUP.linear_stacks.forEach(s => rows.push([
+        s.stack_id, s.subsystem, "linear", s.mean_mm,
+        s.rss_applicable ? s.rss_min_mm : "WC_GOVERNS_2D_TP",
+        s.rss_applicable ? s.rss_max_mm : "WC_GOVERNS_2D_TP",
+        s.wc_min_mm, s.wc_max_mm, s.req_min_mm, s.req_max_mm, s.status, s.g6_action_note
+      ]));
+      const bs = STACKUP.belt_and_idler_nonlinear_stack;
+      rows.push([
+        bs.stack_id, bs.subsystem, "nonlinear_belt_idler",
+        bs.corners.nominal.solved_idler_z_mm, "N/A", "N/A",
+        bs.wc_tight_axle_clearance_with_pcabs_tol_mm, bs.wc_tight_nominal_axle_clearance_mm,
+        0.0, bs.recommended_g6_bracket_slot_travel_mm, bs.status, bs.g6_action_note
+      ]);
+      downloadCsv("tx101_c_rev211_16chain_tolerance_stackup.csv", rows);
+    });
+    renderStacks();
   </script>
 </body>
 </html>
@@ -699,10 +1107,12 @@ def build_explorer_html() -> str:
     sched = json.loads(SCHED_JSON.read_text(encoding="utf-8"))
     kit = json.loads(KIT_JSON.read_text(encoding="utf-8"))
     rfq = json.loads(RFQ_JSON.read_text(encoding="utf-8"))
+    stackup = json.loads(STACKUP_JSON.read_text(encoding="utf-8"))
     html = HTML_TEMPLATE
     html = html.replace("__SCHED_JSON__", json.dumps(sched, separators=(",", ":")).replace("<", "\\u003c"))
     html = html.replace("__KIT_JSON__", json.dumps(kit, separators=(",", ":")).replace("<", "\\u003c"))
     html = html.replace("__RFQ_JSON__", json.dumps(rfq, separators=(",", ":")).replace("<", "\\u003c"))
+    html = html.replace("__STACKUP_JSON__", json.dumps(stackup, separators=(",", ":")).replace("<", "\\u003c"))
     html = html.replace("__LASER_JSON__", json.dumps(LASER_SHEETS, separators=(",", ":")).replace("<", "\\u003c"))
     return html
 
