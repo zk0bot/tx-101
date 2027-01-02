@@ -11,11 +11,13 @@ Zero frozen-CAD churn; zero fabricated distributor pricing or quotes:
      Performs full 3D X x Y x Z packaging checks inside the 90x32x25 mm palm:
        - Falsifies single-rail 2x MGN7H/MGN7C stroke collapse (22.4 / 39.0 mm << 69.6 mm).
        - Falsifies unexpanded dual-offset MGN7H inside the 32 mm palm height (2x17=34 > 32 mm)
-         and quantifies the exact +5 mm X palm growth required for MGN7H / THK SRS7M (M_P0=4.80 N*m,
-         6.41x tip FoS, L_1=21.8 mm ball track, realistic 0.50 N/carriage seal drag BENCH_TBD).
-       - Identifies Dual-Offset MGN5H / THK SRS5GM-class (W=12.0, H=6.0, L=20.5, L_1=13.5 mm,
-         M_P0=2.30 N*m -> 3.07x tip FoS) as the ONLY rolling-rail layout that fits 3D X x Y x Z
-         inside the unmodified 90x32x25 mm split palm (+0.50/+1.10/+0.90 mm clearances).
+         and quantifies the exact +5 mm X palm growth required for HIWIN MGN7H (M_P0=4.80 N*m,
+         6.41x tip FoS, L_1=21.8 mm ball track, realistic 0.50 N/carriage seal drag BENCH_TBD;
+         THK long-block analog is SRS7N, NOT standard SRS7M or 15 mm wide RSR7W).
+       - Identifies Dual-Offset HIWIN MGN5H (W=12.0, H=6.0, L=19.0 cat / 20.5 mod, L_1=13.5 mm,
+         M_P0=2.30 N*m -> 3.07x tip FoS; THK SRS5N is 1.31 N*m -> 1.75x) as the ONLY rolling-rail
+         layout whose outer X x Y x Z footprint fits inside the outer 90x32x25 mm split-palm
+         envelope (+0.50/+0.80/+0.90 mm clear; requires internal inverted-rail & offset blade-bridge redesign).
   2. Study #2 (G11 Field Service): Quantifies <30 s quick-swap sacrificial wear skins over the
      40.0x13.0x2.35 mm G11-FTO foil strain-gauge pads using the exact 2.35 mm pad shear span
      plus the 13.0 mm closed distal toe web, exposing signed closed-gap pre-touch interference
@@ -220,7 +222,8 @@ def evaluate_rail_3d_packaging_and_mass() -> dict[str, Any]:
     )
     mgn5_mp0 = 2.30  # Official HIWIN MGN5H M_P0 = M_Y0 = 2.30 N*m (THK SRS5N is 1.31 N*m -> 1.75x tip)
 
-    # 3. Dual-offset MGN7H / THK SRS7M-class (W=17.0 mm, H=8.0 mm, L=30.8 mm, L_1=21.8 mm, official HIWIN M_P0=4.80 N*m)
+    # 3. Dual-offset HIWIN MGN7H (W=17.0 mm, H=8.0 mm, L=30.8 mm, L_1=21.8 mm, official HIWIN M_P0=4.80 N*m;
+    #    THK long-block analog is SRS7N, NOT standard SRS7M or 15 mm wide RSR7W)
     #    Honest 3D check inside unmodified 90x32x25 mm palm:
     #    - Z-plane mount (W=17.0 in Z): 2*17.0 = 34.0 mm > 32.0 mm palm height -> CLASHES!
     #    - X-plane rotated 90 deg (H=8.0 in Z, W=17.0 in X): X = 84.0..101.0 mm -> protrudes +3.0 mm past X=98.0 mm
