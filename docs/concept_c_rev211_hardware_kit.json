@@ -62,7 +62,7 @@
       "nominal_takeup_mm": 0.834,
       "iso13050_short_min_slack_mm": 0.334,
       "iso13050_short_mountable": true,
-      "engineering_note": "Primary stock Gates GT3; \u00d818.0 mm backside roller absorbs ISO 13050 +-0.50 mm belt (2.84 mm) + +-0.05 mm CD (3.407 mm combined WC) -> 3.60 mm G6 M5 slot travel (z_i=15.40..19.00 mm) + mandatory +2.4 mm guard stadium"
+      "engineering_note": "Primary stock Gates GT3; exact b_bot=-pi/2-phi_bot \u00d818.0 mm backside roller absorbs ISO 13050 +-0.50 mm belt (4.569 mm) + +-0.05 mm CD (5.641 mm combined WC) -> 5.80 mm G6 M5 slot travel (z_i=18.60..24.40 mm) + mandatory z_stad=18.60..24.80 mm guard"
     }
   ],
   "all_belts_iso13050_short_mountable": true,

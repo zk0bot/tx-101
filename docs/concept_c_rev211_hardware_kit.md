@@ -11,7 +11,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `turret.j2_base_belt` | `20T -> 72T` | `134.134` | `410.877` | **`414-3MGT-09`** | `+3.123` | `+2.623 mm` | **PASS** | Preferred over 411-3MGT-09 (+0.12 mm < 0.50 mm ISO 13050 tol); +3.12 mm take-up absorbed by +-3.0 mm turret-deck eccentric idler |
 | `turret.j3_base_belt` | `20T -> 40T` | `134.134` | `358.949` | **`360-3MGT-09`** | `+1.051` | `+0.551 mm` | **PASS** | Clears ISO 13050 -0.50 mm short-belt extreme (+0.55 mm min slack); 363-3MGT-09 (+4.05 mm) optional alternate |
-| `upper.j3_upper_belt` | `24T -> 44T` | `161.300` | `425.166` | **`426-3MGT-15`** | `+0.834` | `+0.334 mm` | **PASS** | Primary stock Gates GT3; Ø18.0 mm backside roller absorbs ISO 13050 +-0.50 mm belt (2.84 mm) + +-0.05 mm CD (3.407 mm combined WC) -> 3.60 mm G6 M5 slot travel (z_i=15.40..19.00 mm) + mandatory +2.4 mm guard stadium |
+| `upper.j3_upper_belt` | `24T -> 44T` | `161.300` | `425.166` | **`426-3MGT-15`** | `+0.834` | `+0.334 mm` | **PASS** | Primary stock Gates GT3; exact b_bot=-pi/2-phi_bot Ø18.0 mm backside roller absorbs ISO 13050 +-0.50 mm belt (4.569 mm) + +-0.05 mm CD (5.641 mm combined WC) -> 5.80 mm G6 M5 slot travel (z_i=18.60..24.40 mm) + mandatory z_stad=18.60..24.80 mm guard |
 
 ---
 

@@ -55,10 +55,10 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "CMM-02: Dual Ø50 js6 journal OD, runout <= 0.015 mm to Ø36.0 mm through-bore",
     },
     "upper.u_spine_neg": {
-        "iso_fit_callout": "6804-2RS coaxial elbow bore Ø32.000 +0.025/-0.000 mm (H7) in 7.2 mm boss; C = 161.30 +/-0.05 mm; inboard idler-bracket mating face Y = -19.50 mm (mates hardened steel j3_elbow_idler bracket w/ M5 Ø5.0 mm / 5.6 mm slot across 3.60 mm G6 combined vertical travel z_i = 15.40..19.00 mm absorbing +/-0.50 mm belt + +/-0.05 mm CD = 3.407 mm WC vs 2.84 mm belt-only)",
+        "iso_fit_callout": "6804-2RS coaxial elbow bore Ø32.000 +0.025/-0.000 mm (H7) in 7.2 mm boss; C = 161.30 +/-0.05 mm; inboard idler-bracket mating face Y = -19.50 mm (mates hardened steel j3_elbow_idler bracket w/ M5 Ø5.0 mm / 5.6 mm slot across 5.80 mm G6 combined vertical travel z_i = 18.60..24.40 mm absorbing +/-0.50 mm belt + +/-0.05 mm CD = 5.641 mm WC vs 4.569 mm belt-only under exact b_bot = -pi/2 - phi_bot)",
         "surface_finish_ra_um": 0.8,
         "finish_spec": "Type II matte anodize exterior; mask Ø32 H7 bearing bore & Y = -19.50 mm idler-bracket face",
-        "cmm_checkpoint": "CMM-03: Ø32 H7 bore size, C = 161.30 +/-0.05 mm center distance, Y = -19.50 mm idler-bracket mating face flatness <= 0.05 mm (mating j3_elbow_idler bracket M5 5.6 mm slot w/ 3.60 mm G6 vertical travel z_i = 15.40..19.00 mm)",
+        "cmm_checkpoint": "CMM-03: Ø32 H7 bore size, C = 161.30 +/-0.05 mm center distance, Y = -19.50 mm idler-bracket mating face flatness <= 0.05 mm (mating j3_elbow_idler bracket M5 5.6 mm slot w/ 5.80 mm G6 vertical travel z_i = 18.60..24.40 mm)",
     },
     "upper.j3_coax_sleeve": {
         "iso_fit_callout": "6804-2RS inner bearing journal Ø20.000 +/-0.0065 mm (js6); concentricity <= 0.020 mm",
@@ -121,10 +121,10 @@ CRITICAL_FIT_SPECS: dict[str, dict[str, Any]] = {
         "cmm_checkpoint": "Standard FAI + verify S4B-1 2x Ø11.50 x 1.25 mm F684ZZ flange relief counterbores prior to cutting",
     },
     "upper.j3_elbow_belt_guard": {
-        "iso_fit_callout": "+/-0.20 mm PC-ABS general; G6 PRE-FABRICATION ACTION S3: MANDATORY stadium elongation +1.6 -> +2.4 mm (z_stad_hi = 19.50 mm, z_axle_limit = 19.80 mm) & brk_cut_z >= 22.80 mm before printing/molding so WC short-belt + long-CD (z_i = 18.904 mm) + +/-0.20 mm PC-ABS tol stays >= +0.696 mm clear",
+        "iso_fit_callout": "+/-0.20 mm PC-ABS general; G6 PRE-FABRICATION ACTION S3: MANDATORY pre-G6 CAD revision (fix dome_study.py:210 b_bot=-pi/2-phi_bot, shift nominal u_idler_z 17.10 -> 20.93 mm, raise stadium span to z_stad = 18.60..24.80 mm [z_axle_limit = 25.10 mm] & brk_cut_z >= 29.80 mm) before printing/molding so WC short-belt + long-CD (z_i = 24.328 mm) + +/-0.20 mm PC-ABS tol stays >= +0.572 mm axle-slot clear & >= +0.272 mm top-boss clear",
         "surface_finish_ra_um": 3.2,
         "finish_spec": "UL 94 V-0 PC-ABS matte charcoal; clean support removal on 2-piece clamshell split seams",
-        "cmm_checkpoint": "Dry-fit check verifying S3 mandatory +2.4 mm stadium blister (z_stad_hi = 19.50 mm) & brk_cut_z >= 22.80 mm across full 3.60 mm idler travel",
+        "cmm_checkpoint": "Dry-fit check verifying S3 mandatory z_stad = 18.60..24.80 mm stadium blister & brk_cut_z >= 29.80 mm across full 5.80 mm idler travel (z_i = 18.60..24.40 mm)",
     },
     "upper.u_cross_tie": {
         "iso_fit_callout": "2x Ø3.000 H7 dowel holes + 4x M4 tapped ends; 38.60 +/-0.05 mm spine-to-spine width",

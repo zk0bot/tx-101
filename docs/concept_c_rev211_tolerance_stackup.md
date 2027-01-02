@@ -32,16 +32,16 @@
 
 | Corner Case | Center Distance (mm) | Belt Pitch (mm) | Open Pitch (mm) | Positive Slack (mm) | Solved Idler `z_i` (mm) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `nominal` | `161.300` | `426.000` | `425.166` | `+0.834` | `17.067` |
-| `belt_short_cd_nominal` | `161.300` | `425.500` | `425.166` | `+0.334` | `18.578` |
-| `belt_long_cd_nominal` | `161.300` | `426.500` | `425.166` | `+1.334` | `15.739` |
-| `wc_tight_short_belt_long_cd` | `161.350` | `425.500` | `425.265` | `+0.235` | `18.904` |
-| `wc_loose_long_belt_short_cd` | `161.250` | `426.500` | `425.066` | `+1.434` | `15.497` |
+| `nominal` | `161.300` | `426.000` | `425.166` | `+0.834` | `20.927` |
+| `belt_short_cd_nominal` | `161.300` | `425.500` | `425.166` | `+0.334` | `23.585` |
+| `belt_long_cd_nominal` | `161.300` | `426.500` | `425.166` | `+1.334` | `19.016` |
+| `wc_tight_short_belt_long_cd` | `161.350` | `425.500` | `425.265` | `+0.235` | `24.328` |
+| `wc_loose_long_belt_short_cd` | `161.250` | `426.500` | `425.066` | `+1.434` | `18.687` |
 
-- **Belt-Only `±0.50 mm` Travel:** `2.839 mm` (`z_i = 15.739 .. 18.578 mm`).
-- **Combined Belt `±0.50 mm` + Center-Distance `±0.05 mm` Worst-Case Travel:** **`3.407 mm`** (`z_i = 15.497 .. 18.904 mm`); remains short-mountable (`+0.235 mm` slack).
-- **Frozen Rev2.11 Guard vs `±0.20 mm` PC-ABS RFQ Tolerance (`G6_CAD_ACTION_REQUIRED`):** Nominal `-Y` axle-slot clearance at `z_i = 18.904 mm` is only `+0.096 mm`, which flips to **`-0.104 mm` worst-case interference** once `upper.j3_elbow_belt_guard`'s `±0.20 mm` PC-ABS RFQ tolerance is included (and `brk_cut_z = 19.00 mm` leaves zero top M5 bracket boss clearance).
-- **MANDATORY Pre-G6 Revision (`S3`):** (1) Cut **`3.60 mm`** vertical `M5` slot travel (`z_i = 15.40 .. 19.00 mm`) on the hardened steel `j3_elbow_idler` bracket; (2) elongate `j3_elbow_belt_guard` stadium **`+1.6 → +2.4 mm`** (`z_stad_hi = 19.50 mm`, yielding **`+0.696 mm`** WC clearance even with `±0.20 mm` PC-ABS tolerance) and raise `brk_cut_z >= 22.80 mm` before printing/molding.
+- **Belt-Only `±0.50 mm` Travel:** `4.569 mm` (`z_i = 19.016 .. 23.585 mm`).
+- **Combined Belt `±0.50 mm` + Center-Distance `±0.05 mm` Worst-Case Travel:** **`5.641 mm`** (`z_i = 18.687 .. 24.328 mm`); remains short-mountable (`+0.235 mm` slack).
+- **Frozen Rev2.11 Guard vs Exact `b_bot = -pi/2 - phi_bot` & `±0.20 mm` PC-ABS RFQ Tolerance (`G6_CAD_ACTION_REQUIRED`):** Frozen Rev2.11 CAD (`dome_study.py:210`) used `b_bot = -pi/2 + phi_bot` (`-1.131 mm` systematic belt undercount, placing `z_stad = 17.10..18.70 mm`). Under exact `b_bot = -pi/2 - phi_bot`, nominal `z_i` shifts to **`20.927 mm`** and WC tight `z_i` shifts to **`24.328 mm`** (`-5.328 mm` nominal / **`-5.528 mm` WC interference** into frozen `-Y` axle slot under `±0.20 mm` PC-ABS tol; `brk_cut_z = 19.00 mm` clashes `-10.528 mm` into the `5.00 mm` M5 top boss).
+- **MANDATORY Pre-G6 Revision (`S3`):** (1) Fix `b_bot = -pi/2 - phi_bot` in `dome_study.py:210` & shift nominal `u_idler_z` to `20.93 mm`; (2) cut **`5.80 mm`** vertical `M5` slot travel (`z_i = 18.60 .. 24.40 mm`) on the hardened steel `j3_elbow_idler` bracket; (3) raise `j3_elbow_belt_guard` stadium to **`z_stad = 18.60 .. 24.80 mm`** (yielding **`+0.572 mm`** axle-slot & **`+0.872 mm`** wall WC clearance even with `±0.20 mm` PC-ABS tolerance) and raise `brk_cut_z >= 29.80 mm` (`+0.272 mm` WC top-boss clear) before printing/molding.
 
 ---
 
@@ -49,7 +49,7 @@
 
 1. **`S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE`:** Add `2× Ø11.50 ±0.10 × 1.25 ±0.05 mm` relief counterbores on `wrist.wrist_flange` `+X` face at `Z = 0.0, 13.6 mm` (`3.15 mm` solid web remaining) and extend the `3×` J6 gear shafts to `X = 63.20 mm` with DIN 6799 E-clip grooves.
 2. **`S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE`:** Switch the `3×` opposing `wrist.grip_body_rear` bearing seats to unflanged `684ZZ` (`Ø4×Ø9×4.0 mm`) with axial retention (preferred), OR keep the `3.20 mm` `Z = 0.0` web (`+0.20..+0.45 mm` WC to `X = 77.50` pinion) while relief-cutting `wrist.j6_bevel_cap` `-X/-Z` at `Z = 13.6/28.0` + extending transfer shaft to `X = 77.8 mm`.
-3. **`S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL`:** Cut `3.60 mm` vertical M5 slot travel (`z_i = 15.40..19.00 mm`) on `j3_elbow_idler` bracket, elongate `upper.j3_elbow_belt_guard` stadium `+1.6 → +2.4 mm` (`z_stad_hi = 19.50 mm`), and raise `brk_cut_z >= 22.80 mm`.
+3. **`S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL`:** Fix `b_bot = -pi/2 - phi_bot` in `dome_study.py:210` & shift nominal `u_idler_z` to `20.93 mm`, cut `5.80 mm` vertical M5 slot travel (`z_i = 18.60..24.40 mm`) on `j3_elbow_idler` bracket, raise `upper.j3_elbow_belt_guard` stadium to `z_stad = 18.60..24.80 mm`, and raise `brk_cut_z >= 29.80 mm`.
 
 ---
 

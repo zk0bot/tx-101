@@ -399,12 +399,12 @@ HTML_TEMPLATE = r"""<!doctype html>
 
       <div class="card">
         <h2>Interactive S3 426-3MGT-15 Belt, Center-Distance &amp; PC-ABS Guard Margin Explorer</h2>
-        <p class="note">Exact analytical pitch-line solver (<code>24T → 44T</code>, <code>Ø18.0 mm</code> smooth flat backside roller at <code>X = 115.0 mm</code>, Gates GT3 back-to-pitch <code>0.89 mm</code>) matching <code>software/tx101_concept_c_rev211_tolerance_stackup.py</code> to <code>&lt; 1e-4 mm</code>. Toggle between the frozen Rev2.11 guard (<code>+1.6 mm</code> stadium, <code>brk_cut_z = 19.00 mm</code>) and the mandatory G6 revision (<code>+2.4 mm</code> stadium, <code>brk_cut_z = 22.80 mm</code>) to verify clearance under <code>±0.20 mm</code> PC-ABS RFQ tolerance.</p>
+        <p class="note">Exact analytical pitch-line solver (<code>24T → 44T</code>, <code>Ø18.0 mm</code> smooth flat backside roller at <code>X = 115.0 mm</code>, Gates GT3 back-to-pitch <code>0.89 mm</code>, exact bottom tangent <code>b_bot = -π/2 - φ_bot</code> satisfying <code>L(z_tangent) == open_pitch</code>) matching <code>software/tx101_concept_c_rev211_tolerance_stackup.py</code> to <code>&lt; 1e-4 mm</code>. Toggle between the frozen Rev2.11 guard (<code>z_stad_hi = 18.70 mm</code>, <code>brk_cut_z = 19.00 mm</code>) and the mandatory pre-G6 revision (<code>z_stad = 18.60..24.80 mm</code>, <code>brk_cut_z = 29.80 mm</code>, <code>5.80 mm</code> bracket slot <code>z_i = 18.60..24.40 mm</code>).</p>
         <div class="toolbar">
-          <button class="btn sec" id="s3PresetNom">Nominal (426.00 / 161.30)</button>
-          <button class="btn sec" id="s3PresetFrozen">WC Tight + Frozen Guard (+1.6 mm)</button>
-          <button class="btn" id="s3PresetG6">WC Tight + Mandatory G6 Guard (+2.4 mm)</button>
-          <button class="btn sec" id="s3PresetLoose">WC Loose (426.50 / 161.25)</button>
+          <button class="btn sec" id="s3PresetNom">Nominal + G6 Guard (426.00 / 161.30)</button>
+          <button class="btn sec" id="s3PresetFrozen">WC Tight + Frozen Guard (z_hi=18.70)</button>
+          <button class="btn" id="s3PresetG6">WC Tight + Mandatory G6 Guard (z_hi=24.80)</button>
+          <button class="btn sec" id="s3PresetLoose">WC Loose + G6 Guard (426.50 / 161.25)</button>
           <span class="badge" id="s3LiveVerdictBadge"></span>
         </div>
         <div class="ctrl-grid">
@@ -417,8 +417,8 @@ HTML_TEMPLATE = r"""<!doctype html>
             <input type="range" id="s3CdRange" min="161.20" max="161.40" step="0.01" value="161.30" />
           </div>
           <div class="ctrl">
-            <label><span>Guard Stadium Elongation (mm)</span><strong id="s3StadVal">+1.60</strong></label>
-            <input type="range" id="s3StadRange" min="1.60" max="2.80" step="0.10" value="1.60" />
+            <label><span>Guard Stadium Upper z_stad_hi (mm)</span><strong id="s3StadVal">18.70</strong></label>
+            <input type="range" id="s3StadRange" min="18.70" max="26.00" step="0.10" value="18.70" />
           </div>
           <div class="ctrl">
             <label><span>PC-ABS Guard Tolerance (±mm)</span><strong id="s3TolVal">0.20</strong></label>
@@ -426,7 +426,7 @@ HTML_TEMPLATE = r"""<!doctype html>
           </div>
           <div class="ctrl">
             <label><span>Guard brk_cut_z (mm)</span><strong id="s3BrkVal">19.00</strong></label>
-            <input type="range" id="s3BrkRange" min="19.00" max="24.00" step="0.10" value="19.00" />
+            <input type="range" id="s3BrkRange" min="19.00" max="32.00" step="0.10" value="19.00" />
           </div>
         </div>
         <section class="kpis" id="s3LiveKpis"></section>
@@ -499,16 +499,32 @@ HTML_TEMPLATE = r"""<!doctype html>
       "turret.port_cover_j2", "turret.port_cover_j3", "upper.u_spine_neg"
     ]);
     const migrated = new Set(HIGH_WASTE_SET);
+    function safeLoadStorageObj(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "{}");
+        return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
     const STORAGE_KEY = "tx101_rev211_kit_checks_v1";
-    let checkedBins = {};
-    try { checkedBins = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { checkedBins = {}; }
+    let checkedBins = safeLoadStorageObj(STORAGE_KEY);
 
     function esc(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function csvCell(v) {
+      let s = String(v);
+      if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) {
+        s = "'" + s;
+      }
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
     function downloadCsv(filename, rows) {
-      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n") + "\n";
+      const csv = rows.map(r => r.map(csvCell).join(",")).join("\n") + "\n";
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -526,7 +542,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       { k: "Flat Laser Plates", v: "9 plates → 4 sheets", s: "0.0000% vol err · 0 overlaps" },
       { k: "Modeled COTS Solids", v: KIT.modeled_cots_part_count + " / 46", s: KIT.modeled_cots_total_mass_g.toFixed(2) + " g · 3/3 belts ISO 13050 PASS" },
       { k: "G6 Assembly Hardware", v: KIT.unmodeled_g6_total_pcs_per_arm + " pcs / arm", s: KIT.unmodeled_g6_fastener_count_per_arm + " fasteners · " + KIT.unmodeled_g6_total_pcs_with_spares + " w/ spares" },
-      { k: "16-Chain Stack-Up", v: STACKUP.chains_pass_count + " PASS · " + STACKUP.chains_g6_cad_action_required_count + " G6 Actions", s: "WC belt travel " + STACKUP.belt_and_idler_nonlinear_stack.wc_combined_belt_plus_cd_travel_mm.toFixed(3) + " mm -> 3.60 mm slot" }
+      { k: "16-Chain Stack-Up", v: STACKUP.chains_pass_count + " PASS · " + STACKUP.chains_g6_cad_action_required_count + " G6 Actions", s: "WC belt travel " + STACKUP.belt_and_idler_nonlinear_stack.wc_combined_belt_plus_cd_travel_mm.toFixed(3) + " mm -> " + STACKUP.belt_and_idler_nonlinear_stack.recommended_g6_bracket_slot_travel_mm.toFixed(2) + " mm slot" }
     ];
     document.getElementById("kpiStrip").innerHTML = kpis.map(x =>
       `<div class="kpi"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`
@@ -716,8 +732,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 
     // Tab 5: First-Article RFQ & 12 CMM Checkpoints
     const CMM_STORAGE_KEY = "tx101_rev211_cmm_checks_v1";
-    let checkedCmm = {};
-    try { checkedCmm = JSON.parse(localStorage.getItem(CMM_STORAGE_KEY) || "{}"); } catch (e) { checkedCmm = {}; }
+    let checkedCmm = safeLoadStorageObj(CMM_STORAGE_KEY);
 
     const rfqProcSel = document.getElementById("rfqProcFilter");
     [...new Set(RFQ.rfq_parts.map(p => p.process))].sort().forEach(pr => {
@@ -816,13 +831,20 @@ HTML_TEMPLATE = r"""<!doctype html>
     const S3_XI = 115.0;
     const S3_RI = 9.0;
     const S3_BACK_TO_PITCH = 0.89;
-    const S3_Z_IDLER_NOM = 17.10;
-    const S3_TOP_BOSS_ALLOWANCE = 3.50;
+    const S3_TOP_BOSS_ALLOWANCE = STACKUP.belt_and_idler_nonlinear_stack.g6_slotted_bracket_top_edge_above_zi_mm;
+    const S3_SLOT_LO = STACKUP.belt_and_idler_nonlinear_stack.recommended_g6_bracket_z_range_mm[0];
+    const S3_SLOT_HI = STACKUP.belt_and_idler_nonlinear_stack.recommended_g6_bracket_z_range_mm[1];
 
     function s3OpenBeltPitchMm(cMm, r1Mm, r2Mm) {
       const dr = Math.abs(r2Mm - r1Mm);
       const phi = Math.asin(dr / cMm);
       return 2.0 * cMm * Math.cos(phi) + Math.PI * (r1Mm + r2Mm) + 2.0 * dr * phi;
+    }
+
+    function s3ZTangentMm(cMm, r1Mm, r2Mm, xiMm, rIdlerMm, backToPitchMm) {
+      const ri = rIdlerMm + backToPitchMm;
+      const phi = Math.asin((r2Mm - r1Mm) / cMm);
+      return (r1Mm + ri + xiMm * Math.sin(phi)) / Math.cos(phi);
     }
 
     function s3DeflectedBeltLengthMm(cMm, r1Mm, r2Mm, xiMm, ziMm, rIdlerMm, backToPitchMm) {
@@ -835,7 +857,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       const a2 = Math.atan2(ziMm, xiMm - cMm);
       const b2 = a2 - Math.acos((r2Mm + ri) / d2);
       const phiBot = Math.asin((r2Mm - r1Mm) / cMm);
-      const bBot = -0.5 * Math.PI + phiBot;
+      const bBot = -0.5 * Math.PI - phiBot;
 
       let end1 = b1 - 2.0 * Math.PI;
       while (end1 > bBot) end1 -= 2.0 * Math.PI;
@@ -857,7 +879,8 @@ HTML_TEMPLATE = r"""<!doctype html>
     }
 
     function s3SolveIdlerZMm(targetPitchMm, cMm, r1Mm, r2Mm, xiMm, rIdlerMm, backToPitchMm) {
-      let lo = 8.0, hi = 26.0;
+      let lo = 8.0;
+      let hi = s3ZTangentMm(cMm, r1Mm, r2Mm, xiMm, rIdlerMm, backToPitchMm) - 1e-7;
       const lLo = s3DeflectedBeltLengthMm(cMm, r1Mm, r2Mm, xiMm, lo, rIdlerMm, backToPitchMm);
       const lHi = s3DeflectedBeltLengthMm(cMm, r1Mm, r2Mm, xiMm, hi, rIdlerMm, backToPitchMm);
       if (!Number.isFinite(lLo) || !Number.isFinite(lHi) || !(lHi <= targetPitchMm && targetPitchMm <= lLo)) {
@@ -871,40 +894,58 @@ HTML_TEMPLATE = r"""<!doctype html>
       return 0.5 * (lo + hi);
     }
 
-    function evaluateS3Point(beltPitchMm, cMm, stadElongMm, pcabsTolMm, brkCutZMm) {
+    function evaluateS3Point(beltPitchMm, cMm, zStadHiMm, pcabsTolMm, brkCutZMm) {
       const openPitch = s3OpenBeltPitchMm(cMm, S3_R1, S3_R2);
       const slack = beltPitchMm - openPitch;
+      const zTangent = s3ZTangentMm(cMm, S3_R1, S3_R2, S3_XI, S3_RI, S3_BACK_TO_PITCH);
       const zi = slack > 0.0 ? s3SolveIdlerZMm(beltPitchMm, cMm, S3_R1, S3_R2, S3_XI, S3_RI, S3_BACK_TO_PITCH) : NaN;
-      const zStadHi = S3_Z_IDLER_NOM + stadElongMm;
-      const zWallLimit = zStadHi + (9.6 - S3_RI);
-      const zAxleLimit = zStadHi + (2.8 - 2.5);
+      const zWallLimit = zStadHiMm + (9.6 - S3_RI);
+      const zAxleLimit = zStadHiMm + (2.8 - 2.5);
       const wallNom = Number.isFinite(zi) ? (zWallLimit - zi) : NaN;
       const axleNom = Number.isFinite(zi) ? (zAxleLimit - zi) : NaN;
       const wallWc = Number.isFinite(wallNom) ? (wallNom - pcabsTolMm) : NaN;
       const axleWc = Number.isFinite(axleNom) ? (axleNom - pcabsTolMm) : NaN;
       const bossWc = Number.isFinite(zi) ? (brkCutZMm - pcabsTolMm - (zi + S3_TOP_BOSS_ALLOWANCE)) : NaN;
-      const mountable = slack > 0.0 && Number.isFinite(zi);
-      const clearsAll = mountable && wallWc > 0.0 && axleWc > 0.0 && bossWc >= 0.0;
-      const slotFits = mountable && zi >= 15.40 && zi <= 19.00;
+      const mountable = slack > 0.0;
+      const inBracket = mountable && Number.isFinite(zi);
+      const clearsWall = inBracket && wallWc > 0.0;
+      const clearsAxle = inBracket && axleWc > 0.0;
+      const clearsBoss = inBracket && bossWc >= 0.0;
+      const slotFits = inBracket && zi >= S3_SLOT_LO && zi <= S3_SLOT_HI;
+      const clearsAll = clearsWall && clearsAxle && clearsBoss;
+      const failedReasons = [];
+      if (!mountable) {
+        failedReasons.push("Unmountable (Belt <= Open Pitch)");
+      } else if (!inBracket) {
+        failedReasons.push("Out of Solver Bracket");
+      } else {
+        if (!clearsWall) failedReasons.push("Blister Wall");
+        if (!clearsAxle) failedReasons.push("-Y Axle Slot");
+        if (!clearsBoss) failedReasons.push("Top M5 Boss");
+        if (zi < S3_SLOT_LO) failedReasons.push(`Bracket Slot (< ${S3_SLOT_LO.toFixed(2)} mm)`);
+        if (zi > S3_SLOT_HI) failedReasons.push(`Bracket Slot (> ${S3_SLOT_HI.toFixed(2)} mm)`);
+      }
       return {
         open_pitch_mm: openPitch,
         slack_mm: slack,
+        z_tangent_mm: zTangent,
         zi_mm: zi,
-        z_stad_hi_mm: zStadHi,
+        z_stad_hi_mm: zStadHiMm,
         wall_nom_mm: wallNom,
         axle_nom_mm: axleNom,
         wall_wc_mm: wallWc,
         axle_wc_mm: axleWc,
         boss_wc_mm: bossWc,
         mountable: mountable,
+        in_bracket: inBracket,
         slot_fits: slotFits,
-        clears_all: clearsAll
+        clears_all: clearsAll,
+        failed_reasons: failedReasons
       };
     }
 
     const G6_ACTIONS_KEY = "tx101_rev211_g6_actions_v1";
-    let checkedG6Actions = {};
-    try { checkedG6Actions = JSON.parse(localStorage.getItem(G6_ACTIONS_KEY) || "{}"); } catch (e) { checkedG6Actions = {}; }
+    let checkedG6Actions = safeLoadStorageObj(G6_ACTIONS_KEY);
 
     function buildG6ActionItems() {
       const items = [];
@@ -963,45 +1004,48 @@ HTML_TEMPLATE = r"""<!doctype html>
     function renderS3Explorer() {
       const beltVal = parseFloat(document.getElementById("s3BeltRange").value);
       const cdVal = parseFloat(document.getElementById("s3CdRange").value);
-      const stadVal = parseFloat(document.getElementById("s3StadRange").value);
+      const stadHiVal = parseFloat(document.getElementById("s3StadRange").value);
       const tolVal = parseFloat(document.getElementById("s3TolRange").value);
       const brkVal = parseFloat(document.getElementById("s3BrkRange").value);
       document.getElementById("s3BeltVal").textContent = beltVal.toFixed(2);
       document.getElementById("s3CdVal").textContent = cdVal.toFixed(2);
-      document.getElementById("s3StadVal").textContent = "+" + stadVal.toFixed(2);
+      document.getElementById("s3StadVal").textContent = stadHiVal.toFixed(2);
       document.getElementById("s3TolVal").textContent = tolVal.toFixed(2);
       document.getElementById("s3BrkVal").textContent = brkVal.toFixed(2);
 
-      const res = evaluateS3Point(beltVal, cdVal, stadVal, tolVal, brkVal);
+      const res = evaluateS3Point(beltVal, cdVal, stadHiVal, tolVal, brkVal);
       const fmtSigned = (v) => Number.isFinite(v) ? ((v >= 0 ? "+" : "") + v.toFixed(3) + " mm") : "N/A";
       const badge = document.getElementById("s3LiveVerdictBadge");
       if (!res.mountable) {
         badge.textContent = "UNMOUNTABLE (Belt <= Open Pitch)";
         badge.className = "badge warn";
+      } else if (!res.in_bracket) {
+        badge.textContent = "OUT OF SOLVER BRACKET (Idler Overlaps Pulley)";
+        badge.className = "badge warn";
       } else if (res.clears_all && res.slot_fits) {
-        badge.textContent = "PASS (Clears Guard, Axle Slot, Top Boss & 3.60 mm Bracket)";
+        badge.textContent = `PASS (Clears Guard, Axle Slot, Top Boss & ${(S3_SLOT_HI - S3_SLOT_LO).toFixed(2)} mm Bracket)`;
         badge.className = "badge ok";
       } else {
-        badge.textContent = "G6_CAD_ACTION_REQUIRED (PC-ABS Guard / Top Boss / Slot Limit Exceeded)";
+        badge.textContent = "G6_CAD_ACTION_REQUIRED: " + res.failed_reasons.join(", ");
         badge.className = "badge warn";
       }
 
       const s3Kpis = [
-        { k: "Open Pitch & Slack", v: res.open_pitch_mm.toFixed(3) + " mm", s: "Slack: " + fmtSigned(res.slack_mm) },
-        { k: "Solved Idler z_i", v: Number.isFinite(res.zi_mm) ? (res.zi_mm.toFixed(3) + " mm") : "UNMOUNTABLE", s: "3.60 mm G6 slot: 15.40..19.00 mm" },
+        { k: "Open Pitch & Slack", v: res.open_pitch_mm.toFixed(3) + " mm", s: "Slack: " + fmtSigned(res.slack_mm) + " (z_tan=" + res.z_tangent_mm.toFixed(2) + ")" },
+        { k: "Solved Idler z_i", v: Number.isFinite(res.zi_mm) ? (res.zi_mm.toFixed(3) + " mm") : (res.mountable ? "OUT OF BRACKET" : "UNMOUNTABLE"), s: `${(S3_SLOT_HI - S3_SLOT_LO).toFixed(2)} mm G6 slot: ${S3_SLOT_LO.toFixed(2)}..${S3_SLOT_HI.toFixed(2)} mm` },
         { k: "Blister Wall (WC)", v: fmtSigned(res.wall_wc_mm), s: "Nominal: " + fmtSigned(res.wall_nom_mm) + " (z_stad_hi=" + res.z_stad_hi_mm.toFixed(2) + ")" },
         { k: "-Y Axle Slot (WC)", v: fmtSigned(res.axle_wc_mm), s: "Nominal: " + fmtSigned(res.axle_nom_mm) + " (tol ±" + tolVal.toFixed(2) + " mm)" },
-        { k: "Top M5 Boss Margin", v: fmtSigned(res.boss_wc_mm), s: "brk_cut_z=" + brkVal.toFixed(2) + " vs z_i+3.50+tol" }
+        { k: "Top M5 Boss Margin", v: fmtSigned(res.boss_wc_mm), s: "brk_cut_z=" + brkVal.toFixed(2) + " vs z_i+" + S3_TOP_BOSS_ALLOWANCE.toFixed(2) + "+tol" }
       ];
       document.getElementById("s3LiveKpis").innerHTML = s3Kpis.map(x =>
         `<div class="kpi"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`
       ).join("");
     }
 
-    function setS3Preset(belt, cd, stad, tol, brk) {
+    function setS3Preset(belt, cd, stadHi, tol, brk) {
       document.getElementById("s3BeltRange").value = belt.toFixed(2);
       document.getElementById("s3CdRange").value = cd.toFixed(2);
-      document.getElementById("s3StadRange").value = stad.toFixed(2);
+      document.getElementById("s3StadRange").value = stadHi.toFixed(2);
       document.getElementById("s3TolRange").value = tol.toFixed(2);
       document.getElementById("s3BrkRange").value = brk.toFixed(2);
       renderS3Explorer();
@@ -1009,11 +1053,11 @@ HTML_TEMPLATE = r"""<!doctype html>
     ["s3BeltRange", "s3CdRange", "s3StadRange", "s3TolRange", "s3BrkRange"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderS3Explorer);
     });
-    document.getElementById("s3PresetNom").addEventListener("click", () => setS3Preset(426.00, 161.30, 1.60, 0.20, 19.00));
-    document.getElementById("s3PresetFrozen").addEventListener("click", () => setS3Preset(425.50, 161.35, 1.60, 0.20, 19.00));
-    document.getElementById("s3PresetG6").addEventListener("click", () => setS3Preset(425.50, 161.35, 2.40, 0.20, 22.80));
-    document.getElementById("s3PresetLoose").addEventListener("click", () => setS3Preset(426.50, 161.25, 2.40, 0.20, 22.80));
-    setS3Preset(425.50, 161.35, 1.60, 0.20, 19.00);
+    document.getElementById("s3PresetNom").addEventListener("click", () => setS3Preset(426.00, 161.30, 24.80, 0.20, 29.80));
+    document.getElementById("s3PresetFrozen").addEventListener("click", () => setS3Preset(425.50, 161.35, 18.70, 0.20, 19.00));
+    document.getElementById("s3PresetG6").addEventListener("click", () => setS3Preset(425.50, 161.35, 24.80, 0.20, 29.80));
+    document.getElementById("s3PresetLoose").addEventListener("click", () => setS3Preset(426.50, 161.25, 24.80, 0.20, 29.80));
+    setS3Preset(425.50, 161.35, 18.70, 0.20, 19.00);
 
     document.getElementById("s3CornersBody").innerHTML = Object.entries(STACKUP.belt_and_idler_nonlinear_stack.corners).map(([cname, c]) => `<tr>
       <td><code>${esc(cname)}</code></td>
@@ -1080,9 +1124,9 @@ HTML_TEMPLATE = r"""<!doctype html>
       document.getElementById(id).addEventListener("change", renderStacks);
     });
     document.getElementById("exportStackCsv").addEventListener("click", () => {
-      const rows = [["stack_id", "subsystem", "type", "mean_mm", "rss_min_mm", "rss_max_mm", "wc_min_mm", "wc_max_mm", "req_min_mm", "req_max_mm", "status", "g6_action_note"]];
+      const rows = [["stack_id", "subsystem", "type", "measurand", "mean_mm", "rss_min_mm", "rss_max_mm", "wc_min_mm", "wc_max_mm", "req_min_mm", "req_max_mm", "status", "g6_action_note"]];
       STACKUP.linear_stacks.forEach(s => rows.push([
-        s.stack_id, s.subsystem, "linear", s.mean_mm,
+        s.stack_id, s.subsystem, "linear", s.units_note, s.mean_mm,
         s.rss_applicable ? s.rss_min_mm : "WC_GOVERNS_2D_TP",
         s.rss_applicable ? s.rss_max_mm : "WC_GOVERNS_2D_TP",
         s.wc_min_mm, s.wc_max_mm, s.req_min_mm, s.req_max_mm, s.status, s.g6_action_note
@@ -1090,9 +1134,13 @@ HTML_TEMPLATE = r"""<!doctype html>
       const bs = STACKUP.belt_and_idler_nonlinear_stack;
       rows.push([
         bs.stack_id, bs.subsystem, "nonlinear_belt_idler",
+        "Solved backside idler center Z envelope across ±0.50 mm belt & ±0.05 mm CD (mm); frozen guard axle limit 19.00 mm",
         bs.corners.nominal.solved_idler_z_mm, "N/A", "N/A",
-        bs.wc_tight_axle_clearance_with_pcabs_tol_mm, bs.wc_tight_nominal_axle_clearance_mm,
-        0.0, bs.recommended_g6_bracket_slot_travel_mm, bs.status, bs.g6_action_note
+        bs.corners.wc_loose_long_belt_short_cd.solved_idler_z_mm,
+        bs.corners.wc_tight_short_belt_long_cd.solved_idler_z_mm,
+        bs.recommended_g6_bracket_z_range_mm[0],
+        bs.recommended_g6_bracket_z_range_mm[1],
+        bs.status, bs.g6_action_note
       ]);
       downloadCsv("tx101_c_rev211_16chain_tolerance_stackup.csv", rows);
     });

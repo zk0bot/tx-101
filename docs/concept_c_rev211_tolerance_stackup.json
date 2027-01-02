@@ -17,7 +17,7 @@
       "cad_j6_mot_r_10p0": true,
       "kit_has_426_3mgt_15": true,
       "kit_c211_cd_161p3": true,
-      "rfq_cmm03_3p60mm_slot": true,
+      "rfq_cmm03_5p80mm_slot": true,
       "rfq_cmm07_14p30mm_flush": true,
       "rfq_cmm09_6p00_tol_0p03_and_tp": true,
       "rfq_cmm10_tp_0p05": true,
@@ -633,66 +633,75 @@
     "center_distance_spec_mm": "161.30 +/-0.05",
     "iso13050_belt_spec_mm": "426.00 +/-0.50",
     "pcabs_guard_rfq_tol_mm": 0.2,
+    "z_tangent_nominal_mm": 28.207,
     "corners": {
       "nominal": {
         "center_distance_mm": 161.3,
         "belt_pitch_mm": 426.0,
         "open_pitch_mm": 425.166,
         "positive_takeup_slack_mm": 0.834,
-        "solved_idler_z_mm": 17.067
+        "solved_idler_z_mm": 20.927
       },
       "belt_short_cd_nominal": {
         "center_distance_mm": 161.3,
         "belt_pitch_mm": 425.5,
         "open_pitch_mm": 425.166,
         "positive_takeup_slack_mm": 0.334,
-        "solved_idler_z_mm": 18.578
+        "solved_idler_z_mm": 23.585
       },
       "belt_long_cd_nominal": {
         "center_distance_mm": 161.3,
         "belt_pitch_mm": 426.5,
         "open_pitch_mm": 425.166,
         "positive_takeup_slack_mm": 1.334,
-        "solved_idler_z_mm": 15.739
+        "solved_idler_z_mm": 19.016
       },
       "wc_tight_short_belt_long_cd": {
         "center_distance_mm": 161.35,
         "belt_pitch_mm": 425.5,
         "open_pitch_mm": 425.265,
         "positive_takeup_slack_mm": 0.235,
-        "solved_idler_z_mm": 18.904
+        "solved_idler_z_mm": 24.328
       },
       "wc_loose_long_belt_short_cd": {
         "center_distance_mm": 161.25,
         "belt_pitch_mm": 426.5,
         "open_pitch_mm": 425.066,
         "positive_takeup_slack_mm": 1.434,
-        "solved_idler_z_mm": 15.497
+        "solved_idler_z_mm": 18.687
       }
     },
-    "belt_only_idler_travel_mm": 2.839,
-    "wc_combined_belt_plus_cd_travel_mm": 3.407,
+    "belt_only_idler_travel_mm": 4.569,
+    "wc_combined_belt_plus_cd_travel_mm": 5.641,
+    "blister_z_stad_lo_mm": 17.1,
     "blister_z_stad_hi_mm": 18.7,
     "blister_inner_wall_z_limit_mm": 19.3,
     "axle_slot_z_limit_mm": 19.0,
     "frozen_cad_brk_cut_z_mm": 19.0,
-    "wc_tight_nominal_wall_clearance_mm": 0.396,
-    "wc_tight_nominal_axle_clearance_mm": 0.096,
-    "wc_tight_wall_clearance_with_pcabs_tol_mm": 0.196,
-    "wc_tight_axle_clearance_with_pcabs_tol_mm": -0.104,
-    "wc_tight_clears_guard_nominal_only": true,
+    "g6_slotted_bracket_top_edge_above_zi_mm": 5.0,
+    "wc_tight_nominal_wall_clearance_mm": -5.028,
+    "wc_tight_nominal_axle_clearance_mm": -5.328,
+    "wc_tight_wall_clearance_with_pcabs_tol_mm": -5.228,
+    "wc_tight_axle_clearance_with_pcabs_tol_mm": -5.528,
+    "wc_tight_top_boss_clearance_with_pcabs_tol_mm": -10.528,
+    "wc_tight_clears_guard_nominal_only": false,
     "wc_tight_clears_guard_and_slot_with_pcabs_tol": false,
     "wc_tight_still_short_mountable": true,
-    "recommended_g6_bracket_slot_travel_mm": 3.6,
+    "recommended_g6_bracket_slot_travel_mm": 5.8,
     "recommended_g6_bracket_z_range_mm": [
-      15.4,
-      19.0
+      18.6,
+      24.4
     ],
-    "mandatory_g6_guard_stadium_elongation_mm": 2.4,
-    "mandatory_g6_guard_z_stad_hi_mm": 19.5,
-    "mandatory_g6_guard_brk_cut_z_min_mm": 22.8,
-    "g6_revised_wc_axle_clearance_with_pcabs_tol_mm": 0.696,
+    "mandatory_g6_guard_z_stad_range_mm": [
+      18.6,
+      24.8
+    ],
+    "mandatory_g6_guard_z_stad_hi_mm": 24.8,
+    "mandatory_g6_guard_brk_cut_z_min_mm": 29.8,
+    "g6_revised_wc_wall_clearance_with_pcabs_tol_mm": 0.872,
+    "g6_revised_wc_axle_clearance_with_pcabs_tol_mm": 0.572,
+    "g6_revised_wc_top_boss_clearance_with_pcabs_tol_mm": 0.272,
     "status": "G6_CAD_ACTION_REQUIRED",
-    "g6_action_note": "G6_CAD_ACTION_REQUIRED (belt remains short-mountable at WC short belt + long CD with +0.235 mm slack, but frozen Rev2.11 guard -Y axle slot nominal +0.096 mm flips to -0.104 mm interference under upper.j3_elbow_belt_guard \u00b10.20 mm PC-ABS RFQ tolerance, and brk_cut_z=19.00 mm leaves zero top M5 bracket boss clearance above z_i=18.904 mm). MANDATORY pre-G6 revision: (1) cut 3.60 mm vertical M5 slot travel (z_i=15.40..19.00 mm) on hardened steel j3_elbow_idler bracket; (2) elongate j3_elbow_belt_guard stadium +1.6 -> +2.4 mm (z_stad_hi=19.50 mm, z_axle_limit=19.80 mm -> +0.696 mm WC clear even w/ \u00b10.20 mm PC-ABS tol) and raise brk_cut_z >= 22.80 mm."
+    "g6_action_note": "G6_CAD_ACTION_REQUIRED (belt remains short-mountable at WC short belt + long CD with +0.235 mm slack, but frozen Rev2.11 dome_study.py:210 used b_bot=-pi/2+phi_bot [-1.131 mm systematic belt undercount]; exact b_bot=-pi/2-phi_bot shifts nominal z_i 17.10 -> 20.927 mm and WC tight z_i to 24.328 mm [WC loose 18.687 mm, combined travel 5.641 mm], clashing -5.528 mm into frozen z_stad_hi=18.70 mm guard under \u00b10.20 mm PC-ABS tol). MANDATORY pre-G6 revision: (1) fix b_bot=-pi/2-phi_bot in dome_study.py:210 & shift nominal u_idler_z to 20.93 mm; (2) cut 5.80 mm vertical M5 slot travel (z_i=18.60..24.40 mm) on hardened steel j3_elbow_idler bracket; (3) raise j3_elbow_belt_guard stadium to z_stad=18.60..24.80 mm (z_axle_limit=25.10 mm -> +0.572 mm WC clear, wall +0.872 mm WC clear) and raise brk_cut_z >= 29.80 mm (+0.272 mm WC clear over 5.00 mm M5 top boss)."
   }
 }

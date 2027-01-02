@@ -9,7 +9,6 @@ import math
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 
@@ -20,6 +19,7 @@ from tx101_concept_c_rev211_tolerance_stackup import (
     _linear_stack,
     _open_belt_pitch_mm,
     _solve_idler_z_mm,
+    _z_tangent_mm,
     build_tolerance_stackup,
     render_markdown,
     verify_stackup_invariants,
@@ -44,13 +44,26 @@ def test_tolerance_stackup_matches_committed_json_and_md():
     assert "$" not in md_text
 
 
-def test_belt_idler_solver_roundtrip_and_monotonicity():
+def test_belt_idler_solver_zero_deflection_boundary_roundtrip_and_monotonicity():
     r1 = 24.0 * 3.0 / (2.0 * math.pi)
     r2 = 44.0 * 3.0 / (2.0 * math.pi)
     open_nom = _open_belt_pitch_mm(161.30, r1, r2)
-    assert abs(open_nom - 425.166) < 0.01
+    assert abs(open_nom - 425.1655) < 1e-3
 
-    # Round-trip inversion accuracy < 1e-6 mm across all 5 corner cases
+    # Non-circular physical boundary check: at exact zero-wrap z_tangent, deflected length MUST equal open_pitch
+    z_tan = _z_tangent_mm(161.30, r1, r2, 115.0, 9.0)
+    l_tan = _deflected_belt_length_mm(161.30, r1, r2, 115.0, z_tan - 1e-9, 9.0)
+    assert abs(l_tan - open_nom) < 1e-9, f"Zero-deflection tangent discontinuity: {l_tan - open_nom}"
+
+    # Every deflected idler position below z_tangent must strictly exceed open_pitch
+    for zi_probe in (12.0, 17.0, 20.927, 24.328, 27.5):
+        assert _deflected_belt_length_mm(161.30, r1, r2, 115.0, zi_probe, 9.0) > open_nom
+
+    # Negative-slack unmountable belt must raise ValueError (never return a spurious root)
+    with pytest.raises(ValueError):
+        _solve_idler_z_mm(425.10, 161.30, r1, r2, 115.0, 9.0)
+
+    # Round-trip inversion accuracy < 1e-6 mm across all 5 exact corner cases
     corners = [
         (161.30, 426.00),
         (161.30, 425.50),
@@ -66,10 +79,12 @@ def test_belt_idler_solver_roundtrip_and_monotonicity():
         z_vals.append(z_sol)
 
     z_nom, z_short, z_long, z_wc_tight, z_wc_loose = z_vals
-    assert z_wc_loose < z_long < z_nom < z_short < z_wc_tight
-    assert abs(z_nom - 17.067) < 0.01
-    assert abs(z_short - 18.578) < 0.01
-    assert abs(z_long - 15.739) < 0.01
+    assert z_wc_loose < z_long < z_nom < z_short < z_wc_tight < z_tan
+    assert abs(z_nom - 20.927) < 0.01
+    assert abs(z_short - 23.585) < 0.01
+    assert abs(z_long - 19.016) < 0.01
+    assert abs(z_wc_tight - 24.328) < 0.01
+    assert abs(z_wc_loose - 18.687) < 0.01
 
 
 def test_linear_stack_negative_paths_and_invariant_mutation_rejection():
@@ -120,7 +135,7 @@ def test_bom_explorer_tab6_stackup_and_js_solver_parity():
     html = html_path.read_text(encoding="utf-8")
     assert "http://" not in html.lower() and "https://" not in html.lower()
     assert 'data-tab="stackup"' in html
-    assert "id=\"tab-stackup\"" in html
+    assert 'id="tab-stackup"' in html
 
     # Verify embedded STACKUP JSON matches committed docs/concept_c_rev211_tolerance_stackup.json bit-for-bit
     m_json = re.search(r"const STACKUP = (\{.*?\});", html)
@@ -129,65 +144,102 @@ def test_bom_explorer_tab6_stackup_and_js_solver_parity():
     committed = json.loads(OUT_JSON.read_text(encoding="utf-8"))
     assert embedded == committed
 
-    # If node is installed, verify exact JS-vs-Python parity (< 1e-4 mm) across all 5 S3 belt corners + frozen vs G6 guard + unmountable case
     node = shutil.which("node")
-    if node:
-        m_script = re.search(r"<script>([\s\S]*)</script>", html)
-        assert m_script is not None
-        script_text = m_script.group(1)
-        m_funcs = re.search(
-            r"(const S3_R1 =[\s\S]*?function evaluateS3Point\([\s\S]*?\n    \})",
-            script_text,
-        )
-        assert m_funcs is not None, "Could not extract S3 JS solver block"
-        probe_js = (
-            m_funcs.group(1)
-            + "\n"
-            + """
-const corners = [
-  ["nominal", 426.00, 161.30, 1.60, 0.20, 19.00],
-  ["belt_short_cd_nominal", 425.50, 161.30, 1.60, 0.20, 19.00],
-  ["belt_long_cd_nominal", 426.50, 161.30, 1.60, 0.20, 19.00],
-  ["wc_tight_frozen", 425.50, 161.35, 1.60, 0.20, 19.00],
-  ["wc_tight_g6", 425.50, 161.35, 2.40, 0.20, 22.80],
-  ["wc_loose_g6", 426.50, 161.25, 2.40, 0.20, 22.80],
-  ["unmountable", 425.10, 161.35, 2.40, 0.20, 22.80]
+    if node is None:
+        pytest.skip("node not installed; skipping JS solver parity check")
+
+    m_script = re.search(r"<script>([\s\S]*)</script>", html)
+    assert m_script is not None
+    script_text = m_script.group(1)
+    m_funcs = re.search(
+        r"(const S3_R1 =[\s\S]*?function evaluateS3Point\([\s\S]*?\n    \})",
+        script_text,
+    )
+    assert m_funcs is not None, "Could not extract S3 JS solver block"
+    m_csv = re.search(r"(function csvCell\([\s\S]*?\n    \})", script_text)
+    assert m_csv is not None, "Could not extract csvCell helper"
+
+    probe_js = (
+        f"const STACKUP = {json.dumps(committed)};\n"
+        + m_csv.group(1)
+        + "\n"
+        + m_funcs.group(1)
+        + "\n"
+        + """
+const cases = [
+  ["nominal_g6", 426.00, 161.30, 24.80, 0.20, 29.80],
+  ["belt_short_cd_nominal", 425.50, 161.30, 24.80, 0.20, 29.80],
+  ["belt_long_cd_nominal", 426.50, 161.30, 24.80, 0.20, 29.80],
+  ["wc_tight_frozen", 425.50, 161.35, 18.70, 0.20, 19.00],
+  ["wc_tight_g6", 425.50, 161.35, 24.80, 0.20, 29.80],
+  ["wc_loose_g6", 426.50, 161.25, 24.80, 0.20, 29.80],
+  ["loose_below_slot", 426.80, 161.20, 24.80, 0.20, 29.80],
+  ["tight_above_slot", 425.45, 161.35, 26.00, 0.20, 32.00],
+  ["boss_only_fail", 425.50, 161.35, 24.80, 0.20, 28.00],
+  ["unmountable", 425.10, 161.35, 24.80, 0.20, 29.80]
 ];
-const out = {};
-for (const [name, b, c, st, tol, brk] of corners) {
-  out[name] = evaluateS3Point(b, c, st, tol, brk);
+const out = { cases: {}, csv_formula_test: [csvCell("+/-0.20 mm"), csvCell(-0.104), csvCell("=SUM(A1)")] };
+for (const [name, b, c, st, tol, brk] of cases) {
+  out.cases[name] = evaluateS3Point(b, c, st, tol, brk);
 }
 console.log(JSON.stringify(out));
 """
-        )
-        proc = subprocess.run([node, "-e", probe_js], capture_output=True, text=True, check=True)
-        js_res = json.loads(proc.stdout)
+    )
+    proc = subprocess.run([node, "-e", probe_js], capture_output=True, text=True, check=True)
+    payload = json.loads(proc.stdout)
+    js_res = payload["cases"]
 
-        bs = committed["belt_and_idler_nonlinear_stack"]
-        for cname, js_key in (
-            ("nominal", "nominal"),
-            ("belt_short_cd_nominal", "belt_short_cd_nominal"),
-            ("belt_long_cd_nominal", "belt_long_cd_nominal"),
-            ("wc_tight_short_belt_long_cd", "wc_tight_frozen"),
-            ("wc_loose_long_belt_short_cd", "wc_loose_g6"),
-        ):
-            py_c = bs["corners"][cname]
-            assert abs(js_res[js_key]["open_pitch_mm"] - py_c["open_pitch_mm"]) < 1e-3
-            assert abs(js_res[js_key]["zi_mm"] - py_c["solved_idler_z_mm"]) < 1e-3
+    # CSV formula injection neutralization on strings (not numbers)
+    assert payload["csv_formula_test"] == ['"\'+/-0.20 mm"', '"-0.104"', '"\'=SUM(A1)"']
 
-        assert js_res["wc_tight_frozen"]["mountable"] is True
-        assert js_res["wc_tight_frozen"]["clears_all"] is False
-        assert js_res["wc_tight_frozen"]["axle_wc_mm"] < 0.0
-        assert abs(js_res["wc_tight_frozen"]["axle_wc_mm"] - bs["wc_tight_axle_clearance_with_pcabs_tol_mm"]) < 1e-3
+    # Direct < 1e-4 mm parity against unrounded Python solver across all 5 exact corners
+    r1 = 24.0 * 3.0 / (2.0 * math.pi)
+    r2 = 44.0 * 3.0 / (2.0 * math.pi)
+    for js_key, c_mm, b_mm in (
+        ("nominal_g6", 161.30, 426.00),
+        ("belt_short_cd_nominal", 161.30, 425.50),
+        ("belt_long_cd_nominal", 161.30, 426.50),
+        ("wc_tight_frozen", 161.35, 425.50),
+        ("wc_loose_g6", 161.25, 426.50),
+    ):
+        py_open = _open_belt_pitch_mm(c_mm, r1, r2)
+        py_zi = _solve_idler_z_mm(b_mm, c_mm, r1, r2, 115.0, 9.0)
+        assert abs(js_res[js_key]["open_pitch_mm"] - py_open) < 1e-4
+        assert abs(js_res[js_key]["zi_mm"] - py_zi) < 1e-4
 
-        assert js_res["wc_tight_g6"]["mountable"] is True
-        assert js_res["wc_tight_g6"]["clears_all"] is True
-        assert js_res["wc_tight_g6"]["slot_fits"] is True
-        assert abs(js_res["wc_tight_g6"]["axle_wc_mm"] - bs["g6_revised_wc_axle_clearance_with_pcabs_tol_mm"]) < 1e-3
+    bs = committed["belt_and_idler_nonlinear_stack"]
+    # Nominal + G6 guard passes cleanly
+    assert js_res["nominal_g6"]["clears_all"] is True
+    assert js_res["nominal_g6"]["slot_fits"] is True
+    assert js_res["nominal_g6"]["failed_reasons"] == []
 
-        assert js_res["wc_loose_g6"]["clears_all"] is True
-        assert js_res["wc_loose_g6"]["slot_fits"] is True
+    # Frozen guard fails wall, axle slot, and top boss cleanly
+    assert js_res["wc_tight_frozen"]["mountable"] is True
+    assert js_res["wc_tight_frozen"]["clears_all"] is False
+    assert abs(js_res["wc_tight_frozen"]["axle_wc_mm"] - bs["wc_tight_axle_clearance_with_pcabs_tol_mm"]) < 1e-3
+    assert "Blister Wall" in js_res["wc_tight_frozen"]["failed_reasons"]
+    assert "-Y Axle Slot" in js_res["wc_tight_frozen"]["failed_reasons"]
+    assert "Top M5 Boss" in js_res["wc_tight_frozen"]["failed_reasons"]
 
-        assert js_res["unmountable"]["mountable"] is False
-        assert js_res["unmountable"]["clears_all"] is False
+    # G6 revised guard passes all constraints at both WC tight & WC loose
+    assert js_res["wc_tight_g6"]["clears_all"] is True
+    assert js_res["wc_tight_g6"]["slot_fits"] is True
+    assert abs(js_res["wc_tight_g6"]["axle_wc_mm"] - bs["g6_revised_wc_axle_clearance_with_pcabs_tol_mm"]) < 1e-3
+    assert abs(js_res["wc_tight_g6"]["boss_wc_mm"] - bs["g6_revised_wc_top_boss_clearance_with_pcabs_tol_mm"]) < 1e-3
+    assert js_res["wc_loose_g6"]["clears_all"] is True
+    assert js_res["wc_loose_g6"]["slot_fits"] is True
 
+    # Distinct failure diagnostics for loose-out-of-slot, tight-out-of-slot, boss-only, and unmountable
+    assert js_res["loose_below_slot"]["clears_all"] is True
+    assert js_res["loose_below_slot"]["slot_fits"] is False
+    assert js_res["loose_below_slot"]["failed_reasons"] == ["Bracket Slot (< 18.60 mm)"]
+
+    assert js_res["tight_above_slot"]["clears_all"] is True
+    assert js_res["tight_above_slot"]["slot_fits"] is False
+    assert js_res["tight_above_slot"]["failed_reasons"] == ["Bracket Slot (> 24.40 mm)"]
+
+    assert js_res["boss_only_fail"]["slot_fits"] is True
+    assert js_res["boss_only_fail"]["failed_reasons"] == ["Top M5 Boss"]
+
+    assert js_res["unmountable"]["mountable"] is False
+    assert js_res["unmountable"]["failed_reasons"] == ["Unmountable (Belt <= Open Pitch)"]

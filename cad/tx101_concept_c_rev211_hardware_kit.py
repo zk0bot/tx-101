@@ -541,7 +541,7 @@ def build_hardware_kit() -> dict[str, Any]:
         ),
         (
             "upper.j3_upper_belt", 161.3, 24, 44, 15, 426, "426-3MGT-15",
-            "Primary stock Gates GT3; Ø18.0 mm backside roller absorbs ISO 13050 +-0.50 mm belt (2.84 mm) + +-0.05 mm CD (3.407 mm combined WC) -> 3.60 mm G6 M5 slot travel (z_i=15.40..19.00 mm) + mandatory +2.4 mm guard stadium",
+            "Primary stock Gates GT3; exact b_bot=-pi/2-phi_bot Ø18.0 mm backside roller absorbs ISO 13050 +-0.50 mm belt (4.569 mm) + +-0.05 mm CD (5.641 mm combined WC) -> 5.80 mm G6 M5 slot travel (z_i=18.60..24.40 mm) + mandatory z_stad=18.60..24.80 mm guard",
         ),
     ):
         open_mm = _open_belt_pitch_mm(c_mm, t1, t2, 3.0)
