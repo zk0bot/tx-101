@@ -281,8 +281,8 @@
     },
     {
       "stack_id": "S4A_J6_F684ZZ_RADIAL_POCKET_FIT",
-      "subsystem": "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
-      "units_note": "Diametral clearance across 3x \u00d89 H7 j6_gear_base pockets (3x opposing grip_body_rear seats use MR74ZZ \u00d86.985 +/-0.010 mm light POM press-fit per S4B_2)",
+      "subsystem": "J6 Gearbox & Split Palm (4x F684ZZ + 2x MR74ZZ)",
+      "units_note": "Diametral clearance across 4x \u00d89 H7 F684ZZ pockets (3x j6_gear_base + 1x grip_body_rear Z=28.0 mm; Z=0.0/13.6 mm grip_body_rear seats use MR74ZZ \u00d86.985 +/-0.010 mm light POM press-fit per S4B_2)",
       "mean_mm": 0.0115,
       "wc_min_mm": 0.0,
       "wc_max_mm": 0.023,
@@ -295,10 +295,10 @@
       "wc_pass": true,
       "rss_pass": true,
       "status": "PASS",
-      "g6_action_note": "PASS (WC 0.000..+0.023 mm): textbook H7 slip fit in 6061 j6_gear_base (3x opposing POM seats use -0.025..-0.005 mm light Delrin interference for MR74ZZ per S4B_2).",
+      "g6_action_note": "PASS (WC 0.000..+0.023 mm): textbook H7 slip fit across all 4x F684ZZ \u00d89 mm seats (2x opposing Z=0.0, 13.6 mm POM seats use -0.025..-0.005 mm light Delrin interference for MR74ZZ per S4B_2).",
       "contributors": [
         {
-          "feature": "j6_gear_base \u00d89 H7 rear-wall pockets (3x F684ZZ)",
+          "feature": "j6_gear_base (3x) + grip_body_rear Z=28.0 (1x) \u00d89 H7 pockets",
           "sign": 1.0,
           "min_mm": 9.0,
           "max_mm": 9.015,
@@ -367,7 +367,7 @@
       "wc_pass": false,
       "rss_pass": false,
       "status": "G6_CAD_ACTION_REQUIRED",
-      "g6_action_note": "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; wider 4.00 mm unflanged 684ZZ also lacks axial retention in 3.20/3.50 mm POM walls and clashes 1.957 mm3 when j6_bevel_cap bolts flush): Mandatory pre-machining G6 revision -> switch the 3x opposing grip_body_rear seats to catalog shielded MR74ZZ (\u00d84x\u00d87x2.50 mm, Cr=255-310 N / C0r=107-115 N >7.5x stall FoS) seated in blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets (-0.025..-0.005 mm DuPont Delrin interference) from -X datum face with \u00d85.20 mm clearance bore behind (integral 0.70 mm Z=0 / 1.00 mm Z=13.6,28.0 solid +X POM shoulder; flush-bolted clearances +0.30 mm gears [>=+0.20 mm WC], +1.00 mm j6_bevel_cap [+0.72 mm WC], +1.80 mm rack_l_track web, +2.20 mm 14T pinion) + extend j6_transfer_gear shaft to X=75.70 mm (100% 2.50 mm bore engagement, 0.60 mm inside blind POM rear_ear wall).",
+      "g6_action_note": "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; wider 4.00 mm unflanged 684ZZ lacks axial retention in 3.20/3.50 mm POM walls & clashes 1.957 mm3 when j6_bevel_cap bolts flush; and 3D statics at 10.7 N/jaw pinch shows 2x idler addition at Z=13.6 [25.03 N] & 2.144x cantilevered bevel overhang at Z=28.0 [81.22 N]): Mandatory pre-machining G6 revision -> hybrid opposing grip_body_rear seating (4x F684ZZ + 2x MR74ZZ total, zero extra SKU): (a) 2x catalog shielded MR74ZZ (\u00d84x\u00d87x2.50 mm, C0r=107-115 N -> 8.04x static FoS at Z=0.0 [13.32 N] & 4.28x at Z=13.6 [25.03 N]) in blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets from -X datum face (0.70 / 1.00 mm integral +X POM shoulders, \u00d85.20 mm clearance bore leaving 0.50 mm blind POM wall behind bore / 0.60 mm behind extended X=75.70 mm transfer shaft; flush clear +0.30 mm gears, +1.00 mm [+0.72 mm WC] j6_bevel_cap, +1.80 mm rack_l_track, +2.20 mm 14T pinion); (b) 1x +X-flanged F684ZZ (\u00d84x\u00d89x4.00 mm, C0r~225 N -> 2.77x static FoS vs 81.22 N cantilevered bevel load) at Z=28.0 mm in \u00d89 H7 bore (flush X=73.30..77.30 mm, 0.50 mm integral -X POM step, flange inside open j6_bevel_cap cavity clearing bcap_flush by +2.65 mm, bevel_out hub by +3.10 mm, 16T spur by +0.80 mm); enforce hardware J6 motor torque cap <= 0.16 N*m (10.7 N/jaw pinch ceiling, below 0.60 N*m legacy actuator-class cap).",
       "contributors": [
         {
           "feature": "j6_bevel_cap -Z bottom wall (Z = 16.20 +/-0.05 mm)",

@@ -192,8 +192,8 @@ def build_commissioning_contract() -> dict[str, Any]:
                 "status": "OPEN",
                 "subsystem": "Machining Tolerances, Fits & Assembly Verification",
                 "pass_criterion": (
-                    f"All {sched['part_count_c_rev211']} parts conform to H7/js6 bearing fits (6810-2RS Ø65 H7/Ø50 js6, 6804-2RS Ø32 H7/Ø20 js6, F684ZZ Ø9 H7), "
-                    "9/9 flat laser plates match 0.0000% DXF parity, split clamshell guards assemble tool-free with ISO 13857 Table 4 slot depth (14.5 mm ahead of 14T pinion), "
+                    f"All {sched['part_count_c_rev211']} parts conform to H7/js6 bearing fits (6810-2RS Ø65 H7/Ø50 js6, 6804-2RS Ø32 H7/Ø20 js6, 4x F684ZZ Ø9 H7 + pre-G6 S4B-2 2x MR74ZZ Ø6.985 +/-0.010 mm POM press-fit), "
+                    "9/9 flat laser plates match 0.0000% DXF parity, split clamshell guards assemble tool-free with ISO 13857 Table 4 slot depth (>= 14.2 mm flush-bolted; 14.30 mm nominal ahead of 14T pinion), "
                     "and all 4× M6 bench clamp bolts + 6× Ø3 mm dowel pins engage cleanly."
                 ),
             },

@@ -231,7 +231,7 @@ MODELED_COTS_SPECS: dict[str, dict[str, Any]] = {
     "wrist.j6_input_pinion": {
         "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
         "spec": "Steel multi-piece keyed Ø4 mm shaft w/ m=0.6 16T bevel_out + m=0.8 16T spur pinion",
-        "coo_gate": "Keyed/pinned stock gears + 0.30 mm inner-race thrust washers + F684ZZ (gear_base) & pre-G6 S4B-2 MR74ZZ (grip_body_rear)",
+        "coo_gate": "Keyed/pinned stock gears + 0.30 mm inner-race thrust washers + 2× F684ZZ (gear_base & +X-flanged Z=28.0 grip_body_rear, 2.77× static FoS @ 10.7 N/jaw)",
     },
     "wrist.j6_transfer_gear": {
         "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
@@ -462,7 +462,7 @@ UNMODELED_G6_HARDWARE: list[dict[str, Any]] = [
         "subassembly": "wrist",
         "qty_per_arm": 6,
         "recommended_bench_spares": 2,
-        "joint_location": "2× dual-end support on each of 3 keyed Ø4 mm J6 gear shafts (frozen CAD 6× F684ZZ; pre-G6 S4B-1 adds 2× Ø11.50×1.25 mm wrist_flange counterbores for 3× j6_gear_base F684ZZ, & S4B-2 substitutes 3× catalog shielded MR74ZZ [Ø4×Ø7×2.50 mm] in grip_body_rear blind stepped Ø6.985 ±0.010×2.50 mm POM press-fit pockets before cutting)",
+        "joint_location": "2× dual-end support on each of 3 keyed Ø4 mm J6 gear shafts (frozen CAD 6× F684ZZ; pre-G6 S4B-1 adds 2× Ø11.50×1.25 mm wrist_flange counterbores for 3× j6_gear_base F684ZZ, & S4B-2 uses hybrid 1× +X-flanged F684ZZ at cantilevered Z=28.0 mm [2.77× static FoS] + 2× catalog shielded MR74ZZ [Ø4×Ø7×2.50 mm, 8.04×/4.28× FoS] in grip_body_rear blind stepped Ø6.985 ±0.010×2.50 mm POM press-fit pockets at Z=0.0, 13.6 mm before cutting)",
         "source_ref": "docs/concept_c_rev26_g6_detail_pack.md §1",
     },
     {
@@ -480,7 +480,7 @@ UNMODELED_G6_HARDWARE: list[dict[str, Any]] = [
         "subassembly": "wrist",
         "qty_per_arm": 6,
         "recommended_bench_spares": 6,
-        "joint_location": "2× axial retention grooves per Ø4 mm J6 gear shaft (3 shafts total)",
+        "joint_location": "Frozen CAD 2× axial retention grooves per Ø4 mm J6 gear shaft (pre-G6 S4B-1/S4B-2 supersedes -X counterbore E-clips with 0.30 mm Ø4×Ø5.5 mm inner-race thrust washers between spur gears & bearings; optional E-clip retained on open-air Z=28.0 mm -X stub)",
         "source_ref": "docs/concept_c_rev26_g6_detail_pack.md §1",
     },
     # --- Thermal, Sealing & Cable Protection ---

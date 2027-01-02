@@ -68,7 +68,7 @@ def _valid_physical_submission() -> dict:
                 "all_99_parts_inspected": True,
                 "bearing_fits_h7_js6_verified": True,
                 "flat_laser_plates_9_of_9_verified": True,
-                "iso13857_slot_depth_mm": 14.6,
+                "iso13857_slot_depth_mm": 14.3,
                 "bench_clamps_4x_m6_and_dowels_6x_verified": True,
                 "verified_j3_rom_deg_min": -115.0,
                 "verified_j3_rom_deg_max": 115.0,

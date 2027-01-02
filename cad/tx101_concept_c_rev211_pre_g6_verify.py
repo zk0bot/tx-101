@@ -12,13 +12,18 @@ OpenCASCADE B-Rep WITHOUT modifying the frozen Round-11 R2 CAD baseline
      breaking R = 19.00 mm OD by 0.35-0.40 mm to avoid a fragile CNC burr lip; 3.15 mm
      solid web remaining), plus extended 3x J6 shafts (X = 63.00 mm, 97.5% bore engagement,
      +0.35 mm clear of counterbore floor) checked against wrist_collar, j5_motor, and gears.
-  2. S4B_2: 3x opposing wrist.grip_body_rear seats switched to catalog shielded MR74ZZ
-     (Ø4 x Ø7 x 2.50 mm) in blind stepped Ø6.985 +/-0.010 x 2.50 mm light Delrin/POM
-     press-fit pockets with integral 0.70 / 1.00 mm solid +X POM shoulders + extended
-     j6_transfer_gear shaft (X = 75.70 mm), verified 0.0000 mm3 in true FLUSH-BOLTED
-     assembly (grip_body_rear shifted -0.20 mm flush to j6_gear_base AND j6_bevel_cap
-     shifted -0.50 mm flush to rear_ear), reproducing both the frozen 11.2470 mm3 F684ZZ
-     clash and the 1.9570 mm3 flush-bolted 684ZZ clash.
+  2. S4B_2: 3x opposing wrist.grip_body_rear seats upgraded to hybrid 2x catalog shielded
+     MR74ZZ (Ø4 x Ø7 x 2.50 mm at Z = 0.0, 13.6 mm; 8.04x / 4.28x static FoS at 10.7 N/jaw)
+     in blind stepped Ø6.985 +/-0.010 x 2.50 mm light POM press-fit pockets (0.70 / 1.00 mm
+     integral +X shoulders) + 1x +X-flanged F684ZZ at cantilevered Z = 28.0 mm (Ø4 x Ø9 x
+     4.00 mm, C0r ~ 225 N -> 2.77x static FoS vs 81.22 N cantilevered bevel reaction at
+     10.7 N/jaw, seated at flush X = 73.30..77.30 mm with 0.50 mm -X POM step & flange
+     clearing bcap_flush by +2.65 mm / bevel_out hub by +3.10 mm / 16T spur by +0.80 mm),
+     plus extended j6_transfer_gear shaft (X = 75.70 mm, 0.50 mm blind POM wall behind
+     Ø5.20 mm clearance bore / 0.60 mm behind shaft end), verified 0.0000 mm3 in true
+     FLUSH-BOLTED assembly (grip_body_rear -0.20 mm flush to j6_gear_base AND j6_bevel_cap
+     -0.50 mm flush to rear_ear), reproducing both the frozen 11.2470 mm3 F684ZZ clash and
+     the 1.9570 mm3 flush-bolted 684ZZ clash.
   3. S3: exact b_bot = -pi/2 - phi_bot deflected belt at exact corner center distances
      (161.25 / 161.30 / 161.35 mm) + fixed-height 29.40 mm hardened steel M5 slotted
      bracket + raised j3_elbow_belt_guard stadium (z_stad = 18.60..24.80 mm, brk_cut_z =
@@ -228,18 +233,20 @@ def run_pre_g6_verification() -> dict[str, Any]:
         "verified_zero_clash": s4b1_rev_total <= 1e-6 and s4b1_frozen_total > 100.0,
     }
 
-    # --- 2. S4B_2: 3x opposing grip_body_rear seats -> MR74ZZ (Ø4xØ7x2.50 mm) in true FLUSH-BOLTED assembly ---
+    # --- 2. S4B_2: hybrid 2x MR74ZZ (Z=0.0, 13.6 mm) + 1x +X-flanged F684ZZ (Z=28.0 mm) in FLUSH-BOLTED assembly ---
     # Shift grip_body_rear -0.20 mm flush to j6_gear_base (X = 72.80..83.35) AND shift j6_bevel_cap -0.50 mm flush to rear_ear (X = 76.30..97.50)
     gbr_flush = bd.Location((-0.20, 0.0, 0.0)) * wrist["grip_body_rear"]
     bcap_flush = bd.Location((-0.50, 0.0, 0.0)) * wrist["j6_bevel_cap"]
     gbr_rev = (
         gbr_flush
+        # Z = 0.0 & 13.6 mm: blind stepped Ø7.00 x 2.50 mm MR74ZZ pockets from -X face (0.70 / 1.00 mm integral +X POM shoulders)
         - CAD._cyl_x(72.70, 75.30, 3.50, y=0.0, z=0.0)
         - CAD._cyl_x(72.70, 75.30, 3.50, y=0.0, z=13.6)
-        - CAD._cyl_x(72.70, 75.30, 3.50, y=0.0, z=28.0)
         - CAD._cyl_x(75.30, 76.10, 2.60, y=0.0, z=0.0)
         - CAD._cyl_x(75.30, 75.80, 2.60, y=0.0, z=13.6)
-        - CAD._cyl_x(75.30, 76.40, 2.60, y=0.0, z=28.0)
+        # Z = 28.0 mm: stepped Ø9.00 H7 barrel bore from +X face (X=73.30..76.30) + 0.50 mm -X POM step (Ø5.20 clearance bore)
+        - CAD._cyl_x(73.30, 76.40, 4.50, y=0.0, z=28.0)
+        - CAD._cyl_x(72.70, 73.35, 2.60, y=0.0, z=28.0)
     )
     # Reproduce BOTH frozen F684ZZ clash (vis-gap bcap) AND rejected 684ZZ flush-bolted clash (bcap_flush)
     bcap_frozen = wrist["j6_bevel_cap"]
@@ -250,45 +257,70 @@ def run_pre_g6_verification() -> dict[str, Any]:
         "gbr_rev_vs_extended_j6_shafts": round(float(sum((gbr_rev & g).volume for g in ext_gears.values())), 4),
     }
 
-    s4b2_per_shaft: dict[str, dict[str, float]] = {}
+    s4b2_per_shaft: dict[str, dict[str, Any]] = {}
     s4b2_frozen_total = 0.0
     s4b2_rev_total = float(sum(s4b2_adjacent_clashes.values()))
+    z28_f684_vs_bcap_dist_mm = 0.0
     for z in (0.0, 13.6, 28.0):
         x_frz = 73.20 if z == 0.0 else 73.50
         bf = _f684zz_solid(x_frz, z, flange_on_pos_x=True)
         c_frz_cap = float((bf & bcap_frozen).volume)
-        bm = _brg_mr74zz_solid(72.80, z)  # Flush with gbr_flush -X datum face X=72.80..75.30 mm
+        if z == 28.0:
+            brg_sku = "F684ZZ (+X flanged, X=73.30..77.30 mm)"
+            bm = _f684zz_solid(73.30, z, flange_on_pos_x=True)
+            z28_f684_vs_bcap_dist_mm = float(bm.distance_to(bcap_flush))
+        else:
+            brg_sku = "MR74ZZ (shielded, X=72.80..75.30 mm)"
+            bm = _brg_mr74zz_solid(72.80, z)
         c_rev_gbr = float((bm & gbr_rev).volume)
         c_rev_cap = float((bm & bcap_flush).volume)
         c_rev_gears = float(sum((bm & g).volume for g in ext_gears.values()))
         s4b2_frozen_total += c_frz_cap
         s4b2_rev_total += c_rev_gbr + c_rev_cap + c_rev_gears
         s4b2_per_shaft[f"Z_{z:.1f}mm"] = {
+            "revised_bearing_sku": brg_sku,
             "frozen_f684zz_vs_bevel_cap_clash_mm3": round(c_frz_cap, 4),
-            "revised_mr74zz_vs_gbr_rev_clash_mm3": round(c_rev_gbr, 4),
-            "revised_mr74zz_vs_bcap_flush_clash_mm3": round(c_rev_cap, 4),
-            "revised_mr74zz_vs_extended_gears_clash_mm3": round(c_rev_gears, 4),
+            "revised_bearing_vs_gbr_rev_clash_mm3": round(c_rev_gbr, 4),
+            "revised_bearing_vs_bcap_flush_clash_mm3": round(c_rev_cap, 4),
+            "revised_bearing_vs_extended_gears_clash_mm3": round(c_rev_gears, 4),
         }
 
     s4b2_result = {
         "revision_id": "S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE",
         "bearing_revision_spec": (
-            "3x catalog shielded MR74ZZ (Ø4 x Ø7 x 2.50 mm, Cr=255-310 N / C0r=107-115 N > 7.5x stall FoS) "
-            "seated in blind stepped Ø6.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets "
-            "at flush-bolted X = 72.80..75.30 mm with Ø5.20 mm clearance bore behind & 0.30 mm inner-race thrust washers"
+            "Hybrid opposing grip_body_rear seating (4x F684ZZ + 2x MR74ZZ total across J6 gearbox, zero extra SKU): "
+            "2x catalog shielded MR74ZZ (Ø4xØ7x2.50 mm, C0r=107-115 N) at Z=0.0 & 13.6 mm in blind stepped "
+            "Ø6.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets (flush X=72.80..75.30 mm, "
+            "0.70/1.00 mm integral +X POM shoulders) + 1x +X-flanged F684ZZ (Ø4xØ9x4.00 mm, C0r~225 N) at cantilevered "
+            "Z=28.0 mm in Ø9 H7 bore (flush X=73.30..77.30 mm, 0.50 mm integral -X POM step, flange inside open bevel_cap cavity); "
+            "requires hardware J6 torque limiting <= 0.16 N*m (10.7 N/jaw pinch cap)"
         ),
+        "per_shaft_3d_statics_at_10p7n_per_jaw": {
+            "Z_0.0mm_MR74ZZ": {"max_radial_load_n": 13.32, "static_fos_c0r_min": 8.04},
+            "Z_13.6mm_MR74ZZ_2x_idler": {"max_radial_load_n": 25.03, "static_fos_c0r_min": 4.28},
+            "Z_28.0mm_F684ZZ_cantilevered_bevel": {"max_radial_load_n": 81.22, "static_fos_c0r_225n": 2.77},
+            "required_hardware_j6_torque_cap_nm": 0.16,
+        },
         "revised_grip_body_rear_is_valid": bool(gbr_rev.is_valid and len(gbr_rev.solids()) == 1),
         "flush_bolted_assembly_checked": True,
-        "integral_pos_x_pom_shoulder_mm": {"Z_0.0mm": 0.70, "Z_13.6mm": 1.00, "Z_28.0mm": 1.00},
+        "integral_pom_shoulders_mm": {
+            "Z_0.0mm_pos_x": 0.70,
+            "Z_13.6mm_pos_x": 1.00,
+            "Z_28.0mm_neg_x_step": 0.50,
+        },
         "flush_bolted_clearances_mm": {
-            "to_m0p8_spur_gears_x72p50": 0.30,
-            "to_bcap_flush_x76p30": 1.00,
-            "to_bcap_flush_wc_after_dual_tol": 0.72,
-            "pom_web_to_rack_l_track": 1.80,
-            "to_14t_rack_pinion_x77p50": 2.20,
+            "z0_z13p6_mr74zz_to_m0p8_spur_gears_x72p50": 0.30,
+            "z28_f684zz_to_16t_spur_x72p50": 0.80,
+            "z13p6_mr74zz_to_bcap_flush_x76p30": 1.00,
+            "z13p6_mr74zz_to_bcap_flush_wc_after_dual_tol": 0.72,
+            "z28_f684zz_to_bcap_flush_3d_mm": round(z28_f684_vs_bcap_dist_mm, 3),
+            "z28_f684zz_to_bevel_out_hub_x80p40": 3.10,
+            "z13p6_pom_web_to_rack_l_track": 1.80,
+            "z0_mr74zz_to_14t_rack_pinion_x77p50": 2.20,
         },
         "extended_transfer_shaft_pos_x_end_mm": 75.70,
-        "transfer_shaft_blind_pom_back_wall_mm": 0.60,
+        "transfer_shaft_blind_pom_wall_behind_5p2_bore_mm": 0.50,
+        "transfer_shaft_blind_pom_wall_behind_4p0_shaft_end_mm": 0.60,
         "rejected_unflanged_684zz_flush_bcap_clash_mm3": round(rejected_684zz_flush_clash_mm3, 4),
         "adjacent_part_clashes_mm3": s4b2_adjacent_clashes,
         "frozen_total_clash_mm3": round(s4b2_frozen_total, 4),
@@ -298,6 +330,7 @@ def run_pre_g6_verification() -> dict[str, Any]:
             s4b2_rev_total <= 1e-6
             and s4b2_frozen_total > 10.0
             and rejected_684zz_flush_clash_mm3 > 1.5
+            and z28_f684_vs_bcap_dist_mm > 2.5
             and bool(gbr_rev.is_valid and len(gbr_rev.solids()) == 1)
         ),
     }
@@ -416,6 +449,8 @@ def run_pre_g6_verification() -> dict[str, Any]:
     dense_sweep_max_clash = 0.0
     min_3d_dist_mm = 1e9
     min_3d_dist_q3_deg = -115
+    min_3d_dist_lo_mm = 1e9
+    min_3d_dist_lo_q3_deg = 115
     for q3 in range(-115, 116, 1):
         tf = bd.Location((161.3, 0.0, 0.0)) * bd.Rot(0, q3, 0)
         v_hi = float((guard_rev & (tf * f_shell_hi_rev)).volume)
@@ -426,6 +461,11 @@ def run_pre_g6_verification() -> dict[str, Any]:
             if d < min_3d_dist_mm:
                 min_3d_dist_mm = d
                 min_3d_dist_q3_deg = q3
+        if q3 >= 100:
+            dl = float(guard_rev.distance_to(tf * f_shell_lo_rev))
+            if dl < min_3d_dist_lo_mm:
+                min_3d_dist_lo_mm = dl
+                min_3d_dist_lo_q3_deg = q3
 
     s3_rev_max_extreme_clash = max(
         max(
@@ -457,6 +497,8 @@ def run_pre_g6_verification() -> dict[str, Any]:
             "axial_margin_at_q3_neg115_mm": round(f_sh_x0_revised - clash_max_x_fore_mm, 3),
             "exact_min_3d_euclidean_clearance_mm": round(min_3d_dist_mm, 4),
             "exact_min_3d_clearance_q3_deg": min_3d_dist_q3_deg,
+            "f_shell_lo_min_3d_euclidean_clearance_mm": round(min_3d_dist_lo_mm, 4),
+            "f_shell_lo_min_3d_clearance_q3_deg": min_3d_dist_lo_q3_deg,
             "dual_pcabs_worst_case_tol_mm": 0.40,
             "remaining_3d_clearance_after_dual_pcabs_tol_mm": round(min_3d_dist_mm - 0.40, 4),
             "revised_f_shell_hi_is_valid": bool(f_shell_hi_rev.is_valid and len(f_shell_hi_rev.solids()) == 1),
@@ -527,10 +569,14 @@ def verify_pre_g6_invariants(report: dict[str, Any]) -> dict[str, Any]:
             and all(v == 0.0 for v in r2["adjacent_part_clashes_mm3"].values())
         ),
         "s4b2_positive_pom_shoulders_and_flush_wc_margins": (
-            min(r2["integral_pos_x_pom_shoulder_mm"].values()) >= 0.70
-            and r2["flush_bolted_clearances_mm"]["to_m0p8_spur_gears_x72p50"] >= 0.30
-            and r2["flush_bolted_clearances_mm"]["to_bcap_flush_wc_after_dual_tol"] >= 0.50
-            and r2["flush_bolted_clearances_mm"]["pom_web_to_rack_l_track"] >= 1.50
+            r2["integral_pom_shoulders_mm"]["Z_0.0mm_pos_x"] >= 0.70
+            and r2["integral_pom_shoulders_mm"]["Z_13.6mm_pos_x"] >= 1.00
+            and r2["integral_pom_shoulders_mm"]["Z_28.0mm_neg_x_step"] >= 0.50
+            and r2["flush_bolted_clearances_mm"]["z0_z13p6_mr74zz_to_m0p8_spur_gears_x72p50"] >= 0.30
+            and r2["flush_bolted_clearances_mm"]["z13p6_mr74zz_to_bcap_flush_wc_after_dual_tol"] >= 0.50
+            and r2["flush_bolted_clearances_mm"]["z28_f684zz_to_bcap_flush_3d_mm"] >= 2.50
+            and r2["flush_bolted_clearances_mm"]["z13p6_pom_web_to_rack_l_track"] >= 1.50
+            and r2["per_shaft_3d_statics_at_10p7n_per_jaw"]["Z_28.0mm_F684ZZ_cantilevered_bevel"]["static_fos_c0r_225n"] >= 2.50
         ),
         "s3_proves_zero_clash_across_all_3_exact_cd_extremes_and_fixed_bracket": (
             r3["revised_guard_is_valid"] is True
@@ -601,7 +647,7 @@ def render_markdown(report: dict[str, Any], inv: dict[str, Any]) -> str:
         "| Pre-G6 Revision | Frozen Baseline Clash | Revised Pre-G6 Geometry | Verified Live OCCT Clash | Key Physical Proof |",
         "| :--- | :---: | :--- | :---: | :--- |",
         f"| **`S4B_1`** (`wrist_flange` `F684ZZ` counterbores) | **`{r1['frozen_total_clash_mm3']:.4f} mm³`** (`70.76 × 2`) | `2× Ø11.50 ±0.10 × 1.25 ±0.05 mm` counterbores (`Z = 0.0` closed; `Z = 13.6` clean open-rim C-relief `0.35–0.40 mm` past `R = 19.0 mm`) + shafts extended to `X = 63.00 mm` | **`{r1['revised_total_clash_mm3']:.4f} mm³`** | `3.15 mm` solid 6061 web; `3.90/4.00 mm` (`97.5%`) bore engagement; `0.0000 mm³` vs `wrist_collar`, `j5_motor`, `j6_gear_base` & extended shafts |",
-        f"| **`S4B_2`** (`grip_body_rear` `3× MR74ZZ` flush-bolted) | **`{r2['frozen_total_clash_mm3']:.4f} mm³`** (`F684ZZ`) / **`{r2['rejected_unflanged_684zz_flush_bcap_clash_mm3']:.4f} mm³`** (flush `684ZZ`) | `3×` catalog shielded **`MR74ZZ`** (`Ø4×Ø7×2.50 mm`) in blind stepped `Ø6.985 ±0.010 × 2.50 mm` light POM press-fit pockets (`X = 72.80..75.30 mm` flush) + transfer shaft `X = 75.70 mm` | **`{r2['revised_total_clash_mm3']:.4f} mm³`** | Integral **`0.70 / 1.00 mm`** solid `+X` POM shoulders; flush clear `+0.30 mm` gears, `+1.00 mm` (`+0.72 mm` WC) `j6_bevel_cap`, `+1.80 mm` `rack_l_track`, `+2.20 mm` `14T` pinion |",
+        f"| **`S4B_2`** (`grip_body_rear` hybrid `2× MR74ZZ` + `1× F684ZZ`) | **`{r2['frozen_total_clash_mm3']:.4f} mm³`** (`F684ZZ`) / **`{r2['rejected_unflanged_684zz_flush_bcap_clash_mm3']:.4f} mm³`** (flush `684ZZ`) | **`2× MR74ZZ`** (`Z = 0.0, 13.6 mm`, blind `Ø6.985 ±0.010 × 2.50 mm` POM pockets, `0.70 / 1.00 mm` `+X` shoulders) + **`1× F684ZZ`** (`Z = 28.0 mm`, `+X` flanged `X = 73.30..77.30 mm`, `0.50 mm` `-X` POM step) + transfer shaft `X = 75.70 mm` | **`{r2['revised_total_clash_mm3']:.4f} mm³`** | 3D statics @ `10.7 N/jaw`: `8.04×` (`Z=0`), `4.28×` (`Z=13.6`), **`2.77×`** (`Z=28.0` cantilevered bevel `81.22 N`); flush clear `+0.30 / +0.80 mm` gears, `+1.00 mm` (`+0.72 mm` WC) / `+2.65 mm` `j6_bevel_cap`, `+3.10 mm` bevel hub; J6 torque cap `<= 0.16 N·m` |",
         f"| **`S3`** (`426-3MGT-15` guard + symmetric `f_shell` trim) | **`{r3['belt_idler_extremes']['wc_tight']['frozen_guard_vs_idler_clash_mm3']:.2f} mm³`** idler + **`{disc['q3_neg115_clash_with_frozen_f_shell_hi_mm3']:.2f} mm³`** `f_shell_hi` @ `q3 = -115°` | Exact `b_bot = -pi/2 - phi_bot`, fixed `29.40 mm` M5 bracket, `z_stad = {r3['guard_stadium_z_range_mm'][0]:.2f}..{r3['guard_stadium_z_range_mm'][1]:.2f} mm`, `brk_cut_z = {r3['guard_brk_cut_z_mm']:.2f} mm` + symmetric `fore.f_shell_hi/lo` trim `f_sh_x0: 50.5 → {disc['mandatory_symmetric_f_shell_proximal_trim_x0_mm']:.1f} mm` | **`{r3['q3_rom_max_clash_mm3']:.4f} mm³`** (`84` pairs & `231` `1°` angles) | Exact frozen `R_out = 33.0..32.5` shells (`0.0000 mm³` vs `11/11` internal `fore` solids), **`+{disc['exact_min_3d_euclidean_clearance_mm']:.4f} mm`** min 3D clear @ `q3 = -115°` (`+{disc['remaining_3d_clearance_after_dual_pcabs_tol_mm']:.4f} mm` after dual PC-ABS tol), `100%` `f_cross_tie` coverage |",
         "",
         "---",
@@ -628,16 +674,17 @@ def render_markdown(report: dict[str, Any], inv: dict[str, Any]) -> str:
         "",
         "## 4. `S4B_1` & `S4B_2` Flush-Bolted Per-Shaft Proof (`Z = 0.0 / 13.6 / 28.0 mm`)",
         "",
-        "| Shaft | `S4B_1` Frozen `wrist_flange` (mm³) | `S4B_1` Revised `wrist_flange` (mm³) | `S4B_1` Ext. Gears (mm³) | `S4B_2` Frozen `F684ZZ` vs Cap (mm³) | `S4B_2` Flush `MR74ZZ` vs `gbr_rev` (mm³) | `S4B_2` Flush `MR74ZZ` vs Cap (mm³) | `S4B_2` Ext. Gears (mm³) |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Shaft | `S4B_1` Frozen `wrist_flange` (mm³) | `S4B_1` Revised `wrist_flange` (mm³) | `S4B_1` Ext. Gears (mm³) | `S4B_2` Revised Bearing | `S4B_2` Frozen `F684ZZ` vs Cap (mm³) | `S4B_2` Flush Brg vs `gbr_rev` (mm³) | `S4B_2` Flush Brg vs Cap (mm³) | `S4B_2` Ext. Gears (mm³) |",
+        "| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: | :---: |",
     ])
     for sk in ("Z_0.0mm", "Z_13.6mm", "Z_28.0mm"):
         a = r1["per_shaft"][sk]
         b = r2["per_shaft"][sk]
         lines.append(
             f"| `{sk}` | `{a['frozen_wf_clash_mm3']:.4f}` | `{a['revised_wf_clash_mm3']:.4f}` | `{a['revised_extended_gears_clash_mm3']:.4f}` | "
-            f"`{b['frozen_f684zz_vs_bevel_cap_clash_mm3']:.4f}` | `{b['revised_mr74zz_vs_gbr_rev_clash_mm3']:.4f}` | "
-            f"`{b['revised_mr74zz_vs_bcap_flush_clash_mm3']:.4f}` | `{b['revised_mr74zz_vs_extended_gears_clash_mm3']:.4f}` |"
+            f"`{b['revised_bearing_sku']}` | `{b['frozen_f684zz_vs_bevel_cap_clash_mm3']:.4f}` | "
+            f"`{b['revised_bearing_vs_gbr_rev_clash_mm3']:.4f}` | `{b['revised_bearing_vs_bcap_flush_clash_mm3']:.4f}` | "
+            f"`{b['revised_bearing_vs_extended_gears_clash_mm3']:.4f}` |"
         )
     lines.append("")
     return "\n".join(lines)

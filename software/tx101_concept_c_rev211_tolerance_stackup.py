@@ -359,15 +359,15 @@ def build_tolerance_stackup() -> dict[str, Any]:
         ),
         _linear_stack(
             "S4A_J6_F684ZZ_RADIAL_POCKET_FIT",
-            "J6 Gearbox & Split Palm (F684ZZ / MR74ZZ)",
+            "J6 Gearbox & Split Palm (4x F684ZZ + 2x MR74ZZ)",
             [
-                ("j6_gear_base Ø9 H7 rear-wall pockets (3x F684ZZ)", +1.0, 9.000, 9.015),
+                ("j6_gear_base (3x) + grip_body_rear Z=28.0 (1x) Ø9 H7 pockets", +1.0, 9.000, 9.015),
                 ("F684ZZ ISO 492 OD (0/-0.008)", -1.0, 8.992, 9.000),
             ],
             req_min_mm=0.000,
             req_max_mm=0.030,
-            units_note="Diametral clearance across 3x Ø9 H7 j6_gear_base pockets (3x opposing grip_body_rear seats use MR74ZZ Ø6.985 +/-0.010 mm light POM press-fit per S4B_2)",
-            g6_note="PASS (WC 0.000..+0.023 mm): textbook H7 slip fit in 6061 j6_gear_base (3x opposing POM seats use -0.025..-0.005 mm light Delrin interference for MR74ZZ per S4B_2).",
+            units_note="Diametral clearance across 4x Ø9 H7 F684ZZ pockets (3x j6_gear_base + 1x grip_body_rear Z=28.0 mm; Z=0.0/13.6 mm grip_body_rear seats use MR74ZZ Ø6.985 +/-0.010 mm light POM press-fit per S4B_2)",
+            g6_note="PASS (WC 0.000..+0.023 mm): textbook H7 slip fit across all 4x F684ZZ Ø9 mm seats (2x opposing Z=0.0, 13.6 mm POM seats use -0.025..-0.005 mm light Delrin interference for MR74ZZ per S4B_2).",
         ),
         _linear_stack(
             "S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE",
@@ -398,11 +398,13 @@ def build_tolerance_stackup() -> dict[str, Any]:
             req_max_mm=3.00,
             units_note="Radial clearance of +X-seated F684ZZ flange at Z=13.6 mm rear_ear against j6_bevel_cap -Z wall (Z=16.20 mm)",
             g6_note=(
-                "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; wider 4.00 mm unflanged 684ZZ also lacks axial retention in 3.20/3.50 mm POM walls and clashes 1.957 mm3 when j6_bevel_cap bolts flush): "
-                "Mandatory pre-machining G6 revision -> switch the 3x opposing grip_body_rear seats to catalog shielded MR74ZZ (Ø4xØ7x2.50 mm, Cr=255-310 N / C0r=107-115 N >7.5x stall FoS) "
-                "seated in blind stepped Ø6.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets (-0.025..-0.005 mm DuPont Delrin interference) from -X datum face with Ø5.20 mm clearance bore behind "
-                "(integral 0.70 mm Z=0 / 1.00 mm Z=13.6,28.0 solid +X POM shoulder; flush-bolted clearances +0.30 mm gears [>=+0.20 mm WC], +1.00 mm j6_bevel_cap [+0.72 mm WC], +1.80 mm rack_l_track web, +2.20 mm 14T pinion) "
-                "+ extend j6_transfer_gear shaft to X=75.70 mm (100% 2.50 mm bore engagement, 0.60 mm inside blind POM rear_ear wall)."
+                "G6_CAD_ACTION_REQUIRED (frozen Rev2.11 WC -2.6250..-2.4250 mm CLASH at Z=13.6 vs j6_bevel_cap; wider 4.00 mm unflanged 684ZZ lacks axial retention in 3.20/3.50 mm POM walls & clashes 1.957 mm3 when j6_bevel_cap bolts flush; "
+                "and 3D statics at 10.7 N/jaw pinch shows 2x idler addition at Z=13.6 [25.03 N] & 2.144x cantilevered bevel overhang at Z=28.0 [81.22 N]): "
+                "Mandatory pre-machining G6 revision -> hybrid opposing grip_body_rear seating (4x F684ZZ + 2x MR74ZZ total, zero extra SKU): "
+                "(a) 2x catalog shielded MR74ZZ (Ø4xØ7x2.50 mm, C0r=107-115 N -> 8.04x static FoS at Z=0.0 [13.32 N] & 4.28x at Z=13.6 [25.03 N]) in blind stepped Ø6.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets "
+                "from -X datum face (0.70 / 1.00 mm integral +X POM shoulders, Ø5.20 mm clearance bore leaving 0.50 mm blind POM wall behind bore / 0.60 mm behind extended X=75.70 mm transfer shaft; flush clear +0.30 mm gears, +1.00 mm [+0.72 mm WC] j6_bevel_cap, +1.80 mm rack_l_track, +2.20 mm 14T pinion); "
+                "(b) 1x +X-flanged F684ZZ (Ø4xØ9x4.00 mm, C0r~225 N -> 2.77x static FoS vs 81.22 N cantilevered bevel load) at Z=28.0 mm in Ø9 H7 bore (flush X=73.30..77.30 mm, 0.50 mm integral -X POM step, flange inside open j6_bevel_cap cavity clearing bcap_flush by +2.65 mm, bevel_out hub by +3.10 mm, 16T spur by +0.80 mm); "
+                "enforce hardware J6 motor torque cap <= 0.16 N*m (10.7 N/jaw pinch ceiling, below 0.60 N*m legacy actuator-class cap)."
             ),
         ),
         _linear_stack(
@@ -779,7 +781,7 @@ def render_markdown(audit: dict[str, Any], inv: dict[str, Any]) -> str:
         "## 3. Summary of Mandatory Pre-G6 CAD Revisions (Before Cutting Stage-2 Metal)",
         "",
         "1. **`S4B_1_J6_F684ZZ_WRIST_FLANGE_CLEARANCE`:** Add `2× Ø11.50 ±0.10 × 1.25 ±0.05 mm` relief counterbores on `wrist.wrist_flange` `+X` face at `Z = 0.0` (closed circular) & `Z = 13.6 mm` (intentional clean open-rim C-relief breaking `R = 19.00 mm` OD by `0.35–0.40 mm` to avoid a fragile CNC burr lip; `3.15 mm` solid web remaining) and extend the `3×` J6 gear shafts to `X = 63.00 mm` (`97.5%` bore engagement, `+0.35 mm` clear of counterbore floor) with `0.30 mm` inner-race thrust washers (zero `-X` E-clip inside the `0.25 mm` flange-to-floor gap).",
-        "2. **`S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE`:** Switch the `3×` opposing `wrist.grip_body_rear` bearing seats to catalog shielded **`MR74ZZ`** (`Ø4×Ø7×2.50 mm`, `C_r = 255–310 N / C_0r = 107–115 N > 7.5×` stall FoS) in blind stepped `Ø6.985 ±0.010 × 2.50 +0.05/-0.00 mm` light Delrin/POM press-fit pockets (`-0.025..-0.005 mm` DuPont Delrin interference) with `Ø5.20 mm` clearance bore behind (`0.70 / 1.00 mm` integral solid `+X` POM shoulders; flush-bolted clearances `+0.30 mm` gears / `+1.00 mm` `j6_bevel_cap` / `+1.80 mm` `rack_l_track` web / `+2.20 mm` `14T` pinion) and extend `j6_transfer_gear` shaft to `X = 75.70 mm` (`0.60 mm` inside blind POM `rear_ear` wall).",
+        "2. **`S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE`:** Use hybrid opposing `wrist.grip_body_rear` seating (`4× F684ZZ + 2× MR74ZZ` total across the J6 gearbox, zero extra SKU): **`2× MR74ZZ`** (`Ø4×Ø7×2.50 mm`, `C_0r = 107–115 N` → `8.04×` static FoS at `Z = 0.0` [`13.32 N`] & `4.28×` at `Z = 13.6` [`25.03 N` `2×` idler]) in blind stepped `Ø6.985 ±0.010 × 2.50 mm` light Delrin/POM press-fit pockets (`0.70 / 1.00 mm` integral `+X` shoulders, flush clear `+0.30 mm` gears / `+1.00 mm` [`+0.72 mm` WC] `j6_bevel_cap` / `+1.80 mm` `rack_l_track` / `+2.20 mm` `14T` pinion; extend `j6_transfer_gear` shaft to `X = 75.70 mm`, `0.50 mm` blind POM wall behind `Ø5.20 mm` bore / `0.60 mm` behind shaft end) + **`1× +X`-flanged `F684ZZ`** (`Ø4×Ø9×4.00 mm`, `C_0r ≈ 225 N` → **`2.77×`** static FoS vs `81.22 N` cantilevered bevel load) at `Z = 28.0 mm` (`Ø9 H7` bore, flush `X = 73.30..77.30 mm`, `0.50 mm` `-X` POM step, flange clearing `bcap_flush` by `+2.65 mm`, `bevel_out` hub by `+3.10 mm`, `16T` spur by `+0.80 mm`); enforce hardware J6 motor torque limiting `<= 0.16 N·m` (`10.7 N/jaw` pinch ceiling).",
         "3. **`S3_C211_426_3MGT15_BELT_AND_IDLER_TRAVEL`:** Fix `b_bot = -pi/2 - phi_bot` in `dome_study.py:210` & shift nominal `u_idler_z` to `20.93 mm`, cut `5.80 mm` vertical M5 slot travel (`z_i = 18.60..24.40 mm`) on the fixed-height `29.40 mm` hardened steel `j3_elbow_idler` bracket, raise `upper.j3_elbow_belt_guard` stadium to `z_stad = 18.60..24.80 mm` & `brk_cut_z >= 29.80 mm`, and trim `fore.f_shell_hi` & `fore.f_shell_lo` symmetrically `+3.5 mm` (`f_sh_x0: 50.5 → 54.0 mm`, `+0.7563 mm` 3D clear at `q3 = -115°`, `100%` `f_cross_tie` coverage).",
         "",
         "---",

@@ -91,12 +91,12 @@
     {
       "id": "CMM-05",
       "part_id": "wrist.j6_gear_base / wrist.grip_body_rear",
-      "spec": "CMM-05: Mated pair 3x \u00d89 H7 F684ZZ pockets in j6_gear_base rear wall + 3x opposing grip_body_rear seats (verify S4B-1 wrist_flange relief & S4B-2 3x MR74ZZ \u00d86.985 +/-0.010 x 2.50 mm blind POM press-fit pockets before cutting), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm"
+      "spec": "CMM-05: Mated pair 3x \u00d89 H7 F684ZZ pockets in j6_gear_base rear wall + 3x opposing grip_body_rear seats (verify S4B-1 wrist_flange relief & S4B-2 hybrid 2x MR74ZZ \u00d86.985 +/-0.010 x 2.50 mm POM press-fit [Z=0, 13.6] + 1x \u00d89 H7 F684ZZ [Z=28.0] before cutting), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm"
     },
     {
       "id": "CMM-06",
       "part_id": "wrist.grip_body_rear",
-      "spec": "CMM-06: 3x opposing S4B-2 MR74ZZ blind stepped \u00d86.985 +/-0.010 x 2.50 mm POM press-fit pockets (0.70/1.00 mm solid +X shoulders) & 2x \u00d83 H7 dowel alignment, T-slot pocket depth 6.25 +/-0.03 mm, 3.60 mm roof thickness"
+      "spec": "CMM-06: S4B-2 hybrid opposing seats (2x MR74ZZ \u00d86.985 +/-0.010 x 2.50 mm blind POM press-fit @ Z=0, 13.6 + 1x \u00d89 H7 F684ZZ w/ 0.50 mm -X step @ Z=28.0) & 2x \u00d83 H7 dowel alignment, T-slot pocket depth 6.25 +/-0.03 mm, 3.60 mm roof thickness"
     },
     {
       "id": "CMM-07",
@@ -1315,7 +1315,7 @@
       "iso_fit_callout": "3x rear-wall F684ZZ bearing pockets \u00d89.000 +0.015/-0.000 mm (H7) at Z = 0.0, 13.6, 28.0 mm (mates 3x opposing grip_body_rear seats; G6 PRE-MACHINING ACTION S4B-1: add 2x \u00d811.50 +/-0.10 x 1.25 +/-0.05 mm flange relief counterbores on mating wrist.wrist_flange +X face [closed circular at Z=0.0; intentional clean open-rim C-relief breaking R=19.00 mm by 0.35-0.40 mm at Z=13.6] & extend 3x shafts to X=63.00 mm w/ 0.30 mm inner-race thrust washers so 1.00 mm F684ZZ flange clears flush-bolted wrist_flange); 16T->20T->14T gear center true position +/-0.025 mm",
       "surface_finish_ra_um": 0.8,
       "finish_spec": "Raw 6061-T6 (preserves H7 pockets & direct thermal-bridge pad to j6_motor_sleeve)",
-      "cmm_checkpoint": "CMM-05: Mated pair 3x \u00d89 H7 F684ZZ pockets in j6_gear_base rear wall + 3x opposing grip_body_rear seats (verify S4B-1 wrist_flange relief & S4B-2 3x MR74ZZ \u00d86.985 +/-0.010 x 2.50 mm blind POM press-fit pockets before cutting), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
+      "cmm_checkpoint": "CMM-05: Mated pair 3x \u00d89 H7 F684ZZ pockets in j6_gear_base rear wall + 3x opposing grip_body_rear seats (verify S4B-1 wrist_flange relief & S4B-2 hybrid 2x MR74ZZ \u00d86.985 +/-0.010 x 2.50 mm POM press-fit [Z=0, 13.6] + 1x \u00d89 H7 F684ZZ [Z=28.0] before cutting), shaft center-to-center pitch & coaxiality +/-0.025 mm, 3.60 mm rear wall flatness <= 0.03 mm",
       "btf_flag": "STANDARD"
     },
     {
@@ -1339,10 +1339,10 @@
         61.4
       ],
       "stock_volume_cm3": 97.55,
-      "iso_fit_callout": "G6 PRE-MACHINING ACTION S4B-2: mill 3x opposing blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets at Z = 0.0, 13.6, 28.0 mm for 3x catalog shielded MR74ZZ bearings (\u00d84x\u00d87x2.50 mm; supersedes frozen \u00d89 H7 F684ZZ seats; leaves integral 0.70 mm Z=0 / 1.00 mm Z=13.6,28.0 solid +X POM shoulder, \u00d85.20 mm clearance bore behind, +0.30 mm flush gear / +1.00 mm flush j6_bevel_cap / +1.80 mm rack-track web clearances; extend j6_transfer_gear shaft to X=75.70 mm); 2x \u00d83.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track depth 6.25 +/-0.03 mm (0.19-0.31 mm WC axial clearance); built-in 0.60/69.60 mm end stops",
+      "iso_fit_callout": "G6 PRE-MACHINING ACTION S4B-2 (hybrid 4x F684ZZ + 2x MR74ZZ total across J6 gearbox): mill 2x blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets at Z = 0.0 & 13.6 mm for catalog shielded MR74ZZ (\u00d84x\u00d87x2.50 mm; 8.04x / 4.28x static FoS @ 10.7 N/jaw; 0.70 / 1.00 mm integral +X POM shoulders, \u00d85.20 mm clearance bore leaving 0.50 mm blind wall behind bore / 0.60 mm behind extended X=75.70 mm transfer shaft) + 1x \u00d89.000 +0.015/-0.000 mm (H7) stepped bore at Z = 28.0 mm for +X-flanged F684ZZ (0.50 mm integral -X POM step, C0r~225 N -> 2.77x static FoS vs 81.22 N cantilevered bevel reaction, flange inside open bevel_cap cavity +2.65 mm clear); 2x \u00d83.000 +0.010/-0.000 mm (H7) ISO 2338 dowel holes; T-slot rack track depth 6.25 +/-0.03 mm (0.19-0.31 mm WC axial clearance); built-in 0.60/69.60 mm end stops",
       "surface_finish_ra_um": 1.6,
       "finish_spec": "As-machined DuPont Delrin 150 homopolymer (stress-relieved, zero coolant crazing)",
-      "cmm_checkpoint": "CMM-06: 3x opposing S4B-2 MR74ZZ blind stepped \u00d86.985 +/-0.010 x 2.50 mm POM press-fit pockets (0.70/1.00 mm solid +X shoulders) & 2x \u00d83 H7 dowel alignment, T-slot pocket depth 6.25 +/-0.03 mm, 3.60 mm roof thickness",
+      "cmm_checkpoint": "CMM-06: S4B-2 hybrid opposing seats (2x MR74ZZ \u00d86.985 +/-0.010 x 2.50 mm blind POM press-fit @ Z=0, 13.6 + 1x \u00d89 H7 F684ZZ w/ 0.50 mm -X step @ Z=28.0) & 2x \u00d83 H7 dowel alignment, T-slot pocket depth 6.25 +/-0.03 mm, 3.60 mm roof thickness",
       "btf_flag": "STANDARD"
     },
     {

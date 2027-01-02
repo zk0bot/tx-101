@@ -48,23 +48,42 @@
     },
     "S4B_2": {
       "revision_id": "S4B_2_J6_F684ZZ_GRIP_BODY_REAR_CLEARANCE",
-      "bearing_revision_spec": "3x catalog shielded MR74ZZ (\u00d84 x \u00d87 x 2.50 mm, Cr=255-310 N / C0r=107-115 N > 7.5x stall FoS) seated in blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets at flush-bolted X = 72.80..75.30 mm with \u00d85.20 mm clearance bore behind & 0.30 mm inner-race thrust washers",
+      "bearing_revision_spec": "Hybrid opposing grip_body_rear seating (4x F684ZZ + 2x MR74ZZ total across J6 gearbox, zero extra SKU): 2x catalog shielded MR74ZZ (\u00d84x\u00d87x2.50 mm, C0r=107-115 N) at Z=0.0 & 13.6 mm in blind stepped \u00d86.985 +/-0.010 x 2.50 +0.05/-0.00 mm light Delrin/POM press-fit pockets (flush X=72.80..75.30 mm, 0.70/1.00 mm integral +X POM shoulders) + 1x +X-flanged F684ZZ (\u00d84x\u00d89x4.00 mm, C0r~225 N) at cantilevered Z=28.0 mm in \u00d89 H7 bore (flush X=73.30..77.30 mm, 0.50 mm integral -X POM step, flange inside open bevel_cap cavity); requires hardware J6 torque limiting <= 0.16 N*m (10.7 N/jaw pinch cap)",
+      "per_shaft_3d_statics_at_10p7n_per_jaw": {
+        "Z_0.0mm_MR74ZZ": {
+          "max_radial_load_n": 13.32,
+          "static_fos_c0r_min": 8.04
+        },
+        "Z_13.6mm_MR74ZZ_2x_idler": {
+          "max_radial_load_n": 25.03,
+          "static_fos_c0r_min": 4.28
+        },
+        "Z_28.0mm_F684ZZ_cantilevered_bevel": {
+          "max_radial_load_n": 81.22,
+          "static_fos_c0r_225n": 2.77
+        },
+        "required_hardware_j6_torque_cap_nm": 0.16
+      },
       "revised_grip_body_rear_is_valid": true,
       "flush_bolted_assembly_checked": true,
-      "integral_pos_x_pom_shoulder_mm": {
-        "Z_0.0mm": 0.7,
-        "Z_13.6mm": 1.0,
-        "Z_28.0mm": 1.0
+      "integral_pom_shoulders_mm": {
+        "Z_0.0mm_pos_x": 0.7,
+        "Z_13.6mm_pos_x": 1.0,
+        "Z_28.0mm_neg_x_step": 0.5
       },
       "flush_bolted_clearances_mm": {
-        "to_m0p8_spur_gears_x72p50": 0.3,
-        "to_bcap_flush_x76p30": 1.0,
-        "to_bcap_flush_wc_after_dual_tol": 0.72,
-        "pom_web_to_rack_l_track": 1.8,
-        "to_14t_rack_pinion_x77p50": 2.2
+        "z0_z13p6_mr74zz_to_m0p8_spur_gears_x72p50": 0.3,
+        "z28_f684zz_to_16t_spur_x72p50": 0.8,
+        "z13p6_mr74zz_to_bcap_flush_x76p30": 1.0,
+        "z13p6_mr74zz_to_bcap_flush_wc_after_dual_tol": 0.72,
+        "z28_f684zz_to_bcap_flush_3d_mm": 2.65,
+        "z28_f684zz_to_bevel_out_hub_x80p40": 3.1,
+        "z13p6_pom_web_to_rack_l_track": 1.8,
+        "z0_mr74zz_to_14t_rack_pinion_x77p50": 2.2
       },
       "extended_transfer_shaft_pos_x_end_mm": 75.7,
-      "transfer_shaft_blind_pom_back_wall_mm": 0.6,
+      "transfer_shaft_blind_pom_wall_behind_5p2_bore_mm": 0.5,
+      "transfer_shaft_blind_pom_wall_behind_4p0_shaft_end_mm": 0.6,
       "rejected_unflanged_684zz_flush_bcap_clash_mm3": 1.957,
       "adjacent_part_clashes_mm3": {
         "gbr_rev_vs_j6_gear_base": 0.0,
@@ -75,22 +94,25 @@
       "revised_total_clash_mm3": 0.0,
       "per_shaft": {
         "Z_0.0mm": {
+          "revised_bearing_sku": "MR74ZZ (shielded, X=72.80..75.30 mm)",
           "frozen_f684zz_vs_bevel_cap_clash_mm3": 0.0,
-          "revised_mr74zz_vs_gbr_rev_clash_mm3": 0.0,
-          "revised_mr74zz_vs_bcap_flush_clash_mm3": 0.0,
-          "revised_mr74zz_vs_extended_gears_clash_mm3": 0.0
+          "revised_bearing_vs_gbr_rev_clash_mm3": 0.0,
+          "revised_bearing_vs_bcap_flush_clash_mm3": 0.0,
+          "revised_bearing_vs_extended_gears_clash_mm3": 0.0
         },
         "Z_13.6mm": {
+          "revised_bearing_sku": "MR74ZZ (shielded, X=72.80..75.30 mm)",
           "frozen_f684zz_vs_bevel_cap_clash_mm3": 11.247,
-          "revised_mr74zz_vs_gbr_rev_clash_mm3": 0.0,
-          "revised_mr74zz_vs_bcap_flush_clash_mm3": 0.0,
-          "revised_mr74zz_vs_extended_gears_clash_mm3": 0.0
+          "revised_bearing_vs_gbr_rev_clash_mm3": 0.0,
+          "revised_bearing_vs_bcap_flush_clash_mm3": 0.0,
+          "revised_bearing_vs_extended_gears_clash_mm3": 0.0
         },
         "Z_28.0mm": {
+          "revised_bearing_sku": "F684ZZ (+X flanged, X=73.30..77.30 mm)",
           "frozen_f684zz_vs_bevel_cap_clash_mm3": 0.0,
-          "revised_mr74zz_vs_gbr_rev_clash_mm3": 0.0,
-          "revised_mr74zz_vs_bcap_flush_clash_mm3": 0.0,
-          "revised_mr74zz_vs_extended_gears_clash_mm3": 0.0
+          "revised_bearing_vs_gbr_rev_clash_mm3": 0.0,
+          "revised_bearing_vs_bcap_flush_clash_mm3": 0.0,
+          "revised_bearing_vs_extended_gears_clash_mm3": 0.0
         }
       },
       "verified_zero_clash": true
@@ -160,6 +182,8 @@
         "axial_margin_at_q3_neg115_mm": 0.756,
         "exact_min_3d_euclidean_clearance_mm": 0.7563,
         "exact_min_3d_clearance_q3_deg": -115,
+        "f_shell_lo_min_3d_euclidean_clearance_mm": 11.4478,
+        "f_shell_lo_min_3d_clearance_q3_deg": 115,
         "dual_pcabs_worst_case_tol_mm": 0.4,
         "remaining_3d_clearance_after_dual_pcabs_tol_mm": 0.3563,
         "revised_f_shell_hi_is_valid": true,

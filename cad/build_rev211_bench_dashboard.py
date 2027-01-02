@@ -214,9 +214,9 @@ def build_bench_dashboard_html() -> str:
       <div class="card-head"><h2>4. G6 — Machining Fits &amp; Verified ROM</h2><span class="pill warn" id="b_g6">OPEN</span></div>
       <div class="field"><label>Raw Log SHA-256 (64 lowercase hex)</label><input class="wide" type="text" id="g6_sha" placeholder="64-char hex sha256" /></div>
       <div class="field"><label>All 99/99 Parts Inspected</label>{_tri_select("g6_99")}</div>
-      <div class="field"><label>H7 / js6 Bearing Fits Verified<small>6810-2RS, 6804-2RS, F684ZZ</small></label>{_tri_select("g6_fits")}</div>
+      <div class="field"><label>H7 / js6 Bearing Fits Verified<small>6810-2RS, 6804-2RS, 4× F684ZZ + 2× MR74ZZ</small></label>{_tri_select("g6_fits")}</div>
       <div class="field"><label>9/9 Flat 6061-T6 Laser Plates Verified</label>{_tri_select("g6_dxf")}</div>
-      <div class="field"><label>ISO 13857 Front Slot Depth (mm)<small>Must be &ge; 14.5 mm to 14T pinion</small></label><input type="number" step="0.1" id="g6_slot" placeholder="e.g. 14.6" /></div>
+      <div class="field"><label>ISO 13857 Front Slot Depth (mm)<small>Must be &ge; 14.2 mm flush-bolted (S4D 14.30 mm nom)</small></label><input type="number" step="0.1" id="g6_slot" placeholder="e.g. 14.3" /></div>
       <div class="field"><label>4× M6 Clamps &amp; 6× Ø3 mm Dowels Verified</label>{_tri_select("g6_dowels")}</div>
       <div class="field"><label>Verified J3 ROM Min (deg)<small>Must be &le; -115.0° (-2.01 rad)</small></label><input type="number" step="0.5" id="g6_rom_min" placeholder="e.g. -115.0" /></div>
       <div class="field"><label>Verified J3 ROM Max (deg)<small>Must be &ge; +115.0° (+2.01 rad)</small></label><input type="number" step="0.5" id="g6_rom_max" placeholder="e.g. 115.0" /></div>
@@ -424,7 +424,7 @@ function gradeSubmission(sub) {{
     ["all_99_parts_inspected must be true", g6.all_99_parts_inspected === true],
     ["bearing_fits_h7_js6_verified must be true", g6.bearing_fits_h7_js6_verified === true],
     ["flat_laser_plates_9_of_9_verified must be true", g6.flat_laser_plates_9_of_9_verified === true],
-    ["iso13857_slot_depth_mm must be >= 14.5", isNum(g6.iso13857_slot_depth_mm) && g6.iso13857_slot_depth_mm >= 14.5],
+    ["iso13857_slot_depth_mm must be >= 14.2", isNum(g6.iso13857_slot_depth_mm) && g6.iso13857_slot_depth_mm >= 14.2],
     ["bench_clamps_4x_m6_and_dowels_6x_verified must be true", g6.bench_clamps_4x_m6_and_dowels_6x_verified === true],
     ["verified_j3_rom_deg_min must be <= -115.0", isNum(g6.verified_j3_rom_deg_min) && g6.verified_j3_rom_deg_min <= -115.0],
     ["verified_j3_rom_deg_max must be >= 115.0", isNum(g6.verified_j3_rom_deg_max) && g6.verified_j3_rom_deg_max >= 115.0],

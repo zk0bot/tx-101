@@ -653,7 +653,7 @@
       ],
       "delta_vs_c_rev210": "UNCHANGED",
       "spec": "Steel multi-piece keyed \u00d84 mm shaft w/ m=0.6 16T bevel_out + m=0.8 16T spur pinion",
-      "coo_or_bench_gate": "Keyed/pinned stock gears + 0.30 mm inner-race thrust washers + F684ZZ (gear_base) & pre-G6 S4B-2 MR74ZZ (grip_body_rear)"
+      "coo_or_bench_gate": "Keyed/pinned stock gears + 0.30 mm inner-race thrust washers + 2\u00d7 F684ZZ (gear_base & +X-flanged Z=28.0 grip_body_rear, 2.77\u00d7 static FoS @ 10.7 N/jaw)"
     },
     {
       "part_fq": "wrist.j6_transfer_gear",
@@ -860,7 +860,7 @@
       "recommended_bench_spares": 2,
       "total_bench_kit_qty": 8,
       "locations": [
-        "wrist: 6\u00d7 (2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (frozen CAD 6\u00d7 F684ZZ; pre-G6 S4B-1 adds 2\u00d7 \u00d811.50\u00d71.25 mm wrist_flange counterbores for 3\u00d7 j6_gear_base F684ZZ, & S4B-2 substitutes 3\u00d7 catalog shielded MR74ZZ [\u00d84\u00d7\u00d87\u00d72.50 mm] in grip_body_rear blind stepped \u00d86.985 \u00b10.010\u00d72.50 mm POM press-fit pockets before cutting))"
+        "wrist: 6\u00d7 (2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (frozen CAD 6\u00d7 F684ZZ; pre-G6 S4B-1 adds 2\u00d7 \u00d811.50\u00d71.25 mm wrist_flange counterbores for 3\u00d7 j6_gear_base F684ZZ, & S4B-2 uses hybrid 1\u00d7 +X-flanged F684ZZ at cantilevered Z=28.0 mm [2.77\u00d7 static FoS] + 2\u00d7 catalog shielded MR74ZZ [\u00d84\u00d7\u00d87\u00d72.50 mm, 8.04\u00d7/4.28\u00d7 FoS] in grip_body_rear blind stepped \u00d86.985 \u00b10.010\u00d72.50 mm POM press-fit pockets at Z=0.0, 13.6 mm before cutting))"
       ]
     },
     {
@@ -880,7 +880,7 @@
       "recommended_bench_spares": 6,
       "total_bench_kit_qty": 12,
       "locations": [
-        "wrist: 6\u00d7 (2\u00d7 axial retention grooves per \u00d84 mm J6 gear shaft (3 shafts total))"
+        "wrist: 6\u00d7 (Frozen CAD 2\u00d7 axial retention grooves per \u00d84 mm J6 gear shaft (pre-G6 S4B-1/S4B-2 supersedes -X counterbore E-clips with 0.30 mm \u00d84\u00d7\u00d85.5 mm inner-race thrust washers between spur gears & bearings; optional E-clip retained on open-air Z=28.0 mm -X stub))"
       ]
     },
     {
@@ -1092,7 +1092,7 @@
       "subassembly": "wrist",
       "qty_per_arm": 6,
       "recommended_bench_spares": 2,
-      "joint_location": "2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (frozen CAD 6\u00d7 F684ZZ; pre-G6 S4B-1 adds 2\u00d7 \u00d811.50\u00d71.25 mm wrist_flange counterbores for 3\u00d7 j6_gear_base F684ZZ, & S4B-2 substitutes 3\u00d7 catalog shielded MR74ZZ [\u00d84\u00d7\u00d87\u00d72.50 mm] in grip_body_rear blind stepped \u00d86.985 \u00b10.010\u00d72.50 mm POM press-fit pockets before cutting)",
+      "joint_location": "2\u00d7 dual-end support on each of 3 keyed \u00d84 mm J6 gear shafts (frozen CAD 6\u00d7 F684ZZ; pre-G6 S4B-1 adds 2\u00d7 \u00d811.50\u00d71.25 mm wrist_flange counterbores for 3\u00d7 j6_gear_base F684ZZ, & S4B-2 uses hybrid 1\u00d7 +X-flanged F684ZZ at cantilevered Z=28.0 mm [2.77\u00d7 static FoS] + 2\u00d7 catalog shielded MR74ZZ [\u00d84\u00d7\u00d87\u00d72.50 mm, 8.04\u00d7/4.28\u00d7 FoS] in grip_body_rear blind stepped \u00d86.985 \u00b10.010\u00d72.50 mm POM press-fit pockets at Z=0.0, 13.6 mm before cutting)",
       "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
     },
     {
@@ -1110,7 +1110,7 @@
       "subassembly": "wrist",
       "qty_per_arm": 6,
       "recommended_bench_spares": 6,
-      "joint_location": "2\u00d7 axial retention grooves per \u00d84 mm J6 gear shaft (3 shafts total)",
+      "joint_location": "Frozen CAD 2\u00d7 axial retention grooves per \u00d84 mm J6 gear shaft (pre-G6 S4B-1/S4B-2 supersedes -X counterbore E-clips with 0.30 mm \u00d84\u00d7\u00d85.5 mm inner-race thrust washers between spur gears & bearings; optional E-clip retained on open-air Z=28.0 mm -X stub)",
       "source_ref": "docs/concept_c_rev26_g6_detail_pack.md \u00a71"
     },
     {

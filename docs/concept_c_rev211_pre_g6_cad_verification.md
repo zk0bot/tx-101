@@ -11,7 +11,7 @@
 | Pre-G6 Revision | Frozen Baseline Clash | Revised Pre-G6 Geometry | Verified Live OCCT Clash | Key Physical Proof |
 | :--- | :---: | :--- | :---: | :--- |
 | **`S4B_1`** (`wrist_flange` `F684ZZ` counterbores) | **`141.5130 mm³`** (`70.76 × 2`) | `2× Ø11.50 ±0.10 × 1.25 ±0.05 mm` counterbores (`Z = 0.0` closed; `Z = 13.6` clean open-rim C-relief `0.35–0.40 mm` past `R = 19.0 mm`) + shafts extended to `X = 63.00 mm` | **`0.0000 mm³`** | `3.15 mm` solid 6061 web; `3.90/4.00 mm` (`97.5%`) bore engagement; `0.0000 mm³` vs `wrist_collar`, `j5_motor`, `j6_gear_base` & extended shafts |
-| **`S4B_2`** (`grip_body_rear` `3× MR74ZZ` flush-bolted) | **`11.2470 mm³`** (`F684ZZ`) / **`1.9570 mm³`** (flush `684ZZ`) | `3×` catalog shielded **`MR74ZZ`** (`Ø4×Ø7×2.50 mm`) in blind stepped `Ø6.985 ±0.010 × 2.50 mm` light POM press-fit pockets (`X = 72.80..75.30 mm` flush) + transfer shaft `X = 75.70 mm` | **`0.0000 mm³`** | Integral **`0.70 / 1.00 mm`** solid `+X` POM shoulders; flush clear `+0.30 mm` gears, `+1.00 mm` (`+0.72 mm` WC) `j6_bevel_cap`, `+1.80 mm` `rack_l_track`, `+2.20 mm` `14T` pinion |
+| **`S4B_2`** (`grip_body_rear` hybrid `2× MR74ZZ` + `1× F684ZZ`) | **`11.2470 mm³`** (`F684ZZ`) / **`1.9570 mm³`** (flush `684ZZ`) | **`2× MR74ZZ`** (`Z = 0.0, 13.6 mm`, blind `Ø6.985 ±0.010 × 2.50 mm` POM pockets, `0.70 / 1.00 mm` `+X` shoulders) + **`1× F684ZZ`** (`Z = 28.0 mm`, `+X` flanged `X = 73.30..77.30 mm`, `0.50 mm` `-X` POM step) + transfer shaft `X = 75.70 mm` | **`0.0000 mm³`** | 3D statics @ `10.7 N/jaw`: `8.04×` (`Z=0`), `4.28×` (`Z=13.6`), **`2.77×`** (`Z=28.0` cantilevered bevel `81.22 N`); flush clear `+0.30 / +0.80 mm` gears, `+1.00 mm` (`+0.72 mm` WC) / `+2.65 mm` `j6_bevel_cap`, `+3.10 mm` bevel hub; J6 torque cap `<= 0.16 N·m` |
 | **`S3`** (`426-3MGT-15` guard + symmetric `f_shell` trim) | **`646.82 mm³`** idler + **`95.39 mm³`** `f_shell_hi` @ `q3 = -115°` | Exact `b_bot = -pi/2 - phi_bot`, fixed `29.40 mm` M5 bracket, `z_stad = 18.60..24.80 mm`, `brk_cut_z = 29.80 mm` + symmetric `fore.f_shell_hi/lo` trim `f_sh_x0: 50.5 → 54.0 mm` | **`0.0000 mm³`** (`84` pairs & `231` `1°` angles) | Exact frozen `R_out = 33.0..32.5` shells (`0.0000 mm³` vs `11/11` internal `fore` solids), **`+0.7563 mm`** min 3D clear @ `q3 = -115°` (`+0.3563 mm` after dual PC-ABS tol), `100%` `f_cross_tie` coverage |
 
 ---
@@ -31,8 +31,8 @@
 
 ## 4. `S4B_1` & `S4B_2` Flush-Bolted Per-Shaft Proof (`Z = 0.0 / 13.6 / 28.0 mm`)
 
-| Shaft | `S4B_1` Frozen `wrist_flange` (mm³) | `S4B_1` Revised `wrist_flange` (mm³) | `S4B_1` Ext. Gears (mm³) | `S4B_2` Frozen `F684ZZ` vs Cap (mm³) | `S4B_2` Flush `MR74ZZ` vs `gbr_rev` (mm³) | `S4B_2` Flush `MR74ZZ` vs Cap (mm³) | `S4B_2` Ext. Gears (mm³) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Z_0.0mm` | `70.7565` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |
-| `Z_13.6mm` | `70.7565` | `0.0000` | `0.0000` | `11.2470` | `0.0000` | `0.0000` | `0.0000` |
-| `Z_28.0mm` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |
+| Shaft | `S4B_1` Frozen `wrist_flange` (mm³) | `S4B_1` Revised `wrist_flange` (mm³) | `S4B_1` Ext. Gears (mm³) | `S4B_2` Revised Bearing | `S4B_2` Frozen `F684ZZ` vs Cap (mm³) | `S4B_2` Flush Brg vs `gbr_rev` (mm³) | `S4B_2` Flush Brg vs Cap (mm³) | `S4B_2` Ext. Gears (mm³) |
+| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: | :---: |
+| `Z_0.0mm` | `70.7565` | `0.0000` | `0.0000` | `MR74ZZ (shielded, X=72.80..75.30 mm)` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |
+| `Z_13.6mm` | `70.7565` | `0.0000` | `0.0000` | `MR74ZZ (shielded, X=72.80..75.30 mm)` | `11.2470` | `0.0000` | `0.0000` | `0.0000` |
+| `Z_28.0mm` | `0.0000` | `0.0000` | `0.0000` | `F684ZZ (+X flanged, X=73.30..77.30 mm)` | `0.0000` | `0.0000` | `0.0000` | `0.0000` |

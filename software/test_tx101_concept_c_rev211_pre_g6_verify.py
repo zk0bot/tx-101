@@ -44,12 +44,16 @@ def test_committed_pre_g6_json_and_md_pure_python_invariants():
     assert r2["frozen_total_clash_mm3"] > 10.0 and r2["rejected_unflanged_684zz_flush_bcap_clash_mm3"] > 1.5
     assert r2["revised_total_clash_mm3"] == 0.0 and r2["flush_bolted_assembly_checked"] is True
     assert r2["revised_grip_body_rear_is_valid"] is True
-    assert min(r2["integral_pos_x_pom_shoulder_mm"].values()) >= 0.70
+    assert r2["integral_pom_shoulders_mm"]["Z_0.0mm_pos_x"] >= 0.70
+    assert r2["integral_pom_shoulders_mm"]["Z_13.6mm_pos_x"] >= 1.00
+    assert r2["integral_pom_shoulders_mm"]["Z_28.0mm_neg_x_step"] >= 0.50
+    assert r2["per_shaft_3d_statics_at_10p7n_per_jaw"]["Z_28.0mm_F684ZZ_cantilevered_bevel"]["static_fos_c0r_225n"] >= 2.50
     assert disc["trimmed_exact_frozen_shells_no_radius_drift"] is True
     assert disc["max_internal_fore_clash_mm3"] == 0.0
     assert disc["exact_min_3d_euclidean_clearance_mm"] > 0.70
+    assert disc["f_shell_lo_min_3d_euclidean_clearance_mm"] > 10.0
     assert r3["dense_1deg_sweep_angles_checked"] == 231 and r3["dense_1deg_sweep_max_clash_mm3"] == 0.0
-    assert "MR74ZZ" in md_text and "231" in md_text and "SIM_SCREENING_ONLY" in md_text
+    assert "MR74ZZ" in md_text and "F684ZZ" in md_text and "231" in md_text and "SIM_SCREENING_ONLY" in md_text
 
 
 @pytest.mark.skipif(not HAS_B123D, reason="build123d not installed")
