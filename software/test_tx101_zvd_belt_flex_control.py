@@ -35,6 +35,11 @@ def test_zvd_shaper_analytical_properties_and_input_validation() -> None:
     ker = sh.discrete_kernel(0.001)
     assert np.all(ker >= 0.0)
     assert abs(float(np.sum(ker)) - 1.0) < 1e-12
+    # Verify pad_value=0.0 gives exact A1*step at t=0 (zero false pre-t=0 acceleration bleed)
+    step_sig = np.ones(300, dtype=float) * 5.0
+    conv_zero = ZVD.convolve_zvd_signal(step_sig, sh, 0.001, pad_value=0.0)
+    assert abs(conv_zero[0] - sh.amplitudes[0] * 5.0) < 1e-12
+    assert abs(conv_zero[-1] - 5.0) < 1e-12
 
     with pytest.raises(ValueError):
         ZVD.design_zvd_shaper(0.0, 0.06)
@@ -57,6 +62,13 @@ def test_zvd_study_ssot_anchors_and_bit_exact_parity() -> None:
     assert math.isclose(ZVD.HOT_CAPS_NM["J3"], sa["j3_cont_hot_65c_amb_nm"], abs_tol=1e-6)
     assert math.isclose(ZVD.GRAV_500G_NM["J2"], sa["worst_case_j2_coupled_drive_500g_nm"], abs_tol=1e-6)
     assert math.isclose(ZVD.GRAV_500G_NM["J3"], sa["worst_case_j3_drive_500g_nm"], abs_tol=1e-6)
+    # Cross-check exact 0 g coupled gravity constants against 500 g screening torques
+    exp_j2_0g = sa["worst_case_j2_coupled_drive_500g_nm"] - (
+        0.5 * 9.81 * ZVD.J2_TCP_LEVER_M - ZVD.COAX_C * 0.5 * 9.81 * ZVD.J3_TCP_LEVER_M
+    )
+    exp_j3_0g = sa["worst_case_j3_drive_500g_nm"] - 0.5 * 9.81 * ZVD.J3_TCP_LEVER_M
+    assert math.isclose(ZVD.GRAV_0G_NM["J2"], exp_j2_0g, abs_tol=0.002)
+    assert math.isclose(ZVD.GRAV_0G_NM["J3"], exp_j3_0g, abs_tol=0.002)
     assert math.isclose(
         ZVD.MUJOCO_LINK_INERTIAS_KGM2["J1_base_full"]["outstretched_500g"],
         sa["m11_j1_inertia_with_500g_kgm2"],
@@ -90,3 +102,23 @@ def test_zvd_study_ssot_anchors_and_bit_exact_parity() -> None:
     assert chk.returncode == 0, f"--check failed:\n{chk.stdout}\n{chk.stderr}"
     saved = json.loads((DOCS_DIR / "concept_c_rev211_zvd_belt_flex_study.json").read_text(encoding="utf-8"))
     assert saved == res
+
+    # 4. Anti-drift cross-file check: README.md & release_index.md must quote exact live JSON numbers
+    cb = res["core_benchmarks"]
+    red_j3 = 100.0 * (
+        1.0
+        - cb["j3_500g_sls_trap_zvd_plus_belt_ff_amt21"]["residual_vib_tcp_pk2pk_mm"]
+        / cb["j3_500g_sls_trap_baseline_unshaped_motor_pd"]["residual_vib_tcp_pk2pk_mm"]
+    )
+    red_j2 = 100.0 * (
+        1.0
+        - cb["j2_500g_sls_trap_zvd_plus_belt_ff_amt21"]["residual_vib_tcp_pk2pk_mm"]
+        / cb["j2_500g_sls_trap_baseline_unshaped_motor_pd"]["residual_vib_tcp_pk2pk_mm"]
+    )
+    k_floor = res["physics_anchors"]["min_j3_belt_stiffness_for_0p7deg_sto_margin_nm_rad"]
+    expected_ring_tok = f"{red_j3:.1f}% J3 / {red_j2:.1f}% J2"
+    expected_k_tok = f"{k_floor:.1f} N·m/rad"
+    for doc_path in (REPO_ROOT / "README.md", DOCS_DIR / "concept_c_rev211_release_index.md"):
+        txt = doc_path.read_text(encoding="utf-8")
+        assert expected_ring_tok in txt, f"{doc_path.name} missing {expected_ring_tok!r}"
+        assert expected_k_tok in txt, f"{doc_path.name} missing {expected_k_tok!r}"

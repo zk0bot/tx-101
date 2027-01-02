@@ -241,9 +241,9 @@ const ALLOWED_CHK_IDS = new Set(CHECKLIST.map((it) => it.id));
 function safeLoadStorageObj(key) {
   try {
     const raw = window.localStorage.getItem(key);
-    if (!raw) return {};
+    if (!raw) return Object.create(null);
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return Object.create(null);
     const clean = Object.create(null);
     for (const id of ALLOWED_CHK_IDS) {
       if (Object.prototype.hasOwnProperty.call(parsed, id) && typeof parsed[id] === "boolean") {
@@ -252,7 +252,7 @@ function safeLoadStorageObj(key) {
     }
     return clean;
   } catch (_) {
-    return {};
+    return Object.create(null);
   }
 }
 

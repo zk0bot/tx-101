@@ -86,7 +86,9 @@ MUJOCO_LINK_INERTIAS_KGM2: dict[str, dict[str, float]] = {
 # Hot continuous 65 C dome torque caps & worst-case 500 g screening gravity torques (N*m)
 HOT_CAPS_NM = {"J1": 2.57, "J2": 4.62, "J3": 4.47}
 GRAV_500G_NM = {"J1": 0.0, "J2": 3.801, "J3": 2.954}
-GRAV_0G_NM = {"J1": 0.0, "J2": 2.190, "J3": 1.422}
+# Exact 0 g coupled drive torques: J2 = 3.801 - (0.5*9.81*0.4738 - c*0.5*9.81*0.3125) = 2.313 N*m;
+# J3 = 2.954 - 0.5*9.81*0.3125 = 1.4212 N*m
+GRAV_0G_NM = {"J1": 0.0, "J2": 2.313, "J3": 1.421}
 
 # Encoder & bus hardware parameters (from docs/concept_c_rev211_harness_and_umbilical_spec.json)
 CTRL_HZ = 1000.0
@@ -233,10 +235,20 @@ def build_trajectory(
     return t, q_start + dq * p, dq * dp, dq * ddp
 
 
-def convolve_zvd_signal(sig: np.ndarray, shaper: ZVDShaper, dt_s: float = CTRL_DT_S) -> np.ndarray:
-    """Convolve any 1D reference array with ZVD FIR kernel, holding initial steady value."""
+def convolve_zvd_signal(
+    sig: np.ndarray,
+    shaper: ZVDShaper,
+    dt_s: float = CTRL_DT_S,
+    pad_value: float | None = None,
+) -> np.ndarray:
+    """Convolve any 1D reference array with ZVD FIR kernel.
+
+    Defaults to holding sig[0] for position arrays; pass pad_value=0.0 for velocity/acceleration
+    signals (since the arm starts at rest qd=0, qdd=0 for t < 0 even on trapezoidal/cubic steps).
+    """
     kernel = shaper.discrete_kernel(dt_s)
-    pad = np.concatenate([np.full(len(kernel) - 1, sig[0]), sig])
+    pval = float(sig[0]) if pad_value is None else float(pad_value)
+    pad = np.concatenate([np.full(len(kernel) - 1, pval), sig])
     return np.convolve(pad, kernel, mode="valid")
 
 
@@ -323,10 +335,10 @@ def simulate_elastic_axis(
         fn_design = shaper_fn_hz if shaper_fn_hz is not None else fn_actual_hz
         shaper = design_zvd_shaper(fn_design, shaper_zeta)
         q_ref = convolve_zvd_signal(q_raw, shaper, CTRL_DT_S)
-        qd_ref = convolve_zvd_signal(qd_raw, shaper, CTRL_DT_S)
-        qdd_ref = convolve_zvd_signal(qdd_raw, shaper, CTRL_DT_S)
+        qd_ref = convolve_zvd_signal(qd_raw, shaper, CTRL_DT_S, pad_value=0.0)
+        qdd_ref = convolve_zvd_signal(qdd_raw, shaper, CTRL_DT_S, pad_value=0.0)
         qm_ref_ff = convolve_zvd_signal(qm_raw_ff, shaper, CTRL_DT_S)
-        qmd_ref_ff = convolve_zvd_signal(qmd_raw_ff, shaper, CTRL_DT_S)
+        qmd_ref_ff = convolve_zvd_signal(qmd_raw_ff, shaper, CTRL_DT_S, pad_value=0.0)
         shaper_dur_s = shaper.damped_period_s
     else:
         fn_design = 0.0
@@ -334,11 +346,18 @@ def simulate_elastic_axis(
         qm_ref_ff, qmd_ref_ff = qm_raw_ff, qmd_raw_ff
         shaper_dur_s = 0.0
 
-    # Initialize at true static equilibrium under gravity at q_start
-    tau_g0 = tau_grav_peak_nm * math.cos(q_start)
-    q_l = q_start
+    # Initialize at exact static equilibrium for the active controller mode (eliminates t=0 step artifact)
+    if use_belt_ff_and_amt21:
+        tau_g0 = tau_grav_peak_nm * math.cos(q_start)
+        q_l = q_start
+        q_m = q_start + (tau_g0 / k_theta_actual)
+    else:
+        # Uncompensated motor-PD holds q_m = q_start while link sags to static belt equilibrium
+        q_m = q_start
+        q_l = q_start - (tau_grav_peak_nm * math.cos(q_start)) / k_theta_actual
+        for _ in range(4):
+            q_l = q_start - (tau_grav_peak_nm * math.cos(q_l)) / k_theta_actual
     w_l = 0.0
-    q_m = q_start + (tau_g0 / k_theta_actual)
     w_m = 0.0
 
     # Motor inner PD gains (stiff motor velocity/position inner loop)
@@ -357,6 +376,11 @@ def simulate_elastic_axis(
     motor_lsb_rad = (2.0 * math.pi) / (gear_ratio * MOTOR_AMT21_COUNTS_PER_REV)
     amt_out_buf = [quantize_rad(q_l, AMT21_LSB_RAD)] * (RS485_DELAY_STEPS + 1)
     amt_mot_buf = [quantize_rad(q_m, motor_lsb_rad)] * (RS485_DELAY_STEPS + 1)
+
+    # Causal filtered velocity estimators from delayed quantized AMT212D-V readings (zero plant peeking!)
+    qm_prev = amt_mot_buf[0]
+    wm_meas_filt = 0.0
+    alpha_wm = (2.0 * math.pi * 80.0 * CTRL_DT_S) / (1.0 + 2.0 * math.pi * 80.0 * CTRL_DT_S)
 
     twist_prev = amt_mot_buf[0] - amt_out_buf[0]
     twist_dot_filt = 0.0
@@ -403,6 +427,11 @@ def simulate_elastic_axis(
             sto_tripped = True
             sto_trip_time = float(tk)
 
+        # Causal 80 Hz LPF motor velocity from delayed quantized AMT212D-V
+        raw_wm = (qm_meas - qm_prev) / CTRL_DT_S
+        wm_meas_filt += alpha_wm * (raw_wm - wm_meas_filt)
+        qm_prev = qm_meas
+
         raw_twist_dot = (residual_rad - twist_prev) / CTRL_DT_S
         twist_dot_filt += alpha_lpf * (raw_twist_dot - twist_dot_filt)
         twist_prev = residual_rad
@@ -420,11 +449,11 @@ def simulate_elastic_axis(
                 int_out = max(-int_limit_rad, min(int_limit_rad, int_out + ki_out * q_err_out * CTRL_DT_S))
                 qm_des = qm_ref_ff[k] + kp_out * q_err_out + int_out
                 wm_des = qmd_ref_ff[k]
-                tau_unsat = kp_m * (qm_des - qm_meas) + kd_m * (wm_des - w_m) + tau_ff - kd_twist * twist_dot_filt
+                tau_unsat = kp_m * (qm_des - qm_meas) + kd_m * (wm_des - wm_meas_filt) + tau_ff - kd_twist * twist_dot_filt
             else:
                 qm_des = q_ref[k]
                 wm_des = qd_ref[k]
-                tau_unsat = kp_m * (qm_des - qm_meas) + kd_m * (wm_des - w_m) + tau_ff
+                tau_unsat = kp_m * (qm_des - qm_meas) + kd_m * (wm_des - wm_meas_filt) + tau_ff
 
             if abs(tau_unsat) > tau_cap_nm:
                 saturated = True
@@ -523,7 +552,7 @@ def run_zvd_belt_flex_study() -> dict[str, Any]:
     # 2. Core J3 & J2 SLS-compliant trapezoidal jogs (peak TCP <= 0.40 m/s!)
     #    For 25/50/25 trapezoidal jog: v_peak = (4/3) * dq / T
     #    J3 45 deg (0.7854 rad) at T=0.85 s -> v_tcp = (4/3)*(0.7854/0.85)*0.3125 = 0.3850 m/s <= 0.40 m/s!
-    #    J2 30 deg (0.5236 rad) at T=0.90 s -> v_tcp = (4/3)*(0.5236/0.90)*0.4738 = 0.3675 m/s <= 0.40 m/s!
+    #    J2 30 deg (0.5236 rad) at T=1.15 s -> v_tcp = (4/3)*(0.5236/1.15)*0.4738 = 0.2876 m/s <= 0.40 m/s!
     j3_sls_trap_s = 0.85
     j3_sls_quintic_s = 1.20
     j2_sls_trap_s = 1.15
@@ -597,29 +626,30 @@ def run_zvd_belt_flex_study() -> dict[str, Any]:
             )
         )
 
-    # 3. 0 g payload run with payload-scheduled shaper
-    core_runs["j3_0g_sls_trap_zvd_plus_belt_ff_amt21"] = asdict(
-        simulate_elastic_axis(
-            mode="zvd_plus_belt_ff_amt21",
-            axis="J3_elbow",
-            payload_g=0,
-            i_motor=IA_J3_KGM2,
-            i_link=i_l3_0,
-            k_theta_actual=NOMINAL_K_THETA_NM_RAD["J3"],
-            k_theta_hat=NOMINAL_K_THETA_NM_RAD["J3"],
-            zeta_actual=NOMINAL_ZETA,
-            tau_grav_peak_nm=GRAV_0G_NM["J3"],
-            tau_cap_nm=HOT_CAPS_NM["J3"],
-            tcp_lever_m=J3_TCP_LEVER_M,
-            gear_ratio=N_J3_TOTAL,
-            q_start_deg=-45.0,
-            q_end_deg=0.0,
-            move_s=j3_sls_trap_s,
-            profile="trapezoidal",
-            total_s=2.4,
-            shaper_fn_hz=fn_j3_0_nom,
+    # 3. 0 g payload paired baseline vs payload-scheduled ZVD+AMT21 runs
+    for mode_0g in ("baseline_unshaped_motor_pd", "zvd_plus_belt_ff_amt21"):
+        core_runs[f"j3_0g_sls_trap_{mode_0g}"] = asdict(
+            simulate_elastic_axis(
+                mode=mode_0g,
+                axis="J3_elbow",
+                payload_g=0,
+                i_motor=IA_J3_KGM2,
+                i_link=i_l3_0,
+                k_theta_actual=NOMINAL_K_THETA_NM_RAD["J3"],
+                k_theta_hat=NOMINAL_K_THETA_NM_RAD["J3"],
+                zeta_actual=NOMINAL_ZETA,
+                tau_grav_peak_nm=GRAV_0G_NM["J3"],
+                tau_cap_nm=HOT_CAPS_NM["J3"],
+                tcp_lever_m=J3_TCP_LEVER_M,
+                gear_ratio=N_J3_TOTAL,
+                q_start_deg=-45.0,
+                q_end_deg=0.0,
+                move_s=j3_sls_trap_s,
+                profile="trapezoidal",
+                total_s=2.4,
+                shaper_fn_hz=fn_j3_0_nom,
+            )
         )
-    )
 
     # 4. Robustness sweep over empirical K_theta uncertainty [80..320 N*m/rad] (+-40% & 2x extremes)
     #    with FIXED nominal shaper (fn_j3_500_nom) & nominal K_hat = 160 N*m/rad (worst-case mistuning!)
@@ -682,6 +712,7 @@ def run_zvd_belt_flex_study() -> dict[str, Any]:
                 1,
             ),
             "zvd_amt21_peak_torque_nm": ctrl_r.peak_torque_nm,
+            "zvd_amt21_torque_saturated": ctrl_r.torque_saturated,
             "zvd_amt21_peak_twist_deg": ctrl_r.peak_elastic_twist_deg,
             "false_sto_trip": ctrl_r.slip_observer_tripped,
         })
@@ -797,12 +828,12 @@ def run_zvd_belt_flex_study() -> dict[str, Any]:
     shaper_j1 = design_zvd_shaper(fn_j1_screen_hz, 0.08)
 
     _, q1_cub, qd1_cub, qdd1_cub = build_trajectory(0.0, math.pi / 2.0, move_s=2.80, total_s=3.40, profile="cubic")
-    qd1_cub_zvd = convolve_zvd_signal(qd1_cub, shaper_j1)
-    qdd1_cub_zvd = convolve_zvd_signal(qdd1_cub, shaper_j1)
+    qd1_cub_zvd = convolve_zvd_signal(qd1_cub, shaper_j1, pad_value=0.0)
+    qdd1_cub_zvd = convolve_zvd_signal(qdd1_cub, shaper_j1, pad_value=0.0)
 
     _, q1_quin, qd1_quin, qdd1_quin = build_trajectory(0.0, math.pi / 2.0, move_s=3.50, total_s=4.10, profile="quintic")
-    qd1_quin_zvd = convolve_zvd_signal(qd1_quin, shaper_j1)
-    qdd1_quin_zvd = convolve_zvd_signal(qdd1_quin, shaper_j1)
+    qd1_quin_zvd = convolve_zvd_signal(qd1_quin, shaper_j1, pad_value=0.0)
+    qdd1_quin_zvd = convolve_zvd_signal(qdd1_quin, shaper_j1, pad_value=0.0)
 
     j1_sls_check = {
         "m11_500g_kgm2": m11_500,
@@ -826,8 +857,8 @@ def run_zvd_belt_flex_study() -> dict[str, Any]:
         ),
     }
 
-    # 8. Minimum required empirical J3 belt stiffness to keep >= 0.7 deg static false-trip margin under 500 g
-    k_j3_min_for_sto_margin = GRAV_500G_NM["J3"] / math.radians(SLIP_OBSERVER_TRIP_DEG - 0.7)
+    # 8. Conservative upper-rounded minimum required empirical J3 belt stiffness for >= 0.700 deg STO margin
+    k_j3_min_for_sto_margin = math.ceil((GRAV_500G_NM["J3"] / math.radians(SLIP_OBSERVER_TRIP_DEG - 0.7)) * 10.0) / 10.0
 
     # Machine-checkable invariants
     invariants = {
@@ -906,7 +937,8 @@ def run_zvd_belt_flex_study() -> dict[str, Any]:
             "amt21_lsb_tcp_j3_mm": round(AMT21_LSB_RAD * J3_TCP_LEVER_M * 1000.0, 4),
             "rs485_delay_ms": RS485_DELAY_STEPS,
             "slip_observer_sto_trip_deg": SLIP_OBSERVER_TRIP_DEG,
-            "min_j3_belt_stiffness_for_0p7deg_sto_margin_nm_rad": round(k_j3_min_for_sto_margin, 1),
+            "min_j3_belt_stiffness_for_0p7deg_sto_margin_nm_rad": k_j3_min_for_sto_margin,
+            "model_scope_note": "Decoupled single-axis 2-mass elastic-joint screening with causal 80 Hz LPF motor velocity from delayed 14-bit AMT212D-V (zero plant-state peeking); J2 omits coaxial J3 elastic cross-stiffness (+c^2*K_theta3) & M_23 inertial coupling and uses locked-motor fn=sqrt(K/I_L)/(2*pi). Empirical closed-loop modes are BENCH_TBD.",
         },
         "zvd_shapers": {
             "J3_500g_nominal": {
@@ -972,6 +1004,9 @@ def render_markdown(data: dict[str, Any]) -> str:
     b_j3_v = cb["j3_500g_sls_trap_baseline_unshaped_motor_pd"]["residual_vib_tcp_pk2pk_mm"]
     c_j3_v = cb["j3_500g_sls_trap_zvd_plus_belt_ff_amt21"]["residual_vib_tcp_pk2pk_mm"]
     red_j3_pct = 100.0 * (1.0 - c_j3_v / max(1e-6, b_j3_v))
+    b_j2_v = cb["j2_500g_sls_trap_baseline_unshaped_motor_pd"]["residual_vib_tcp_pk2pk_mm"]
+    c_j2_v = cb["j2_500g_sls_trap_zvd_plus_belt_ff_amt21"]["residual_vib_tcp_pk2pk_mm"]
+    red_j2_pct = 100.0 * (1.0 - c_j2_v / max(1e-6, b_j2_v))
 
     lines: list[str] = [
         "# TX-101 Stage-2 `Concept C-Rev2.11` — ZVD Input Shaping & Dual-Encoder Belt-Flex Feedforward Study (`G12`/`G14`)",
@@ -987,8 +1022,9 @@ def render_markdown(data: dict[str, Any]) -> str:
         "TX-101 `Concept C-Rev2.11` already mounts **dual `14-bit` `AMT212D-V` encoders** on its belt-driven coaxial axes (`j2_enc, j3_enc` on the motor rear shafts + `j2_out_enc, j3_out_enc` on the joint output shafts, polled at `1 kHz` over `2 Mbaud` RS-485 at `36.0%` active 4-enc / `54.01%` 6-enc bus utilization; `0.02197°` output LSB = `0.120 mm` TCP at `J3`). Without modifying any CAD part or adding hardware BOM cost, combining **Singer-Seering ZVD (Zero Vibration & Derivative) 3-impulse input shaping** (applied jointly to the link trajectory and gravity-windup motor feedforward) with **band-limited `AMT212D-V` output-shaft residual feedback** solves two real belt-drivetrain problems simultaneously:",
         "",
         f"1. **Static `500 g` Payload Belt Droop Eliminated (`> 98%` reduction):** Under `500 g` outstretched (`τ_J3 = 2.954 N·m`, `τ_J2 = 3.801 N·m`), motor-only PD suffers **`{cb['j3_500g_sls_trap_baseline_unshaped_motor_pd']['steady_state_tcp_err_mm']:.2f} mm`** (`J3`) and **`{cb['j2_500g_sls_trap_baseline_unshaped_motor_pd']['steady_state_tcp_err_mm']:.2f} mm`** (`J2`) of static TCP droop at nominal screening stiffness (`160 / 280 N·m/rad`, `BENCH_TBD`). ZVD-shaped windup feedforward + `1 kHz` `14-bit` `AMT212D-V` outer-loop trim pulls steady error down to **`{cb['j3_500g_sls_trap_zvd_plus_belt_ff_amt21']['steady_state_tcp_err_mm']:.3f} mm`** (`J3`) and **`{cb['j2_500g_sls_trap_zvd_plus_belt_ff_amt21']['steady_state_tcp_err_mm']:.3f} mm`** (`J2`).",
-        f"2. **Post-Move Residual Tip Ringing Crushed (`{red_j3_pct:.1f}%` reduction on SLS jog):** On the SLS-compliant `0.85 s` `45°` `500 g` trapezoidal elbow move (`0.385 m/s <= 0.40 m/s`), ZVD + shaped windup FF + active twist damping drops post-move TCP peak-to-peak ringing from **`{b_j3_v:.2f} mm`** down to **`{c_j3_v:.2f} mm`** (analytical Singer-Seering ZVD suppression **`> 95%`** across `±15%` frequency / `±30%` stiffness and **`> 91%`** across `±20%` frequency / `±40%` stiffness) while strictly preserving convexity (`∑A_i = 1`, `A_i > 0`) so ISO/TS 15066 `0.40 m/s` SLS speed caps are never exceeded.",
-        f"3. **`G2/G3` Hardware Acceptance Floor & `G12` Trajectory-Profile Catch:** Keeping `>= 0.7°` static false-trip margin below the non-bypassable `2.5°` STO latch under `500 g` requires empirical elbow belt+gearbox torsional stiffness **`K_θ,J3 >= {pa['min_j3_belt_stiffness_for_0p7deg_sto_margin_nm_rad']:.1f} N·m/rad`** (`80 N·m/rad` drops static margin to `+0.384°`, whereas `96..224 N·m/rad` keeps `>= 0.737°` margin with zero false STO trips). On `J1`, `90°` `0.40 m/s` SLS requires `>= 2.80 s` for **cubic** profiles (`1.5·Δq/T`) and **`>= 3.50 s`** for **quintic minimum-jerk** profiles (`1.875·Δq/T`).",
+        f"2. **Post-Move Residual Tip Ringing Crushed (`{red_j3_pct:.1f}%` `J3` / `{red_j2_pct:.1f}%` `J2` on SLS jogs):** On the SLS-compliant `0.85 s` `45°` `500 g` trapezoidal elbow move (`0.385 m/s <= 0.40 m/s`), ZVD + shaped windup FF + causal `AMT212D-V` velocity/twist damping drops post-move TCP peak-to-peak ringing from **`{b_j3_v:.2f} mm`** down to **`{c_j3_v:.2f} mm`** (`{red_j3_pct:.1f}%`; `J2` `1.15 s` SLS trap: **`{b_j2_v:.2f} → {c_j2_v:.2f} mm`**, `{red_j2_pct:.1f}%`; analytical Singer-Seering ZVD suppression **`> 95%`** across `±15%` frequency / `±30%` stiffness and **`> 91%`** across `±20%` frequency / `±40%` stiffness) while strictly preserving convexity (`∑A_i = 1`, `A_i > 0`) so ISO/TS 15066 `0.40 m/s` SLS speed caps are never exceeded.",
+        f"3. **`G2/G3` Hardware Acceptance Floor & `G12` Trajectory-Profile Catch:** Keeping `>= 0.70°` static false-trip margin below the non-bypassable `2.5°` STO latch under `500 g` requires empirical elbow belt+gearbox torsional stiffness **`K_θ,J3 >= {pa['min_j3_belt_stiffness_for_0p7deg_sto_margin_nm_rad']:.1f} N·m/rad`** (`80 N·m/rad` drops static margin to `+0.384°`, whereas `96..224 N·m/rad` keeps `>= 0.737°` margin with zero false STO trips). On `J1`, `90°` `0.40 m/s` SLS requires `>= 2.80 s` for **cubic** profiles (`1.5·Δq/T`) and **`>= 3.50 s`** for **quintic minimum-jerk** profiles (`1.875·Δq/T`).",
+        f"4. **Modeling Scope Honesty Note:** {pa['model_scope_note']}",
         "",
         "---",
         "",
@@ -1018,6 +1054,7 @@ def render_markdown(data: dict[str, Any]) -> str:
         ("`J2` 500 g `30°` SLS Trap (`1.15 s`)", "j2_500g_sls_trap_baseline_unshaped_motor_pd"),
         ("`J2` 500 g `30°` SLS Trap (`1.15 s`)", "j2_500g_sls_trap_zvd_motor_pd"),
         ("`J2` 500 g `30°` SLS Trap (`1.15 s`)", "j2_500g_sls_trap_zvd_plus_belt_ff_amt21"),
+        ("`J3` 0 g `45°` SLS Trap (`0.85 s`)", "j3_0g_sls_trap_baseline_unshaped_motor_pd"),
         ("`J3` 0 g `45°` SLS Trap (`0.85 s`)", "j3_0g_sls_trap_zvd_plus_belt_ff_amt21"),
     ]
     for label, key in ordered_keys:
@@ -1037,12 +1074,13 @@ def render_markdown(data: dict[str, Any]) -> str:
         "",
         "## 4. `±40%` & `2×` Stiffness Uncertainty Sweep (`J3` SLS Trap `500 g`, Fixed Nominal `K_hat = 160 N·m/rad`)",
         "",
-        "| Actual `K_θ` (`N·m/rad`) | `K / K_nom` | Actual `f_n` (`Hz`) | Static `500 g` Twist (`deg`) | Margin Below `2.5°` STO (`deg`) | Baseline SS Err (`mm`) | ZVD+AMT21 SS Err (`mm`) | Baseline Vib (`mm`) | ZVD+AMT21 Vib (`mm`) | Vib Reduction | False STO Trip |",
-        "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Actual `K_θ` (`N·m/rad`) | `K / K_nom` | Actual `f_n` (`Hz`) | Static `500 g` Twist (`deg`) | Margin Below `2.5°` STO (`deg`) | Baseline SS Err (`mm`) | ZVD+AMT21 SS Err (`mm`) | Baseline Vib (`mm`) | ZVD+AMT21 Vib (`mm`) | Vib Reduction | Peak τ (`N·m`) / Sat | False STO Trip |",
+        "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for row in data["j3_stiffness_uncertainty_sweep"]:
+        sat_lbl = "SAT" if row["zvd_amt21_torque_saturated"] else "ok"
         lines.append(
-            f"| `{row['k_theta_actual_nm_rad']:.0f}` | `{row['k_ratio_vs_nom']:.2f}×` | `{row['fn_actual_hz']:.2f}` | `{row['static_500g_twist_deg']:.3f}°` | `{row['margin_below_2p5deg_sto_deg']:+.3f}°` | `{row['baseline_ss_tcp_err_mm']:.2f}` | `{row['zvd_amt21_ss_tcp_err_mm']:.3f}` | `{row['baseline_vib_tcp_mm']:.2f}` | `{row['zvd_amt21_vib_tcp_mm']:.2f}` | `{row['vib_reduction_pct']:.1f}%` | `{row['false_sto_trip']}` |"
+            f"| `{row['k_theta_actual_nm_rad']:.0f}` | `{row['k_ratio_vs_nom']:.2f}×` | `{row['fn_actual_hz']:.2f}` | `{row['static_500g_twist_deg']:.3f}°` | `{row['margin_below_2p5deg_sto_deg']:+.3f}°` | `{row['baseline_ss_tcp_err_mm']:.2f}` | `{row['zvd_amt21_ss_tcp_err_mm']:.3f}` | `{row['baseline_vib_tcp_mm']:.2f}` | `{row['zvd_amt21_vib_tcp_mm']:.2f}` | `{row['vib_reduction_pct']:.1f}%` | `{row['zvd_amt21_peak_torque_nm']:.3f} ({sat_lbl})` | `{row['false_sto_trip']}` |"
         )
 
     lines += [
@@ -1067,7 +1105,7 @@ def render_markdown(data: dict[str, Any]) -> str:
         f"  - Instantaneous `3.0°` encoder/registration slip at `t = 0.500 s`: STO trips at **`t = {fj_reg['sto_trip_time_s']:.4f} s`** (**`{fj_reg['detection_latency_ms']:.1f} ms`**, `<= 2 ms`).",
         f"  - Dynamic `1-tooth` (`8.18°` on `44T` `426-3MGT-15`) mechanical belt jump under `500 g` load at `t = 0.500 s`: STO trips at **`t = {fj_1t['sto_trip_time_s']:.4f} s`** (**`{fj_1t['detection_latency_ms']:.1f} ms`**, `<= 20 ms`), cutting motor torque to `0 N·m` ahead of `SWB-01` engagement.",
         "- **Required `G2/G3/G12` Bench Identification Before Hardware Gain Lock (`BENCH_TBD`):**",
-        "  1. Lock `SWB-01` brakes at `q = (0, 0, 0)` and apply `0..3.0 N·m` dead-weight torque steps at the forearm while logging `AMT212D-V` deflection to measure empirical `K_θ,J2` and `K_θ,J3` (require **`K_θ,J3 >= 94.0 N·m/rad`** at working belt tension to preserve `>= 0.7°` static STO margin under `500 g`).",
+        f"  1. Lock `SWB-01` brakes at `q = (0, 0, 0)` and apply `0..3.0 N·m` dead-weight torque steps at the forearm while logging `AMT212D-V` deflection to measure empirical `K_θ,J2` and `K_θ,J3` (require **`K_θ,J3 >= {pa['min_j3_belt_stiffness_for_0p7deg_sto_margin_nm_rad']:.1f} N·m/rad`** at working belt tension to preserve `>= 0.70°` static STO margin under `500 g`).",
         "  2. Run impulse-hammer / chirp ring-down tests at `0 g` and `500 g` to fit empirical `(f_n, ζ)` and populate the two-point payload-scheduled ZVD table in `G12/G14` firmware.",
         "  3. Re-verify `G4/G9` hardware PL d SLS/STO independently of firmware shaping (`SIM_SCREENING_ONLY`; `G2–G15` remain `OPEN`).",
         "",
