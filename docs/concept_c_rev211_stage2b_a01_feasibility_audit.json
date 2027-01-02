@@ -1,0 +1,280 @@
+{
+  "schema": "tx101_stage2b_a01_feasibility_audit_v1",
+  "status": "SIM_SCREENING_ONLY",
+  "open_gates": "G2-G15 OPEN",
+  "stage2_full_metal_ready": false,
+  "frozen_cad_churn_lines": 0,
+  "recommendation": "RECOMMEND A01 (143/198, c=28/40=0.70, b3=18/48 w/ stock 372-3MGT-09 + 390-3MGT-15, J1=18/66 zero CD churn) as the preferred post-PR #7 Stage-2B OCCT rebuild over B03: live 99-solid OCCT + MuJoCo 4.2.0 delivers -13.9 pts J2 hot torque (82.3% -> 68.4%), balanced J2/J3 (68.4%/69.2%), -3.3 W I^2*R dome heat (34.3 -> 31.0 W), +9.2% min 3MGT working FoS (1.63x -> 1.78x), 36.8% less elbow idler slot travel (5.641 -> 3.566 mm) & 5.76 mm lower blister clearing stock f_sh_x0=50.5 mm at q3=-115 deg (+2.2217 mm), 0.0000 mm^3 across all 4851 zero-pose + 34146 ROM pairs, 3/3 zero-weld tasks, and 75/99 (75.8%) unchanged solids \u2014 with honest real-B-Rep trade-offs: +15.77 N higher H3 unreduced (264.62 <= 280 N), tighter G2/G3 elbow stiffness floor K_theta,J3 >= 102.4 N*m/rad (vs 94.1), and mandatory 372-3MGT-09 base belt (369-3MGT-09 falsified at ISO 13050 -0.50 mm).",
+  "baseline_rev211_anchor": {
+    "L1_L2_mm": [
+      161.3,
+      182.0
+    ],
+    "full_reach_mm": 473.8,
+    "coaxial_coupling_c": 0.5455,
+    "j2_hot_pct": 82.3,
+    "j3_hot_pct": 66.1,
+    "min_belt_fos": 1.63,
+    "swb01_j2_j3_fos": [
+      2.84,
+      3.72
+    ],
+    "dome_heat_w": 34.3,
+    "h3_unred_n": 248.85,
+    "total_robot_kg": 10.244
+  },
+  "belt_and_idler_audit": {
+    "j3_base_belt_18t_48t": {
+      "c_base_mm": 134.1343,
+      "r_18t_mm": 8.5944,
+      "r_48t_mm": 22.9183,
+      "open_pitch_mm": 368.7996,
+      "catalog_candidates": {
+        "366-3MGT-09": {
+          "nominal_slack_mm": -2.8,
+          "iso13050_short_long_cd_slack_mm": -3.399,
+          "iso13050_long_short_cd_slack_mm": -2.2,
+          "iso13050_mountable": false
+        },
+        "369-3MGT-09": {
+          "nominal_slack_mm": 0.2,
+          "iso13050_short_long_cd_slack_mm": -0.399,
+          "iso13050_long_short_cd_slack_mm": 0.8,
+          "iso13050_mountable": false
+        },
+        "372-3MGT-09": {
+          "nominal_slack_mm": 3.2,
+          "iso13050_short_long_cd_slack_mm": 2.601,
+          "iso13050_long_short_cd_slack_mm": 3.8,
+          "iso13050_mountable": true
+        }
+      },
+      "recommended_belt": "372-3MGT-09",
+      "falsified_belt": "369-3MGT-09 (-0.300 mm unmountable at ISO 13050 -0.50 mm short belt + +0.05 mm CD)",
+      "idler_roller_od_mm": 18.0,
+      "idler_local_xi_mm": 67.0,
+      "idler_local_z_tangent_mm": 25.787,
+      "idler_local_z_nom_mm": 11.222,
+      "idler_local_z_wc_range_mm": [
+        9.925,
+        12.648
+      ],
+      "idler_wc_travel_mm": 2.723,
+      "idler_turret_xz_nom_mm": [
+        33.56,
+        156.79
+      ],
+      "idler_turret_xz_wc_lo_mm": [
+        32.35,
+        156.34
+      ],
+      "idler_turret_xz_wc_hi_mm": [
+        34.9,
+        157.27
+      ],
+      "bottom_span_clearance_wc_mm": 13.76,
+      "guard_outer_r_vs_dome_lid_mm": 121.34,
+      "dome_lid_rim_limit_mm": 129.8,
+      "stays_inside_dome_lid_rim": true,
+      "deflected_wrap_and_tim_nom": {
+        "p1_wrap_deg": 180.15,
+        "p1_tim": 9.01,
+        "p2_wrap_deg": 205.46,
+        "p2_tim": 27.39,
+        "idler_wrap_deg": 25.61
+      },
+      "passes_6t_min_mesh": true
+    },
+    "j3_elbow_belt_28t_40t": {
+      "l1_mm": 143.0,
+      "r_28t_mm": 13.369,
+      "r_40t_mm": 19.0986,
+      "open_pitch_mm": 388.2296,
+      "recommended_belt": "390-3MGT-15",
+      "nominal_slack_mm": 1.77,
+      "iso13050_short_long_cd_slack_mm": 1.17,
+      "iso13050_long_short_cd_slack_mm": 2.37,
+      "idler_roller_od_mm": 18.0,
+      "idler_xi_mm": 95.0,
+      "idler_z_tangent_mm": 27.087,
+      "idler_z_nom_mm": 16.629,
+      "idler_z_wc_range_mm": [
+        15.002,
+        18.568
+      ],
+      "idler_wc_travel_mm": 3.566,
+      "rev211_s3_wc_travel_mm": 5.641,
+      "travel_reduction_vs_rev211_pct": 36.8,
+      "blister_top_lower_than_rev211_mm": 5.76,
+      "bottom_span_clearance_wc_mm": 20.19,
+      "deflected_wrap_and_tim_nom": {
+        "p1_wrap_deg": 181.73,
+        "p1_tim": 14.13,
+        "p2_wrap_deg": 197.98,
+        "p2_tim": 22.0,
+        "idler_wrap_deg": 19.71
+      },
+      "passes_6t_min_mesh": true
+    }
+  },
+  "live_occt_brep_audit": {
+    "solid_count": 99,
+    "all_single_manifold": true,
+    "non_single_manifold_parts": [],
+    "total_robot_kg": 10.2819,
+    "zero_pose_pairs_checked": 4851,
+    "zero_pose_clashes_mm3": {},
+    "rom_9pose_pairs_checked": 34146,
+    "rom_9pose_clashes_mm3": {},
+    "iso13050_elbow_corner_clashes_mm3": {
+      "short_389p5_long_cd_143p05": 0,
+      "nom_390p0_nom_cd_143p00": 0,
+      "long_390p5_short_cd_142p95": 0
+    },
+    "all_poses_interference_free": true,
+    "min_3d_clear_elbow_guard_to_f_shell_hi_q3_neg115_mm": 2.2217,
+    "min_3d_clear_elbow_guard_to_f_shell_lo_q3_pos115_mm": 8.9646,
+    "clears_stock_f_sh_x0_50p5mm_without_trim": true,
+    "forearm_f_cross_tie_x_mm": 68.0,
+    "forearm_max_unbraced_spine_span_mm": 60.0,
+    "forearm_vierendeel_stiffness_gain_x": 6.68,
+    "link_masses_kg": {
+      "base": 1.9538,
+      "turret": 6.8427,
+      "upper": 0.5294,
+      "fore": 0.5563,
+      "wrist": 0.3997
+    }
+  },
+  "live_mujoco_physics_audit": {
+    "engine": "MuJoCo 4.2.0",
+    "coaxial_coupling_c": 0.7,
+    "n_j2_total": 54.0,
+    "n_j3_total": 57.1429,
+    "full_reach_mm": 471.5,
+    "worst_case_j2_coupled_drive_500g_nm": 3.159,
+    "j2_cont_hot_65c_amb_nm": 4.62,
+    "j2_hot_utilization_pct": 68.4,
+    "worst_case_j3_drive_500g_nm": 3.216,
+    "j3_cont_hot_65c_amb_nm": 4.645,
+    "j3_hot_utilization_pct": 69.2,
+    "worst_case_j4_500g_nm": 0.89,
+    "j4_hot_utilization_pct": 78.8,
+    "swb01_j2_hold_nm": 10.8,
+    "swb01_j2_fos": 3.42,
+    "swb01_j3_hold_nm": 11.43,
+    "swb01_j3_fos": 3.55,
+    "belt_working_fos": {
+      "j2_9mm_static_n": 91.9,
+      "j2_9mm_fos": 1.96,
+      "j3_base_9mm_static_n": 98.2,
+      "j3_base_9mm_fos": 1.83,
+      "j3_elbow_15mm_static_n": 168.4,
+      "j3_elbow_15mm_fos": 1.78,
+      "min_belt_fos": 1.78
+    },
+    "dome_heat_i2r_screening_w": 31.0,
+    "dome_heat_savings_vs_rev211_w": 3.3,
+    "m11_j1_500g_kgm2": 0.27666,
+    "tau_j1_1p00s_nm": 2.607,
+    "tau_j1_1p10s_nm": 2.155,
+    "tau_j1_2p80s_cubic_sls_nm": 0.333,
+    "tau_j1_3p50s_quintic_sls_nm": 0.205,
+    "h3_hand_3d_reduced_0p40mps_n": 84.85,
+    "h3_nonsingular_unreduced_0p40mps_n": 264.62,
+    "h3_pinch_z_0p15mps_n": 100.34,
+    "h3_head_3d_0p15mps_n": 121.86,
+    "h3_pass_all_zones": true,
+    "tip_margin_static_0g_mm": 107.3,
+    "tip_margin_static_500g_mm": 86.76,
+    "wegiel30_a8_reach_check": {
+      "a8_radius_mm": 413.55,
+      "ik_err_mm": 0.0,
+      "q_deg": [
+        0.0,
+        9.7,
+        7.92,
+        32.38,
+        0.0
+      ],
+      "j2_static_0g_nm": 1.914,
+      "j2_static_0g_hot_pct": 41.4,
+      "j3_static_0g_nm": 1.473,
+      "j3_static_0g_hot_pct": 31.7,
+      "reachable_inside_joint_limits": true
+    },
+    "zero_weld_3task_rollout": {
+      "mjEQ_WELD_active": 0,
+      "arm_illegal_contact_steps": 0,
+      "task1_cube_pass": true,
+      "task1_cube_xy_err_mm": 0.62,
+      "task2_pin_pass": true,
+      "task2_pin_xy_err_mm": 2.44,
+      "task3_500g_lift_pass": true,
+      "task3_500g_peak_z_mm": 97.29,
+      "all_3_tasks_pass": true
+    }
+  },
+  "zvd_and_sto_transfer": {
+    "coaxial_coupling_c_rev211": 0.5455,
+    "coaxial_coupling_c_a01": 0.7,
+    "n_j3_rev211": 55.0,
+    "n_j3_a01": 57.1429,
+    "one_tooth_belt_jump_deg_rev211": 8.18,
+    "one_tooth_belt_jump_deg_a01": 9.0,
+    "elbow_belt_stiffness_scale_a01_vs_rev211": 0.932,
+    "k_theta_j3_sto_floor_rev211_nm_rad": 94.1,
+    "k_theta_j3_sto_floor_a01_nm_rad": 102.4,
+    "sto_margin_note": "A01's 40T elbow pulley + 143 mm span scales passive belt torsional stiffness by 0.932x while raising worst-case 500 g J3 torque to 3.216 N*m, lifting the empirical G2/G3 STO stiffness floor from 94.1 to 102.4 N*m/rad (+8.8% tighter; empirical K_theta remains BENCH_TBD in G2/G3; firmware r3 equation must update c=0.70, N_J3=57.1429)."
+  },
+  "part_churn_99_inventory": {
+    "total_solids": 99,
+    "a01_unchanged_count": 75,
+    "a01_modified_or_repositioned_count": 24,
+    "a01_unchanged_pct": 75.8,
+    "base_unchanged": "12/12 (ZERO J1 CD churn vs B03's +4.5 mm J1 18T/72T CD shift)",
+    "wrist_gripper_unchanged": "24/24 (ZERO wrist/gripper churn)",
+    "turret_modified_4_of_37": [
+      "j3_pinion",
+      "j3_base_belt",
+      "j3_base_idler",
+      "j3_belt_guard"
+    ],
+    "upper_modified_10_of_14": [
+      "j3_in_48t (replaces j3_in_40t)",
+      "j3_coax_28t (replaces j3_coax_24t)",
+      "u_spine_pos",
+      "u_spine_neg",
+      "u_cross_tie",
+      "j3_upper_belt",
+      "j3_elbow_idler",
+      "j3_elbow_belt_guard",
+      "u_shell_hi",
+      "u_shell_lo"
+    ],
+    "fore_modified_or_repositioned_10_of_12": [
+      "j3_pulley_40t (replaces j3_pulley_44t)",
+      "f_spine_pos",
+      "f_spine_neg",
+      "f_cross_tie",
+      "j4_motor (repositioned +16.0 mm)",
+      "j4_thermal_saddle (repositioned +16.0 mm)",
+      "j4_bevel_pinion (repositioned +16.0 mm)",
+      "j4_bevel_guard (repositioned +16.0 mm)",
+      "f_shell_hi",
+      "f_shell_lo"
+    ],
+    "b03_extra_j1_churn_note": "Candidate B03 (J1=18T/72T = 90T at m=1.5) shifts J1 center distance by +4.5 mm (63.0 -> 67.5 mm), forcing rework on base_plate, j1_cradle, j1_vert_brg_tower, j1_spur_66t->72t, and spindle clearances for negligible dynamic benefit because ISO/TS 15066 0.40 m/s SLS already caps J1 slew at >=2.80 s cubic."
+  },
+  "invariants": {
+    "all_99_solids_single_manifold": true,
+    "zero_pose_and_9_rom_and_3_belt_corners_interference_free": true,
+    "j3_base_369_falsified_and_372_iso13050_mountable": true,
+    "j3_elbow_390_iso13050_mountable_and_lower_travel_than_rev211": true,
+    "stock_f_shell_50p5mm_clears_a01_blister_at_q3_neg115": true,
+    "j2_j3_j4_within_hot_65c_caps_and_j2_drops_over_13p5pts": true,
+    "all_3_belts_fos_ge_1p75_and_h3_all_zones_pass": true,
+    "wegiel30_a8_reachable_and_3task_zero_weld_pass": true
+  },
+  "all_invariants_pass": true
+}
