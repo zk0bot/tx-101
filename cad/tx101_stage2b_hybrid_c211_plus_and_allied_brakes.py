@@ -368,6 +368,7 @@ def _verify_hybrid_c211_plus_occt_and_mujoco() -> tuple[dict[str, Any], dict[str
 
         base_corner_clashes: dict[str, float] = {}
         base_corner_clear: dict[str, float] = {}
+        turret_other = {k: s for k, s in turret.items() if k not in ("j3_base_belt", "j3_base_idler")}
         for cname, zc, cc, (ixc, izc) in (
             ("short_long_cd", z_b_hi, c_base + A01.CD_TOL_MM, (ix_hi, iz_hi)),
             ("nominal", z_b_nom, c_base, (ix_b, iz_b)),
@@ -381,12 +382,8 @@ def _verify_hybrid_c211_plus_occt_and_mujoco() -> tuple[dict[str, Any], dict[str
                 + bd.Location((0.5 * (ixc + stem_x), -107.0, izc)) * bd.Box(abs(stem_x - ixc) + 5.0, 3.6, 7.0)
                 + bd.Location((stem_x, -107.0, 0.5 * (59.2 + izc))) * bd.Box(5.0, 3.6, izc - 59.2)
             )
-            cv = (
-                CAD._inter_mm3(b_tur, turret["j3_belt_guard"])
-                + CAD._inter_mm3(id_tur, turret["j3_belt_guard"])
-                + CAD._inter_mm3(b_tur, turret["dome_lid_pos"])
-                + CAD._inter_mm3(id_tur, turret["dome_lid_pos"])
-                + CAD._inter_mm3(b_tur, id_tur)
+            cv = CAD._inter_mm3(b_tur, id_tur) + sum(
+                CAD._inter_mm3(b_tur, s) + CAD._inter_mm3(id_tur, s) for s in turret_other.values()
             )
             base_corner_clashes[cname] = round(cv, 4)
             base_corner_clear[cname] = round(
@@ -395,6 +392,7 @@ def _verify_hybrid_c211_plus_occt_and_mujoco() -> tuple[dict[str, Any], dict[str
 
         elbow_corner_clashes: dict[str, float] = {}
         elbow_corner_clear: dict[str, float] = {}
+        upper_other = {k: s for k, s in upper.items() if k not in ("j3_upper_belt", "j3_elbow_idler")}
         for cname, zc, cc in (
             ("short_long_cd", z_e_hi, HYB_L1_MM + A01.CD_TOL_MM),
             ("nominal", z_e_nom, HYB_L1_MM),
@@ -406,11 +404,8 @@ def _verify_hybrid_c211_plus_occt_and_mujoco() -> tuple[dict[str, Any], dict[str
                 + CAD._cyl_y(-19.2, -0.5, 2.5, x=xi_e, z=zc)
                 + bd.Location((xi_e, -17.45, 0.5 * brk_top_z)) * bd.Box(7.0, 3.5, brk_top_z)
             )
-            cv = (
-                CAD._inter_mm3(eb, upper["j3_elbow_belt_guard"])
-                + CAD._inter_mm3(eid, upper["j3_elbow_belt_guard"])
-                + CAD._inter_mm3(eb, eid)
-                + CAD._inter_mm3(eb, upper["u_cross_tie"])
+            cv = CAD._inter_mm3(eb, eid) + sum(
+                CAD._inter_mm3(eb, s) + CAD._inter_mm3(eid, s) for s in upper_other.values()
             )
             elbow_corner_clashes[cname] = round(cv, 4)
             elbow_corner_clear[cname] = round(
@@ -516,12 +511,43 @@ def _verify_hybrid_c211_plus_occt_and_mujoco() -> tuple[dict[str, Any], dict[str
         "wrist_subassembly_inertial_properties": ws,
     }
 
-    prev_vals = (A01.A01_L1_MM, A01.A01_L2_MM, A01.A01_N_J3, A01.A01_R_J3_IN_48T_MM)
-    A01.A01_L1_MM, A01.A01_L2_MM, A01.A01_N_J3, A01.A01_R_J3_IN_48T_MM = HYB_L1_MM, HYB_L2_MM, HYB_N_J3, r2_b
+    prev_vals = (
+        A01.A01_L1_MM,
+        A01.A01_L2_MM,
+        A01.A01_COAX_C,
+        A01.A01_N_J2,
+        A01.A01_N_J3,
+        A01.A01_R_J2_72T_MM,
+        A01.A01_R_J3_IN_48T_MM,
+        A01.A01_R_J3_ELBOW_40T_MM,
+    )
+    (
+        A01.A01_L1_MM,
+        A01.A01_L2_MM,
+        A01.A01_COAX_C,
+        A01.A01_N_J2,
+        A01.A01_N_J3,
+        A01.A01_R_J2_72T_MM,
+        A01.A01_R_J3_IN_48T_MM,
+        A01.A01_R_J3_ELBOW_40T_MM,
+    ) = (HYB_L1_MM, HYB_L2_MM, HYB_COAX_C, HYB_N_J2, HYB_N_J3, 72 * 3.0 / (2.0 * math.pi), r2_b, r2_e)
     try:
         phys_res = A01._run_a01_mujoco_audit(cad_dict)
     finally:
-        A01.A01_L1_MM, A01.A01_L2_MM, A01.A01_N_J3, A01.A01_R_J3_IN_48T_MM = prev_vals
+        (
+            A01.A01_L1_MM,
+            A01.A01_L2_MM,
+            A01.A01_COAX_C,
+            A01.A01_N_J2,
+            A01.A01_N_J3,
+            A01.A01_R_J2_72T_MM,
+            A01.A01_R_J3_IN_48T_MM,
+            A01.A01_R_J3_ELBOW_40T_MM,
+        ) = prev_vals
+    phys_res["legacy_0p25nm_brake_key_note"] = (
+        "swb01_j2/j3_hold_nm keys represent a generic 0.25 N*m @ 0.80 eff reference brake (matching Miki BXW-02-10L); "
+        "STEPPERONLINE SWB-01 itself is flagged REPLACE_WITH_ALLIED_BRAKE in Section 2 & Section 4."
+    )
 
     max_windup_rad = math.radians(2.50 - 0.70)
     k_floor_nm_rad = math.ceil((phys_res["worst_case_j3_drive_500g_nm"] / max_windup_rad) * 10.0) / 10.0
@@ -608,49 +634,99 @@ def _verify_hybrid_c211_plus_occt_and_mujoco() -> tuple[dict[str, Any], dict[str
     return result, turret_stock, ip
 
 
+def _check_dual_brake_stack_occt(
+    turret_stock: dict[str, bd.Solid],
+    others: dict[str, bd.Solid],
+    od_mm: float,
+    total_brake_len_mm: float,
+) -> dict[str, Any]:
+    """Check BOTH j2 (-mx, -Y) and j3 (+mx, +Y) brake + rear encoder stacks separately against all turret solids."""
+    mx, mz = CAD.J23_X_OFF, CAD.J23_Z_MM
+    br = 0.5 * od_mm
+    y0, y1 = 67.7, 67.7 + total_brake_len_mm
+    e0, e1 = y1 + 0.3, y1 + 0.3 + CAD.J23_ENC_L
+
+    j3_brk = CAD._cyl_y(y0, y1, br, x=mx, z=mz)
+    j3_enc = CAD._cyl_y(e0, e1, CAD.J23_ENC_R, x=mx, z=mz)
+    j2_brk = CAD._cyl_y(-y1, -y0, br, x=-mx, z=mz)
+    j2_enc = CAD._cyl_y(-e1, -e0, CAD.J23_ENC_R, x=-mx, z=mz)
+
+    j3_brk_hits: dict[str, float] = {}
+    j3_enc_hits: dict[str, float] = {}
+    j2_brk_hits: dict[str, float] = {}
+    j2_enc_hits: dict[str, float] = {}
+    for k, s in others.items():
+        v3b = CAD._inter_mm3(j3_brk, s)
+        v3e = CAD._inter_mm3(j3_enc, s)
+        v2b = CAD._inter_mm3(j2_brk, s)
+        v2e = CAD._inter_mm3(j2_enc, s)
+        if v3b >= 1e-3:
+            j3_brk_hits[k] = round(v3b, 3)
+        if v3e >= 1e-3:
+            j3_enc_hits[k] = round(v3e, 3)
+        if v2b >= 1e-3:
+            j2_brk_hits[k] = round(v2b, 3)
+        if v2e >= 1e-3:
+            j2_enc_hits[k] = round(v2e, 3)
+
+    return {
+        "checked_live_occt": True,
+        "stack_end_abs_y_mm": round(e1, 2),
+        "j3_brake_min_clear_dome_wall_mm": round(float(j3_brk.distance(turret_stock["dome_pos_x"])), 2),
+        "j3_enc_min_clear_dome_wall_mm": round(float(j3_enc.distance(turret_stock["dome_pos_x"])), 2),
+        "j2_brake_min_clear_dome_wall_mm": round(float(j2_brk.distance(turret_stock["dome_neg_x"])), 2),
+        "j2_enc_min_clear_dome_wall_mm": round(float(j2_enc.distance(turret_stock["dome_neg_x"])), 2),
+        "j2_min_clear_fan_shroud_mm": round(min(float(j2_brk.distance(turret_stock["fan_shroud"])), float(j2_enc.distance(turret_stock["fan_shroud"]))), 2),
+        "min_clear_dome_wall_mm": round(min(
+            float(j3_brk.distance(turret_stock["dome_pos_x"])),
+            float(j3_enc.distance(turret_stock["dome_pos_x"])),
+            float(j2_brk.distance(turret_stock["dome_neg_x"])),
+            float(j2_enc.distance(turret_stock["dome_neg_x"])),
+        ), 2),
+        "min_clear_turret_deck_mm": round(min(
+            float(j3_brk.distance(turret_stock["turret_deck"])),
+            float(j2_brk.distance(turret_stock["turret_deck"])),
+        ), 2),
+        "min_clear_dome_lid_mm": round(min(
+            float(j3_brk.distance(turret_stock["dome_lid_pos"])),
+            float(j2_brk.distance(turret_stock["dome_lid_neg"])),
+        ), 2),
+        "j3_brake_interference_mm3": j3_brk_hits,
+        "j3_enc_interference_mm3": j3_enc_hits,
+        "j2_brake_interference_mm3": j2_brk_hits,
+        "j2_enc_interference_mm3": j2_enc_hits,
+        "fits_unmodified_272mm_dome": (
+            len(j3_brk_hits) == 0 and len(j3_enc_hits) == 0 and len(j2_brk_hits) == 0 and len(j2_enc_hits) == 0
+        ),
+    }
+
+
 def _audit_allied_brakes_live_occt(
     turret_stock: dict[str, bd.Solid],
     hyb_phys: dict[str, Any],
 ) -> dict[str, Any]:
-    """Live 3D OCCT packaging check of Allied holding brakes inside Ø272 mm dome + FoS & thermal impact."""
+    """Live 3D OCCT packaging check of Allied holding brakes (BOTH j2 & j3) inside Ø272 mm dome + FoS & thermal impact."""
     others = {k: v for k, v in turret_stock.items() if k not in ("j2_brake", "j3_brake", "j2_enc", "j3_enc")}
-    mx, mz = CAD.J23_X_OFF, CAD.J23_Z_MM
     tau_j2 = float(hyb_phys["worst_case_j2_coupled_drive_500g_nm"])
     tau_j3 = float(hyb_phys["worst_case_j3_drive_500g_nm"])
-    base_heat_w = float(hyb_phys["dome_heat_i2r_screening_w"])  # anchored with 2x 5.0 W SWB-01 baseline
+    # base_heat_w (30.9 W) anchors SWB-01 at 12 V PWM hold (2 x 1.25 W = 2.5 W; see tx101_concept_c_rev2_physics_audit.py:755).
+    # Subtract 2.5 W to get non-brake motor/controller heat, then add exact 24 V full-power (2*P) or 12 V PWM (0.5*P) brake load!
+    base_heat_12v_pwm_w = float(hyb_phys["dome_heat_i2r_screening_w"])
+    non_brake_heat_w = base_heat_12v_pwm_w - 2.50
 
     results: list[dict[str, Any]] = []
     for item in ALLIED_BRAKE_CATALOG:
         t_brk = float(item["static_torque_nm"])
+        p_ea = float(item["coil_power_w_each"])
         fos_j2 = round((t_brk * HYB_N_J2 * 0.80) / tau_j2, 2)
         fos_j3 = round((t_brk * HYB_N_J3 * 0.80) / tau_j3, 2)
-        # Steady-state dome heat delta at 100% rated coil power (24 V without PWM economizer; 2 brakes)
-        heat_delta_24v_w = round(2.0 * (float(item["coil_power_w_each"]) - 5.0), 2)
-        # With 12 V PWM hold economizer (25% coil power during hold), delta is 0.25x
-        heat_delta_12v_pwm_w = round(0.25 * heat_delta_24v_w, 2)
+        heat_24v_w = round(non_brake_heat_w + 2.0 * p_ea, 2)
+        heat_12v_pwm_w = round(non_brake_heat_w + 0.5 * p_ea, 2)
 
         occt_box: dict[str, Any]
         if item["od_mm"] is not None and item["body_len_mm"] is not None:
-            br = 0.5 * float(item["od_mm"])
             bl = float(item["body_len_mm"]) + float(item["adapter_len_mm"] or 0.0)
-            y0, y1 = 67.7, 67.7 + bl
-            e0, e1 = y1 + 0.3, y1 + 0.3 + CAD.J23_ENC_L
-            j3_brk = CAD._cyl_y(y0, y1, br, x=mx, z=mz)
-            j3_enc = CAD._cyl_y(e0, e1, CAD.J23_ENC_R, x=mx, z=mz)
-            hits: dict[str, float] = {}
-            for k, s in others.items():
-                v = CAD._inter_mm3(j3_brk, s) + CAD._inter_mm3(j3_enc, s)
-                if v >= 1e-3:
-                    hits[k] = round(v, 3)
-            occt_box = {
-                "checked_live_occt": True,
-                "stack_end_y_mm": round(e1, 2),
-                "min_clear_dome_wall_mm": round(min(float(j3_brk.distance(turret_stock["dome_pos_x"])), float(j3_enc.distance(turret_stock["dome_pos_x"]))), 2),
-                "min_clear_turret_deck_mm": round(float(j3_brk.distance(turret_stock["turret_deck"])), 2),
-                "min_clear_dome_lid_mm": round(float(j3_brk.distance(turret_stock["dome_lid_pos"])), 2),
-                "interference_mm3": hits,
-                "fits_unmodified_272mm_dome": len(hits) == 0,
-            }
+            occt_box = _check_dual_brake_stack_occt(turret_stock, others, float(item["od_mm"]), bl)
         else:
             occt_box = {
                 "checked_live_occt": False,
@@ -663,45 +739,59 @@ def _audit_allied_brakes_live_occt(
             "hybrid_c211_plus_fos_j2": fos_j2,
             "hybrid_c211_plus_fos_j3": fos_j3,
             "passes_2x_static_brake_fos": bool(fos_j2 >= 2.0 and fos_j3 >= 2.0),
-            "dome_heat_delta_24v_w": heat_delta_24v_w,
-            "dome_heat_delta_12v_pwm_w": heat_delta_12v_pwm_w,
-            "dome_heat_est_24v_w": round(base_heat_w + heat_delta_24v_w, 2),
-            "dome_heat_est_12v_pwm_w": round(base_heat_w + heat_delta_12v_pwm_w, 2),
+            "dome_heat_est_24v_full_w": heat_24v_w,
+            "dome_heat_est_12v_pwm_w": heat_12v_pwm_w,
+            "dome_heat_delta_vs_rev211_pwm_w": round(heat_12v_pwm_w - 34.3, 2),
             "occt_272mm_dome_audit": occt_box,
+        })
+
+    # Live KEB Combistop 08 Size 0B (Ø40.0 mm) axial length sweep L = 22..32 mm (both direct and +5 mm adapter)
+    keb_axial_sweep: list[dict[str, Any]] = []
+    for l_body in (22.0, 24.0, 26.0, 28.0, 30.0, 32.0):
+        c_dir = _check_dual_brake_stack_occt(turret_stock, others, 40.0, l_body)
+        c_adp = _check_dual_brake_stack_occt(turret_stock, others, 40.0, l_body + 5.0)
+        keb_axial_sweep.append({
+            "body_len_mm": l_body,
+            "direct_fits_272mm": c_dir["fits_unmodified_272mm_dome"],
+            "direct_min_dome_clear_mm": c_dir["min_clear_dome_wall_mm"],
+            "plus_5mm_adp_fits_272mm": c_adp["fits_unmodified_272mm_dome"],
+            "plus_5mm_adp_min_dome_clear_mm": c_adp["min_clear_dome_wall_mm"],
+            "plus_5mm_adp_enc_clash_mm3": c_adp["j3_enc_interference_mm3"],
         })
 
     return {
         "policy": "US + Allied Manufacturing (USA, USMCA, Japan, South Korea, EU, Taiwan; 0% China, zero REE chokepoint)",
+        "thermal_anchor_note": "HYBRID_C211_PLUS 30.9 W baseline includes 2x 1.25 W = 2.5 W brake hold power at 12 V PWM (28.4 W non-brake); full 24 V un-economized totals add 2*P_ea directly to 28.4 W.",
         "coo_catch_summary": "SWB-01 / SWB-03 originate from STEPPERONLINE (not Ogura) and must be replaced by verified Allied non-PM spring-applied brakes for Stage-2B 0% China compliance.",
         "candidates": results,
-        "recommended_primary_allied_272_dome": "KEB Combistop 08 Size 0B (0.30 N*m, 6.0 W, Germany/MN; 0.0000 mm^3 even with +5 mm adapter, J2/J3 FoS 3.84x/4.63x @ 0.80 eff) or Miki Pulley BXW-02-10L direct-mounted (0.25 N*m, 6.6 W, Japan/MN; 0.0000 mm^3 direct vs 1.335 mm^3 clash if +5 mm adapter is added) or Ogura MCNB-5G (0.50 N*m, 6.5-7.0 W, Japan/NJ; confirm OD/L on datasheet).",
+        "keb_08_0b_axial_sweep_22_to_32mm": keb_axial_sweep,
+        "recommended_primary_allied_272_dome": (
+            "KEB Combistop 08 Size 0B (0.30 N*m, 6.0 W, Germany/MN; J2/J3 FoS 3.84x/4.63x @ 0.80 eff; 0.0000 mm^3 even with +5 mm adapter "
+            "at L <= 30 mm [CONFIRM_DATASHEET], or L <= 35 mm direct-mount) OR Miki Pulley BXW-02-10L direct-mounted (0.25 N*m, 6.6 W, Japan/MN; "
+            "0.0000 mm^3 direct vs 1.335 mm^3 rear-encoder j2_enc/j3_enc dome clash if +5 mm adapter is added) OR Ogura MCNB-5G (0.50 N*m, 6.5-7.0 W, Japan/NJ; CONFIRM_DATASHEET)."
+        ),
     }
 
 
 def _audit_rear_sled_106_superset_packaging(ip: dict[str, Any]) -> dict[str, Any]:
-    """Analytical + 3D bounding-box Rear-Sled (x_front <= +50.0 mm) packaging & free-standing anti-tip proof."""
-    # Rear-Sled geometry: front curved nose at x_front = +48.0 mm (clears r_min = 52.2 mm RoboKB close-in props at dx=0 by +4.2 mm!)
-    # Twin Pittman 14203 (94.06) + PLG52 (65.5) + Allied brake (37.0 incl. 5 mm adapter) + enc (8.0) = 205 mm axial,
-    # mounted transversely across Y = -102.5..+102.5 mm behind J1 at X_mot_center = -62.0 mm (rear bay X = -18..-132 mm,
-    # optional steel ballast plate at X = -135..-175 mm, rear sled base footprint X = -185..+48 mm, Y = -110..+110 mm).
+    """ANALYTICAL_PRE_CAD_SCREENING (lumped-mass pre-CAD model; NOT live OCCT solids) for Rear-Sled x_front <= +50 mm."""
     x_front_mm = 48.0
+    x_rear_mm = -185.0
+    y_half_mm = 110.0
     r_min_robokb_prop_mm = 52.2
     front_clear_mm = round(r_min_robokb_prop_mm - x_front_mm, 2)
 
-    # Mass & CoM of moving arm (upper + fore + wrist) from live OCCT inertias of HYBRID_C211_PLUS
     m_upper = float(ip["upper"]["mass_kg"])
     m_fore = float(ip["fore"]["mass_kg"])
     m_wrist = float(ip["wrist"]["mass_kg"])
     m_payload = 0.500
-    m_base_sled = 4.20   # Compact-front 6061 base sled + 6810 spindle + J1 drive (CoM X = -45 mm)
+    m_base_sled = 4.20
     x_base_sled_mm = -45.0
-    m_turret_rear = 4.45  # Rear-bay twin Pittman 14203 + PLG52 + Allied brakes + cheeks + rear housing (CoM X = -62 mm)
+    m_turret_rear = 4.45
     x_turret_rear_mm = -62.0
-    m_ballast_steel = 1.60  # Optional 40x180x28 mm US cold-rolled steel rear counterweight bar at X = -155 mm
+    m_ballast_steel = 1.60
     x_ballast_mm = -155.0
 
-    # Evaluate free-standing tipping margin tip_500g = x_front_mm - X_com_total (positive = stable inside front tipping edge!)
-    # across HYBRID_C211_PLUS (161.3/182.0) and compact SO-101-proximate link classes (scaled link mass proportionally).
     link_classes = [
         ("HYBRID_C211_PLUS_161_182", 161.3, 182.0, 1.00),
         ("C_Rev210_140_155", 140.0, 155.0, 0.90),
@@ -713,15 +803,23 @@ def _audit_rear_sled_106_superset_packaging(ip: dict[str, Any]) -> dict[str, Any
         mu = m_upper * mass_scale
         mf = m_fore * mass_scale
         mw = m_wrist
-        # Worst-case outstretched horizontal reach (+X) with 500 g payload at pad center (L1 + L2 + 130.5 mm)
+        # Conservative forward lumped-mass link CoMs (more forward than live OCCT CoMs 34.6 / 256.2 / 407.1 mm)
         x_u = 0.45 * l1
         x_f = l1 + 0.55 * l2
         x_w = l1 + l2 + 78.0
         x_p = l1 + l2 + 130.5
 
+        # Folded backward worst-case 0 g (q2 = -110 deg, q3 = -70 deg -> arm tucked behind J1 at -X)
+        c2 = math.cos(math.radians(-110.0))
+        c23 = math.cos(math.radians(-180.0))
+        x_u_fold = 0.45 * l1 * c2
+        x_f_fold = l1 * c2 + 0.55 * l2 * c23
+        x_w_fold = l1 * c2 + (l2 + 78.0) * c23
+
         for ballast_kg, tag in ((0.0, "no_ballast"), (m_ballast_steel, "with_1p6kg_rear_ballast")):
+            # 1. Forward outstretched 500 g at q1 = 0 deg (margin to +48 mm front edge)
             m_tot = m_base_sled + m_turret_rear + ballast_kg + mu + mf + mw + m_payload
-            x_com = (
+            x_com_fwd = (
                 m_base_sled * x_base_sled_mm
                 + m_turret_rear * x_turret_rear_mm
                 + ballast_kg * x_ballast_mm
@@ -730,23 +828,69 @@ def _audit_rear_sled_106_superset_packaging(ip: dict[str, Any]) -> dict[str, Any
                 + mw * x_w
                 + m_payload * x_p
             ) / m_tot
-            tip_margin_mm = x_front_mm - x_com
+            tip_fwd_mm = x_front_mm - x_com_fwd
+
+            # 2. Backward folded 0 g at q1 = 0 deg (margin to -185 mm rear sled edge)
+            m_tot_0g = m_base_sled + m_turret_rear + ballast_kg + mu + mf + mw
+            x_com_fold = (
+                m_base_sled * x_base_sled_mm
+                + m_turret_rear * x_turret_rear_mm
+                + ballast_kg * x_ballast_mm
+                + mu * x_u_fold
+                + mf * x_f_fold
+                + mw * x_w_fold
+            ) / m_tot_0g
+            tip_rear_mm = x_com_fold - x_rear_mm
+
+            # 3. Lateral outstretched 500 g at q1 = +-90 deg (rotating turret & arm along +Y, margin to +-110 mm edge)
+            y_com_lat = (
+                m_turret_rear * x_turret_rear_mm
+                + mu * x_u
+                + mf * x_f
+                + mw * x_w
+                + m_payload * x_p
+            ) / m_tot
+            tip_lat_mm = y_half_mm - abs(y_com_lat)
+
             stability_rows.append({
                 "link_class": name,
                 "config": tag,
                 "L1_L2_mm": [l1, l2],
                 "total_mass_with_500g_kg": round(m_tot, 2),
-                "outstretched_com_x_mm": round(x_com, 2),
-                "tip_margin_to_x_front_48mm": round(tip_margin_mm, 2),
-                "passes_free_standing_50mm_margin": bool(tip_margin_mm >= 50.0),
+                "outstretched_com_x_mm": round(x_com_fwd, 2),
+                "tip_margin_fwd_500g_mm": round(tip_fwd_mm, 2),
+                "tip_margin_rear_folded_0g_mm": round(tip_rear_mm, 2),
+                "tip_margin_lat_q1_90deg_500g_mm": round(tip_lat_mm, 2),
+                "passes_free_standing_50mm_all_3_axes": bool(tip_fwd_mm >= 50.0 and tip_rear_mm >= 50.0 and tip_lat_mm >= 50.0),
             })
 
     return {
-        "purpose": "Pre-integrates Rear-Sled / Compact-Front (x_front <= +50.0 mm) mechanical envelope & free-standing stability for 106/106 SO-101 Superset (ready for lane_a_rearsled winning L1/L2/J2_Z).",
+        "model_fidelity": "ANALYTICAL_PRE_CAD_SCREENING (lumped-mass pre-CAD model; NOT live OCCT B-Rep solids)",
+        "purpose": "Pre-integrates Rear-Sled / Compact-Front (x_front <= +50.0 mm) mechanical envelope & free-standing 3-axis stability for 106/106 SO-101 Superset (ready for lane_a_rearsled winning L1/L2/J2_Z).",
+        "lumped_mass_assumptions": {
+            "m_base_sled_kg": m_base_sled,
+            "x_base_sled_mm": x_base_sled_mm,
+            "m_turret_rear_kg": m_turret_rear,
+            "x_turret_rear_mm": x_turret_rear_mm,
+            "m_ballast_steel_kg": m_ballast_steel,
+            "x_ballast_mm": x_ballast_mm,
+            "sled_footprint_mm": {"x_range": [x_rear_mm, x_front_mm], "y_range": [-y_half_mm, y_half_mm]},
+            "live_occt_arm_mass_kg": {"upper": round(m_upper, 4), "fore": round(m_fore, 4), "wrist": round(m_wrist, 4)},
+            "live_occt_arm_com_x_mm": {
+                "upper_local": ip["upper"]["com_mm"][0],
+                "fore_world_outstretched": round(HYB_L1_MM + ip["fore"]["com_mm"][0], 2),
+                "wrist_world_outstretched": round(HYB_L1_MM + HYB_L2_MM + ip["wrist"]["com_mm"][0], 2),
+            },
+        },
+        "j1_azimuth_workspace_bound_note": (
+            "Rear-Sled compact-front clearance (x_front <= +50 mm) applies over the forward tabletop workspace |q1| <= 90 deg; "
+            "an unbounded q1 = 180 deg rotation swings the rear turret bay (X = -18..-132 mm) forward to +X = +18..+132 mm, "
+            "which must be firmware-bounded inside |q1| <= 90 deg (or stationary non-rotating rear bay) for close-in RoboKB scenes."
+        ),
         "x_front_protrusion_mm": x_front_mm,
         "robokb_closest_prop_r_min_mm": r_min_robokb_prop_mm,
         "front_clearance_at_exact_so101_dx0_mm": front_clear_mm,
-        "rear_bay_x_extent_mm": [-185.0, x_front_mm],
+        "rear_bay_x_extent_mm": [x_rear_mm, x_front_mm],
         "rear_bay_allied_brake_envelope_mm": "Clears up to Ø60x45 mm per motor (supports Miki BXW-02/03, KEB 08 0B, Ogura MCNB-2G/5G even with +5 mm adapters, zero Ø272 dome-wall constraint).",
         "note_on_wall_left_wood_box": "Rear bay extends behind J1 (-185 mm), so it targets open-back tabletop SO-101 workspaces (clearing all close-in front props at exact dx=0 mm), NOT the legacy enclosed wood back wall at -18.8 mm.",
         "stability_matrix": stability_rows,
@@ -754,7 +898,7 @@ def _audit_rear_sled_106_superset_packaging(ip: dict[str, Any]) -> dict[str, Any
 
 
 def _audit_46_cots_us_allied_coo() -> dict[str, Any]:
-    """Audit all 46 modeled COTS parts from hardware_kit.json under Amended Lock #3 (US + Allied, 0% China)."""
+    """Audit all 46 modeled COTS parts from C-Rev2.11 hardware_kit.json under Amended Lock #3 (US + Allied, 0% China)."""
     hk = json.loads(HW_KIT_JSON.read_text(encoding="utf-8"))
     parts = hk["modeled_cots_parts"]
     rows: list[dict[str, Any]] = []
@@ -766,12 +910,12 @@ def _audit_46_cots_us_allied_coo() -> dict[str, Any]:
         if fq in ("turret.j2_brake", "turret.j3_brake"):
             status = "REPLACE_WITH_ALLIED_BRAKE"
             origin = "FLAGGED: STEPPERONLINE SWB-01 -> replace with Miki Pulley BXW-02-10L (JP/MN), KEB Combistop 08 0B (DE/MN), or Ogura MCNB-5G/2G (JP/NJ)"
-        elif "Pittman" in spec:
-            status = "VERIFIED_ALLIED_FAMILY"
-            origin = "USA / USMCA (AMETEK Pittman Harleysville PA / Reynosa MX — verify written COO cert)"
         elif "PLG52" in spec:
             status = "VERIFIED_ALLIED_FAMILY"
             origin = "EU / Germany (Dunkermotoren PLG52 — approved under US+Allied Lock #3; verify COO cert)"
+        elif "Pittman" in spec:
+            status = "VERIFIED_ALLIED_FAMILY"
+            origin = "USA / USMCA (AMETEK Pittman Harleysville PA / Reynosa MX — verify written COO cert)"
         elif "AMT212D-V" in spec:
             status = "VERIFIED_ALLIED_FAMILY"
             origin = "Taiwan (Same Sky AMT212D-V — approved under US+Allied Lock #3; US Digital WA alternate)"
@@ -798,6 +942,7 @@ def _audit_46_cots_us_allied_coo() -> dict[str, Any]:
 
     return {
         "policy": "Amended Lock #3 (US + Allied: USA, USMCA, Japan, South Korea, EU, Taiwan; 0% China, zero REE chokepoint)",
+        "baseline_inventory_note": "Audits the committed 46-part C-Rev2.11 hardware_kit.json inventory; HYBRID_C211_PLUS swaps 3 pulley SKUs (40->54T, 24->28T, 44->40T) and 360->384-3MGT-09 within the same US+Allied families.",
         "total_modeled_cots_audited": len(rows),
         "status_counts": counts,
         "zero_fabricated_pricing": True,
@@ -850,18 +995,26 @@ def build_report() -> dict[str, Any]:
         "allied_brake_occt_catches_miki_5mm_clash_and_proves_direct_and_keb_clear": bool(
             miki_direct["occt_272mm_dome_audit"]["fits_unmodified_272mm_dome"] is True
             and miki_5mm["occt_272mm_dome_audit"]["fits_unmodified_272mm_dome"] is False
+            and len(miki_5mm["occt_272mm_dome_audit"]["j3_brake_interference_mm3"]) == 0
+            and len(miki_5mm["occt_272mm_dome_audit"]["j3_enc_interference_mm3"]) > 0
+            and len(miki_5mm["occt_272mm_dome_audit"]["j2_enc_interference_mm3"]) > 0
             and keb_0b["occt_272mm_dome_audit"]["fits_unmodified_272mm_dome"] is True
             and keb_0b["passes_2x_static_brake_fos"] is True
+            and all(c["dome_heat_est_24v_full_w"] > c["dome_heat_est_12v_pwm_w"] for c in brakes["candidates"])
+            and len(brakes["keb_08_0b_axial_sweep_22_to_32mm"]) == 6
+            and brakes["keb_08_0b_axial_sweep_22_to_32mm"][-2]["plus_5mm_adp_fits_272mm"] is True
+            and brakes["keb_08_0b_axial_sweep_22_to_32mm"][-1]["plus_5mm_adp_fits_272mm"] is False
         ),
         "rear_sled_clears_52p2mm_robokb_props_and_passes_50mm_free_standing_tip": bool(
             rear_sled["x_front_protrusion_mm"] <= 50.0
             and rear_sled["front_clearance_at_exact_so101_dx0_mm"] >= 4.0
-            and hyb_sled_bal["passes_free_standing_50mm_margin"] is True
-            and so101_sled_bal["passes_free_standing_50mm_margin"] is True
+            and hyb_sled_bal["passes_free_standing_50mm_all_3_axes"] is True
+            and so101_sled_bal["passes_free_standing_50mm_all_3_axes"] is True
         ),
         "all_46_modeled_cots_audited_and_swb01_flagged_for_allied_swap": bool(
             coo["total_modeled_cots_audited"] == 46
             and coo["status_counts"]["REPLACE_WITH_ALLIED_BRAKE"] == 2
+            and sum(1 for p in coo["parts"] if "Dunkermotoren PLG52" in p["allied_sourcing_action"]) == 2
         ),
     }
 
@@ -902,29 +1055,51 @@ def render_markdown(rep: dict[str, Any]) -> str:
         "",
         f"- **Geometry:** Exact `C-Rev2.11` links (`L1 = {h['kinematics_mm']['L1_mm']} mm`, `L2 = {h['kinematics_mm']['L2_mm']} mm`, `R = {h['kinematics_mm']['R_reach_mm']} mm`), stock **`426-3MGT-15`** & **`414-3MGT-09`** belts, stock spines & stock `u_shell`/`f_shell` (`f_sh_x0 = 50.5 mm`); upgrades ONLY 2 pulley pairs: **`el = 28T/40T` (`c = 0.700`)** + **`b3 = 20T/54T` (`384-3MGT-09`, `PLG52 >= 20T` compliant, reuses stock `20T` pinion SKU)**.",
         f"- **Live OCCT B-Rep:** **`99/99`** single-manifold solids (`{ho['total_robot_kg']} kg`), **`{ho['unchanged_solids_vs_rev211']}/99 ({ho['unchanged_pct']}%)` unchanged vs `C-Rev2.11`**, **`0.0000 mm³`** across `{ho['zero_pose_pairs_checked']:,}` zero-pose + `{ho['rom_9pose_pairs_checked']:,}` 9-pose ROM + **ALL `6` ISO 13050 corners** (`3` base + `3` elbow), **`0.0000 mm³`** exposed `dome_lid` `slot_belt_n`, `j3_belt_guard` max R = `{ho['j3_belt_guard_actual_max_r_mm']} mm` (`{ho['j3_belt_guard_min_rim_corner_wall_mm']} mm` rim wall).",
-        f"- **Forearm-Shell `q3 = -115°` Clearance vs `C-Rev2.11`:** At stock `xi = {eb['xi_mm']} mm`, `z_hi = {eb['idler_wc_range_mm'][1]} mm` (**`{eb['vs_rev211_z_hi_drop_mm']} mm` lower** than `C-Rev2.11`'s `24.328 mm` and **`{eb['vs_rev211_travel_reduction_pct']}%` less** slot travel: `{eb['idler_wc_travel_mm']} mm` vs `5.641 mm`), cutting `C-Rev2.11`'s `95.39 mm³` collision on unmodified `fore.f_shell_hi` (`f_sh_x0 = 50.5 mm`) down to **`{ho['stock_f_shell_hi_x0_50p5_q3_neg115_clash_mm3']} mm³` clash (`+{ho['stock_f_shell_hi_x0_50p5_q3_neg115_clear_mm']} mm` nominal clear)**; retaining the Pre-G6 `f_sh_x0 = 54.0 mm` trim is still recommended for `>= 0.40 mm` dual-PC-ABS tolerance margin.",
-        f"- **Belts (ISO 13050):** Base `384-3MGT-09` short+CD slack = **`+{bb['iso13050_short_long_cd_slack_mm']} mm`** (`TIM = {bb['deflected_wrap_nom']['p1_tim']}T`), Elbow `426-3MGT-15` short+CD slack = **`+{eb['iso13050_short_long_cd_slack_mm']} mm`** (`TIM = {eb['deflected_wrap_nom']['p1_tim']}T`, `wrap = {eb['deflected_wrap_nom']['idler_wrap_deg']}°`).",
-        f"- **Live MuJoCo `4.2.0` (`mjEQ_WELD = 0`):** `J2` **`{hp['j2_hot_utilization_pct']}%`** (`{hp['worst_case_j2_coupled_drive_500g_nm']} N·m`), `J3` **`{hp['j3_hot_utilization_pct']}%`** (`{hp['worst_case_j3_drive_500g_nm']} N·m`), `J4` `{hp['j4_hot_utilization_pct']}%`, `3MGT` working FoS **`{hp['belt_working_fos']['j2_9mm_fos']}× / {hp['belt_working_fos']['j3_base_9mm_fos']}× / {hp['belt_working_fos']['j3_elbow_15mm_fos']}×`** (`min {hp['belt_working_fos']['min_belt_fos']}×`), dome `I²R` **`{hp['dome_heat_i2r_screening_w']} W`**, `H3` unreduced **`{hp['h3_nonsingular_unreduced_0p40mps_n']} N <= 280 N`**, **`64/64`** Wegiel-30 grasp+transit, **`3/3`** zero-weld tasks PASS (`0` hits), `K_θ,J3 >= {h['zvd_sto_firmware']['k_theta_j3_sto_floor_nm_rad']} N·m/rad` STO floor (`BENCH_TBD`).",
+        f"- **Forearm-Shell `q3 = -115°` Clearance vs `C-Rev2.11`:** At stock `xi = {eb['xi_mm']} mm`, `z_hi = {eb['idler_wc_range_mm'][1]} mm` (**`{eb['vs_rev211_z_hi_drop_mm']} mm` lower** than `C-Rev2.11`'s `24.328 mm` and **`{eb['vs_rev211_travel_reduction_pct']}%` less** slot travel: `{eb['idler_wc_travel_mm']} mm` vs `5.641 mm`), cutting `C-Rev2.11`'s `95.39 mm³` collision on unmodified `fore.f_shell_hi` (`f_sh_x0 = 50.5 mm`) down to **`{ho['stock_f_shell_hi_x0_50p5_q3_neg115_clash_mm3']:.4f} mm³` clash (`+{ho['stock_f_shell_hi_x0_50p5_q3_neg115_clear_mm']:.4f} mm` nominal clear)**; retaining the Pre-G6 `f_sh_x0 = 54.0 mm` trim is still recommended for `>= 0.40 mm` dual-PC-ABS tolerance margin.",
+        f"- **Belts (ISO 13050):** Base `384-3MGT-09` short+CD slack = **`+{bb['iso13050_short_long_cd_slack_mm']:.3f} mm`** (`TIM = {bb['deflected_wrap_nom']['p1_tim']}T`), Elbow `426-3MGT-15` short+CD slack = **`+{eb['iso13050_short_long_cd_slack_mm']:.3f} mm`** (`TIM = {eb['deflected_wrap_nom']['p1_tim']}T`, `wrap = {eb['deflected_wrap_nom']['idler_wrap_deg']}°`).",
+        f"- **Live MuJoCo `4.2.0` (`mjEQ_WELD = 0`):** `J2` **`{hp['j2_hot_utilization_pct']}%`** (`{hp['worst_case_j2_coupled_drive_500g_nm']} N·m`), `J3` **`{hp['j3_hot_utilization_pct']}%`** (`{hp['worst_case_j3_drive_500g_nm']} N·m`), `J4` `{hp['j4_hot_utilization_pct']}%`, `3MGT` working FoS **`{hp['belt_working_fos']['j2_9mm_fos']:.2f}× / {hp['belt_working_fos']['j3_base_9mm_fos']:.2f}× / {hp['belt_working_fos']['j3_elbow_15mm_fos']:.2f}×`** (`min {hp['belt_working_fos']['min_belt_fos']:.2f}×`), dome `I²R` **`{hp['dome_heat_i2r_screening_w']:.1f} W`** (12 V PWM brake hold), `H3` unreduced **`{hp['h3_nonsingular_unreduced_0p40mps_n']:.2f} N <= 280 N`**, **`64/64`** Wegiel-30 grasp+transit, **`3/3`** zero-weld tasks PASS (`0` hits), `K_θ,J3 >= {h['zvd_sto_firmware']['k_theta_j3_sto_floor_nm_rad']:.1f} N·m/rad` STO floor (`BENCH_TBD`).",
         "",
         "---",
         "",
-        "## 2. Live 3D OCCT Allied Holding Brake Packaging Audit inside `Ø272 mm` Dome (US + Allied Lock #3)",
+        "## 2. Live 3D OCCT Allied Holding Brake Packaging Audit inside `Ø272 mm` Dome (BOTH `J2` & `J3`, US + Allied Lock #3)",
         "",
         f"> **COO Catch Closed:** {br['coo_catch_summary']}",
+        f"> **Thermal Anchor:** {br['thermal_anchor_note']}",
         "",
-        "| Brake Model & Origin | Static Torque | Coil Power (ea) | `HYBRID` J2/J3 FoS | `Ø272 mm` Live OCCT Dome Fit | Dome / Deck / Lid Clear | Notes |",
-        "| :--- | ---: | ---: | :---: | :---: | :---: | :--- |",
+        "| Brake Model & Origin | Static Torque | Dome Heat (12 V PWM / 24 V Full) | `HYBRID` J2/J3 FoS | `Ø272 mm` Dual-Axis OCCT Fit | Dome / Deck / Lid Clear | Notes |",
+        "| :--- | ---: | :---: | :---: | :---: | :---: | :--- |",
     ]
     for c in br["candidates"]:
         oc = c["occt_272mm_dome_audit"]
         if oc["checked_live_occt"]:
-            fit_s = "**PASS (0.000 mm³)**" if oc["fits_unmodified_272mm_dome"] else f"**FAIL ({oc['interference_mm3']})**"
-            clr_s = f"`{oc['min_clear_dome_wall_mm']} / {oc['min_clear_turret_deck_mm']} / {oc['min_clear_dome_lid_mm']} mm`"
+            if oc["fits_unmodified_272mm_dome"]:
+                fit_s = "**PASS (0.000 mm³)**"
+            else:
+                parts_hit = []
+                for lbl, d in (("j3_brk", oc["j3_brake_interference_mm3"]), ("j3_enc", oc["j3_enc_interference_mm3"]), ("j2_brk", oc["j2_brake_interference_mm3"]), ("j2_enc", oc["j2_enc_interference_mm3"])):
+                    for k, v in d.items():
+                        parts_hit.append(f"{lbl}/{k} {v:.3f}")
+                fit_s = f"**FAIL ({'; '.join(parts_hit)} mm³)**"
+            clr_s = f"`{oc['min_clear_dome_wall_mm']:.2f} / {oc['min_clear_turret_deck_mm']:.2f} / {oc['min_clear_dome_lid_mm']:.2f} mm`"
         else:
             fit_s = "`CONFIRM_DATASHEET`"
             clr_s = "—"
         lines.append(
-            f"| {c['vendor']} | `{c['static_torque_nm']:.2f} N·m` | `{c['coil_power_w_each']:.2f} W` | `{c['hybrid_c211_plus_fos_j2']}× / {c['hybrid_c211_plus_fos_j3']}×` | {fit_s} | {clr_s} | {c['dims_status']} |"
+            f"| {c['vendor']} | `{c['static_torque_nm']:.2f} N·m` | `{c['dome_heat_est_12v_pwm_w']:.1f} / {c['dome_heat_est_24v_full_w']:.1f} W` | `{c['hybrid_c211_plus_fos_j2']:.2f}× / {c['hybrid_c211_plus_fos_j3']:.2f}×` | {fit_s} | {clr_s} | {c['dims_status']} |"
+        )
+
+    lines.extend([
+        "",
+        "### Live OCCT Axial-Length Sweep — `KEB Combistop 08 Size 0B` (`Ø40.0 mm`, `L = 22..32 mm`, BOTH `J2` & `J3`)",
+        "",
+        "| Assumed Body Length `L` | Direct Mount (`0 mm` adp) | Direct Min Wall Clear | `+5.0 mm` Adapter | `+5.0 mm` Min Wall Clear |",
+        "| ---: | :---: | ---: | :---: | ---: |",
+    ])
+    for sw in br["keb_08_0b_axial_sweep_22_to_32mm"]:
+        d_s = "**PASS**" if sw["direct_fits_272mm"] else "**FAIL**"
+        a_s = "**PASS**" if sw["plus_5mm_adp_fits_272mm"] else "**FAIL (enc clash)**"
+        lines.append(
+            f"| `{sw['body_len_mm']:.1f} mm` | {d_s} | `{sw['direct_min_dome_clear_mm']:.2f} mm` | {a_s} | `{sw['plus_5mm_adp_min_dome_clear_mm']:.2f} mm` |"
         )
 
     lines.extend([
@@ -933,19 +1108,21 @@ def render_markdown(rep: dict[str, Any]) -> str:
         "",
         "---",
         "",
-        "## 3. Stage-2B `106/106` SO-101 Superset Rear-Sled / Compact-Front (`x_front <= +50 mm`) Stability Proof",
+        "## 3. Stage-2B `106/106` SO-101 Superset Rear-Sled / Compact-Front (`x_front <= +50 mm`) Stability Screening",
         "",
-        f"- **Front Protrusion:** **`x_front = +{rs['x_front_protrusion_mm']} mm <= +50.0 mm`** → clears RoboKB's closest `r_min = {rs['robokb_closest_prop_r_min_mm']} mm` front prop at exact SO-101 `dx = 0 mm` by **`+{rs['front_clearance_at_exact_so101_dx0_mm']} mm`**!",
-        f"- **Rear Bay (`X = {rs['rear_bay_x_extent_mm'][0]}..+{rs['rear_bay_x_extent_mm'][1]} mm`):** {rs['rear_bay_allied_brake_envelope_mm']}",
+        f"> **Model Fidelity:** `{rs['model_fidelity']}` (base sled `4.20 kg @ -45 mm`, rear turret `4.45 kg @ -62 mm`, optional steel ballast `1.60 kg @ -155 mm`, sled footprint `X = -185..+48 mm, Y = ±110 mm`).",
+        f"- **Front Protrusion:** **`x_front = +{rs['x_front_protrusion_mm']:.1f} mm <= +50.0 mm`** → clears RoboKB's closest `r_min = {rs['robokb_closest_prop_r_min_mm']:.1f} mm` front prop at exact SO-101 `dx = 0 mm` by **`+{rs['front_clearance_at_exact_so101_dx0_mm']:.1f} mm`**!",
+        f"- **`J1` Azimuth Bound:** {rs['j1_azimuth_workspace_bound_note']}",
+        f"- **Rear Bay (`X = {rs['rear_bay_x_extent_mm'][0]:.0f}..+{rs['rear_bay_x_extent_mm'][1]:.0f} mm`):** {rs['rear_bay_allied_brake_envelope_mm']}",
         f"- **Honest Wood-Box Note:** {rs['note_on_wall_left_wood_box']}",
         "",
-        "| Link Class (`L1/L2`) | Counterweight Config | Total Mass (w/ 500 g) | Outstretched `X_CoM` | `tip_500g` Margin (`>= 50 mm`) | Verdict |",
-        "| :--- | :--- | ---: | ---: | ---: | :---: |",
+        "| Link Class (`L1/L2`) | Counterweight Config | Mass (w/ 500 g) | Fwd `500 g` Margin (`+48 mm`) | Rear Folded `0 g` (`-185 mm`) | Lat `q1=±90°` (`±110 mm`) | 3-Axis Verdict |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | :---: |",
     ])
     for r in rs["stability_matrix"]:
-        ver = "**PASS (free-standing)**" if r["passes_free_standing_50mm_margin"] else "Needs rear ballast / clamp"
+        ver = "**PASS (3-axis free-standing)**" if r["passes_free_standing_50mm_all_3_axes"] else "Needs rear ballast / clamp"
         lines.append(
-            f"| `{r['link_class']}` (`{r['L1_L2_mm'][0]}/{r['L1_L2_mm'][1]} mm`) | `{r['config']}` | `{r['total_mass_with_500g_kg']} kg` | `{r['outstretched_com_x_mm']:+.2f} mm` | **`{r['tip_margin_to_x_front_48mm']:+.2f} mm`** | {ver} |"
+            f"| `{r['link_class']}` (`{r['L1_L2_mm'][0]}/{r['L1_L2_mm'][1]} mm`) | `{r['config']}` | `{r['total_mass_with_500g_kg']:.2f} kg` | **`{r['tip_margin_fwd_500g_mm']:+.2f} mm`** | `{r['tip_margin_rear_folded_0g_mm']:+.2f} mm` | `{r['tip_margin_lat_q1_90deg_500g_mm']:+.2f} mm` | {ver} |"
         )
 
     lines.extend([
@@ -955,6 +1132,7 @@ def render_markdown(rep: dict[str, Any]) -> str:
         f"## 4. Complete `{coo['total_modeled_cots_audited']}/46` Modeled COTS US + Allied (`0%` China) COO Summary",
         "",
         f"- **Policy:** {coo['policy']}",
+        f"- **Scope:** {coo['baseline_inventory_note']}",
         f"- **Counts:** `VERIFIED_ALLIED_FAMILY`: **`{coo['status_counts']['VERIFIED_ALLIED_FAMILY']}`** · `VERIFY_FACTORY_COO_CERT`: **`{coo['status_counts']['VERIFY_FACTORY_COO_CERT']}`** · `REPLACE_WITH_ALLIED_BRAKE`: **`{coo['status_counts']['REPLACE_WITH_ALLIED_BRAKE']}`** (`turret.j2_brake`, `turret.j3_brake` — STEPPERONLINE `SWB-01`).",
         f"- **Invariants:** **`{sum(rep['invariants'].values())}/{len(rep['invariants'])} PASS`** (`all_invariants_pass = {rep['all_invariants_pass']}`).",
         "",

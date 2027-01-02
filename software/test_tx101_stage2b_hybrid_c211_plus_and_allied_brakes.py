@@ -46,15 +46,25 @@ def test_stage2b_hybrid_c211_plus_and_allied_brakes_invariants_and_fences() -> N
     by_id = {c["model_id"]: c for c in br["candidates"]}
     assert by_id["miki_bxw_02_10l_direct"]["occt_272mm_dome_audit"]["fits_unmodified_272mm_dome"] is True
     assert by_id["miki_bxw_02_10l_5mm_adp"]["occt_272mm_dome_audit"]["fits_unmodified_272mm_dome"] is False
+    assert by_id["miki_bxw_02_10l_5mm_adp"]["occt_272mm_dome_audit"]["j3_brake_interference_mm3"] == {}
+    assert "dome_pos_x" in by_id["miki_bxw_02_10l_5mm_adp"]["occt_272mm_dome_audit"]["j3_enc_interference_mm3"]
+    assert "dome_neg_x" in by_id["miki_bxw_02_10l_5mm_adp"]["occt_272mm_dome_audit"]["j2_enc_interference_mm3"]
     assert by_id["keb_combistop_08_0b_26_plus_5"]["occt_272mm_dome_audit"]["fits_unmodified_272mm_dome"] is True
+    assert all(c["dome_heat_est_24v_full_w"] > c["dome_heat_est_12v_pwm_w"] for c in br["candidates"])
+    assert len(br["keb_08_0b_axial_sweep_22_to_32mm"]) == 6
+    assert br["keb_08_0b_axial_sweep_22_to_32mm"][-2]["plus_5mm_adp_fits_272mm"] is True
+    assert br["keb_08_0b_axial_sweep_22_to_32mm"][-1]["plus_5mm_adp_fits_272mm"] is False
 
     rs = rep["rear_sled_106_superset_architecture"]
+    assert "ANALYTICAL_PRE_CAD_SCREENING" in rs["model_fidelity"]
     assert rs["x_front_protrusion_mm"] <= 50.0
     assert rs["front_clearance_at_exact_so101_dx0_mm"] >= 4.0
 
     coo = rep["us_allied_46_cots_coo_audit"]
     assert coo["total_modeled_cots_audited"] == 46
     assert coo["status_counts"]["REPLACE_WITH_ALLIED_BRAKE"] == 2
+    plg_parts = [p for p in coo["parts"] if p["part_fq"] in ("turret.j2_gb", "turret.j3_gb")]
+    assert len(plg_parts) == 2 and all("Dunkermotoren PLG52" in p["allied_sourcing_action"] for p in plg_parts)
     assert "SIM_SCREENING_ONLY" in md and "G2–G15 OPEN" in md
     assert "$" not in OUT_JSON.read_text(encoding="utf-8")
 
