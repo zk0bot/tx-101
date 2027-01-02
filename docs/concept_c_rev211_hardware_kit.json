@@ -498,7 +498,7 @@
         26.1
       ],
       "delta_vs_c_rev210": "MODIFIED",
-      "spec": "C-Rev2.11 Gates-compliant \u00d818.0 mm smooth flat backside roller + hardened slotted bracket (2.84 mm travel)",
+      "spec": "C-Rev2.11 Gates-compliant \u00d818.0 mm smooth flat backside roller + hardened slotted bracket (5.80 mm G6 M5 slot travel z_i=18.60..24.40 mm under exact b_bot=-pi/2-phi_bot)",
       "coo_or_bench_gate": "Class 10.9 M5 shoulder bolt / straddle pin; TIR <= 0.05 mm (G2/G6 OPEN)"
     },
     {

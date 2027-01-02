@@ -59,7 +59,7 @@
 | `upper.j3_coax_24t` | `C` | `13.39` | `UNCHANGED` | 6061-T6 GT3-3M 24T flanged timing pulley (for 15 mm belt, Ø22.92 mm pitch) | Coaxial output on j3_coax_sleeve (G6 detail) |
 | `upper.j3_coax_brg_6804` | `D` | `20.74` | `UNCHANGED` | 6804-2RS deep-groove ball bearing (Ø20×Ø32×7.0 mm, coaxial J3 elbow hub) | Centered in 7.2 mm u_spine_neg boss (Ø32 H7 / Ø20 js6) |
 | `upper.j3_upper_belt` | `C` | `21.28` | `MODIFIED` | Gates PowerGrip GT3 426-3MGT-15 (142T, 15 mm wide, +0.834 mm take-up over 425.17 mm open pitch) | G2/G3 tooth-jump, E-stop slam & Ø18 mm backside flex fatigue OPEN |
-| `upper.j3_elbow_idler` | `C` | `33.55` | `MODIFIED` | C-Rev2.11 Gates-compliant Ø18.0 mm smooth flat backside roller + hardened slotted bracket (2.84 mm travel) | Class 10.9 M5 shoulder bolt / straddle pin; TIR <= 0.05 mm (G2/G6 OPEN) |
+| `upper.j3_elbow_idler` | `C` | `33.55` | `MODIFIED` | C-Rev2.11 Gates-compliant Ø18.0 mm smooth flat backside roller + hardened slotted bracket (5.80 mm G6 M5 slot travel z_i=18.60..24.40 mm under exact b_bot=-pi/2-phi_bot) | Class 10.9 M5 shoulder bolt / straddle pin; TIR <= 0.05 mm (G2/G6 OPEN) |
 | `fore.j3_axle` | `C` | `34.53` | `UNCHANGED` | Precision ground Ø10×56 mm hardened alloy steel elbow axle | js6 fit + AMT212D-V output-encoder stub |
 | `fore.j3_out_enc` | `B` | `5.50` | `UNCHANGED` | Same Sky AMT212D-V output-side encoder on J3 elbow axle (coaxial 2.5 deg slip observer) | Dual-channel SLS/STO slip-observer bench check (G4/G9 OPEN) |
 | `fore.j3_pulley_44t` | `C` | `59.75` | `UNCHANGED` | 6061-T6 GT3-3M 44T flanged timing pulley (for 15 mm belt, Ø42.02 mm pitch) | Pinned/keyed to j3_axle & f_spine (G6 detail) |

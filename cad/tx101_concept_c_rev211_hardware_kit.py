@@ -190,7 +190,7 @@ MODELED_COTS_SPECS: dict[str, dict[str, Any]] = {
     },
     "upper.j3_elbow_idler": {
         "bucket": "C. Belts, Timing Pulleys, Gears, Axles & Idlers",
-        "spec": "C-Rev2.11 Gates-compliant Ø18.0 mm smooth flat backside roller + hardened slotted bracket (2.84 mm travel)",
+        "spec": "C-Rev2.11 Gates-compliant Ø18.0 mm smooth flat backside roller + hardened slotted bracket (5.80 mm G6 M5 slot travel z_i=18.60..24.40 mm under exact b_bot=-pi/2-phi_bot)",
         "coo_gate": "Class 10.9 M5 shoulder bolt / straddle pin; TIR <= 0.05 mm (G2/G6 OPEN)",
     },
     "base.j1_bevel_in": {
