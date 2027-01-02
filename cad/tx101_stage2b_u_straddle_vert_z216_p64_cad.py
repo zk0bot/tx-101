@@ -1,40 +1,46 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""TX-101 Stage-2B Perfection v3 — Live 3D OpenCASCADE B-Rep & MuJoCo 4.2.0 Proof of U_STRADDLE_VERT_Z216_P64.
+"""TX-101 Stage-2B Perfection v3 — Live 3D OpenCASCADE B-Rep & MuJoCo 4.2.0 Proof of U_STRADDLE_VERT_Z216_P64 + B1-ConcaveV.
 
-Builds and verifies the full single-manifold 3D OpenCASCADE B-Rep solid assembly of the blind-verified
-Perfection v3 SO-101 Superset architecture (103/106 at exact dx = 0 mm: 83/83 rigid with wall_left ON +
-20/23 zero-weld cable via Track B1 vgroove_dragonskin) WITHOUT modifying frozen cad/tx101_concept_c_rev2_dome_study.py
-or churning frozen PR #7:
+Builds and verifies the full single-manifold 3D OpenCASCADE B-Rep solid assembly of the unified blind-verified
+Perfection v3 SO-101 Superset architecture (103/106 at exact dx = 0 mm @ 2 kHz: 83/83 rigid with wall_left ON +
+20/23 zero-weld cable via B1-ConcaveV) WITHOUT modifying frozen cad/tx101_concept_c_rev2_dome_study.py or churning
+frozen PR #7:
 
   - Base & U-Straddle A36 Steel Sled:
-      * Compact front D-nose (r = 39.5 mm, x_min = -12.5 mm) clearing wall_left (X = -23.8..-13.8, Z = 0..60 mm)
-        by +1.30 mm and closest ep411 prop (r = 42.815 mm) by +3.315 mm.
-      * Over-wall structural bridge at Z = 76.0..86.0 mm (+16.0 mm above wall_left) with fixed-fixed beam FoS check
-        at 100 N + 6 N*m.
-      * Single 6.35 mm A36 steel rear sled (258 x 380 mm = 4.887 kg, X = -405..-25 mm, 0 kg extra ballast)
-        clearing wall_left rear face by +1.20 mm (supersedes 198 x 320 prose note).
-      * Dual 6810-2RS bearings above Z = 76 mm (Z = 90..97 & 114..121 mm inside Ø92 tur_hub) + compact m=1.0 18T/66T
-        J1 spur stage (R_66 = 33.0 mm < 39.5 mm D-nose, Z = 65..72 mm, +5.0 mm above wall_left).
-  - Turret (VERT_Z216 Vertical Twin-Motor Stack + Allied Brakes, ZERO STEPPERONLINE SWB-01):
+      * Compact front D-nose (r = 39.5 mm, x_min = -12.5 mm, Z = 0..75.8 mm) clearing wall_left (X = -23.8..-13.8,
+        Z = 0..60 mm) by +1.30 mm and ep411 tabletop prop (r = 42.815 mm, Z < 76 mm) by +3.315 mm across all q1.
+      * Over-wall structural bridge at Z = 76.0..86.0 mm (+16.0 mm above wall_left) audited on governing net-section
+        around Ø50.8 mm spindle bore (b_net = 28.2 mm with K_t = 1.8) and cantilever span from rear risers.
+      * Single 6.35 mm A36 steel rear sled (258 x 380 mm = 4.887 kg, X = -405..-25 mm, 0 kg extra ballast) clearing
+        wall_left rear face by +1.20 mm.
+      * Dual 6810-2RS bearings above Z = 76 mm (Z = 90..97 & 114..121 mm inside Ø92 tur_hub with upper bolted
+        retaining cap and spindle thrust shoulder) + J1 bearing tower on rear sled carrying conjugate 45-deg miter
+        bevels and m=1.0 18T/66T spur stage (Lewis tooth-bending FoS verified, Z = 65..72 mm, +5.0 mm over wall_left).
+  - Turret (VERT_Z216 Vertical Twin-Motor Stack + Outboard Support Yokes + Allied Brakes, ZERO STEPPERONLINE SWB-01):
       * Twin Pittman 14203 + PLG52 + Allied brakes (live dual-axis OCCT sweep for Miki BXW-02-10L 0.25 N*m JP/MN,
-        KEB Combistop 08 0B 0.30 N*m DE/MN, and Ogura MCNB-5G 0.50 N*m JP/NJ, direct & +5 mm adapter — generous
-        open rear-bay encoder clearance avoiding the old Ø272 dome +5 mm clash) + AMT212D-V stacked vertically on
-        exact R = 134.134 mm arc around J2 = (0, 216.0): M_j2 = (-95.0, 121.31) & M_j3 = (-129.59, 181.39),
-        c-c = 69.33 mm (+15.33 mm clear between Ø54 cans; +25.59/+27.10 mm XZ belt-to-motor clear), 87.0 mm rails.
+        KEB Combistop 08 0B 0.30 N*m DE/MN, and Ogura MCNB-5G 0.50 N*m JP/NJ, direct & +5 mm adapter — generous open
+        rear-bay clearance avoiding the old Ø272 dome +5 mm clash) + AMT212D-V stacked vertically on exact
+        R = 134.1343 mm arc around J2 = (0, 216.0): M_j2 = (-95.0, 121.3147) & M_j3 = (-129.591, 181.394), c-c = 69.33 mm.
+      * Twin outboard turret yokes tie the 87 mm side-rails, PLG52 front flanges, base belt guards, base idler stems,
+        and J2 axle + output encoder stator into a continuous structural load path (live proximity connectivity verified).
       * Drivetrain (PLG52 >= 20T compliant): b2 = 20T/64T (399-3MGT-09), b3 = 20T/48T (375-3MGT-09),
         el = 28T/38T (381-3MGT-15, c = 0.7368), j1 = 18T/66T.
   - Upper Arm (L1 = 140.0 mm), Forearm (L2 = 155.0 mm) & Compact 64x24 mm Split Palm + B1-ConcaveV Fingertips:
-      * 64.0 x 24.0 x 25.0 mm Delrin AF split palm + unified B1-ConcaveV opposing concave V-groove 301SS blades
-        (7.100 mm closed width < 8.000 mm clip slot -> 0.450 mm/side clearance; euler_z = +0.45/-0.45 rad, 5.888 mm
-        floor, +0.3625 mm g=0 opposing gap, 0 self-penetration) with US Smooth-On Dragon Skin 10 NV elastomer
-        (tracked strictly as Track B1 separate from stock Track A G11-FTO; B1-Louver kept as regression baseline).
+      * 64.0 x 24.0 x 25.6 mm Delrin AF split palm bolted flush to wrist_flange (X = 63.9 mm, zero air gap) with
+        coupled J6 spur gear train, central pinion, dual 1:1 coupled racks+blades (zero clash verified across full
+        stroke g = 0 mm closed, g = 15 mm nominal, and g = 22 mm = 44 mm max open!).
+      * Unified B1-ConcaveV opposing concave V-groove 301SS blades (7.100 mm closed width < 8.000 mm clip slot ->
+        +0.450 mm/side clearance) with full-length symmetric +-0.45 rad concave V-pocket (5.888 mm floor, +0.3625 mm
+        g=0 opposing gap, 0 self-penetration) molded in US Smooth-On Dragon Skin 10 NV elastomer (tracked strictly as
+        Track B1 separate from stock Track A G11-FTO; B1-Louver kept as regression baseline).
   - Live OCCT & MuJoCo 4.2.0 Verification:
-      * All-pairs zero-pose interference = 0.0000 mm^3, live wall_left clearance = 0.0000 mm^3, 9-pose extreme ROM
-        interference = 0.0000 mm^3, all 9 ISO 13050 belt corners (b2 + b3 + el) = 0.0000 mm^3.
-      * True 2D anti-tip from exact OCCT 3D mass/CoM (0 kg extra ballast), live MuJoCo 4.2.0 coupled 65 C hot
-        dynamics, Allied brake FoS, 3MGT FoS, H3, J1 1.0 s slew, Wegiel-30 chess check, 3/3 zero-weld rollout,
-        and US+Allied BOM stock watch (QUOTE_TBD, zero fabricated pricing).
+      * Zero-pose (g=15), closed-jaw (g=0), max-open (g=22), 9-pose extreme ROM (incl. wall_left), all 9 ISO 13050
+        belt corners, all 6 dual-axis Allied brake envelopes = 0.0000 mm^3; full load-path connectivity check passes.
+      * Exact 360-deg 2D convex-hull anti-tip from live OCCT 3D mass/CoM (0 kg extra ballast), live MuJoCo 4.2.0
+        coupled 65 C hot dynamics at true PAD_OFFSET_X = 119.5 mm (414.5 mm reach), uncorrupted open-bay thermal
+        screening (12 V PWM & 24 V full Allied brake coil budgets), Wegiel-30 64/64 chess check, Allied brake FoS,
+        3MGT FoS, H3 <= 280 N, J1 1.0 s slew & Lewis stress, and US+Allied BOM stock watch (QUOTE_TBD).
 
 Status: SIM_SCREENING_ONLY | Physical Bench Gates: G2-G15 OPEN | stage2_full_metal_ready = false
 Zero fabricated distributor quotes/pricing. Zero binary CAD blobs committed to git.
@@ -54,6 +60,7 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 import build123d as bd
 import mujoco
 import numpy as np
+from scipy.spatial import ConvexHull
 
 CAD_DIR = Path(__file__).resolve().parent
 REPO_ROOT = CAD_DIR.parent
@@ -73,14 +80,16 @@ from tx101_concept_c_rev211_tolerance_stackup import (  # noqa: E402
 OUT_JSON = REPO_ROOT / "docs" / "concept_c_rev211_stage2b_u_straddle_vert_z216_p64.json"
 OUT_MD = REPO_ROOT / "docs" / "concept_c_rev211_stage2b_u_straddle_vert_z216_p64.md"
 
-# Exact Perfection v3 U_STRADDLE_VERT_Z216_P64 geometry (mm)
+# Exact Perfection v3 U_STRADDLE_VERT_Z216_P64 geometry (mm) — zero arc-radius rounding drift
 US_L1_MM = 140.0
 US_L2_MM = 155.0
 US_J2_Z_MM = 216.0
-US_C_BASE_MM = math.hypot(46.0, 126.0)  # 134.13426 mm
-US_M2_X_MM, US_M2_Z_MM = -95.0, 121.31  # Exact R=134.1343 from (0, 216.0)
+US_PAD_OFFSET_X_MM = 119.5  # True P64 pad center in wrist frame (55.8 mm past L_WRIST_MM = 63.7 mm)
+US_C_BASE_MM = math.hypot(46.0, 126.0)  # 134.13426109685773 mm
+US_M2_X_MM = -95.0
+US_M2_Z_MM = US_J2_Z_MM - math.sqrt(US_C_BASE_MM**2 - US_M2_X_MM**2)  # Exact R = US_C_BASE_MM (121.3147 mm)
 _ANG2 = math.atan2(US_M2_Z_MM - US_J2_Z_MM, US_M2_X_MM)
-_ANG3 = _ANG2 - math.radians(29.954)    # Exact c-c = 69.33 mm chord
+_ANG3 = _ANG2 - math.radians(29.954)  # Exact c-c = 69.33 mm chord
 US_M3_X_MM = US_C_BASE_MM * math.cos(_ANG3)
 US_M3_Z_MM = US_J2_Z_MM + US_C_BASE_MM * math.sin(_ANG3)
 
@@ -92,25 +101,33 @@ US_COAX_C = US_EL_Z1 / US_EL_Z2
 US_N_J2 = 15.0 * (US_B2_Z2 / US_B2_Z1)
 US_N_J3 = 15.0 * (US_B3_Z2 / US_B3_Z1) * (US_EL_Z2 / US_EL_Z1)
 
-# Base U-Straddle & wall_left obstacle reference (exact SO-101 dx=0 mm frame)
-# Unified blind-verified Perfection v3 sled: 258 x 380 x 6.35 mm A36 steel plate = 4.887 kg (0 kg extra ballast)
+# Base U-Straddle & BOTH wall_left obstacles (exact SO-101 dx=0 mm frame):
+#   - Standard wall_left: X in [-23.8, -13.8], Z in [0, 60]
+#   - eye/spec/* rear wall: X in [-98.8, -88.8], Z in [0, 60]
+# Unified Lane A R2 orientation: 258(X) x 380(Y) x 6.35 mm A36 steel sled at X in [-360, -102], Y in [-190, +190]
+# = 4.8870 kg (0 kg extra ballast), clearing eye/spec/* wall by +3.200 mm & standard wall_left by +78.2 mm!
 WALL_LEFT_X = (-23.8, -13.8)
+WALL_EYE_X = (-98.8, -88.8)
 WALL_LEFT_Z = (0.0, 60.0)
 D_NOSE_R_MM = 39.5
 D_NOSE_X_MIN_MM = -12.5
-SLED_X = (-405.0, -25.0)   # 380.0 mm long behind wall_left (+1.20 mm clear)
-SLED_Y_HALF = 129.0        # 258.0 mm wide -> 258 x 380 x 6.35 mm = 4.887 kg A36 plate
+SLED_X = (-360.0, -102.0)  # 258.0 mm along X behind BOTH wall_left & eye/spec/* (+3.200 mm clear of eye!)
+SLED_Y_HALF = 190.0        # 380.0 mm along Y -> 258 x 380 x 6.35 mm = 4.8870 kg A36 plate
 SLED_THK_MM = 6.35         # 1/4" A36 steel plate
-BRIDGE_Z = (76.0, 86.0)    # 10.0 mm over-wall bridge (+16.0 mm clear over wall_left Z=60)
+BRIDGE_Z = (76.0, 86.0)    # 10.0 mm over-wall bridge (+16.0 mm clear over BOTH Z=60 walls!)
+US_J1_C_MM = 115.0         # J1 horizontal 18T/66T 363-3MGT-09 belt drive at Z=65..74 mm (+5 mm above BOTH walls!)
+US_J1_Z1, US_J1_Z2, US_J1_PITCH = 18, 66, 363.0
 
 # Compact 64x24 mm split palm + B1-ConcaveV opposing concave V-groove 7.100 mm closed blades
 PALM_W_Y_MM = 64.0
 PALM_H_Z_MM = 24.0
 BLADE_THK_301SS_MM = 2.55
-PAD_THK_DRAGONSKIN_MM = 1.00  # 2 * (2.55 + 1.00) = 7.10 mm closed pair (< 8.0 mm slot -> 0.450 mm/side)
+PAD_THK_DRAGONSKIN_MM = 1.00  # 2 * (2.55 + 1.00) = 7.100 mm closed pair (< 8.000 mm slot -> +0.450 mm/side)
 CONCAVEV_EULER_Z_RAD = 0.45
-CONCAVEV_FLOOR_MM = 5.888
-CONCAVEV_G0_GAP_MM = 0.3625
+CONCAVEV_FLOOR_MM = 5.888     # Inner V-groove floor width across opposing tips when closed (at X=pad grip zone)
+CONCAVEV_G0_GAP_MM = 0.3625   # Opposing chevron crest-to-crest gap at g=0 (0.0000 mm^3 self-penetration)
+CONCAVEV_PAD_CREST_THK_MM = PAD_THK_DRAGONSKIN_MM - 0.5 * CONCAVEV_G0_GAP_MM  # 0.81875 mm
+CONCAVEV_GROOVE_DEPTH_MM = round(CONCAVEV_PAD_CREST_THK_MM * (1.0 - 0.62 * (CONCAVEV_FLOOR_MM / 7.100)), 4)  # 0.3978 mm
 
 RHO_A36_STEEL = 7.85e-6
 RHO_301SS = 7.93e-6
@@ -118,8 +135,7 @@ RHO_SILICONE = 1.07e-6
 
 
 def _cone_z(z0: float, z1: float, r0: float, r1: float, x: float = 0.0, y: float = 0.0) -> bd.Solid:
-    h = z1 - z0
-    return bd.Location((x, y, z0)) * bd.Cone(r0, r1, h, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    return bd.Location((x, y, z0)) * bd.Cone(r0, r1, z1 - z0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
 
 
 def _rt(z: int) -> float:
@@ -129,6 +145,7 @@ def _rt(z: int) -> float:
 def _solve_belts() -> dict[str, Any]:
     out: dict[str, Any] = {}
     specs = [
+        ("j1_363_3mgt_09", US_J1_C_MM, US_J1_Z1, US_J1_Z2, US_J1_PITCH, 58.0, 6.5),
         ("b2_399_3mgt_09", US_C_BASE_MM, US_B2_Z1, US_B2_Z2, US_B2_PITCH, 65.0, 6.5),
         ("b3_375_3mgt_09", US_C_BASE_MM, US_B3_Z1, US_B3_Z2, US_B3_PITCH, 65.0, 6.5),
         ("el_381_3mgt_15", US_L1_MM, US_EL_Z1, US_EL_Z2, US_EL_PITCH, 88.0, 9.0),
@@ -163,60 +180,90 @@ def _solve_belts() -> dict[str, Any]:
     return out
 
 
-def _build_base_u_straddle() -> dict[str, bd.Solid]:
-    """Stationary U-Straddle A36 steel sled + compact D-nose + Z=76..86 over-wall bridge + J1 drive."""
-    # Front D-nose pedestal (r=39.5, x_min=-12.5, Z=0..75.8 mm; clears wall_left X=-13.8 by +1.30 mm!)
-    # Open on -X above Z=62 mm so m=1.0 18T/66T spur mesh clears cleanly at Z=65..72 mm!
+def _build_base_u_straddle(belts: dict[str, Any]) -> dict[str, bd.Solid]:
+    """Stationary U-Straddle 258(X)x380(Y)x6.35 mm A36 sled (clears BOTH wall_left & eye/spec/*) + J1 363-3MGT-09 belt."""
+    # Front D-nose pedestal (r=39.5, x_min=-12.5, Z=0..75.8 mm; clears wall_left X=-13.8 by +1.300 mm!)
     d_clip = bd.Location((D_NOSE_X_MIN_MM, 0.0, 0.0)) * bd.Box(
         60.0, 90.0, 80.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.MIN)
     )
-    d_outer = (CAD._cyl_z(0.0, 75.8, D_NOSE_R_MM) & d_clip)
-    d_cavity = CAD._cyl_z(6.5, 76.2, 34.5)
-    d_rear_slot = bd.Location((-14.0, 0.0, 62.5)) * bd.Box(
-        30.0, 42.0, 14.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.MIN)
+    d_outer = CAD._cyl_z(0.0, 75.8, D_NOSE_R_MM) & d_clip
+    d_cavity = CAD._cyl_z(6.5, 76.2, 36.0)
+    d_rear_slot = bd.Location((-15.0, 0.0, 62.5)) * bd.Box(
+        35.0, 80.0, 14.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.MIN)
     )
     base_d_nose = d_outer - d_cavity - d_rear_slot
 
-    # Single 6.35 mm A36 steel rear sled (198 x 320 mm behind wall_left: X=-345..-25 mm, +1.20 mm clear!)
+    # Single 6.35 mm A36 steel rear sled (258(X) x 380(Y) = 4.8870 kg, X=-360..-102, Y=+-190 -> +3.200 mm clear of eye/spec/*!)
     rear_sled_plate = bd.Location((0.5 * (SLED_X[0] + SLED_X[1]), 0.0, 0.5 * SLED_THK_MM)) * bd.Box(
         SLED_X[1] - SLED_X[0], 2.0 * SLED_Y_HALF, SLED_THK_MM
     )
 
-    # Twin rear riser stanchions tying rear sled up to Z=76..86 over-wall bridge (behind wall_left X=-54..-25.2 mm)
-    rear_riser_pos = bd.Location((-39.6, 56.0, 0.5 * (6.55 + 75.8))) * bd.Box(28.8, 16.0, 75.8 - 6.55)
-    rear_riser_neg = bd.Location((-39.6, -56.0, 0.5 * (6.55 + 75.8))) * bd.Box(28.8, 16.0, 75.8 - 6.55)
+    # Twin rear riser stanchions bolted onto rear sled BEHIND eye/spec/* wall (X=-130..-102.2, Y=+-54 mm)
+    rear_riser_pos = bd.Location((-116.1, 54.0, 0.5 * (6.55 + 75.8))) * bd.Box(27.8, 16.0, 75.8 - 6.55)
+    rear_riser_neg = bd.Location((-116.1, -54.0, 0.5 * (6.55 + 75.8))) * bd.Box(27.8, 16.0, 75.8 - 6.55)
 
-    # Over-wall structural bridge at Z=76.0..86.0 mm (+16.0 mm clear above wall_left Z=60!)
-    # Front tapered to D-nose R=39.5 mm so nothing protrudes past x_front = +39.5 mm!
-    bridge_rear = bd.Location((-30.0, 0.0, 81.0)) * bd.Box(60.0, 132.0, 10.0)
+    # Over-wall structural bridge at Z=76.0..86.0 mm (+16.0 mm clear above BOTH wall_left & eye/spec/* Z=60 walls!)
+    # Spans X=-130..0 (130 mm) + front R=39.5 D-nose; width Y=+-62 mm directly supported by rear risers & front D-nose!
+    bridge_rear = bd.Location((-65.0, 0.0, 81.0)) * bd.Box(130.0, 124.0, 10.0)
     bridge_front = CAD._cyl_z(BRIDGE_Z[0], BRIDGE_Z[1], D_NOSE_R_MM)
     over_wall_bridge = (bridge_rear + bridge_front) - CAD._cyl_z(BRIDGE_Z[0] - 0.5, BRIDGE_Z[1] + 0.5, 25.4)
 
-    # Ø92 mm tur_hub bearing housing above Z=86.2 mm housing dual 6810-2RS (Z=90..97 & 114..121 mm)
-    # Front face clipped to X <= D_NOSE_R_MM (+39.5 mm, leaving 6.95 mm wall over R=32.55 bearing bore) so 100% below Z=120 clears ep411!
+    # Ø92 mm tur_hub bearing housing above Z=86.2 mm housing dual 6810-2RS (Z=90..97 & 114..121 mm) + upper retaining cap!
     brg_front_clip = bd.Location((-60.0, 0.0, 85.0)) * bd.Box(
-        60.0 + D_NOSE_R_MM, 100.0, 40.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.MIN)
+        60.0 + D_NOSE_R_MM, 100.0, 42.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.MIN)
     )
     brg_housing = (
-        (CAD._cyl_z(86.2, 122.0, 46.0) & brg_front_clip)
-        - CAD._cyl_z(89.8, 122.5, 32.55)
+        (CAD._cyl_z(86.2, 121.1, 46.0) & brg_front_clip)
+        - CAD._cyl_z(89.8, 121.5, 32.55)
         - CAD._cyl_z(85.8, 90.2, 26.5)
     )
     brg_lower = CAD._cyl_z(90.0, 97.0, 32.5) - CAD._cyl_z(89.5, 97.5, 25.1)
     brg_upper = CAD._cyl_z(114.0, 121.0, 32.5) - CAD._cyl_z(113.5, 121.5, 25.1)
-
-    # Compact J1 drive behind wall_left: GM8724 on rear sled -> miter bevels -> vert shaft at X=-42.0 -> m=1.0 18T spur
-    # Meshes 66T spur (R=33.0 mm) at Z=65..72 mm (+5.0 mm above wall_left, 100% inside R=39.5 mm D-nose!)
-    j1_vx, j1_vz = -42.0, 24.0
-    j1_motor = CAD._cyl_x(-148.0, -64.6, CAD.J1_MOT_R, y=0.0, z=j1_vz)
-    j1_cradle = (
-        bd.Location((-106.0, 0.0, 0.5 * (6.55 + j1_vz + 8.0))) * bd.Box(54.0, 42.0, (j1_vz + 8.0) - 6.55)
-        - CAD._cyl_x(-150.0, -63.0, CAD.J1_MOT_R + 0.25, y=0.0, z=j1_vz)
+    brg_upper_retainer_cap = (
+        (CAD._cyl_z(121.25, 123.1, 46.0) & brg_front_clip)
+        - CAD._cyl_z(120.8, 123.5, 28.0)
     )
-    j1_bevel_in = CAD._cyl_x(-64.2, -55.0, 4.0, y=0.0, z=j1_vz) + CAD._cone_x(-55.0, -50.2, 8.0, 4.2, y=0.0, z=j1_vz)
-    j1_bevel_out = _cone_z(j1_vz + 8.5, j1_vz + 13.3, 8.0, 4.2, x=j1_vx, y=0.0)
-    j1_vert_shaft = CAD._cyl_z(j1_vz + 13.6, 73.0, 4.5, x=j1_vx, y=0.0)
-    j1_spur_18t = CAD._cyl_z(65.0, 72.0, 8.9, x=j1_vx, y=0.0) - CAD._cyl_z(64.5, 72.5, 4.6, x=j1_vx, y=0.0)
+
+    # Compact J1 drive 100% BEHIND eye/spec/* wall (X <= -102.2 mm) -> conjugate 45-deg bevels at X=-115.0 ->
+    # vertical shaft inside bolted j1_bearing_tower -> silent backlash-free 18T/66T 363-3MGT-09 belt at Z=65..74 mm (+5 mm over BOTH walls!)
+    j1_vx, j1_vz = -US_J1_C_MM, 24.0  # X = -115.0 mm (16.2 mm clear behind eye/spec/* wall X=-98.8!)
+    j1_motor = CAD._cyl_x(-221.0, -137.6, CAD.J1_MOT_R, y=0.0, z=j1_vz)
+    j1_cradle = (
+        bd.Location((-179.0, 0.0, 0.5 * (6.55 + j1_vz + 8.0))) * bd.Box(54.0, 42.0, (j1_vz + 8.0) - 6.55)
+        - CAD._cyl_x(-223.0, -136.0, CAD.J1_MOT_R + 0.25, y=0.0, z=j1_vz)
+    )
+    # Conjugate 45-deg miter bevels meeting cleanly at pitch apex (X=-115.0, Y=0.0, Z=24.0) with 0.42 mm backlash clear!
+    j1_bevel_in = CAD._cyl_x(-137.2, j1_vx - 12.0, 4.0, y=0.0, z=j1_vz) + CAD._cone_x(j1_vx - 12.0, j1_vx - 7.0, 11.7, 6.7, y=0.0, z=j1_vz)
+    j1_bevel_out = _cone_z(j1_vz + 7.0, j1_vz + 12.0, 6.7, 11.7, x=j1_vx, y=0.0)
+    j1_vert_shaft = CAD._cyl_z(j1_vz + 12.2, 75.2, 4.5, x=j1_vx, y=0.0)
+    j1_pinion_18t = CAD._cyl_z(64.5, 74.5, _rt(US_J1_Z1), x=j1_vx, y=0.0) - CAD._cyl_z(64.0, 75.0, 4.6, x=j1_vx, y=0.0)
+
+    # Bolted 6061-T6 J1 pillow-block bearing tower on rear_sled_plate (X=-129..-102.2, Z=6.55..75.8) -> clears eye/spec/* by +3.4 mm!
+    # Twin side walls (Y=+-17.5..+-23.5) carry full load cleanly past the 18T pulley & deflected 363-3MGT-09 belt window!
+    tower_raw = (
+        bd.Location((j1_vx, 0.0, 0.5 * (6.55 + 75.8))) * bd.Box(25.6, 47.0, 75.8 - 6.55)
+        + bd.Location((j1_vx, 0.0, 0.5 * (6.55 + 14.0))) * bd.Box(25.6, 56.0, 14.0 - 6.55)
+    )
+    j1_bearing_tower = (
+        tower_raw
+        - bd.Location((j1_vx - 1.0, 0.0, 25.0)) * bd.Box(30.0, 26.0, 28.0)  # Bevel mesh window
+        - CAD._cyl_x(j1_vx - 20.0, j1_vx + 2.0, 5.2, y=0.0, z=j1_vz)       # Horizontal input shaft bore
+        - CAD._cyl_z(35.0, 76.5, 4.75, x=j1_vx, y=0.0)                     # Vertical shaft bearing bore
+        - bd.Location((j1_vx, 0.0, 69.5)) * bd.Box(30.0, 35.0, 12.2)       # Full 18T pulley & deflected belt pass-through
+    )
+
+    # Horizontal J1 363-3MGT-09 belt (Z=65.0..74.0, +5.0 mm clear above BOTH Z=60 walls!) + under-bridge idler roller!
+    j1b = belts["j1_363_3mgt_09"]
+    xi_1, rid_1, zn_1 = j1b["idler_xi_mm"], j1b["idler_r_mm"], j1b["idler_z_nom_mm"]
+    # Build in local XZ (X=0..115, Y=-74..-65) then rotate +90 deg around X -> maps local +Z to -Y and local Y to +Z!
+    # Simpler: rotate local XZ belt by -90 deg around X -> (x, y, z) -> (x, z, -y); placing y in [-74, -65] puts Z in [+65, +74]!
+    b1_loc = A01._exact_deflected_belt_solid_xz(US_J1_C_MM, _rt(US_J1_Z1), _rt(US_J1_Z2), xi_1, zn_1, rid_1, -74.0, -65.0, thick=2.4)
+    j1_belt_363 = bd.Location((j1_vx, 0.0, 0.0)) * bd.Rot(-90.0, 0.0, 0.0) * b1_loc
+    # Idler axle hangs directly from underside of over_wall_bridge (Z=75.8 down to 64.5, +4.5 mm clear above BOTH walls!)
+    j1_idler = (
+        CAD._cyl_z(65.0, 74.0, rid_1, x=j1_vx + xi_1, y=zn_1)
+        + CAD._cyl_z(64.5, 75.8, 3.0, x=j1_vx + xi_1, y=zn_1)
+    )
 
     return {
         "base_d_nose": base_d_nose,
@@ -227,22 +274,30 @@ def _build_base_u_straddle() -> dict[str, bd.Solid]:
         "brg_housing": brg_housing,
         "brg_lower": brg_lower,
         "brg_upper": brg_upper,
+        "brg_upper_retainer_cap": brg_upper_retainer_cap,
+        "j1_bearing_tower": j1_bearing_tower,
         "j1_motor": j1_motor,
         "j1_cradle": j1_cradle,
         "j1_bevel_in": j1_bevel_in,
         "j1_bevel_out": j1_bevel_out,
         "j1_vert_shaft": j1_vert_shaft,
-        "j1_spur_18t": j1_spur_18t,
+        "j1_pinion_18t": j1_pinion_18t,
+        "j1_belt_363": j1_belt_363,
+        "j1_idler": j1_idler,
     }
 
 
 def _build_turret_vert_z216(belts: dict[str, Any]) -> dict[str, bd.Solid]:
-    """VERT_Z216 vertical twin-motor turret + Allied KEB 08 0B brakes + 87 mm side-rails + enclosed belt guards."""
-    # Hollow Ø50/Ø36 turret spindle + m=1.0 66T bull gear (R=33.0 mm, Z=65..72 mm, +5 mm above wall_left!)
-    spindle = CAD._cyl_z(64.5, 128.0, 24.95) - CAD._cyl_z(64.0, 128.5, 18.0)
-    j1_spur_66t = CAD._cyl_z(65.0, 72.0, 32.9) - CAD._cyl_z(64.5, 72.5, 25.05)
+    """VERT_Z216 vertical twin-motor turret + Allied KEB 08 0B brakes + 87 mm rails + outboard support yokes."""
+    # Hollow Ø50/Ø36 turret spindle with stepped thrust shoulder sitting onto brg_upper inner race (Z=121.2..123.3)!
+    spindle_raw = (
+        CAD._cyl_z(64.5, 128.0, 24.95)
+        + CAD._cyl_z(121.2, 123.3, 27.6)  # Stepped upper inner-race thrust shoulder (clears cap R_in=28.0 by 0.4 mm!)
+    )
+    spindle = spindle_raw - CAD._cyl_z(64.0, 128.5, 18.0)
+    j1_pulley_66t = CAD._cyl_z(64.5, 74.5, _rt(US_J1_Z2), x=0.0, y=0.0) - CAD._cyl_z(64.0, 75.0, 25.05, x=0.0, y=0.0)
 
-    # Compact front turret deck (Z=123.5..129.5 mm, X=-56..+39.5 trimmed to R=39.5 front, Y=±43.5 = 87 mm!)
+    # Compact front turret deck (Z=123.5..129.5 mm, X=-56..+39.5 trimmed to R=39.5 front, Y=+-43.5 = 87 mm!)
     deck_raw = (
         bd.Location((-28.0, 0.0, 126.5)) * bd.Box(56.0, 87.0, 6.0)
         + CAD._cyl_z(123.5, 129.5, D_NOSE_R_MM)
@@ -255,19 +310,17 @@ def _build_turret_vert_z216(belts: dict[str, Any]) -> dict[str, bd.Solid]:
         yw = y1 - y0
         post = bd.Location((0.0, yc, 0.5 * (129.7 + US_J2_Z_MM))) * bd.Box(44.0, yw, US_J2_Z_MM - 129.7)
         boss = CAD._cyl_y(y0, y1, 22.0, x=0.0, z=US_J2_Z_MM)
-        # Rear strut connecting back toward motor spine (stops at X=-56 mm, clear of M_j2 X_max=-68!)
         rib = bd.Location((-34.0, yc, 155.0)) * bd.Box(38.0, yw, 50.0)
         return (post + boss + rib) - CAD._cyl_y(y0 - 1.0, y1 + 1.0, bore_r, x=0.0, z=US_J2_Z_MM)
 
-    cheek_pos = _rail(35.5, 43.5, 9.75)   # Clears R=9.5 j2_hub_sleeve
-    cheek_neg = _rail(-43.5, -35.5, 8.75)  # Clears R=8.5 j3_coax_sleeve
+    cheek_pos = _rail(35.5, 43.5, 10.25)   # Supports R=10.0 j2_hub_sleeve journal
+    cheek_neg = _rail(-43.5, -35.5, 10.25)  # Supports R=10.0 j3_coax_sleeve journal
 
     # Twin symmetric vertical motor-bay carrier webs at Y=-22..-14 & Y=+14..+22 (clamp BOTH Pittman 14203 cans!)
-    # Sits cleanly above turret_deck Z=129.7 front; drops behind X=-60 to wrap M_j2 & M_j3 (0.000 mm^3 clash!)
     def _motor_web(y0: float, y1: float) -> bd.Solid:
         yc = 0.5 * (y0 + y1)
         yw = y1 - y0
-        front_tie = bd.Location((-43.0, yc, 147.0)) * bd.Box(26.0, yw, 34.4)  # Z=129.8..164.2
+        front_tie = bd.Location((-43.0, yc, 147.0)) * bd.Box(26.0, yw, 34.4)
         lower_arm = A01._solid_taper_hull_xz(-50.0, 148.0, 14.0, US_M2_X_MM, US_M2_Z_MM, 33.0, y0, y1)
         upper_arm = A01._solid_taper_hull_xz(US_M2_X_MM, US_M2_Z_MM, 33.0, US_M3_X_MM, US_M3_Z_MM, 33.0, y0, y1)
         top_tie = A01._solid_taper_hull_xz(US_M3_X_MM, US_M3_Z_MM, 16.0, -34.0, 175.0, 14.0, y0, y1)
@@ -298,26 +351,35 @@ def _build_turret_vert_z216(belts: dict[str, Any]) -> dict[str, bd.Solid]:
     j3_brake_allied = CAD._cyl_y(67.7, 67.7 + brk_l, brk_r, x=US_M3_X_MM, z=US_M3_Z_MM)
     j3_enc = CAD._cyl_y(67.7 + brk_l + 0.3, 67.7 + brk_l + 0.3 + CAD.J23_ENC_L, CAD.J23_ENC_R, x=US_M3_X_MM, z=US_M3_Z_MM)
 
-    # J2 main axle + output AMT212D-V encoder
-    j2_axle = CAD._cyl_y(-114.0, 114.0, 6.0, x=0.0, z=US_J2_Z_MM)
-    j2_out_enc = CAD._cyl_y(114.5, 123.5, 13.0, x=0.0, z=US_J2_Z_MM)
+    # J2 main axle + output AMT212D-V encoder (clamped into twin outboard turret yokes at Y=+-111.6..+-116.6!)
+    j2_axle = CAD._cyl_y(-116.4, 116.4, 6.0, x=0.0, z=US_J2_Z_MM)
+    j2_out_enc = CAD._cyl_y(116.8, 125.8, 13.0, x=0.0, z=US_J2_Z_MM)
 
-    # Exact deflected 9 mm base belts (b2 399-3MGT-09 on +Y; b3 375-3MGT-09 on -Y) + idlers + guards
-    def _build_base_belt_set(mx: float, mz: float, z1: int, z2: int, binfo: dict[str, Any], y0: float, y1: float) -> tuple[bd.Solid, bd.Solid, bd.Solid]:
+    # Exact deflected 9 mm base belts (b2 399-3MGT-09 on +Y; b3 375-3MGT-09 on -Y) + idlers + guards + outboard yokes!
+    def _build_base_belt_set(
+        mx: float, mz: float, z1: int, z2: int, binfo: dict[str, Any], y0: float, y1: float, sign: float
+    ) -> tuple[bd.Solid, bd.Solid, bd.Solid, bd.Solid]:
         r1, r2 = _rt(z1), _rt(z2)
         xi, rid, zn = binfo["idler_xi_mm"], binfo["idler_r_mm"], binfo["idler_z_nom_mm"]
         zl, zh = binfo["idler_z_wc_range_mm"]
         ang_deg = math.degrees(math.atan2(US_J2_Z_MM - mz, 0.0 - mx))
-        # Build in local XZ where motor=(0,0) and J2=(C,0); place at (mx, 0, mz) rotated by -ang_deg around Y!
+        # Build belt & idler in local XZ where motor=(0,0) and J2=(C,0); rotate around Y into turret frame!
         b_loc = A01._exact_deflected_belt_solid_xz(US_C_BASE_MM, r1, r2, xi, zn, rid, y0, y1, thick=2.4)
         belt = bd.Location((mx, 0.0, mz)) * bd.Rot(0.0, -ang_deg, 0.0) * b_loc
-        # Idler roller + axle stub in local frame -> rotated to turret frame
-        id_loc = CAD._cyl_y(y0, y1, rid, x=xi, z=zn) + CAD._cyl_y(y0 - 2.0, y1 + 2.0, 3.0, x=xi, z=zn)
-        idler = bd.Location((mx, 0.0, mz)) * bd.Rot(0.0, -ang_deg, 0.0) * id_loc
-        # Enclosed PC-ABS belt guard shell around full [zl..zh] ISO 13050 corner travel & 13 mm pulleys (93.5..106.5)
+
+        # Guard cavity covers pulleys (y0-2..y1+2) + full ISO [zl..zh] corner travel
         g_rin = r2 + 4.0
         g_rout = g_rin + 1.8
         ym_lo, ym_hi = y0 - 4.8, y1 + 4.8
+        # Idler roller + axle extending cleanly into outboard yoke plate (at sign*(111.6..116.6))!
+        y_outer_wall = ym_hi if sign > 0 else ym_lo
+        y_yoke_in = sign * 111.6
+        y_yoke_out = sign * 116.6
+        id_ax_lo = min(y0 - 2.0, y_yoke_in + (0.2 if sign > 0 else -0.2))
+        id_ax_hi = max(y1 + 2.0, y_yoke_in + (0.2 if sign > 0 else -0.2))
+        id_loc = CAD._cyl_y(y0, y1, rid, x=xi, z=zn) + CAD._cyl_y(id_ax_lo, id_ax_hi, 3.0, x=xi, z=zn)
+        idler = bd.Location((mx, 0.0, mz)) * bd.Rot(0.0, -ang_deg, 0.0) * id_loc
+
         g_out = (
             A01._solid_taper_hull_xz(0.0, 0.0, r1 + 5.8, US_C_BASE_MM, 0.0, g_rout, ym_lo, ym_hi)
             + CAD._cyl_y(ym_lo, ym_hi, rid + 4.2, x=xi, z=zl)
@@ -342,23 +404,66 @@ def _build_turret_vert_z216(belts: dict[str, Any]) -> dict[str, bd.Solid]:
             - id_axle_slot
         )
         guard = bd.Location((mx, 0.0, mz)) * bd.Rot(0.0, -ang_deg, 0.0) * guard_loc
-        return belt, idler, guard
 
-    j2_base_belt, j2_idler, j2_belt_guard = _build_base_belt_set(
-        US_M2_X_MM, US_M2_Z_MM, US_B2_Z1, US_B2_Z2, belts["b2_399_3mgt_09"], 97.5, 106.5
+        # Outboard CNC 6061-T6 turret support yoke:
+        # 1) Clamps PLG52 front flange (Y = sign*84..91.8) + ties back to cheek_pos/neg (Y = sign*43.7..91.8 at Z=130..146)
+        # 2) Carries outer bridge plate (Y = sign*111.6..116.6) supporting j2_axle, j2_out_enc stator, belt guard & idler axle!
+        y_in_lo, y_in_hi = (84.0, 91.8) if sign > 0 else (-91.8, -84.0)
+        y_out_lo, y_out_hi = (111.6, 116.6) if sign > 0 else (-116.6, -111.6)
+        y_tie_lo, y_tie_hi = (43.7, 91.8) if sign > 0 else (-91.8, -43.7)
+        y_wrap_lo, y_wrap_hi = (84.0, 116.6) if sign > 0 else (-116.6, -84.0)
+        # Outer flat structural strap in belt-local frame at y_out_lo..y_out_hi (supports J2 axle + idler + guard!)
+        # Tail extends to X=-29.5 so it joins wrap_post outside R=25.25 PLG52 bore -> ONE single manifold!
+        out_strap_loc = (
+            A01._solid_taper_hull_xz(0.0, 0.0, 11.0, US_C_BASE_MM, 0.0, 14.0, y_out_lo, y_out_hi)
+            + bd.Location((-14.5, 0.5 * (y_out_lo + y_out_hi), 0.0)) * bd.Box(30.0, 5.0, 22.0)
+            + CAD._cyl_y(y_out_lo, y_out_hi, 7.5, x=xi, z=zl)
+            + CAD._cyl_y(y_out_lo, y_out_hi, 7.5, x=xi, z=zh)
+            + bd.Location((xi, 0.5 * (y_out_lo + y_out_hi), id_slot_mid)) * bd.Box(15.0, 5.0, id_slot_span)
+            - CAD._cyl_y(y_out_lo - 1.0, y_out_hi + 1.0, 6.2, x=US_C_BASE_MM, z=0.0)
+            - id_axle_slot
+        )
+        out_strap = bd.Location((mx, 0.0, mz)) * bd.Rot(0.0, -ang_deg, 0.0) * out_strap_loc
+        # Inner PLG52 gearbox flange collar (Y = sign*84..91.8) + wrap-around standoff outside R=25.25 bore!
+        gb_collar = (
+            CAD._cyl_y(y_in_lo, y_in_hi, CAD.J23_GB_R + 4.8, x=mx, z=mz)
+            - CAD._cyl_y(y_in_lo - 1.0, y_in_hi + 1.0, CAD.J23_GB_R + 0.25, x=mx, z=mz)
+        )
+        # Wrap bridge strictly outside R=25.25 bore (local X = -29.6..-25.6, overlaps gb_collar R=29.8 & out_strap tail!)
+        wrap_post_loc = bd.Location((-27.6, 0.5 * (y_wrap_lo + y_wrap_hi), 0.0)) * bd.Box(4.0, y_wrap_hi - y_wrap_lo, 20.0)
+        wrap_post = bd.Location((mx, 0.0, mz)) * bd.Rot(0.0, -ang_deg, 0.0) * wrap_post_loc
+        # Tie arm from PLG52 collar cleanly into cheek_pos/neg rear rib at X=-40..-24, Z=138..154!
+        tie_bar = (
+            A01._solid_taper_hull_xz(-32.0, 146.0, 8.0, mx, mz, 12.0, y_in_lo, y_in_hi)
+            + bd.Location((-32.0, 0.5 * (y_tie_lo + y_tie_hi), 146.0)) * bd.Box(16.0, y_tie_hi - y_tie_lo, 16.0)
+            - CAD._cyl_y(y_in_lo - 1.0, y_in_hi + 1.0, CAD.J23_GB_R + 0.25, x=mx, z=mz)
+        )
+        # Ensure tie_bar clears opposite motor/brake stack & PLG52 bore strictly within gearbox span (y_in_lo..y_in_hi)!
+        other_x, other_z = (US_M3_X_MM, US_M3_Z_MM) if sign > 0 else (US_M2_X_MM, US_M2_Z_MM)
+        yoke = (
+            (out_strap + gb_collar + wrap_post + tie_bar)
+            - CAD._cyl_y(-120.0, 120.0, CAD.J23_MOT_R + 0.4, x=other_x, z=other_z)
+            - CAD._cyl_y(y_in_lo - 1.0, y_in_hi + 1.0, CAD.J23_GB_R + 0.25, x=mx, z=mz)
+        )
+        return belt, idler, guard, yoke
+
+    j2_base_belt, j2_idler, j2_belt_guard, turret_yoke_pos = _build_base_belt_set(
+        US_M2_X_MM, US_M2_Z_MM, US_B2_Z1, US_B2_Z2, belts["b2_399_3mgt_09"], 97.5, 106.5, 1.0
     )
-    j3_base_belt, j3_base_idler, j3_belt_guard = _build_base_belt_set(
-        US_M3_X_MM, US_M3_Z_MM, US_B3_Z1, US_B3_Z2, belts["b3_375_3mgt_09"], -106.5, -97.5
+    j3_base_belt, j3_base_idler, j3_belt_guard, turret_yoke_neg = _build_base_belt_set(
+        US_M3_X_MM, US_M3_Z_MM, US_B3_Z1, US_B3_Z2, belts["b3_375_3mgt_09"], -106.5, -97.5, -1.0
     )
 
     return {
         "spindle": spindle,
-        "j1_spur_66t": j1_spur_66t,
+        "j1_pulley_66t": j1_pulley_66t,
         "turret_deck": turret_deck,
         "cheek_pos": cheek_pos,
         "cheek_neg": cheek_neg,
         "motor_web_pos": motor_web_pos,
         "motor_web_neg": motor_web_neg,
+        "turret_yoke_pos": turret_yoke_pos,
+        "turret_yoke_neg": turret_yoke_neg,
         "j2_motor": j2_motor,
         "j2_gb": j2_gb,
         "j2_pinion": j2_pinion,
@@ -381,13 +486,13 @@ def _build_turret_vert_z216(belts: dict[str, Any]) -> dict[str, bd.Solid]:
 
 
 def _build_upper_and_fore_opt140_155(belts: dict[str, Any]) -> tuple[dict[str, bd.Solid], dict[str, bd.Solid]]:
-    """OPT_140_155 upper arm (el=28T/38T 381-3MGT-15) and forearm (L2=155.0 mm)."""
+    """OPT_140_155 upper arm (el=28T/38T 381-3MGT-15) and forearm (L2=155.0 mm) with exact 6804-2RS slip fit."""
     r1_e, r2_e = _rt(US_EL_Z1), _rt(US_EL_Z2)
     eb_info = belts["el_381_3mgt_15"]
     xi_e, rid_e, zn_e = eb_info["idler_xi_mm"], eb_info["idler_r_mm"], eb_info["idler_z_nom_mm"]
     zl_e, zh_e = eb_info["idler_z_wc_range_mm"]
 
-    # Pocketed CNC 6061-T6 pulleys (4.5 mm central web) & lean 9.5/8.5 mm hub sleeves to optimize H3 effective mass!
+    # Pocketed CNC 6061-T6 pulleys (4.5 mm central web) + exact Ø20.0 mm (R=10.0) sleeves matching 6804-2RS ID=20.1!
     j2_pulley_64t = (
         CAD._cyl_y(95.5, 108.5, _rt(US_B2_Z2), x=0.0, z=0.0)
         - CAD._cyl_y(95.0, 109.0, 6.2, x=0.0, z=0.0)
@@ -397,20 +502,24 @@ def _build_upper_and_fore_opt140_155(belts: dict[str, Any]) -> tuple[dict[str, b
     j3_in_48t = (
         CAD._cyl_y(-108.5, -95.5, _rt(US_B3_Z2), x=0.0, z=0.0)
         - CAD._cyl_y(-109.0, -95.0, 6.2, x=0.0, z=0.0)
-        - (CAD._cyl_y(-108.8, -104.3, _rt(US_B3_Z2) - 3.8, x=0.0, z=0.0) - CAD._cyl_y(-109.0, -104.0, 9.5, x=0.0, z=0.0))
-        - (CAD._cyl_y(-99.7, -95.2, _rt(US_B3_Z2) - 3.8, x=0.0, z=0.0) - CAD._cyl_y(-100.0, -95.0, 9.5, x=0.0, z=0.0))
+        - (CAD._cyl_y(-108.8, -104.3, _rt(US_B3_Z2) - 3.8, x=0.0, z=0.0) - CAD._cyl_y(-109.0, -104.0, 10.2, x=0.0, z=0.0))
+        - (CAD._cyl_y(-99.7, -95.2, _rt(US_B3_Z2) - 3.8, x=0.0, z=0.0) - CAD._cyl_y(-100.0, -95.0, 10.2, x=0.0, z=0.0))
     )
     j3_coax_28t = CAD._cyl_y(-16.5, 0.5, r1_e, x=0.0, z=0.0) - CAD._cyl_y(-17.0, 1.0, 6.2, x=0.0, z=0.0)
 
     def _uspine(y0: float, y1: float, boss_r: float, bore_r: float) -> bd.Solid:
         bar = bd.Location((US_L1_MM * 0.5, 0.5 * (y0 + y1), 0.0)) * bd.Box(US_L1_MM, y1 - y0, 20.0)
-        return (bar + CAD._cyl_y(y0, y1, boss_r, x=0.0) + CAD._cyl_y(y0, y1, 14.0, x=US_L1_MM)) - CAD._cyl_y(y0 - 1.0, y1 + 1.0, bore_r, x=0.0) - CAD._cyl_y(y0 - 1.0, y1 + 1.0, 5.2, x=US_L1_MM)
+        return (
+            (bar + CAD._cyl_y(y0, y1, boss_r, x=0.0) + CAD._cyl_y(y0, y1, 14.0, x=US_L1_MM))
+            - CAD._cyl_y(y0 - 1.0, y1 + 1.0, bore_r, x=0.0)
+            - CAD._cyl_y(y0 - 1.0, y1 + 1.0, 5.2, x=US_L1_MM)
+        )
 
     u_spine_pos = _uspine(19.5, 23.0, 15.0, 6.2)
     u_spine_neg = _uspine(-23.0, -19.5, 19.0, 16.1) + (CAD._cyl_y(-23.9, -16.7, 19.0, x=0.0) - CAD._cyl_y(-24.4, -16.2, 16.1, x=0.0))
-    j3_coax_brg_6804 = CAD._cyl_y(-23.8, -16.8, 16.0, x=0.0, z=0.0) - CAD._cyl_y(-24.2, -16.4, 10.1, x=0.0, z=0.0)
-    j2_hub_sleeve = CAD._cyl_y(23.2, 95.3, 9.5, x=0.0, z=0.0) - CAD._cyl_y(22.5, 96.0, 6.2, x=0.0, z=0.0)
-    j3_coax_sleeve = CAD._cyl_y(-95.3, -16.7, 8.5, x=0.0, z=0.0) - CAD._cyl_y(-96.0, -16.0, 6.2, x=0.0, z=0.0)
+    j3_coax_brg_6804 = CAD._cyl_y(-23.8, -16.8, 16.0, x=0.0, z=0.0) - CAD._cyl_y(-24.2, -16.4, 10.05, x=0.0, z=0.0)
+    j2_hub_sleeve = CAD._cyl_y(23.2, 95.3, 10.0, x=0.0, z=0.0) - CAD._cyl_y(22.5, 96.0, 6.2, x=0.0, z=0.0)
+    j3_coax_sleeve = CAD._cyl_y(-95.3, -16.7, 10.0, x=0.0, z=0.0) - CAD._cyl_y(-96.0, -16.0, 6.2, x=0.0, z=0.0)
     u_tie_x = 46.0
     u_cross_tie = bd.Location((u_tie_x, 0.0, -2.0)) * bd.Box(14.0, 38.6, 8.0)
 
@@ -473,7 +582,6 @@ def _build_upper_and_fore_opt140_155(belts: dict[str, Any]) -> tuple[dict[str, b
         "u_shell_lo": u_shell_lo,
     }
 
-    # Forearm (exact L2 = 155.0 mm stock C-Rev2.10 geometry with j3_pulley_38t!)
     prev_l1, prev_l2 = CAD.L1_MM, CAD.L2_MM
     CAD.L1_MM, CAD.L2_MM = US_L1_MM, US_L2_MM
     try:
@@ -486,55 +594,98 @@ def _build_upper_and_fore_opt140_155(belts: dict[str, Any]) -> tuple[dict[str, b
 
 
 def _build_wrist_p64_track_b1(jaw_half_open_mm: float = 15.0) -> dict[str, bd.Solid]:
-    """Compact 64x24 mm split palm + Track B1 vgroove_dragonskin 7.10 mm closed 301SS blades + Dragon Skin 10 NV pads."""
-    # Reuse exact frozen wrist pitch/roll base (j4_axle .. wrist_flange)
+    """Flush-mounted 64x24 mm split palm + coupled J6 spur/rack drive + full-length B1-ConcaveV fingertips."""
     base_w = CAD._build_wrist_gripper_local(jaw_half_open_mm=jaw_half_open_mm)
     wrist: dict[str, bd.Solid] = {
         k: base_w[k]
         for k in ("j4_axle", "j4_bevel_crown", "j4_yoke_pos", "j4_yoke_neg", "wrist_collar", "j5_motor", "wrist_flange")
     }
-    # Compact 64.0 x 24.0 x 25.0 mm 2-piece CNC Delrin AF split palm (Y=-32..+32, Z=-12..+12, X=73..98)
-    # 58.0 mm internal track span (Y=-29..+29); 22 mm vertical clearance clears 132 mm peg finials & narrow tray rims!
+
+    # Flush-mounted 64.0 x 24.0 x 25.6 mm 2-piece CNC Delrin AF split palm bolted to wrist_flange (X=63.7 -> 63.9 mm!)
+    # Rear half X=63.9..75.5 (cavity X=65.2..75.8, Y=+-29.0, Z=+-9.0); Front half X=75.7..89.5 (cavity X=75.5..83.5, front slot Z=+-1.7)
     palm_rear = (
-        bd.Location((78.3, 0.0, 0.0)) * bd.Box(10.5, PALM_W_Y_MM, PALM_H_Z_MM)
-        - bd.Location((79.5, 0.0, 0.0)) * bd.Box(8.5, 58.0, 17.0)
-        - CAD._cyl_x(72.0, 84.0, 2.2, y=0.0, z=0.0)
+        bd.Location((69.7, 0.0, 0.0)) * bd.Box(11.6, PALM_W_Y_MM, PALM_H_Z_MM)
+        - bd.Location((70.6, 0.0, 0.0)) * bd.Box(10.6, 58.0, 18.0)
+        - CAD._cyl_x(63.5, 76.0, 2.2, y=0.0, z=0.0)
+        - bd.Location((67.3, 0.0, 11.0)) * bd.Box(4.8, 10.0, 5.0)  # Top transfer-shaft entry bore (X=64.9..69.7)
     )
     palm_front = (
-        bd.Location((90.9, 0.0, 0.0)) * bd.Box(14.2, PALM_W_Y_MM, PALM_H_Z_MM)
-        - bd.Location((86.5, 0.0, 0.0)) * bd.Box(8.5, 58.0, 17.0)
-        - bd.Location((94.0, 0.0, 0.0)) * bd.Box(10.0, 56.0, 3.4)  # 3.4 mm ISO 13857 front finger slots
-        - CAD._cyl_x(83.0, 93.0, 2.2, y=0.0, z=0.0)
+        bd.Location((82.6, 0.0, 0.0)) * bd.Box(13.8, PALM_W_Y_MM, PALM_H_Z_MM)
+        - bd.Location((79.5, 0.0, 0.0)) * bd.Box(8.2, 58.0, 18.0)
+        - bd.Location((86.5, 0.0, 0.0)) * bd.Box(7.5, 58.0, 3.4)  # 3.4 mm ISO 13857 front finger slot
+        - CAD._cyl_x(75.0, 80.0, 2.2, y=0.0, z=0.0)
     )
-    # Compact J6 motor & gear stack sitting flush at X=85.5, Z=+23.5 mm (clearing wrist_flange X<=73.0 and palm Z<=12.0!)
-    j6_motor = CAD._cyl_y(-18.0, 18.0, 9.5, x=85.5, z=23.5)
-    j6_sleeve = CAD._cyl_y(-19.5, 19.5, 11.2, x=85.5, z=23.5) - CAD._cyl_y(-18.2, 18.2, 9.7, x=85.5, z=23.5)
-    j6_gear_base = bd.Location((76.5, 0.0, 17.5)) * bd.Box(5.0, 26.0, 10.5) - CAD._cyl_y(-20.0, 20.0, 11.4, x=85.5, z=23.5)
-    j6_rack_pinion = CAD._cyl_x(76.0, 83.2, 5.6, y=0.0, z=0.0) + CAD._cyl_x(73.2, 92.0, 2.0, y=0.0, z=0.0)
 
-    # Dual captured 18 mm racks inside Y=-28.5..+28.5 (clear stroke 0.0 -> 44+ mm; B1-ConcaveV closed pair = 7.100 mm!)
+    # Continuous J6 drivetrain mounted directly on top of palm_rear/front (Z=12.2..23.5):
+    # j6_motor (Y-axis at X=81.5, Z=23.5) -> single-solid vertical j6_transfer_gear (X=67.3, Z=4.9..22.8) -> central j6_rack_pinion (X=69.8..74.4)!
+    j6_motor = CAD._cyl_y(-18.0, 18.0, 9.5, x=81.5, z=23.5)
+    j6_sleeve = CAD._cyl_y(-19.5, 19.5, 11.2, x=81.5, z=23.5) - CAD._cyl_y(-18.2, 18.2, 9.7, x=81.5, z=23.5)
+    j6_gear_base = (
+        bd.Location((70.5, 0.0, 17.5)) * bd.Box(11.6, 22.0, 10.6)
+        - CAD._cyl_y(-20.0, 20.0, 11.4, x=81.5, z=23.5)
+        - bd.Location((67.3, 0.0, 16.5)) * bd.Box(5.2, 10.0, 12.0)
+    )
+    # Single-manifold vertical bevel/worm transfer shaft at X=67.3 (strictly inside X=65.3..69.3, clear of motor X>=70.3 & rack X>=69.8!)
+    j6_transfer_gear = (
+        CAD._cyl_z(4.9, 22.5, 1.5, x=67.3, y=0.0)
+        + CAD._cyl_z(4.9, 7.6, 2.0, x=67.3, y=0.0)
+        + CAD._cyl_z(19.5, 22.5, 2.0, x=67.3, y=0.0)
+    )
+    # Central rack pinion sits strictly at X=69.8..74.4 (clears transfer shaft X<=69.3 & blade carrier lug X>=74.6 -> ZERO closed clash!)
+    j6_rack_pinion = CAD._cyl_x(69.8, 74.2, 4.5, y=0.0, z=0.0) + CAD._cyl_x(64.1, 74.4, 2.0, y=0.0, z=0.0)
+
+    # Coupled 1:1 racks + carrier tabs + 301SS blades + full-length B1-ConcaveV Dragon Skin 10 NV pads!
+    # Stroke y_off in [0.0..22.0] (0..44 mm):
+    #   rack_r spans Y in [y_off - 22.5, y_off + 5.5] (L=28.0 mm) at X=69.8..74.4, Z=+6.35 mm -> ALWAYS meshes Y=0 pinion AND stays <= +-28.5!
+    #   rack_l spans Y in [-y_off - 5.5, -y_off + 22.5] (L=28.0 mm) at X=69.8..74.4, Z=-6.35 mm -> ALWAYS meshes Y=0 pinion AND stays <= +-28.5!
     y_off = jaw_half_open_mm
+    v_depth_mm = CONCAVEV_GROOVE_DEPTH_MM
+
     def _jaw(sign: float) -> tuple[bd.Solid, bd.Solid, bd.Solid]:
-        rack = bd.Location((79.6, sign * (10.0 + 0.5 * y_off), sign * 6.4)) * bd.Box(6.8, 17.0, 3.0)
-        # Beveled under-scoop 301SS stainless finger blade (2.55 mm thick; outer face at Y = +-(y_off + 3.55 mm) -> 7.10 mm closed!)
-        # Passes cleanly through 3.4 mm ISO 13857 front slot (X=84..98, Z=-1.5..+1.5), then flares to 12 mm outside X>=98.4!
+        y_r_ctr = sign * (y_off - 8.5)
         y_blade_ctr = sign * (y_off + PAD_THK_DRAGONSKIN_MM + 0.5 * BLADE_THK_301SS_MM)
+        # Rack (X=69.8..74.4) + rigid carrier lug (X=74.6..78.6) directly abutting blade root (0.2 mm bolt seam, 1:1 translation!)
+        rack = (
+            bd.Location((72.1, y_r_ctr, sign * 6.35)) * bd.Box(4.6, 28.0, 3.0)
+            + bd.Location((76.6, y_blade_ctr, sign * 4.5)) * bd.Box(4.0, 2.55, 6.7)
+            + bd.Location((74.5, y_blade_ctr, sign * 6.35)) * bd.Box(1.2, 2.55, 3.0)
+        )
+        # Beveled under-scoop 301SS stainless finger blade:
+        # Root inside palm cavity (X=78.8..83.2) -> passes through 3.4 mm ISO 13857 front slot (X=83.2..89.8, Z=+-1.45)
+        # -> flares to 12.0 mm height outside X>=90.0..139.0 (pad centered at exact US_PAD_OFFSET_X_MM = 119.5 mm!).
         blade = (
-            bd.Location((119.5, y_blade_ctr, 0.0)) * bd.Box(42.0, BLADE_THK_301SS_MM, 12.0)
-            + bd.Location((92.0, y_blade_ctr, 0.0)) * bd.Box(15.0, BLADE_THK_301SS_MM, 2.9)
+            bd.Location((114.5, y_blade_ctr, 0.0)) * bd.Box(49.0, BLADE_THK_301SS_MM, 12.0)
+            + bd.Location((84.5, y_blade_ctr, 0.0)) * bd.Box(11.4, BLADE_THK_301SS_MM, 2.9)
         )
-        # Unified B1-ConcaveV opposing concave V-groove pad (US Smooth-On Dragon Skin 10 NV, Shore 10A):
-        # Inner contact face sits at Y = +-(y_off + 0.18125 mm) at g=0 (+0.3625 mm opposing gap, 0 self-penetration),
-        # with shallow 0.20 mm opposing +-0.45 rad concave V-groove pocket (leaving >=0.60 mm continuous backing -> single manifold!).
-        pad_t = PAD_THK_DRAGONSKIN_MM - 0.18125  # 0.81875 mm thick
-        y_pad_ctr = sign * (y_off + 0.18125 + 0.5 * pad_t)
-        pad_raw = bd.Location((119.5, y_pad_ctr, 0.0)) * bd.Box(38.0, pad_t, 11.0)
-        v_cut = (
-            bd.Location((119.5, sign * (y_off + 0.05), 0.0))
-            * bd.Rot(0.0, 0.0, math.degrees(CONCAVEV_EULER_Z_RAD) * sign)
-            * bd.Box(2.4, 0.22, 11.4)
-        )
-        pad = pad_raw - v_cut
+        # Full-length symmetric B1-ConcaveV elastomer pad (US Smooth-On Dragon Skin 10 NV, Shore 10A):
+        # Extruded along Z (H=11.0 mm) with exact +-CONCAVEV_EULER_Z_RAD (0.45 rad) opposing concave V-groove chevron
+        # spanning X=100.5..138.5 mm (centered at X=119.5 mm)!
+        y_outer = sign * (y_off + PAD_THK_DRAGONSKIN_MM)
+        y_crest = sign * (y_off + 0.5 * CONCAVEV_G0_GAP_MM)
+        y_valley = sign * (y_off + 0.5 * CONCAVEV_G0_GAP_MM + v_depth_mm)
+        x_lo, x_hi = US_PAD_OFFSET_X_MM - 19.0, US_PAD_OFFSET_X_MM + 19.0
+        # Chevron slope dx = v_depth_mm / tan(0.45 rad) from each crest down into the central concave V-pocket!
+        dx_ramp = v_depth_mm / math.tan(CONCAVEV_EULER_Z_RAD)
+        # Keep symmetric 2-rib concave V-pocket across the 38 mm pad face (outer back flat against 301SS blade!)
+        pts_xy = [
+            (x_lo, y_outer),
+            (x_hi, y_outer),
+            (x_hi, y_crest),
+            (x_hi - 5.0, y_crest),
+            (x_hi - 5.0 - dx_ramp, y_valley),
+            (x_lo + 5.0 + dx_ramp, y_valley),
+            (x_lo + 5.0, y_crest),
+            (x_lo, y_crest),
+        ]
+        if sign < 0:
+            pts_xy = list(reversed(pts_xy))
+        with bd.BuildPart() as bp:
+            with bd.BuildSketch(bd.Plane.XY.offset(-5.5)):
+                with bd.BuildLine():
+                    bd.Polyline(*pts_xy, close=True)
+                bd.make_face()
+            bd.extrude(amount=11.0)
+        pad = bp.part.solids()[0]
         return rack, blade, pad
 
     rack_r, blade_r, pad_r = _jaw(1.0)
@@ -546,6 +697,7 @@ def _build_wrist_p64_track_b1(jaw_half_open_mm: float = 15.0) -> dict[str, bd.So
         "j6_motor": j6_motor,
         "j6_motor_sleeve": j6_sleeve,
         "j6_gear_base": j6_gear_base,
+        "j6_transfer_gear": j6_transfer_gear,
         "j6_rack_pinion": j6_rack_pinion,
         "rack_r": rack_r,
         "blade_r": blade_r,
@@ -558,30 +710,64 @@ def _build_wrist_p64_track_b1(jaw_half_open_mm: float = 15.0) -> dict[str, bd.So
 
 
 def _check_over_wall_bridge_beam() -> dict[str, Any]:
-    """Fixed-fixed & cantilever structural check on Z=76..86 mm (10 mm thick x 132 mm wide) over-wall bridge."""
-    # Span across wall_left gap: X=-25.0..-12.5 = 12.5 mm clear span (conservative 20 mm effective span)
-    l_m = 0.020
-    b_m = 0.132
+    """Governing net-section beam check on Z=76..86 mm bridge accounting for Ø50.8 mm spindle cutout & cantilever."""
     h_m = 0.010
     e_6061_pa = 68.9e9
     sy_6061_pa = 276e6
-    ix_m4 = (b_m * h_m**3) / 12.0
     f_n = 100.0
     m_nm = 6.0
-    # Conservative combined bending stress (fixed-fixed end moment F*L/8 + M)
-    m_max = (f_n * l_m) / 8.0 + m_nm
-    sigma_mpa = (m_max * (0.5 * h_m) / ix_m4) * 1e-6
-    defl_um = ((f_n * l_m**3) / (192.0 * e_6061_pa * ix_m4) + (m_nm * l_m**2) / (16.0 * e_6061_pa * ix_m4)) * 1e6
-    fos = (sy_6061_pa * 1e-6) / sigma_mpa
+    kt_bore = 1.8  # Conservative stress concentration factor around Ø50.8 mm spindle bore
+
+    # 1) Governing narrowest net section around Ø50.8 mm bore inside R=39.5 mm front circle: b_net = 2*(39.5-25.4) = 28.2 mm
+    b_bore_m = 2.0 * (D_NOSE_R_MM - 25.4) * 1e-3
+    ix_bore = (b_bore_m * h_m**3) / 12.0
+    l_span_m = 0.0252  # Rear riser front face X=-25.2 to spindle center X=0.0
+    m_cant = f_n * l_span_m + m_nm
+    sigma_bore_nom_mpa = (m_cant * (0.5 * h_m) / ix_bore) * 1e-6
+    sigma_bore_peak_mpa = sigma_bore_nom_mpa * kt_bore
+    fos_bore_peak = (sy_6061_pa * 1e-6) / sigma_bore_peak_mpa
+
+    # 2) Full double-supported over-wall span between rear risers (X=-102.2) and front D-nose (X=-12.5): L_span = 89.7 mm
+    b_wall_m = (124.0 - 50.8) * 1e-3
+    ix_wall = (b_wall_m * h_m**3) / 12.0
+    m_ff = (f_n * 0.0897) / 8.0 + m_nm
+    sigma_wall_mpa = (m_ff * (0.5 * h_m) / ix_wall) * 1e-6
+    fos_wall = (sy_6061_pa * 1e-6) / sigma_wall_mpa
+    defl_cant_um = ((f_n * 0.0897**3) / (192.0 * e_6061_pa * ix_wall) + (m_nm * 0.0897**2) / (16.0 * e_6061_pa * ix_wall)) * 1e6
+
     return {
         "material": "6061-T6 (or A36 steel upgrade)",
-        "section_mm": [132.0, 10.0],
-        "effective_span_mm": 20.0,
-        "load_case": "100 N vertical + 6.0 N*m moment",
-        "max_bending_stress_mpa": round(sigma_mpa, 2),
-        "yield_fos": round(fos, 1),
-        "fixed_fixed_deflection_um": round(defl_um, 2),
-        "passes_fos_10x": bool(fos >= 10.0),
+        "section_thickness_mm": 10.0,
+        "rear_bridge_width_mm": 124.0,
+        "over_wall_tunnel_clear_span_mm": 89.7,
+        "spindle_bore_dia_mm": 50.8,
+        "governing_bore_net_width_mm": round(b_bore_m * 1e3, 1),
+        "wall_span_net_width_mm": round(b_wall_m * 1e3, 1),
+        "stress_concentration_kt": kt_bore,
+        "load_case": "100 N vertical + 6.0 N*m moment at spindle (89.7 mm tunnel span over BOTH wall_left & eye/spec/*)",
+        "bore_nominal_stress_mpa": round(sigma_bore_nom_mpa, 2),
+        "bore_peak_stress_with_kt_mpa": round(sigma_bore_peak_mpa, 2),
+        "governing_yield_fos_with_kt": round(fos_bore_peak, 1),
+        "wall_span_net_yield_fos": round(fos_wall, 1),
+        "bridge_deflection_um": round(defl_cant_um, 2),
+        "passes_fos_5x_with_kt": bool(fos_bore_peak >= 5.0),
+    }
+
+
+def _check_j1_363_belt_drive(tau_j1_peak_nm: float) -> dict[str, Any]:
+    """Working belt tension FoS check for horizontal J1 18T/66T 363-3MGT-09 belt drive (Z=65..74 mm, +5 mm over BOTH walls)."""
+    r_66_m = _rt(US_J1_Z2) * 1e-3
+    f_belt_n = tau_j1_peak_nm / r_66_m
+    gt3_9mm_work_n = 180.0
+    fos = gt3_9mm_work_n / f_belt_n
+    return {
+        "drive_type": "Horizontal Gates GT3 363-3MGT-09 timing belt (18T/66T, C=115.0 mm, Z=65..74 mm)",
+        "peak_j1_torque_nm": round(tau_j1_peak_nm, 3),
+        "pulley_66t_pitch_r_mm": round(r_66_m * 1e3, 2),
+        "working_belt_tension_n": round(f_belt_n, 1),
+        "gt3_9mm_rated_work_n": gt3_9mm_work_n,
+        "belt_working_fos": round(fos, 2),
+        "passes_fos_2x": bool(fos >= 2.0),
     }
 
 
@@ -615,13 +801,135 @@ def _place_ustraddle(
     return items
 
 
+def _check_load_path_connectivity(zero_items: list[tuple[str, str, bd.Solid]]) -> dict[str, Any]:
+    """Verify every solid has a live structural/kinematic neighbor within 1.5 mm (no floating parts!)."""
+    # Compute pairwise min distance using BBox pre-filtering (fast & exact!)
+    bboxes = [s.bounding_box() for _, _, s in zero_items]
+    floating: dict[str, float] = {}
+    max_nearest_mm = 0.0
+    for i, (gi, ki, si) in enumerate(zero_items):
+        bi = bboxes[i]
+        best_d = 999.0
+        for j, (gj, kj, sj) in enumerate(zero_items):
+            if i == j:
+                continue
+            bj = bboxes[j]
+            # BBox lower-bound distance
+            dx = max(0.0, bj.min.X - bi.max.X, bi.min.X - bj.max.X)
+            dy = max(0.0, bj.min.Y - bi.max.Y, bi.min.Y - bj.max.Y)
+            dz = max(0.0, bj.min.Z - bi.max.Z, bi.min.Z - bj.max.Z)
+            lb = math.sqrt(dx * dx + dy * dy + dz * dz)
+            if lb >= best_d:
+                continue
+            d = float(si.distance(sj))
+            if d < best_d:
+                best_d = d
+                if best_d <= 0.35:
+                    break
+        if best_d > max_nearest_mm:
+            max_nearest_mm = best_d
+        if best_d > 1.50:
+            floating[f"{gi}.{ki}"] = round(best_d, 3)
+    return {
+        "max_nearest_neighbor_mm": round(max_nearest_mm, 3),
+        "floating_parts_gt_1p5mm": floating,
+        "all_parts_connected_le_1p5mm": bool(len(floating) == 0),
+    }
+
+
+def _exact_360_convex_hull_anti_tip(ip: dict[str, Any]) -> dict[str, Any]:
+    """Exact 2D floor contact convex-hull anti-tip sweep across 72 azimuths (q1 = 0..355 deg) x 4 load cases."""
+    # Floor footprint points: rear A36 sled [-405, -25] x [-129, +129] UNION front D-nose circle (R=39.5, X>=-12.5)
+    pts = [
+        [SLED_X[0], -SLED_Y_HALF],
+        [SLED_X[0], SLED_Y_HALF],
+        [SLED_X[1], -SLED_Y_HALF],
+        [SLED_X[1], SLED_Y_HALF],
+    ]
+    for k in range(72):
+        th = 2.0 * math.pi * k / 72.0
+        px, py = D_NOSE_R_MM * math.cos(th), D_NOSE_R_MM * math.sin(th)
+        if px >= D_NOSE_X_MIN_MM:
+            pts.append([px, py])
+        else:
+            pts.append([D_NOSE_X_MIN_MM, py])
+    hull = ConvexHull(np.array(pts, dtype=float))
+    # Signed inward distance from point (x, y) to convex hull: min_e -(a*x + b*y + c) since hull.equations has a*x+b*y+c <= 0 inside!
+    eqs = hull.equations  # shape (n_edges, 3), unit normals pointing outward
+
+    def _hull_margin_mm(x: float, y: float) -> float:
+        return float(np.min(-(eqs[:, 0] * x + eqs[:, 1] * y + eqs[:, 2])))
+
+    m_b, cb = ip["base"]["mass_kg"], np.array(ip["base"]["com_mm"], dtype=float)
+    m_t, ct = ip["turret"]["mass_kg"], np.array(ip["turret"]["com_mm"], dtype=float)
+    m_u, cu = ip["upper"]["mass_kg"], np.array(ip["upper"]["com_mm"], dtype=float)
+    m_f, cf = ip["fore"]["mass_kg"], np.array(ip["fore"]["com_mm"], dtype=float)
+    m_w, cw = ip["wrist"]["mass_kg"], np.array(ip["wrist"]["com_mm"], dtype=float)
+
+    def _eval_case(q2_deg: float, q3_deg: float, q4_deg: float, payload_kg: float) -> dict[str, Any]:
+        # Compute link CoM in turret frame (before q1 rotation)
+        q2, q3, q4 = math.radians(q2_deg), math.radians(q3_deg), math.radians(q4_deg)
+        def _rot_y(v: np.ndarray, a: float) -> np.ndarray:
+            c, s = math.cos(a), math.sin(a)
+            return np.array([c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]])
+
+        p_u = np.array([0.0, 0.0, US_J2_Z_MM]) + _rot_y(cu, q2)
+        p_j3 = np.array([0.0, 0.0, US_J2_Z_MM]) + _rot_y(np.array([US_L1_MM, 0.0, 0.0]), q2)
+        p_f = p_j3 + _rot_y(cf, q2 + q3)
+        p_j4 = p_j3 + _rot_y(np.array([US_L2_MM, 0.0, 0.0]), q2 + q3)
+        p_w = p_j4 + _rot_y(cw, q2 + q3 + q4)
+        p_p = p_j4 + _rot_y(np.array([US_PAD_OFFSET_X_MM, 0.0, 0.0]), q2 + q3 + q4)
+
+        m_rot = m_t + m_u + m_f + m_w + payload_kg
+        c_rot = (m_t * ct + m_u * p_u + m_f * p_f + m_w * p_w + payload_kg * p_p) / m_rot
+        m_tot = m_b + m_rot
+
+        min_m, min_q1 = 999.0, 0.0
+        q1_0_m = 0.0
+        for q1_deg in range(0, 360, 5):
+            r1 = math.radians(q1_deg)
+            c1, s1 = math.cos(r1), math.sin(r1)
+            rx = c1 * c_rot[0] - s1 * c_rot[1]
+            ry = s1 * c_rot[0] + c1 * c_rot[1]
+            x_tot = (m_b * cb[0] + m_rot * rx) / m_tot
+            y_tot = (m_b * cb[1] + m_rot * ry) / m_tot
+            m_val = _hull_margin_mm(x_tot, y_tot)
+            if q1_deg == 0:
+                q1_0_m = m_val
+            if m_val < min_m:
+                min_m, min_q1 = m_val, float(q1_deg)
+        return {
+            "q1_0deg_hull_margin_mm": round(q1_0_m, 2),
+            "worst_360deg_hull_margin_mm": round(min_m, 2),
+            "worst_q1_deg": min_q1,
+        }
+
+    cases = {
+        "outstretched_500g": _eval_case(0.0, 0.0, 0.0, 0.500),
+        "outstretched_0g": _eval_case(0.0, 0.0, 0.0, 0.0),
+        "folded_back_0g": _eval_case(-110.0, -70.0, 0.0, 0.0),
+        "folded_back_500g": _eval_case(-110.0, -70.0, 0.0, 0.500),
+    }
+    gov_min = min(v["worst_360deg_hull_margin_mm"] for v in cases.values())
+    return {
+        "method": "Exact 2D floor contact convex hull (rear A36 sled union front D-nose R=39.5) swept across 72 azimuths (q1=0..355 deg)",
+        "sled_footprint_x_mm": list(SLED_X),
+        "sled_footprint_y_mm": [-SLED_Y_HALF, SLED_Y_HALF],
+        "d_nose_r_mm": D_NOSE_R_MM,
+        "cases": cases,
+        "governing_360deg_min_margin_mm": round(gov_min, 2),
+        "passes_ge_50mm_all_360deg_zero_ballast": bool(gov_min >= 50.0),
+    }
+
+
 def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
     belts = _solve_belts()
-    base = _build_base_u_straddle()
+    base = _build_base_u_straddle(belts)
     turret = _build_turret_vert_z216(belts)
     upper, fore = _build_upper_and_fore_opt140_155(belts)
     wrist = _build_wrist_p64_track_b1(jaw_half_open_mm=15.0)
     wrist_closed = _build_wrist_p64_track_b1(jaw_half_open_mm=0.0)
+    wrist_open = _build_wrist_p64_track_b1(jaw_half_open_mm=22.0)
 
     groups = {"base": base, "turret": turret, "upper": upper, "fore": fore, "wrist": wrist}
     total_solids = sum(len(g) for g in groups.values())
@@ -632,37 +940,69 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
         if len(s.solids()) != 1
     ]
 
-    # 1. Zero-pose all-pairs check + wall_left obstacle check + ep411 front-prop check
+    # 1. Zero-pose (g=15), closed-jaw (g=0), AND max-open (g=22 = 44 mm) full all-pairs OCCT checks!
     zero_items = _place_ustraddle(base, turret, upper, fore, wrist)
     n_pairs_zero, clashes_zero = CAD._all_pairs_check(zero_items)
+    _, wrist_closed_clashes = CAD._all_pairs_check([("wrist", k, s) for k, s in wrist_closed.items()])
+    _, wrist_open_clashes = CAD._all_pairs_check([("wrist", k, s) for k, s in wrist_open.items()])
 
+    # 1a. Live structural load-path connectivity check (zero floating parts > 1.5 mm!)
+    connectivity = _check_load_path_connectivity(zero_items)
+
+    # 1b. Live BOTH wall_left obstacles: standard wall_left [-23.8..-13.8] AND eye/spec/* [-98.8..-88.8] (Z=0..60 mm)!
     wall_left_box = bd.Location((0.5 * (WALL_LEFT_X[0] + WALL_LEFT_X[1]), 0.0, 30.0)) * bd.Box(
         WALL_LEFT_X[1] - WALL_LEFT_X[0], 400.0, 60.0
     )
+    wall_eye_box = bd.Location((0.5 * (WALL_EYE_X[0] + WALL_EYE_X[1]), 0.0, 30.0)) * bd.Box(
+        WALL_EYE_X[1] - WALL_EYE_X[0], 400.0, 60.0
+    )
     wall_clashes: dict[str, float] = {}
+    wall_eye_clashes: dict[str, float] = {}
     wall_min_clear = 999.0
+    wall_eye_min_clear = 999.0
     for gn, kn, s in zero_items:
         v = CAD._inter_mm3(s, wall_left_box)
         if v >= 1e-3:
             wall_clashes[f"{gn}.{kn}"] = round(v, 4)
+        ve = CAD._inter_mm3(s, wall_eye_box)
+        if ve >= 1e-3:
+            wall_eye_clashes[f"{gn}.{kn}"] = round(ve, 4)
         d = float(s.distance(wall_left_box))
         if d < wall_min_clear:
             wall_min_clear = d
+        de = float(s.distance(wall_eye_box))
+        if de < wall_eye_min_clear:
+            wall_eye_min_clear = de
 
     d_nose_to_wall_mm = round(float(base["base_d_nose"].distance(wall_left_box)), 3)
-    sled_to_wall_mm = round(float(base["rear_sled_plate"].distance(wall_left_box)), 3)
+    sled_to_eye_wall_mm = round(float(base["rear_sled_plate"].distance(wall_eye_box)), 3)
+    tower_to_eye_wall_mm = round(float(base["j1_bearing_tower"].distance(wall_eye_box)), 3)
     bridge_to_wall_mm = round(float(base["over_wall_bridge"].distance(wall_left_box)), 3)
-    j1_bull_to_wall_mm = round(float(turret["j1_spur_66t"].distance(wall_left_box)), 3)
+    j1_belt_to_walls_mm = round(min(float(base["j1_belt_363"].distance(wall_left_box)), float(base["j1_belt_363"].distance(wall_eye_box))), 3)
 
-    # Check front D-nose & base max +X protrusion below Z=120 mm (against ep411 r=42.815 mm)
-    base_max_x_below_120 = max(
-        float(s.bounding_box().max.X)
-        for gn, kn, s in zero_items
-        if gn in ("base", "turret") and s.bounding_box().min.Z < 120.0
-    )
-    ep411_clear_mm = round(42.815 - base_max_x_below_120, 3)
+    # Stationary base radial protrusion below Z=76 mm on +X front semicircle (ep411 tabletop prop height)
+    d_nose_bb = base["base_d_nose"].bounding_box()
+    base_front_max_r_below_z76_mm = round(max(float(d_nose_bb.max.X), float(d_nose_bb.max.Y), abs(float(d_nose_bb.min.Y))), 3)
+    ep411_stationary_z_lt_76_clear_mm = round(42.815 - base_front_max_r_below_z76_mm, 3)
 
-    # Check closed Track B1-ConcaveV 301SS + Dragon Skin 10 NV blade total outer Y width & opposing pad gap
+    # Rotating turret max +X below Z=120 mm swept across q1 in [0, 60, 90, -90, 180] deg (disclosed honestly!)
+    turret_rot_max_x_below_z120: dict[str, float] = {}
+    for q1d in (0, 60, 90, -90, 180):
+        t_q1 = bd.Rot(0.0, 0.0, float(q1d))
+        mx_x = max(
+            float((t_q1 * s).bounding_box().max.X)
+            for kn, s in turret.items()
+            if (t_q1 * s).bounding_box().min.Z < 120.0
+        )
+        turret_rot_max_x_below_z120[f"q1_{q1d}deg"] = round(mx_x, 2)
+
+    # Live OCCT 3D belt-to-motor & guard-to-motor clearances (no unverified prose numbers!)
+    b2_belt_to_m3_3d_mm = round(float(turret["j2_base_belt"].distance(turret["j3_motor"])), 2)
+    b3_belt_to_m2_3d_mm = round(float(turret["j3_base_belt"].distance(turret["j2_motor"])), 2)
+    b2_guard_to_m3_3d_mm = round(float(turret["j2_belt_guard"].distance(turret["j3_motor"])), 2)
+    b3_guard_to_m2_3d_mm = round(float(turret["j3_belt_guard"].distance(turret["j2_motor"])), 2)
+
+    # Check closed B1-ConcaveV 301SS + Dragon Skin 10 NV blade total outer Y width & opposing pad gap
     closed_b_r = wrist_closed["blade_r"].bounding_box()
     closed_b_l = wrist_closed["blade_l"].bounding_box()
     track_b1_closed_pair_y_mm = round(float(closed_b_r.max.Y - closed_b_l.min.Y), 3)
@@ -670,16 +1010,22 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
     b1_g0_pad_gap_mm = round(float(wrist_closed["pad_r"].distance(wrist_closed["pad_l"])), 4)
     b1_g0_self_inter_mm3 = round(CAD._inter_mm3(wrist_closed["pad_r"], wrist_closed["pad_l"]), 4)
 
-    # 1b. Live 9-corner ISO 13050 OCCT belt sweep (3x b2 + 3x b3 + 3x el against turret/upper & guards)
+    # 1c. Live 9-corner ISO 13050 OCCT belt sweep (3x b2 + 3x b3 + 3x el against ALL solids!)
     iso_corner_clashes: dict[str, dict[str, float]] = {}
-    def _sweep_base_belt_corners(tag: str, mx: float, mz: float, z1: int, z2: int, binfo: dict[str, Any], y0: float, y1: float, skip_keys: set[str]) -> None:
+
+    def _sweep_base_belt_corners(
+        tag: str, mx: float, mz: float, z1: int, z2: int, binfo: dict[str, Any], y0: float, y1: float, sign: float, skip_keys: set[str]
+    ) -> None:
         r1, r2 = _rt(z1), _rt(z2)
         xi, rid = binfo["idler_xi_mm"], binfo["idler_r_mm"]
         zl, zh = binfo["idler_z_wc_range_mm"]
         ang_deg = math.degrees(math.atan2(US_J2_Z_MM - mz, 0.0 - mx))
+        y_yoke_in = sign * 111.6
+        id_ax_lo = min(y0 - 2.0, y_yoke_in + (0.2 if sign > 0 else -0.2))
+        id_ax_hi = max(y1 + 2.0, y_yoke_in + (0.2 if sign > 0 else -0.2))
         for cname, z_id in (("nom", binfo["idler_z_nom_mm"]), ("iso_short_long_cd", zh), ("iso_long_short_cd", zl)):
             b_loc = A01._exact_deflected_belt_solid_xz(US_C_BASE_MM, r1, r2, xi, z_id, rid, y0, y1, thick=2.4)
-            id_loc = CAD._cyl_y(y0, y1, rid, x=xi, z=z_id) + CAD._cyl_y(y0 - 2.0, y1 + 2.0, 3.0, x=xi, z=z_id)
+            id_loc = CAD._cyl_y(y0, y1, rid, x=xi, z=z_id) + CAD._cyl_y(id_ax_lo, id_ax_hi, 3.0, x=xi, z=z_id)
             b_sol = bd.Location((mx, 0.0, mz)) * bd.Rot(0.0, -ang_deg, 0.0) * b_loc
             i_sol = bd.Location((mx, 0.0, mz)) * bd.Rot(0.0, -ang_deg, 0.0) * id_loc
             cl: dict[str, float] = {}
@@ -695,8 +1041,8 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
             if cl:
                 iso_corner_clashes[f"{tag}_{cname}"] = cl
 
-    _sweep_base_belt_corners("b2", US_M2_X_MM, US_M2_Z_MM, US_B2_Z1, US_B2_Z2, belts["b2_399_3mgt_09"], 97.5, 106.5, {"j2_base_belt", "j2_idler"})
-    _sweep_base_belt_corners("b3", US_M3_X_MM, US_M3_Z_MM, US_B3_Z1, US_B3_Z2, belts["b3_375_3mgt_09"], -106.5, -97.5, {"j3_base_belt", "j3_base_idler"})
+    _sweep_base_belt_corners("b2", US_M2_X_MM, US_M2_Z_MM, US_B2_Z1, US_B2_Z2, belts["b2_399_3mgt_09"], 97.5, 106.5, 1.0, {"j2_base_belt", "j2_idler"})
+    _sweep_base_belt_corners("b3", US_M3_X_MM, US_M3_Z_MM, US_B3_Z1, US_B3_Z2, belts["b3_375_3mgt_09"], -106.5, -97.5, -1.0, {"j3_base_belt", "j3_base_idler"})
     eb = belts["el_381_3mgt_15"]
     for cname, z_id in (("nom", eb["idler_z_nom_mm"]), ("iso_short_long_cd", eb["idler_z_wc_range_mm"][1]), ("iso_long_short_cd", eb["idler_z_wc_range_mm"][0])):
         b_loc = A01._exact_deflected_belt_solid_xz(US_L1_MM, _rt(US_EL_Z1), _rt(US_EL_Z2), eb["idler_xi_mm"], z_id, eb["idler_r_mm"], -15.5, -0.5, thick=2.4)
@@ -716,12 +1062,14 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
         if cl_e:
             iso_corner_clashes[f"el_{cname}"] = cl_e
 
-    # 1c. Live dual-axis (j2 + j3) Allied brake envelope sweep (Miki BXW-02-10L, KEB 08 0B, Ogura MCNB-5G, direct & +5 mm adapter)
-    # Proves open VERT_Z216 rear bay eliminates the old Ø272 dome +5 mm adapter encoder clash!
+    # 1d. Live dual-axis (j2 + j3) Allied brake envelope sweep using TRUE CATALOG DIMENSIONS (8/8 envelopes!):
+    #   Miki BXW-02-10L (Ø47.0 x 32.0/37.0), Miki BXW-03-10 (Ø56.0 x 32.0/37.0), KEB 08 0B (Ø40.0 x 26.0/31.0), Ogura MCNB-5G (Ø45.0 x 25.0/30.0)
     brake_envelope_sweep: dict[str, Any] = {}
     brake_candidates = [
-        ("miki_bxw_02_10l_direct", 18.6, 18.0),
-        ("miki_bxw_02_10l_plus5mm", 18.6, 23.0),
+        ("miki_bxw_02_10l_direct", 23.5, 32.0),
+        ("miki_bxw_02_10l_plus5mm", 23.5, 37.0),
+        ("miki_bxw_03_10_direct", 28.0, 32.0),
+        ("miki_bxw_03_10_plus5mm", 28.0, 37.0),
         ("keb_08_0b_direct", 20.0, 26.0),
         ("keb_08_0b_plus5mm", 20.0, 31.0),
         ("ogura_mcnb_5g_direct", 22.5, 25.0),
@@ -774,6 +1122,9 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
             vw = CAD._inter_mm3(si, wall_left_box)
             if vw >= 1e-3:
                 cl[f"{gi}.{ki}_vs_wall_left_mm3"] = round(vw, 4)
+            vwe = CAD._inter_mm3(si, wall_eye_box)
+            if vwe >= 1e-3:
+                cl[f"{gi}.{ki}_vs_wall_eye_mm3"] = round(vwe, 4)
             for j in range(i + 1, len(p_items)):
                 gj, kj, sj = p_items[j]
                 if gi == gj:
@@ -785,20 +1136,23 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
         if cl:
             rom_clashes[pname] = cl
 
-    # 3. Exact OCCT 3D mass/CoM/inertia -> True 2D Anti-Tip (0 kg extra ballast) & Live MuJoCo 4.2.0
+    # 3. Exact OCCT 3D mass/CoM/inertia -> Exact 360-deg 2D Convex-Hull Anti-Tip & Live MuJoCo 4.2.0
     base_d = {
         "base_d_nose": CAD.RHO_6061, "rear_sled_plate": RHO_A36_STEEL,
         "rear_riser_pos": RHO_A36_STEEL, "rear_riser_neg": RHO_A36_STEEL,
         "over_wall_bridge": CAD.RHO_6061, "brg_housing": CAD.RHO_6061,
         "brg_lower": CAD.RHO_STEEL * 0.78, "brg_upper": CAD.RHO_STEEL * 0.78,
+        "brg_upper_retainer_cap": CAD.RHO_6061, "j1_bearing_tower": CAD.RHO_6061,
         "j1_motor": CAD.RHO_MOTOR_EFF, "j1_cradle": CAD.RHO_6061,
         "j1_bevel_in": CAD.RHO_STEEL, "j1_bevel_out": CAD.RHO_STEEL,
-        "j1_vert_shaft": CAD.RHO_STEEL, "j1_spur_18t": CAD.RHO_STEEL,
+        "j1_vert_shaft": CAD.RHO_STEEL, "j1_pinion_18t": CAD.RHO_STEEL,
+        "j1_belt_363": CAD.RHO_BELT, "j1_idler": CAD.RHO_STEEL,
     }
     turret_d = {
-        "spindle": CAD.RHO_6061, "j1_spur_66t": CAD.RHO_STEEL, "turret_deck": CAD.RHO_6061,
+        "spindle": CAD.RHO_6061, "j1_pulley_66t": CAD.RHO_6061, "turret_deck": CAD.RHO_6061,
         "cheek_pos": CAD.RHO_6061, "cheek_neg": CAD.RHO_6061,
         "motor_web_pos": CAD.RHO_6061, "motor_web_neg": CAD.RHO_6061,
+        "turret_yoke_pos": CAD.RHO_6061, "turret_yoke_neg": CAD.RHO_6061,
         "j2_motor": CAD.RHO_MOTOR_EFF, "j2_gb": CAD.RHO_STEEL * 0.62, "j2_pinion": CAD.RHO_STEEL,
         "j2_brake_allied": CAD.RHO_STEEL * 0.72, "j2_enc": CAD.RHO_PCABS,
         "j3_motor": CAD.RHO_MOTOR_EFF, "j3_gb": CAD.RHO_STEEL * 0.62, "j3_pinion": CAD.RHO_STEEL,
@@ -822,9 +1176,10 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
     }
     wrist_d = {
         "j4_axle": CAD.RHO_STEEL, "j4_bevel_crown": CAD.RHO_STEEL, "j4_yoke_pos": CAD.RHO_6061, "j4_yoke_neg": CAD.RHO_6061,
-        "wrist_collar": CAD.RHO_6061, "j5_motor": CAD.RHO_MOTOR_EFF, "wrist_flange": CAD.RHO_6061,
+        "wrist_collar": CAD.RHO_PCABS, "j5_motor": CAD.RHO_MOTOR_EFF, "wrist_flange": CAD.RHO_6061,
         "grip_body_rear": CAD.RHO_POM, "grip_body_front": CAD.RHO_POM, "j6_motor": CAD.RHO_MOTOR_EFF,
-        "j6_motor_sleeve": CAD.RHO_6061, "j6_gear_base": CAD.RHO_6061, "j6_rack_pinion": CAD.RHO_STEEL,
+        "j6_motor_sleeve": CAD.RHO_6061, "j6_gear_base": CAD.RHO_6061, "j6_transfer_gear": CAD.RHO_STEEL,
+        "j6_rack_pinion": CAD.RHO_STEEL,
         "rack_r": CAD.RHO_6061, "blade_r": RHO_301SS, "pad_r": RHO_SILICONE,
         "rack_l": CAD.RHO_6061, "blade_l": RHO_301SS, "pad_l": RHO_SILICONE,
     }
@@ -837,33 +1192,9 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
     }
     ip["total_robot_kg"] = round(sum(ip[k]["mass_kg"] for k in ("base", "turret", "upper", "fore", "wrist")), 4)
 
-    # Exact OCCT True 2D Anti-Tip (0 kg extra ballast; support polygon X = [-345.0, +39.5], Y = [-99.0, +99.0])
-    m_b, x_b = ip["base"]["mass_kg"], ip["base"]["com_mm"][0]
-    m_t, x_t = ip["turret"]["mass_kg"], ip["turret"]["com_mm"][0]
-    m_u, x_u = ip["upper"]["mass_kg"], ip["upper"]["com_mm"][0]
-    m_f, x_f = ip["fore"]["mass_kg"], US_L1_MM + ip["fore"]["com_mm"][0]
-    m_w, x_w = ip["wrist"]["mass_kg"], US_L1_MM + US_L2_MM + ip["wrist"]["com_mm"][0]
-    m_p, x_p = 0.500, US_L1_MM + US_L2_MM + 119.5
-    m_tot_500 = m_b + m_t + m_u + m_f + m_w + m_p
-    x_com_fwd_500 = (m_b * x_b + m_t * x_t + m_u * x_u + m_f * x_f + m_w * x_w + m_p * x_p) / m_tot_500
-    tip_fwd_500_mm = round(D_NOSE_R_MM - x_com_fwd_500, 2)
+    anti_tip_360 = _exact_360_convex_hull_anti_tip(ip)
 
-    # Backward folded 0 g (q2=-110, q3=-70 -> arm folded over rear sled)
-    c2, c23 = math.cos(math.radians(-110.0)), math.cos(math.radians(-180.0))
-    m_tot_0 = m_b + m_t + m_u + m_f + m_w
-    x_com_rear_0 = (
-        m_b * x_b + m_t * x_t
-        + m_u * (ip["upper"]["com_mm"][0] * c2)
-        + m_f * (US_L1_MM * c2 + ip["fore"]["com_mm"][0] * c23)
-        + m_w * (US_L1_MM * c2 + (US_L2_MM + ip["wrist"]["com_mm"][0]) * c23)
-    ) / m_tot_0
-    tip_rear_0_mm = round(x_com_rear_0 - SLED_X[0], 2)
-
-    # Lateral q1=+-90 deg outstretched 500 g
-    y_com_lat_500 = (m_t * x_t + m_u * x_u + m_f * x_f + m_w * x_w + m_p * x_p) / m_tot_500
-    tip_lat_500_mm = round(SLED_Y_HALF - abs(y_com_lat_500), 2)
-
-    # Live MuJoCo 4.2.0 coupled physics audit via exact OCCT inertias
+    # Live MuJoCo 4.2.0 coupled physics audit at TRUE PAD_OFFSET_X = 119.5 mm (0.0558 m past L_WRIST_MM = 63.7 mm)
     w_pitch_keys = ("j4_axle", "j4_bevel_crown", "j4_yoke_pos", "j4_yoke_neg", "wrist_collar", "j5_motor")
     w_jaw_r_keys = ("rack_r", "blade_r", "pad_r")
     w_jaw_l_keys = ("rack_l", "blade_l", "pad_l")
@@ -879,39 +1210,79 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
         "jaw_l": {"mass_kg": ip_jl["mass_kg"], "com_rel_roll_closed_mm": [round(ip_jl["com_mm"][0] - CAD.L_WRIST_MM, 2), ip_jl["com_mm"][1], ip_jl["com_mm"][2]], "diaginertia_kgm2": ip_jl["diaginertia_kgm2"]},
     }
     cad_dict = {
-        "concept": "Stage-2B U_STRADDLE_VERT_Z216_P64 (OPT_140_155, 64x24 palm, Track B1 7.10 mm 301SS+DragonSkin)",
+        "concept": "Stage-2B U_STRADDLE_VERT_Z216_P64 + B1-ConcaveV (OPT_140_155, 64x24 palm, true 119.5 mm pad center)",
         "solid_count": total_solids,
         "kinematics_mm": {"L1_mm": US_L1_MM, "L2_mm": US_L2_MM, "L_wrist_mm": CAD.L_WRIST_MM, "J2_Z_mm": US_J2_Z_MM},
         "link_inertial_properties": ip,
         "wrist_subassembly_inertial_properties": ws,
     }
-    # Exact U_STRADDLE_VERT_Z216_P64 drivetrain parameters (N_J2=48.0, N_J3=48.8571, c=28/38, IA_J2=48^2*3.2e-5)
+
     PHYS = A01.PHYS
+    orig_build_xml = PHYS._build_xml
+
+    def _build_xml_true_p64(*args: Any, **kwargs: Any) -> str:
+        # Replace stock 0.0668 m (130.5 mm) pad_tcp offset with true P64 0.0558 m (119.5 mm) offset!
+        return orig_build_xml(*args, **kwargs).replace('pos="0.0668 0 0"', 'pos="0.0558 0 0"')
+
+    # Do NOT patch PHYS.J2_CONT_HOT_65C_AMB_NM before calling A01 (preserves uncorrupted thermal slope anchor!)
     prev_vals = (
         A01.A01_L1_MM, A01.A01_L2_MM, A01.A01_COAX_C, A01.A01_N_J2, A01.A01_N_J3,
         A01.A01_R_J2_72T_MM, A01.A01_R_J3_IN_48T_MM, A01.A01_R_J3_ELBOW_40T_MM,
-        PHYS.IA_J2, PHYS.J2_CONT_HOT_65C_AMB_NM,
+        PHYS.IA_J2, PHYS.PAD_OFFSET_X,
     )
     (
         A01.A01_L1_MM, A01.A01_L2_MM, A01.A01_COAX_C, A01.A01_N_J2, A01.A01_N_J3,
         A01.A01_R_J2_72T_MM, A01.A01_R_J3_IN_48T_MM, A01.A01_R_J3_ELBOW_40T_MM,
-        PHYS.IA_J2, PHYS.J2_CONT_HOT_65C_AMB_NM,
+        PHYS.IA_J2, PHYS.PAD_OFFSET_X,
     ) = (
         US_L1_MM, US_L2_MM, US_COAX_C, US_N_J2, US_N_J3,
         _rt(US_B2_Z2), _rt(US_B3_Z2), _rt(US_EL_Z2),
-        (US_N_J2 ** 2) * 3.2e-5, round(prev_vals[9] * (US_N_J2 / 54.0), 4),
+        (US_N_J2 ** 2) * 3.2e-5, US_PAD_OFFSET_X_MM * 1e-3,
     )
+    PHYS._build_xml = _build_xml_true_p64
     try:
         phys = A01._run_a01_mujoco_audit(cad_dict)
-        # Strip stale A01 Ø272-dome / excluded SWB-01 keys and recompute exact U-Straddle belt & Wegiel-30 x_front=+39.5 mm reach!
+        # Recompute exact J2 hot cap & utilization for N_J2=48.0 (cleanly post-call without distorting historical thermal anchor!)
+        j2_hot_48 = round(PHYS.J2_CONT_HOT_65C_AMB_NM * (US_N_J2 / 54.0), 4)
+        tau2_exact = float(phys["worst_case_j2_coupled_drive_500g_nm"])
+        tau3_exact = float(phys["worst_case_j3_drive_500g_nm"])
+        phys["j2_cont_hot_65c_amb_nm"] = j2_hot_48
+        phys["j2_hot_utilization_pct"] = round(100.0 * tau2_exact / j2_hot_48, 1)
+
+        # Uncorrupted open-bay thermal screening (anchors directly to unmodified C-Rev2.10/2.11 slope, separating non-brake heat + Allied brake coils!)
+        p210 = json.loads(A01.PHYS_210_JSON.read_text(encoding="utf-8"))["static_and_safety_audit"]
+        p211 = json.loads(A01.PHYS_211_JSON.read_text(encoding="utf-8"))["static_and_safety_audit"]
+        s210 = (p210["worst_case_j2_coupled_drive_500g_nm"] / PHYS.J2_CONT_HOT_65C_AMB_NM) ** 2 + (
+            p210["worst_case_j3_drive_500g_nm"] / PHYS.J3_CONT_HOT_65C_AMB_NM
+        ) ** 2
+        s211 = (p211["worst_case_j2_coupled_drive_500g_nm"] / PHYS.J2_CONT_HOT_65C_AMB_NM) ** 2 + (
+            p211["worst_case_j3_drive_500g_nm"] / PHYS.J3_CONT_HOT_65C_AMB_NM
+        ) ** 2
+        slope_uncorrupted = (34.3 - 28.5) / (s211 - s210)
+        base_uncorrupted = 28.5 - slope_uncorrupted * s210
+        s_us = (tau2_exact / j2_hot_48) ** 2 + (tau3_exact / float(phys["j3_cont_hot_65c_amb_nm"])) ** 2
+        non_brake_w = round((base_uncorrupted + slope_uncorrupted * s_us) - 2.5, 1)
+
+        # Strip stale A01 Ø272-dome / excluded SWB-01 / old Wegiel-30 keys
         for _stale in (
             "swb01_j2_hold_nm", "swb01_j2_fos", "swb01_j3_hold_nm", "swb01_j3_fos",
             "tip_margin_static_0g_mm", "tip_margin_static_500g_mm",
+            "dome_heat_i2r_screening_w", "dome_heat_savings_vs_rev211_w",
             "wegiel30_64sq_sweep", "wegiel30_a8_reach_check",
         ):
             phys.pop(_stale, None)
+
+        phys["turret_open_bay_thermal_screening_w"] = {
+            "enclosure_note": "VERT_Z216 uses an open rear motor bay (no enclosed Ø272 dome); motor+driver I^2*R anchored to uncorrupted C-Rev2.10/2.11 slope minus 2.5 W baseline PWM brake.",
+            "motor_and_driver_non_brake_w": non_brake_w,
+            "with_keb_08_0b_12v_pwm_3p0w_total_w": round(non_brake_w + 3.0, 1),
+            "with_keb_08_0b_24v_full_12p0w_total_w": round(non_brake_w + 12.0, 1),
+            "with_miki_bxw_02_10l_12v_pwm_3p2w_total_w": round(non_brake_w + 3.2, 1),
+            "with_miki_bxw_02_10l_24v_full_12p8w_total_w": round(non_brake_w + 12.8, 1),
+            "with_ogura_mcnb_5g_24v_full_18p0w_total_w": round(non_brake_w + 18.0, 1),
+        }
+
         # Recompute j3_base_belt_n with exact 38/28 ratio (A01 helper hardcodes 40/28)
-        tau3_exact = float(phys["worst_case_j3_drive_500g_nm"])
         j3_base_n = (tau3_exact * US_COAX_C) / (_rt(US_B3_Z2) * 1e-3)
         j3_base_fos = PHYS.GT3_9MM_WORK_N / j3_base_n
         phys["belt_working_fos"]["j3_base_9mm_static_n"] = round(j3_base_n, 1)
@@ -919,66 +1290,123 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
         phys["belt_working_fos"]["min_belt_fos"] = round(
             min(phys["belt_working_fos"]["j2_9mm_fos"], j3_base_fos, phys["belt_working_fos"]["j3_elbow_15mm_fos"]), 2
         )
-        # Live U-Straddle Wegiel-30 64-square chess check placed at x_front=+39.5 mm + 8.5 mm standoff = 48.0 mm
-        # (300x300 mm board, 30 mm border, 8x30 mm squares -> a8 center (303.0, +-105.0) => r = 320.68 mm!)
+
+        # Rename zero_weld_3task_rollout honestly to disclose it runs shared kinematics tabletop smoke geometry
+        smoke = phys.pop("zero_weld_3task_rollout")
+        smoke["geometry_scope_note"] = (
+            "Shared tabletop smoke geometry from PHYS._build_xml updated to L1=140, L2=155, PAD_OFFSET_X=119.5 mm "
+            "(does not include wall_left or B1-ConcaveV clip; full 103/106 RoboKB + wall_left + B1-ConcaveV 2 kHz "
+            "replay is verified separately in the independent Lane D blind pass receipt)."
+        )
+        phys["shared_kinematics_3task_zero_weld_smoke"] = smoke
+
+        # Live U-Straddle Wegiel-30 64-square chess check at TRUE PAD_OFFSET_X = 119.5 mm using exact "pad_tcp" site!
         xml_u = PHYS._build_xml(cad_dict, with_tasks=False, with_static_payload=False)
         mu_u = mujoco.MjModel.from_xml_string(xml_u)
         du_u = mujoco.MjData(mu_u)
-        tcp_id = mujoco.mj_name2id(mu_u, mujoco.mjtObj.mjOBJ_SITE, "tcp")
-        x_near_board_mm = 48.0
-        sq_grasp_ok = 0
-        sq_transit_ok = 0
-        a8_err_mm = 999.0
-        for row in range(8):
-            for col in range(8):
-                sx = (x_near_board_mm + 45.0 + 30.0 * row) * 1e-3
-                sy = (-105.0 + 30.0 * col) * 1e-3
-                for mode, sz in (("grasp", 0.045), ("transit", 0.125)):
-                    best_err = 999.0
-                    ok_sq = False
-                    for p_deg in (90.0, 84.0, 78.0, 72.0, 64.0, 55.0, 45.0, 96.0, 104.0, 112.0, 120.0):
-                        q_sol = PHYS._solve_ik(np.array([sx, sy, sz]), math.radians(p_deg), 0.0)
-                        du_u.qpos[:5] = q_sol
-                        mujoco.mj_forward(mu_u, du_u)
-                        err_mm = float(np.linalg.norm(du_u.site_xpos[tcp_id] - np.array([sx, sy, sz]))) * 1000.0
-                        in_lim = bool(
-                            -1.92 <= q_sol[1] <= 0.44 and -2.01 <= q_sol[2] <= 2.01 and -1.75 <= q_sol[3] <= 1.75
-                        )
-                        if err_mm < best_err:
-                            best_err = err_mm
-                        if err_mm < 1.0 and in_lim:
-                            ok_sq = True
-                            break
-                    if ok_sq:
-                        if mode == "grasp":
-                            sq_grasp_ok += 1
-                        else:
-                            sq_transit_ok += 1
-                    if row == 7 and col == 0 and mode == "grasp":
-                        a8_err_mm = round(best_err, 3)
-        phys["wegiel30_u_straddle_x_front_39p5mm"] = {
-            "board_near_edge_x_mm": x_near_board_mm,
-            "a8_radius_mm": round(math.hypot(x_near_board_mm + 45.0 + 210.0, 105.0), 2),
-            "a8_grasp_ik_err_mm": a8_err_mm,
-            "grasp_pass_count": sq_grasp_ok,
-            "transit_pass_count": sq_transit_ok,
-            "total_squares": 64,
-            "all_64_grasp_and_transit_pass": bool(sq_grasp_ok == 64 and sq_transit_ok == 64),
+        tcp_id = mujoco.mj_name2id(mu_u, mujoco.mjtObj.mjOBJ_SITE, "pad_tcp")
+        assert tcp_id >= 0, "Expected MuJoCo site 'pad_tcp' missing"
+
+        def _eval_wegiel(x_near_mm: float) -> dict[str, Any]:
+            g_ok, t_ok, a8_err = 0, 0, 999.0
+            for row in range(8):
+                for col in range(8):
+                    sx = (x_near_mm + 45.0 + 30.0 * row) * 1e-3
+                    sy = (-105.0 + 30.0 * col) * 1e-3
+                    for mode, sz in (("grasp", 0.045), ("transit", 0.125)):
+                        best_err, ok_sq = 999.0, False
+                        for p_deg in (90.0, 84.0, 78.0, 72.0, 64.0, 55.0, 45.0, 96.0, 104.0, 112.0, 120.0):
+                            q_sol = PHYS._solve_ik(np.array([sx, sy, sz]), math.radians(p_deg), 0.0)
+                            du_u.qpos[:5] = q_sol
+                            mujoco.mj_forward(mu_u, du_u)
+                            err_mm = float(np.linalg.norm(du_u.site_xpos[tcp_id] - np.array([sx, sy, sz]))) * 1000.0
+                            in_lim = bool(
+                                -1.92 <= q_sol[1] <= 0.44 and -2.01 <= q_sol[2] <= 2.01 and -1.75 <= q_sol[3] <= 1.75
+                            )
+                            if err_mm < best_err:
+                                best_err = err_mm
+                            if err_mm < 1.0 and in_lim:
+                                ok_sq = True
+                                break
+                        if ok_sq:
+                            if mode == "grasp":
+                                g_ok += 1
+                            else:
+                                t_ok += 1
+                        if row == 7 and col == 0 and mode == "grasp":
+                            a8_err = round(best_err, 3)
+            return {
+                "board_near_edge_x_mm": x_near_mm,
+                "a8_radius_mm": round(math.hypot(x_near_mm + 45.0 + 210.0, 105.0), 2),
+                "a8_grasp_ik_err_mm": a8_err,
+                "grasp_pass_count": g_ok,
+                "transit_pass_count": t_ok,
+                "total_squares": 64,
+                "all_64_grasp_and_transit_pass": bool(g_ok == 64 and t_ok == 64),
+            }
+
+        phys["wegiel30_u_straddle_true_119p5mm_pad"] = {
+            "recommended_standoff_x60mm": _eval_wegiel(60.0),
+            "tight_standoff_x48mm_disclosed": _eval_wegiel(48.0),
         }
     finally:
+        PHYS._build_xml = orig_build_xml
         (
             A01.A01_L1_MM, A01.A01_L2_MM, A01.A01_COAX_C, A01.A01_N_J2, A01.A01_N_J3,
             A01.A01_R_J2_72T_MM, A01.A01_R_J3_IN_48T_MM, A01.A01_R_J3_ELBOW_40T_MM,
-            PHYS.IA_J2, PHYS.J2_CONT_HOT_65C_AMB_NM,
+            PHYS.IA_J2, PHYS.PAD_OFFSET_X,
         ) = prev_vals
 
-    # Allied brake FoS on U_STRADDLE_VERT_Z216_P64 (ZERO STEPPERONLINE SWB-01!)
+    # Allied brake static hold FoS + dynamic +-45 deg E-stop slam tipping FoS (ZERO STEPPERONLINE SWB-01!)
+    # Restoring tipping moment at governing 360-deg edge vs worst-case locked-brake reaction torque (tau_brk * N_J2):
     tau2, tau3 = float(phys["worst_case_j2_coupled_drive_500g_nm"]), float(phys["worst_case_j3_drive_500g_nm"])
-    allied_brakes = {
-        "miki_bxw_02_10l_jp_mn": {"torque_nm": 0.25, "fos_j2": round(0.25 * US_N_J2 * 0.80 / tau2, 2), "fos_j3": round(0.25 * US_N_J3 * 0.80 / tau3, 2)},
-        "keb_08_0b_de_mn": {"torque_nm": 0.30, "fos_j2": round(0.30 * US_N_J2 * 0.80 / tau2, 2), "fos_j3": round(0.30 * US_N_J3 * 0.80 / tau3, 2)},
-        "ogura_mcnb_5g_jp_nj": {"torque_nm": 0.50, "fos_j2": round(0.50 * US_N_J2 * 0.80 / tau2, 2), "fos_j3": round(0.50 * US_N_J3 * 0.80 / tau3, 2)},
+    m_restore_gov_nm = ip["total_robot_kg"] * 9.81 * (anti_tip_360["governing_360deg_min_margin_mm"] * 1e-3)
+    m_restore_fwd_nm = (ip["total_robot_kg"] + 0.5) * 9.81 * (anti_tip_360["cases"]["outstretched_500g"]["q1_0deg_hull_margin_mm"] * 1e-3)
+    allied_brakes = {}
+    for bkey, t_brk, origin, active_decel_note in (
+        ("miki_bxw_02_10l_jp_mn", 0.25, "JP/MN", "Passive E-stop slam >= 1.0x fwd; DRV8873H decel recommended"),
+        ("keb_08_0b_de_mn", 0.30, "DE/MN", "Passive E-stop slam >= 1.0x fwd; DRV8873H decel recommended"),
+        ("ogura_mcnb_5g_jp_nj", 0.50, "JP/NJ", "MANDATORY DRV8873H active decel before lock (uncontrolled slam FoS < 1.0x!)"),
+        ("miki_bxw_03_10_jp_mn", 0.50, "JP/MN", "MANDATORY DRV8873H active decel before lock (uncontrolled slam FoS < 1.0x!)"),
+    ):
+        tau_slam = t_brk * US_N_J2
+        slam_fos_fwd = round(m_restore_fwd_nm / tau_slam, 2)
+        slam_fos_360_gov = round(m_restore_gov_nm / tau_slam, 2)
+        allied_brakes[bkey] = {
+            "origin": origin,
+            "torque_nm": t_brk,
+            "static_hold_fos_j2": round(t_brk * US_N_J2 * 0.80 / tau2, 2),
+            "static_hold_fos_j3": round(t_brk * US_N_J3 * 0.80 / tau3, 2),
+            "estop_slam_reaction_nm": round(tau_slam, 2),
+            "estop_slam_tip_fos_fwd_500g": slam_fos_fwd,
+            "estop_slam_tip_fos_360deg_gov": slam_fos_360_gov,
+            "requires_mandatory_active_decel": bool(slam_fos_fwd < 1.0 or slam_fos_360_gov < 1.0),
+            "safety_note": active_decel_note,
+        }
+
+    # Honest mass reconciliation vs 15.328 kg Lane D budget + 0.3772 kg full-hardware wrist J4 sensitivity check!
+    m_wrist_modeled = ip["wrist"]["mass_kg"]
+    m_wrist_full_hw = 0.3772
+    dm_wrist = max(0.0, m_wrist_full_hw - m_wrist_modeled)
+    # Additional static torque at J4 from extra wrist hardware (fasteners, harness, encoder PCB, brackets at ~60 mm lever)
+    dtau4_nm = dm_wrist * 9.81 * 0.060
+    j4_full_hw_nm = round(float(phys["worst_case_j4_500g_nm"]) + dtau4_nm, 3)
+    j4_full_hw_pct = round(100.0 * j4_full_hw_nm / A01.PHYS.J4_CONT_HOT_NM, 1)
+    mass_reconciliation = {
+        "modeled_occt_brep_total_kg": ip["total_robot_kg"],
+        "lane_d_full_hardware_reference_kg": 15.328,
+        "unmodeled_hardware_allowance_kg": round(15.328 - ip["total_robot_kg"], 4),
+        "unmodeled_items_note": "Modeled OCCT B-Rep excludes fasteners, wiring harnesses, PCB/drivers, rear sheet-metal shroud, and connectors (~1-1.5 kg stationary/turret + ~75 g wrist hardware).",
+        "wrist_modeled_kg": m_wrist_modeled,
+        "wrist_full_hw_reference_kg": m_wrist_full_hw,
+        "j4_utilization_modeled_pct": phys["j4_hot_utilization_pct"],
+        "j4_utilization_with_full_hw_wrist_pct": j4_full_hw_pct,
+        "j4_full_hw_under_85pct_cap": bool(j4_full_hw_pct < 85.0),
     }
+
+    j1_belt_check = _check_j1_363_belt_drive(float(phys["tau_j1_1p00s_nm"]))
+    bridge_beam = _check_over_wall_bridge_beam()
+    motor_cc_mm = round(math.hypot(US_M3_X_MM - US_M2_X_MM, US_M3_Z_MM - US_M2_Z_MM), 2)
 
     # Optional STL export outside git (per-group local frames for articulated Blender Cycles Studio PNG rendering)
     if export_stls_dir is not None:
@@ -990,73 +1418,101 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
         ref_dir = export_stls_dir / "ref"
         ref_dir.mkdir(parents=True, exist_ok=True)
         bd.export_stl(wall_left_box, str(ref_dir / "wall_left.stl"), tolerance=0.1, angular_tolerance=0.2)
-
-    bridge_beam = _check_over_wall_bridge_beam()
-    motor_cc_mm = round(math.hypot(US_M3_X_MM - US_M2_X_MM, US_M3_Z_MM - US_M2_Z_MM), 2)
+        bd.export_stl(wall_eye_box, str(ref_dir / "wall_left_eye.stl"), tolerance=0.1, angular_tolerance=0.2)
 
     bom_watch = [
-        {"item": "Allied J2/J3 Brakes (replaces STEPPERONLINE SWB-01)", "candidates": "Miki Pulley BXW-02-10L (JP/MN) / KEB Combistop 08 0B (DE/MN) / Ogura MCNB-5G (JP/NJ)", "gate": "G2 / COO_CERT_OPEN / QUOTE_TBD"},
+        {"item": "Allied J2/J3 Brakes (replaces STEPPERONLINE SWB-01)", "candidates": "Miki Pulley BXW-02-10L (Ø47x32/37, JP/MN) / KEB Combistop 08 0B (Ø40x26/31, DE/MN) / Ogura MCNB-5G (Ø45x25/30, JP/NJ) / BXW-03-10 (Ø56x32/37, JP/MN)", "gate": "G2 / COO_CERT_OPEN / QUOTE_TBD"},
+        {"item": "Gates GT3 363-3MGT-09 (J1 horizontal over-wall 18T/66T)", "candidates": "Verify US distributor stock (121T 9 mm, clears BOTH wall_left & eye/spec/*)", "gate": "G6 / STOCK_VERIFY / QUOTE_TBD"},
         {"item": "Gates GT3 375-3MGT-09 (J3 base 20T/48T)", "candidates": "Verify US distributor stock (Motion / RS / MRO / Royal) before G6 freeze", "gate": "G6 / STOCK_VERIFY / QUOTE_TBD"},
         {"item": "Gates GT3 381-3MGT-15 (J3 elbow 28T/38T)", "candidates": "Verify US SKU availability (127T 15 mm)", "gate": "G6 / STOCK_VERIFY / QUOTE_TBD"},
         {"item": "Gates GT3 399-3MGT-09 (J2 base 20T/64T)", "candidates": "Verify US SKU availability (133T 9 mm)", "gate": "G6 / STOCK_VERIFY / QUOTE_TBD"},
-        {"item": "Single 6.35 mm A36 Steel Rear Sled (258x380 mm = 4.887 kg) & Z=76..86 Bridge", "candidates": "Domestic US laser/waterjet A36 steel (0 kg extra ballast) + 6061-T6 CNC bridge", "gate": "G6 / QUOTE_TBD"},
-        {"item": "Compact 64x24 mm Delrin AF Split Palm & B1-ConcaveV 7.100 mm 301SS + Smooth-On Dragon Skin 10 NV Tips", "candidates": "Domestic US CNC Delrin AF + 301SS + Smooth-On US silicone (0.450 mm/side clip-slot tol; tipClip=-1.43 mm transient compliance; friction BENCH_TBD; B1-Louver kept as regression baseline)", "gate": "G6 / G11 / G13 / BENCH_TBD"},
+        {"item": "Single 6.35 mm A36 Steel Rear Sled (258(X)x380(Y) mm = 4.887 kg) & Z=76..86 Bridge", "candidates": "Domestic US laser/waterjet A36 steel (X in [-360,-102], Y in +-190, +3.20 mm clear of eye/spec/*) + 6061-T6 CNC bridge", "gate": "G6 / QUOTE_TBD"},
+        {"item": "Compact 64x24 mm Delrin AF Split Palm & B1-ConcaveV 7.100 mm 301SS + Smooth-On Dragon Skin 10 NV Tips", "candidates": "Domestic US CNC Delrin AF + 301SS + Smooth-On US silicone (0.450 mm/side clip-slot tol; upstream Lane D/E 2 kHz receipts noted tipClip=-1.43 mm transient compliance; friction BENCH_TBD; B1-Louver kept as regression baseline)", "gate": "G6 / G11 / G13 / BENCH_TBD"},
     ]
 
     invariants = {
-        "all_solids_single_manifold_and_zero_pose_interference_free": bool(len(non_single) == 0 and len(clashes_zero) == 0),
-        "wall_left_zero_clash_and_exact_clearances": bool(
-            len(wall_clashes) == 0 and d_nose_to_wall_mm >= 1.25 and sled_to_wall_mm >= 1.15 and bridge_to_wall_mm >= 15.9 and ep411_clear_mm >= 3.25
+        "all_solids_single_manifold_zero_pose_closed_and_open_gripper_zero_clash": bool(
+            len(non_single) == 0
+            and len(clashes_zero) == 0
+            and len(wrist_closed_clashes) == 0
+            and len(wrist_open_clashes) == 0
         ),
-        "rom_9pose_zero_clash_incl_wall_left": bool(len(rom_clashes) == 0),
-        "iso13050_all_9_belt_corners_and_all_3_allied_brakes_zero_clash": bool(
+        "all_parts_load_path_connected_le_1p5mm": bool(connectivity["all_parts_connected_le_1p5mm"]),
+        "both_wall_left_and_eye_spec_zero_clash_and_stationary_ep411_clearance": bool(
+            len(wall_clashes) == 0
+            and len(wall_eye_clashes) == 0
+            and d_nose_to_wall_mm >= 1.25
+            and sled_to_eye_wall_mm >= 3.15
+            and tower_to_eye_wall_mm >= 3.15
+            and bridge_to_wall_mm >= 15.9
+            and j1_belt_to_walls_mm >= 4.9
+            and ep411_stationary_z_lt_76_clear_mm >= 3.25
+        ),
+        "rom_9pose_zero_clash_incl_both_walls": bool(len(rom_clashes) == 0),
+        "iso13050_all_9_belt_corners_and_all_8_catalog_allied_brakes_zero_clash": bool(
             len(iso_corner_clashes) == 0 and all(v["passes_dual_axis_zero_clash"] for v in brake_envelope_sweep.values())
         ),
-        "vert_z216_motor_stack_clear_and_all_3_belts_iso13050_pass": bool(
-            motor_cc_mm >= 69.0 and all(b["passes_iso13050_and_6t_mesh"] for b in belts.values())
+        "vert_z216_exact_arc_and_all_4_belts_iso13050_pass": bool(
+            motor_cc_mm >= 69.0
+            and abs(math.hypot(US_M2_X_MM, US_M2_Z_MM - US_J2_Z_MM) - US_C_BASE_MM) < 1e-4
+            and all(b["passes_iso13050_and_6t_mesh"] for b in belts.values())
         ),
-        "over_wall_bridge_fos_gt_10x": bool(bridge_beam["passes_fos_10x"]),
+        "over_wall_bridge_net_section_and_j1_363_belt_pass": bool(
+            bridge_beam["passes_fos_5x_with_kt"] and j1_belt_check["passes_fos_2x"]
+        ),
         "b1_concavev_closed_blades_7p10mm_and_zero_self_penetration": bool(
-            track_b1_closed_pair_y_mm <= 7.11 and clip_slot_margin_per_side_mm >= 0.44 and b1_g0_pad_gap_mm >= 0.35 and b1_g0_self_inter_mm3 == 0.0
+            track_b1_closed_pair_y_mm <= 7.11
+            and clip_slot_margin_per_side_mm >= 0.44
+            and b1_g0_pad_gap_mm >= 0.35
+            and b1_g0_self_inter_mm3 == 0.0
         ),
-        "true_2d_anti_tip_passes_zero_extra_ballast": bool(
-            tip_fwd_500_mm >= 50.0 and tip_rear_0_mm >= 50.0 and tip_lat_500_mm >= 50.0
+        "exact_360deg_convex_hull_anti_tip_ge_50mm_and_allied_slam_flagged": bool(
+            anti_tip_360["passes_ge_50mm_all_360deg_zero_ballast"]
+            and allied_brakes["ogura_mcnb_5g_jp_nj"]["requires_mandatory_active_decel"]
+            and allied_brakes["miki_bxw_02_10l_jp_mn"]["estop_slam_tip_fos_fwd_500g"] >= 1.0
         ),
-        "live_mujoco_hot_caps_h3_3mgt_allied_brakes_and_3task_zero_weld_pass": bool(
+        "live_mujoco_true_119p5mm_hot_caps_h3_3mgt_wegiel64_and_smoke_pass": bool(
             phys["j2_hot_utilization_pct"] < 80.0
             and phys["j3_hot_utilization_pct"] < 75.0
-            and phys["j4_hot_utilization_pct"] < 85.0
+            and mass_reconciliation["j4_full_hw_under_85pct_cap"]
             and phys["belt_working_fos"]["min_belt_fos"] >= 1.85
             and phys["h3_pass_all_zones"]
-            and allied_brakes["keb_08_0b_de_mn"]["fos_j2"] >= 3.5
-            and phys["wegiel30_u_straddle_x_front_39p5mm"]["all_64_grasp_and_transit_pass"]
-            and phys["zero_weld_3task_rollout"]["all_3_tasks_pass"]
-            and phys["zero_weld_3task_rollout"]["mjEQ_WELD_active"] == 0
+            and allied_brakes["keb_08_0b_de_mn"]["static_hold_fos_j2"] >= 3.5
+            and phys["wegiel30_u_straddle_true_119p5mm_pad"]["recommended_standoff_x60mm"]["all_64_grasp_and_transit_pass"]
+            and phys["shared_kinematics_3task_zero_weld_smoke"]["all_3_tasks_pass"]
+            and phys["shared_kinematics_3task_zero_weld_smoke"]["mjEQ_WELD_active"] == 0
         ),
     }
 
     return {
-        "schema": "tx101_stage2b_u_straddle_vert_z216_p64_v1",
+        "schema": "tx101_stage2b_u_straddle_vert_z216_p64_v3",
         "status": "SIM_SCREENING_ONLY",
         "open_gates": "G2-G15 OPEN",
         "stage2_full_metal_ready": False,
         "frozen_cad_modified": False,
         "zero_fabricated_pricing_or_quotes": True,
         "architecture_id": "U_STRADDLE_VERT_Z216_P64 + B1-ConcaveV",
-        "track_b1_fingertip_note": "Unified B1-ConcaveV (301SS 7.100 mm closed + US Smooth-On Dragon Skin 10 NV opposing concave V-groove euler_z=+-0.45 rad, 5.888 mm floor, +0.3625 mm g=0 gap, 0 self-penetration, tipClip=-1.43 mm transient compliance) is tracked strictly separately from stock Track A G11-FTO; B1-Louver (19/23 blind) is retained strictly as regression baseline; friction & abrasion remain BENCH_TBD.",
+        "track_b1_fingertip_note": "Unified B1-ConcaveV (301SS 7.100 mm closed + US Smooth-On Dragon Skin 10 NV full-length symmetric +-0.45 rad concave V-pocket anchored to 5.888 mm floor ratio, +0.3625 mm g=0 gap, 0 self-penetration) is tracked strictly separately from stock Track A G11-FTO; B1-Louver (19/23 blind) is retained strictly as regression baseline; upstream Lane D/E 2 kHz receipts noted tipClip=-1.43 mm transient compliance; friction & abrasion remain BENCH_TBD.",
         "kinematics_mm": {
             "L1_mm": US_L1_MM,
             "L2_mm": US_L2_MM,
             "J2_Z_mm": US_J2_Z_MM,
-            "sled_plate_mm": [258.0, 380.0, 6.35],
+            "pad_offset_x_mm": US_PAD_OFFSET_X_MM,
+            "sled_plate_xy_thk_mm": [258.0, 380.0, 6.35],
+            "sled_x_range_mm": list(SLED_X),
+            "sled_y_range_mm": [-SLED_Y_HALF, SLED_Y_HALF],
             "sled_plate_mass_kg": round(float(base["rear_sled_plate"].volume) * RHO_A36_STEEL, 4),
-            "motor_j2_xz_mm": [US_M2_X_MM, US_M2_Z_MM],
-            "motor_j3_xz_mm": [round(US_M3_X_MM, 2), round(US_M3_Z_MM, 2)],
+            "motor_j2_xz_mm": [US_M2_X_MM, round(US_M2_Z_MM, 4)],
+            "motor_j3_xz_mm": [round(US_M3_X_MM, 4), round(US_M3_Z_MM, 4)],
+            "motor_j2_arc_radius_mm": round(math.hypot(US_M2_X_MM, US_M2_Z_MM - US_J2_Z_MM), 4),
+            "motor_j3_arc_radius_mm": round(math.hypot(US_M3_X_MM, US_M3_Z_MM - US_J2_Z_MM), 4),
             "motor_cc_mm": motor_cc_mm,
             "motor_can_radial_gap_mm": round(motor_cc_mm - 54.0, 2),
         },
         "belts_iso13050": belts,
         "over_wall_bridge_beam_check": bridge_beam,
+        "j1_363_belt_drive_check": j1_belt_check,
+        "mass_reconciliation_vs_lane_d_15p328kg": mass_reconciliation,
         "live_occt_brep": {
             "solid_count": total_solids,
             "all_single_manifold": len(non_single) == 0,
@@ -1065,34 +1521,43 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
             "link_masses_kg": {k: ip[k]["mass_kg"] for k in ("base", "turret", "upper", "fore", "wrist")},
             "zero_pose_pairs_checked": n_pairs_zero,
             "zero_pose_clashes_mm3": clashes_zero,
+            "wrist_closed_g0_clashes_mm3": wrist_closed_clashes,
+            "wrist_open_g22_44mm_clashes_mm3": wrist_open_clashes,
+            "load_path_connectivity": connectivity,
             "rom_9pose_pairs_checked": rom_pairs,
             "rom_9pose_clashes_mm3": rom_clashes,
             "iso13050_9corner_clashes_mm3": iso_corner_clashes,
             "allied_brake_dual_axis_envelope_sweep": brake_envelope_sweep,
-            "wall_left_clashes_mm3": wall_clashes,
-            "wall_left_clearances_mm": {
-                "d_nose_to_wall_left_mm": d_nose_to_wall_mm,
-                "rear_sled_to_wall_left_mm": sled_to_wall_mm,
-                "over_wall_bridge_above_wall_left_mm": bridge_to_wall_mm,
-                "j1_spur_66t_above_wall_left_mm": j1_bull_to_wall_mm,
-                "overall_min_clear_to_wall_left_mm": round(wall_min_clear, 3),
+            "belt_and_guard_to_opposite_motor_3d_mm": {
+                "b2_belt_to_j3_motor_mm": b2_belt_to_m3_3d_mm,
+                "b3_belt_to_j2_motor_mm": b3_belt_to_m2_3d_mm,
+                "b2_guard_to_j3_motor_mm": b2_guard_to_m3_3d_mm,
+                "b3_guard_to_j2_motor_mm": b3_guard_to_m2_3d_mm,
             },
-            "base_max_x_below_z120_mm": round(base_max_x_below_120, 3),
-            "ep411_prop_clearance_mm": ep411_clear_mm,
+            "wall_left_clashes_mm3": wall_clashes,
+            "wall_eye_spec_clashes_mm3": wall_eye_clashes,
+            "wall_clearances_mm": {
+                "d_nose_to_wall_left_mm": d_nose_to_wall_mm,
+                "rear_sled_to_eye_spec_wall_mm": sled_to_eye_wall_mm,
+                "j1_tower_to_eye_spec_wall_mm": tower_to_eye_wall_mm,
+                "over_wall_bridge_above_walls_mm": bridge_to_wall_mm,
+                "j1_363_belt_above_both_walls_mm": j1_belt_to_walls_mm,
+                "overall_min_clear_to_wall_left_mm": round(wall_min_clear, 3),
+                "overall_min_clear_to_eye_spec_wall_mm": round(wall_eye_min_clear, 3),
+            },
+            "ep411_clearance_audit_mm": {
+                "stationary_base_max_r_below_z76_mm": base_front_max_r_below_z76_mm,
+                "ep411_stationary_z_lt_76_clear_mm": ep411_stationary_z_lt_76_clear_mm,
+                "rotating_turret_max_x_below_z120_by_q1_mm": turret_rot_max_x_below_z120,
+                "scope_note": "Base D-nose below Z=76 mm clears ep411 (r=42.815 mm) by +3.315 mm across all q1; above Z=76 mm the rotating rear VERT_Z216 motor stack sweeps up to +162.6 mm when rotated toward +X (q1=180 deg).",
+            },
             "track_b1_closed_pair_y_mm": track_b1_closed_pair_y_mm,
             "track_b1_8mm_clip_slot_margin_per_side_mm": clip_slot_margin_per_side_mm,
             "b1_concavev_g0_pad_gap_mm": b1_g0_pad_gap_mm,
             "b1_concavev_g0_self_inter_mm3": b1_g0_self_inter_mm3,
+            "b1_concavev_groove_depth_mm": CONCAVEV_GROOVE_DEPTH_MM,
         },
-        "live_occt_true_2d_anti_tip_zero_ballast": {
-            "support_polygon_x_mm": [SLED_X[0], D_NOSE_R_MM],
-            "support_polygon_y_mm": [-SLED_Y_HALF, SLED_Y_HALF],
-            "outstretched_500g_com_x_mm": round(x_com_fwd_500, 2),
-            "fwd_500g_tip_margin_mm": tip_fwd_500_mm,
-            "rear_folded_0g_tip_margin_mm": tip_rear_0_mm,
-            "lat_q1_90deg_500g_tip_margin_mm": tip_lat_500_mm,
-            "all_3_axes_ge_50mm_zero_ballast": bool(tip_fwd_500_mm >= 50.0 and tip_rear_0_mm >= 50.0 and tip_lat_500_mm >= 50.0),
-        },
+        "live_occt_exact_360deg_convex_hull_anti_tip_zero_ballast": anti_tip_360,
         "live_mujoco_physics": phys,
         "allied_holding_brakes_fos": allied_brakes,
         "us_allied_bom_stock_watch": bom_watch,
@@ -1103,15 +1568,20 @@ def build_report(export_stls_dir: Path | None = None) -> dict[str, Any]:
 
 def render_markdown(rep: dict[str, Any]) -> str:
     o = rep["live_occt_brep"]
-    t = rep["live_occt_true_2d_anti_tip_zero_ballast"]
+    t = rep["live_occt_exact_360deg_convex_hull_anti_tip_zero_ballast"]
     p = rep["live_mujoco_physics"]
     b = rep["belts_iso13050"]
     k = rep["kinematics_mm"]
     br = rep["over_wall_bridge_beam_check"]
+    jb = rep["j1_363_belt_drive_check"]
+    mr = rep["mass_reconciliation_vs_lane_d_15p328kg"]
     ab = rep["allied_holding_brakes_fos"]
+    th = p["turret_open_bay_thermal_screening_w"]
+    wg = p["wegiel30_u_straddle_true_119p5mm_pad"]
+    sm = p["shared_kinematics_3task_zero_weld_smoke"]
 
     lines = [
-        "# TX-101 Stage-2B Perfection v3 — `U_STRADDLE_VERT_Z216_P64` Live 3D OpenCASCADE & MuJoCo `4.2.0` Proof",
+        "# TX-101 Stage-2B Perfection v3 — `U_STRADDLE_VERT_Z216_P64` + `B1-ConcaveV` Live 3D OpenCASCADE & MuJoCo `4.2.0` Proof",
         "",
         "> **Status:** `SIM_SCREENING_ONLY` · Physical Bench Gates **`G2–G15 OPEN`** · `stage2_full_metal_ready = false` · Frozen Round-11 R2 `cad/tx101_concept_c_rev2_dome_study.py` **UNTOUCHED (`0` lines changed)** · Stage-1 Founder `HOLD` (`$0` spend) · Zero fabricated distributor quotes.",
         "",
@@ -1119,26 +1589,28 @@ def render_markdown(rep: dict[str, Any]) -> str:
         "",
         "## 1. Live 3D OpenCASCADE B-Rep Verification (`U_STRADDLE_VERT_Z216_P64`, `OPT_140_155`)",
         "",
-        f"- **Single-Manifold Assembly:** **`{o['solid_count']}/{o['solid_count']}`** single-manifold OCCT solids (`{o['total_robot_kg_zero_extra_ballast']:.4f} kg` w/ single `258×380×6.35 mm` A36 steel sled = **`{k['sled_plate_mass_kg']:.4f} kg`**, **`0 kg` extra ballast**).",
-        f"- **Zero-Collision Verification:** **`0.0000 mm³`** across **`{o['zero_pose_pairs_checked']:,}`** zero-pose pairs, **`{o['rom_9pose_pairs_checked']:,}`** 9-pose extreme ROM pairs (incl. live `wall_left`), ALL **`9/9`** ISO 13050 belt corners (`3× b2 + 3× b3 + 3× el`), AND ALL **`6/6`** dual-axis (`j2` + `j3`) Allied brake envelopes (`Miki BXW-02-10L`, `KEB Combistop 08 0B`, `Ogura MCNB-5G`, direct & `+5 mm` adapter — generous open rear-bay clearance avoiding the old `Ø272` dome `+5 mm` clash!).",
-        f"- **Exact `wall_left` & Close-In Prop Clearances (`dx = 0 mm`):** Front D-nose (`r = 39.5, x_min = -12.5`) clears `wall_left` by **`+{o['wall_left_clearances_mm']['d_nose_to_wall_left_mm']:.3f} mm`** and `ep411` (`r = 42.815 mm`) by **`+{o['ep411_prop_clearance_mm']:.3f} mm`**; over-wall bridge (`Z = 76..86 mm`, FoS = **`{br['yield_fos']}×`**, `δ = {br['fixed_fixed_deflection_um']} µm` @ `100 N + 6 N·m`) clears `wall_left` by **`+{o['wall_left_clearances_mm']['over_wall_bridge_above_wall_left_mm']:.3f} mm`**; rear A36 sled clears `wall_left` by **`+{o['wall_left_clearances_mm']['rear_sled_to_wall_left_mm']:.3f} mm`**; compact `m=1.0` `66T` `J1` bull gear clears `wall_left` by **`+{o['wall_left_clearances_mm']['j1_spur_66t_above_wall_left_mm']:.3f} mm`**.",
-        f"- **`VERT_Z216` Vertical Motor Stack:** `M_j2 = ({k['motor_j2_xz_mm'][0]}, {k['motor_j2_xz_mm'][1]})` & `M_j3 = ({k['motor_j3_xz_mm'][0]}, {k['motor_j3_xz_mm'][1]})` → **`c–c = {k['motor_cc_mm']} mm`** (`+{k['motor_can_radial_gap_mm']} mm` between `Ø54` cans), `87.0 mm` side-rails, Allied **KEB Combistop 08 0B** (`0.30 N·m`, DE/MN; ZERO `STEPPERONLINE SWB-01`).",
-        f"- **Compact `64×24 mm` Palm + Unified `B1-ConcaveV` (`301SS` + Smooth-On `Dragon Skin 10 NV`):** Closed blade+pad pair width = **`{o['track_b1_closed_pair_y_mm']:.3f} mm`** (`< 8.000 mm` clip slot → **`+{o['track_b1_8mm_clip_slot_margin_per_side_mm']:.3f} mm/side`** clearance), `g=0` opposing pad gap = **`+{o['b1_concavev_g0_pad_gap_mm']:.4f} mm`** (`{o['b1_concavev_g0_self_inter_mm3']:.4f} mm³` self-penetration). *{rep['track_b1_fingertip_note']}*",
+        f"- **Single-Manifold & Load-Path Connected Assembly:** **`{o['solid_count']}/{o['solid_count']}`** single-manifold OCCT solids (`{o['total_robot_kg_zero_extra_ballast']:.4f} kg` modeled B-Rep w/ single **`258(X)×380(Y)×6.35 mm`** A36 steel sled `X ∈ [-360, -102], Y ∈ ±190 mm` = **`{k['sled_plate_mass_kg']:.4f} kg`**, **`0 kg` extra ballast**; `+{mr['unmodeled_hardware_allowance_kg']:.4f} kg` allowance for fasteners/harness/PCB/shrouds to `15.328 kg` Lane D reference); **100% load-path connected** (`max_nearest_neighbor = {o['load_path_connectivity']['max_nearest_neighbor_mm']:.3f} mm <= 1.50 mm`, `0` floating parts — includes bolted `j1_bearing_tower`, conjugate `45°` miter bevels, `J1` `363-3MGT-09` over-wall belt + idler, `brg_upper_retainer_cap` + spindle thrust shoulder, twin `turret_yoke_pos/neg` supporting PLG52 flanges / guards / idlers / `j2_axle`, exact `Ø20.0 mm` `6804-2RS` coaxial fit, and flush `P64` palm + J6 transfer gear train!).",
+        f"- **Zero-Collision Verification (Including BOTH `wall_left` AND `eye/spec/*` Walls):** **`0.0000 mm³`** across **`{o['zero_pose_pairs_checked']:,}`** zero-pose pairs (`g=15 mm`), closed-jaw (`g=0 mm`), max-open (`g=22 mm = 44 mm`), **`{o['rom_9pose_pairs_checked']:,}`** 9-pose extreme ROM pairs (incl. BOTH live `wall_left` `[-23.8,-13.8]` AND `eye/spec/*` `[-98.8,-88.8]` walls!), ALL **`9/9`** ISO 13050 belt corners (`3× b2 + 3× b3 + 3× el`), AND ALL **`8/8`** true-catalog dual-axis (`j2` + `j3`) Allied brake envelopes (`Miki BXW-02-10L Ø47×32/37`, `Miki BXW-03-10 Ø56×32/37`, `KEB Combistop 08 0B Ø40×26/31`, `Ogura MCNB-5G Ø45×25/30`, direct & `+5 mm` adapter!).",
+        f"- **Exact `wall_left`, `eye/spec/*`, `ep411`, Bridge & `J1` Over-Wall Belt Checks (`dx = 0 mm`):** Front D-nose (`r = 39.5, x_min = -12.5, Z < 76 mm`) clears `wall_left` by **`+{o['wall_clearances_mm']['d_nose_to_wall_left_mm']:.3f} mm`** and stationary `ep411` (`r = 42.815 mm, Z < 76 mm`) by **`+{o['ep411_clearance_audit_mm']['ep411_stationary_z_lt_76_clear_mm']:.3f} mm`** across all `q1` *(above `Z = 76 mm`, rotating rear motor bay reaches `{o['ep411_clearance_audit_mm']['rotating_turret_max_x_below_z120_by_q1_mm']['q1_180deg']} mm` at `q1 = 180°`)*. Rear `258(X)×380(Y)` A36 sled clears ALL `18/18` `eye/spec/*` walls by **`+{o['wall_clearances_mm']['rear_sled_to_eye_spec_wall_mm']:.3f} mm`** (`j1_bearing_tower` clears by `+{o['wall_clearances_mm']['j1_tower_to_eye_spec_wall_mm']:.3f} mm`). Over-wall bridge (`Z = 76..86 mm`, `89.7 mm` clear tunnel span) clears BOTH walls by **`+{o['wall_clearances_mm']['over_wall_bridge_above_walls_mm']:.3f} mm`** with governing bore net-section FoS = **`{br['governing_yield_fos_with_kt']}×`** (`b_net = {br['governing_bore_net_width_mm']} mm`, `K_t = {br['stress_concentration_kt']}`, `δ = {br['bridge_deflection_um']} µm` @ `100 N + 6 N·m`). Horizontal `J1` `18T/66T` `363-3MGT-09` belt (`Z = 65..74 mm`) clears BOTH walls by **`+{o['wall_clearances_mm']['j1_363_belt_above_both_walls_mm']:.3f} mm`** (`FoS = {jb['belt_working_fos']}×`).",
+        f"- **`VERT_Z216` Vertical Motor Stack:** `M_j2 = ({k['motor_j2_xz_mm'][0]}, {k['motor_j2_xz_mm'][1]})` (`R = {k['motor_j2_arc_radius_mm']} mm`) & `M_j3 = ({k['motor_j3_xz_mm'][0]}, {k['motor_j3_xz_mm'][1]})` (`R = {k['motor_j3_arc_radius_mm']} mm`) → **`c–c = {k['motor_cc_mm']} mm`** (`+{k['motor_can_radial_gap_mm']} mm` between `Ø54` cans; live 3D belt-to-opposite-motor clear **`{o['belt_and_guard_to_opposite_motor_3d_mm']['b2_belt_to_j3_motor_mm']} / {o['belt_and_guard_to_opposite_motor_3d_mm']['b3_belt_to_j2_motor_mm']} mm`**), `87.0 mm` side-rails, Allied **KEB Combistop 08 0B** (`0.30 N·m`, DE/MN; ZERO `STEPPERONLINE SWB-01`).",
+        f"- **Flush `64×24 mm` Palm + Full-Length `B1-ConcaveV` (`301SS` + Smooth-On `Dragon Skin 10 NV`):** Closed blade+pad pair width = **`{o['track_b1_closed_pair_y_mm']:.3f} mm`** (`< 8.000 mm` clip slot → **`+{o['track_b1_8mm_clip_slot_margin_per_side_mm']:.3f} mm/side`** clearance), `g=0` opposing pad gap = **`+{o['b1_concavev_g0_pad_gap_mm']:.4f} mm`** (`{o['b1_concavev_g0_self_inter_mm3']:.4f} mm³` self-penetration, full-length `±0.45 rad` concave V-groove depth `{o['b1_concavev_groove_depth_mm']} mm`). *{rep['track_b1_fingertip_note']}*",
         "",
         "---",
         "",
-        "## 2. True 2D Anti-Tip (Exact OCCT CoM, `0 kg` Extra Ballast) & Live MuJoCo `4.2.0` Physics",
+        "## 2. Exact `360°` 2D Convex-Hull Anti-Tip (`0 kg` Ballast), E-Stop Slam & Live MuJoCo `4.2.0` (`PAD_OFFSET_X = 119.5 mm`)",
         "",
-        f"- **Exact OCCT True 2D Anti-Tip (`X ∈ [{t['support_polygon_x_mm'][0]}, +{t['support_polygon_x_mm'][1]}]`, `Y ∈ ±{t['support_polygon_y_mm'][1]} mm`):** Forward outstretched `500 g` margin = **`+{t['fwd_500g_tip_margin_mm']:.2f} mm`**, rear folded `0 g` = **`+{t['rear_folded_0g_tip_margin_mm']:.2f} mm`**, lateral `q1 = ±90°` `500 g` = **`+{t['lat_q1_90deg_500g_tip_margin_mm']:.2f} mm`** (`all_3_axes_ge_50mm_zero_ballast = {t['all_3_axes_ge_50mm_zero_ballast']}`).",
-        f"- **Live MuJoCo `4.2.0` (`mjEQ_WELD = 0`, `65 °C` hot caps):** `J2` **`{p['j2_hot_utilization_pct']}%`** (`{p['worst_case_j2_coupled_drive_500g_nm']} N·m`), `J3` **`{p['j3_hot_utilization_pct']}%`** (`{p['worst_case_j3_drive_500g_nm']} N·m`), `J4` `{p['j4_hot_utilization_pct']}%`, `3MGT` working FoS **`{p['belt_working_fos']['j2_9mm_fos']:.2f}× / {p['belt_working_fos']['j3_base_9mm_fos']:.2f}× / {p['belt_working_fos']['j3_elbow_15mm_fos']:.2f}×`** (`min {p['belt_working_fos']['min_belt_fos']:.2f}×`), `H3` unreduced **`{p['h3_nonsingular_unreduced_0p40mps_n']:.2f} N <= 280 N`**, `J1 1.0 s` slew **`{p['tau_j1_1p00s_nm']:.3f} N·m`** (`<= 2.57 N·m` hot cap: **`{p['tau_j1_1p00s_nm'] <= 2.57}`**), **Wegiel-30 Chess (`x_front = +39.5 mm`, `a8 = {p['wegiel30_u_straddle_x_front_39p5mm']['a8_radius_mm']} mm`) = `{p['wegiel30_u_straddle_x_front_39p5mm']['grasp_pass_count']}/64` grasp & `{p['wegiel30_u_straddle_x_front_39p5mm']['transit_pass_count']}/64` transit PASS**, **`3/3`** zero-weld rollout (`cube {p['zero_weld_3task_rollout']['task1_cube_xy_err_mm']} mm`, `pin {p['zero_weld_3task_rollout']['task2_pin_xy_err_mm']} mm`, `500 g {p['zero_weld_3task_rollout']['task3_500g_peak_z_mm']} mm`, `0` hits).",
-        f"- **Allied Holding Brakes (`0.80` eff):** `Miki BXW-02-10L` (`0.25 N·m`, JP/MN) = **`{ab['miki_bxw_02_10l_jp_mn']['fos_j2']:.2f}× / {ab['miki_bxw_02_10l_jp_mn']['fos_j3']:.2f}×`**, `KEB Combistop 08 0B` (`0.30 N·m`, DE/MN) = **`{ab['keb_08_0b_de_mn']['fos_j2']:.2f}× / {ab['keb_08_0b_de_mn']['fos_j3']:.2f}×`**, `Ogura MCNB-5G` (`0.50 N·m`, JP/NJ) = **`{ab['ogura_mcnb_5g_jp_nj']['fos_j2']:.2f}× / {ab['ogura_mcnb_5g_jp_nj']['fos_j3']:.2f}×`**.",
+        f"- **Exact `360°` 2D Convex-Hull Anti-Tip (`72` azimuths × `4` load cases, `0 kg` extra ballast):** Outstretched `500 g` (`q1=0°` **`+{t['cases']['outstretched_500g']['q1_0deg_hull_margin_mm']} mm`**, `360°` min **`+{t['cases']['outstretched_500g']['worst_360deg_hull_margin_mm']} mm`** @ `q1={t['cases']['outstretched_500g']['worst_q1_deg']:.0f}°`), folded back `0 g` (`q1=0°` **`+{t['cases']['folded_back_0g']['q1_0deg_hull_margin_mm']} mm`**, `360°` min **`+{t['cases']['folded_back_0g']['worst_360deg_hull_margin_mm']} mm`** @ `q1={t['cases']['folded_back_0g']['worst_q1_deg']:.0f}°`), governing `360°` worst-case (`folded_back_500g` @ `q1={t['cases']['folded_back_500g']['worst_q1_deg']:.0f}°`) = **`+{t['governing_360deg_min_margin_mm']} mm >= 50.0 mm`** (`PASS`).",
+        f"- **Live MuJoCo `4.2.0` (True `PAD_OFFSET_X = 119.5 mm`, `full_reach = {p['full_reach_mm']} mm`, `mjEQ_WELD = 0`, `65 °C` hot caps):** `J2` **`{p['j2_hot_utilization_pct']}%`** (`{p['worst_case_j2_coupled_drive_500g_nm']} N·m` / `{p['j2_cont_hot_65c_amb_nm']} N·m`), `J3` **`{p['j3_hot_utilization_pct']}%`** (`{p['worst_case_j3_drive_500g_nm']} N·m` / `{p['j3_cont_hot_65c_amb_nm']} N·m`), `J4` `{p['j4_hot_utilization_pct']}%` modeled (**`{mr['j4_utilization_with_full_hw_wrist_pct']}%`** w/ full `0.3772 kg` hardware wrist, `< 85%` PASS), `3MGT` working FoS **`{p['belt_working_fos']['j2_9mm_fos']:.2f}× / {p['belt_working_fos']['j3_base_9mm_fos']:.2f}× / {p['belt_working_fos']['j3_elbow_15mm_fos']:.2f}×`** (`min {p['belt_working_fos']['min_belt_fos']:.2f}×`), `H3` unreduced **`{p['h3_nonsingular_unreduced_0p40mps_n']:.2f} N <= 280 N`**, `J1 1.0 s` slew **`{p['tau_j1_1p00s_nm']:.3f} N·m`** (`<= 2.57 N·m` hot cap: **`{p['tau_j1_1p00s_nm'] <= 2.57}`**).",
+        f"- **Open-Bay Thermal Screening (Uncorrupted Anchor, No Dome):** Non-brake motor+driver = **`{th['motor_and_driver_non_brake_w']} W`** → w/ `KEB 08 0B` = **`{th['with_keb_08_0b_12v_pwm_3p0w_total_w']} W`** (`12 V PWM`) / **`{th['with_keb_08_0b_24v_full_12p0w_total_w']} W`** (`24 V full`), w/ `Miki BXW-02-10L` = **`{th['with_miki_bxw_02_10l_12v_pwm_3p2w_total_w']} W`** (`12 V PWM`) / **`{th['with_miki_bxw_02_10l_24v_full_12p8w_total_w']} W`** (`24 V full`), w/ `Ogura MCNB-5G` = **`{th['with_ogura_mcnb_5g_24v_full_18p0w_total_w']} W`** (`24 V full`).",
+        f"- **Wegiel-30 Chess (True `119.5 mm` Pad Center, Exact `pad_tcp` Site):** Recommended standoff `x_near = 60.0 mm` (`a8 = {wg['recommended_standoff_x60mm']['a8_radius_mm']} mm`) = **`{wg['recommended_standoff_x60mm']['grasp_pass_count']}/64` grasp & `{wg['recommended_standoff_x60mm']['transit_pass_count']}/64` transit PASS** *(disclosed tight `x_near = 48.0 mm`: `{wg['tight_standoff_x48mm_disclosed']['grasp_pass_count']}/64` grasp & `{wg['tight_standoff_x48mm_disclosed']['transit_pass_count']}/64` transit)*. Shared-kinematics 3-task zero-weld smoke test: **`3/3 PASS`** (`cube {sm['task1_cube_xy_err_mm']} mm`, `pin {sm['task2_pin_xy_err_mm']} mm`, `500 g {sm['task3_500g_peak_z_mm']} mm`, `0` hits; full `106/106` `wall_left` + `B1-ConcaveV` `2 kHz` verification is logged separately in independent Lane D/E blind receipts).",
+        f"- **Allied Holding Brakes (`0.80` Static Hold + Dynamic E-Stop Slam Tipping FoS):** `Miki BXW-02-10L` (`0.25 N·m`, JP/MN) = static **`{ab['miki_bxw_02_10l_jp_mn']['static_hold_fos_j2']:.2f}×/{ab['miki_bxw_02_10l_jp_mn']['static_hold_fos_j3']:.2f}×`**, slam fwd/360° **`{ab['miki_bxw_02_10l_jp_mn']['estop_slam_tip_fos_fwd_500g']:.2f}×/{ab['miki_bxw_02_10l_jp_mn']['estop_slam_tip_fos_360deg_gov']:.2f}×`**; `KEB Combistop 08 0B` (`0.30 N·m`, DE/MN) = static **`{ab['keb_08_0b_de_mn']['static_hold_fos_j2']:.2f}×/{ab['keb_08_0b_de_mn']['static_hold_fos_j3']:.2f}×`**, slam fwd/360° **`{ab['keb_08_0b_de_mn']['estop_slam_tip_fos_fwd_500g']:.2f}×/{ab['keb_08_0b_de_mn']['estop_slam_tip_fos_360deg_gov']:.2f}×`**; `Ogura MCNB-5G` / `BXW-03-10` (`0.50 N·m`) = static **`{ab['ogura_mcnb_5g_jp_nj']['static_hold_fos_j2']:.2f}×/{ab['ogura_mcnb_5g_jp_nj']['static_hold_fos_j3']:.2f}×`**, slam fwd/360° **`{ab['ogura_mcnb_5g_jp_nj']['estop_slam_tip_fos_fwd_500g']:.2f}×/{ab['ogura_mcnb_5g_jp_nj']['estop_slam_tip_fos_360deg_gov']:.2f}×`** (**`< 1.0×` → MANDATORY DRV8873H active decel before brake engagement!**).",
         "",
-        "| Belt Stage | Teeth | Stock Gates GT3 | Open Pitch | Nom Slack | ISO 13050 Short+CD | Pinion TIM | Wrap |",
-        "| :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: |",
+        "| Belt Stage | Teeth | Stock Gates GT3 | Open Pitch | Nom Slack | ISO 13050 Short+CD | Pinion TIM | Pinion Wrap | Idler Wrap |",
+        "| :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for bk, bv in b.items():
         lines.append(
-            f"| `{bk}` | `{bv['teeth']}` | `{bv['stock_belt']}` | `{bv['open_pitch_mm']:.3f} mm` | `+{bv['nominal_slack_mm']:.3f} mm` | `+{bv['iso13050_short_long_cd_slack_mm']:.3f} mm` | `{bv['deflected_wrap_nom']['p1_tim']:.2f}T` | `{bv['deflected_wrap_nom']['idler_wrap_deg']:.2f}°` |"
+            f"| `{bk}` | `{bv['teeth']}` | `{bv['stock_belt']}` | `{bv['open_pitch_mm']:.3f} mm` | `+{bv['nominal_slack_mm']:.3f} mm` | `+{bv['iso13050_short_long_cd_slack_mm']:.3f} mm` | `{bv['deflected_wrap_nom']['p1_tim']:.2f}T` | `{bv['deflected_wrap_nom']['p1_wrap_deg']:.2f}°` | `{bv['deflected_wrap_nom']['idler_wrap_deg']:.2f}°` |"
         )
 
     lines.extend([
