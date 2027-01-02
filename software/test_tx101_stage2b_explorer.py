@@ -45,10 +45,11 @@ def test_stage2b_explorer_bit_exact_zero_cdn_and_no_xss_sinks() -> None:
     assert "SIM_SCREENING_ONLY" in html and "G2-G15 OPEN" in html
 
 
-def test_stage2b_explorer_live_node_math_parity_and_security() -> None:
+def test_stage2b_explorer_live_node_math_parity_and_security(tmp_path: Path) -> None:
     if shutil.which("node") is None:
         pytest.skip("node not installed")
-    js = _extract_script(OUT_HTML.read_text(encoding="utf-8"))
+    html = OUT_HTML.read_text(encoding="utf-8")
+    js = _extract_script(html)
     j6 = json.loads(J6_JSON.read_text(encoding="utf-8"))
     a01 = json.loads(A01_JSON.read_text(encoding="utf-8"))
     zvd = json.loads(ZVD_JSON.read_text(encoding="utf-8"))
@@ -58,6 +59,9 @@ const assert = require("assert");
 const vm = require("vm");
 const fs = require("fs");
 const src = fs.readFileSync(process.argv[1], "utf8");
+const html = fs.readFileSync(process.argv[5], "utf8");
+
+// --- Part A: Pure solver parity & security hardening ---
 const mod = { exports: {} };
 vm.runInNewContext(src, { module: mod, exports: mod.exports, Math, Number, Object, Array, JSON, RegExp, String, Boolean, RangeError });
 const api = mod.exports;
@@ -115,18 +119,184 @@ assert.throws(() => api.computePlg52PinionWalls(20, "bad"), RangeError);
 assert.throws(() => api.computeZvdStoMetrics(0, 3.0, 0.07, 0.06), RangeError);
 assert.throws(() => api.computeJ6GuideMechanics(1.5, 49, 70, 0, 0.88, false), RangeError);
 assert.throws(() => api.computeWearSockShunt(-1, 0.4, 0.5, 150), RangeError);
-console.log("STAGE2B_EXPLORER_NODE_PARITY_OK");
+
+// --- Part B: Full Mock-DOM DOMContentLoaded + Preset + Tab + Export Runtime Verification ---
+function makeNode(tag, id, initVal) {
+  const classes = new Set();
+  const listeners = Object.create(null);
+  const attrs = Object.create(null);
+  const children = [];
+  const node = {
+    tagName: tag.toUpperCase(),
+    id: id || "",
+    value: initVal !== undefined ? String(initVal) : "",
+    checked: false,
+    textContent: "",
+    className: "",
+    dataset: Object.create(null),
+    width: 520,
+    height: 320,
+    children,
+    classList: {
+      add: (c) => classes.add(c),
+      remove: (c) => classes.delete(c),
+      toggle: (c, force) => (force === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : (force ? classes.add(c) : classes.delete(c))),
+      contains: (c) => classes.has(c),
+    },
+    get firstChild() { return children[0] || null; },
+    appendChild(ch) { children.push(ch); return ch; },
+    removeChild(ch) { const i = children.indexOf(ch); if (i >= 0) children.splice(i, 1); return ch; },
+    setAttribute(k, v) { attrs[k] = String(v); },
+    getAttribute(k) { return attrs[k]; },
+    addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
+    dispatch(ev) { for (const fn of (listeners[ev] || [])) fn({ target: node }); },
+    click() { node.dispatch("click"); },
+    getContext() {
+      return {
+        clearRect() {}, beginPath() {}, arc() {}, stroke() {}, fill() {},
+        setLineDash() {}, fillRect() {}, strokeRect() {}, fillText() {},
+        moveTo() {}, lineTo() {},
+      };
+    },
+  };
+  return node;
+}
+
+function collectText(node) {
+  let out = node.textContent || "";
+  for (const ch of node.children) out += " " + collectText(ch);
+  return out;
+}
+
+const byId = Object.create(null);
+// Parse all id="..." elements from the real generated HTML + initial values for selects/inputs
+const tagRe = /<(input|select|section|table|div|span|p|canvas|button)\b([^>]*)>/gi;
+let m;
+while ((m = tagRe.exec(html)) !== null) {
+  const tag = m[1].toLowerCase();
+  const attrStr = m[2];
+  const idM = /\bid="([^"]+)"/.exec(attrStr);
+  if (!idM) continue;
+  const valM = /\bvalue="([^"]*)"/.exec(attrStr);
+  byId[idM[1]] = makeNode(tag, idM[1], valM ? valM[1] : "");
+}
+// Set initial selected values for <select> elements from HTML <option ... selected>
+const selRe = /<select\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/select>/gi;
+while ((m = selRe.exec(html)) !== null) {
+  const selId = m[1];
+  const body = m[2];
+  const optSel = /<option\b[^>]*value="([^"]+)"[^>]*\bselected\b/i.exec(body) || /<option\b[^>]*value="([^"]+)"/i.exec(body);
+  if (optSel && byId[selId]) byId[selId].value = optSel[1];
+}
+
+const navButtons = [];
+const navRe = /<button\b[^>]*class="tab-btn[^"]*"[^>]*data-tab="([^"]+)"[^>]*>/gi;
+while ((m = navRe.exec(html)) !== null) {
+  const b = makeNode("button", "");
+  b.dataset.tab = m[1];
+  navButtons.push(b);
+}
+const tabSections = ["t1", "t2", "t3", "t4"].map((id) => byId[id]);
+
+const storage = Object.create(null);
+const downloads = [];
+const docListeners = Object.create(null);
+const bodyNode = makeNode("body", "body");
+const mockDoc = {
+  body: bodyNode,
+  getElementById(id) {
+    assert(byId[id], "Missing DOM element id in generated HTML: " + id);
+    return byId[id];
+  },
+  querySelectorAll(sel) {
+    if (sel === "nav button") return navButtons;
+    if (sel === "section.tab") return tabSections;
+    return [];
+  },
+  createElement(tag) { return makeNode(tag, ""); },
+  addEventListener(ev, fn) { (docListeners[ev] = docListeners[ev] || []).push(fn); },
+};
+
+const mockMod = { exports: {} };
+const mockWin = {
+  localStorage: {
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null),
+    setItem: (k, v) => { storage[k] = String(v); },
+  },
+};
+class MockBlob {
+  constructor(parts, opts) { this.text = parts.join(""); this.type = (opts && opts.type) || ""; }
+}
+const mockURL = {
+  createObjectURL(blob) { downloads.push(blob); return "blob:mock-" + downloads.length; },
+  revokeObjectURL() {},
+};
+
+vm.runInNewContext(src, {
+  module: mockMod,
+  exports: mockMod.exports,
+  document: mockDoc,
+  window: mockWin,
+  Blob: MockBlob,
+  URL: mockURL,
+  Math, Number, Object, Array, JSON, RegExp, String, Boolean, RangeError,
+});
+assert((docListeners.DOMContentLoaded || []).length === 1, "DOMContentLoaded handler not registered");
+docListeners.DOMContentLoaded[0]();
+
+// Assert zero "undefined" or "NaN" rendered across all populated DOM nodes
+for (const [id, node] of Object.entries(byId)) {
+  const txt = collectText(node);
+  assert(!/\bundefined\b/.test(txt), "Rendered 'undefined' inside #" + id + ": " + txt);
+  assert(!/\bNaN\b/.test(txt), "Rendered 'NaN' inside #" + id + ": " + txt);
+}
+
+// Assert all 4 tabs' tables and checklist rendered non-empty & accurate
+for (const tid of ["tblCandidates", "tblZvdBench", "tblJ6Summary", "tblSockSummary", "tblTactile", "tblBoltCycles"]) {
+  assert(byId[tid].children.length >= 2, "Table #" + tid + " missing thead/tbody");
+  assert(byId[tid].children[1].children.length >= 2, "Table #" + tid + " tbody too few rows");
+}
+const tacTxt = collectText(byId.tblTactile);
+assert(tacTxt.includes("0.80 mm") && tacTxt.includes("1.818 mm"), "Tab 4 tactile metrics missing: " + tacTxt);
+assert(tacTxt.includes("PASS") && !tacTxt.includes("FAIL"), "Tab 4 tasks should render PASS, got: " + tacTxt);
+assert.strictEqual(byId.chkList.children.length, 8, "Expected 8 Stage-2B checklist items");
+assert(byId.chkCount.textContent.includes("0 / 8"), "Expected initial 0 / 8 checklist count");
+
+// Exercise ZVD preset switching (verify exact 94.1 and 102.4 STO floors)
+assert(collectText(byId.kpiZvd).includes(">= 102.4 N*m/rad"), "Default A01-20T ZVD floor mismatch: " + collectText(byId.kpiZvd));
+byId.selZvdVar.value = "rev211";
+byId.selZvdVar.dispatch("change");
+assert(collectText(byId.kpiZvd).includes(">= 94.1 N*m/rad"), "C-Rev2.11 ZVD floor mismatch: " + collectText(byId.kpiZvd));
+
+// Exercise Wear-Sock W3 preset (verify exact SSOT 86.52% shunt & -1.40 mm gap)
+byId.selSockPreset.value = "w3";
+byId.selSockPreset.dispatch("change");
+const sockKpiTxt = collectText(byId.kpiSock);
+assert(sockKpiTxt.includes("86.52%") && sockKpiTxt.includes("-1.40 mm"), "W3 preset SSOT mismatch: " + sockKpiTxt);
+
+// Exercise Guide preset switching (mgn7h_tip 21.8 mm)
+byId.selGuidePreset.value = "mgn7h_tip";
+byId.selGuidePreset.dispatch("change");
+assert(byId.valLbrg.textContent === "21.8 mm", "MGN7H L_brg mismatch: " + byId.valLbrg.textContent);
+
+// Exercise CSV & JSON exports + Reset
+byId.btnExpCsv.click();
+byId.btnExpJson.click();
+byId.btnResetChk.click();
+assert.strictEqual(downloads.length, 2, "Expected 2 downloads (CSV + JSON)");
+assert(downloads[0].text.includes("S2B-01") && downloads[0].text.includes("S2B-08"), "CSV export incomplete");
+const parsedJson = JSON.parse(downloads[1].text);
+assert.strictEqual(parsedJson.checked.length, 8, "JSON export should contain 8 checklist items");
+
+console.log("STAGE2B_EXPLORER_NODE_PARITY_AND_DOM_OK");
 """
-    tmp_js = REPO_ROOT / "tools" / "rev211-stage2b-explorer" / "_tmp_check.js"
-    try:
-        tmp_js.write_text(js, encoding="utf-8")
-        proc = subprocess.run(
-            ["node", "-e", harness, str(tmp_js), json.dumps(j6), json.dumps(a01), json.dumps(zvd)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert proc.returncode == 0, f"Node parity failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
-        assert "STAGE2B_EXPLORER_NODE_PARITY_OK" in proc.stdout
-    finally:
-        tmp_js.unlink(missing_ok=True)
+    tmp_js = tmp_path / "stage2b_explorer_check.js"
+    tmp_js.write_text(js, encoding="utf-8")
+    proc = subprocess.run(
+        ["node", "-e", harness, str(tmp_js), json.dumps(j6), json.dumps(a01), json.dumps(zvd), str(OUT_HTML)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"Node parity/DOM failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    assert "STAGE2B_EXPLORER_NODE_PARITY_AND_DOM_OK" in proc.stdout

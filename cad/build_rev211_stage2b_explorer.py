@@ -226,7 +226,7 @@ footer {{ max-width: 1320px; margin: 0 auto; padding: 0 20px 24px; font-size: 0.
           </select>
         </div>
         <div class="ctrl"><label for="slKth">Elbow Belt Stiffness K_theta (N*m/rad)</label><span id="valKth" style="font-family:var(--mono)"></span><input id="slKth" type="range" min="60" max="320" step="2" value="160" /></div>
-        <div class="ctrl"><label for="slTau3">Static J3 Elbow Torque (N*m)</label><span id="valTau3" style="font-family:var(--mono)"></span><input id="slTau3" type="range" min="1.5" max="4.5" step="0.05" value="3.22" /></div>
+        <div class="ctrl"><label for="slTau3">Static J3 Elbow Torque (N*m)</label><span id="valTau3" style="font-family:var(--mono)"></span><input id="slTau3" type="range" min="1.5" max="4.5" step="0.001" value="3.216" /></div>
         <div class="ctrl"><label for="slZeta">Modal Damping Ratio zeta (BENCH_TBD)</label><span id="valZeta" style="font-family:var(--mono)"></span><input id="slZeta" type="range" min="0.02" max="0.20" step="0.01" value="0.06" /></div>
         <div class="kpi-row" id="kpiZvd"></div>
       </div>
@@ -256,7 +256,7 @@ footer {{ max-width: 1320px; margin: 0 auto; padding: 0 20px 24px; font-size: 0.
           </select>
         </div>
         <div class="ctrl"><label for="slMu">Guide Friction mu</label><span id="valMu" style="font-family:var(--mono)"></span><input id="slMu" type="range" min="0.004" max="0.35" step="0.002" value="0.08" /></div>
-        <div class="ctrl"><label for="slLbrg">Bearing / Rail Ball-Track Span L_brg (mm)</label><span id="valLbrg" style="font-family:var(--mono)"></span><input id="slLbrg" type="range" min="13.5" max="49.0" step="0.5" value="49.0" /></div>
+        <div class="ctrl"><label for="slLbrg">Bearing / Rail Ball-Track Span L_brg (mm)</label><span id="valLbrg" style="font-family:var(--mono)"></span><input id="slLbrg" type="range" min="13.5" max="49.0" step="0.1" value="49.0" /></div>
         <div class="ctrl"><label for="slLarm">Cantilever Lever Arm L_arm (mm)</label><span id="valLarm" style="font-family:var(--mono)"></span><input id="slLarm" type="range" min="45.0" max="75.0" step="1.0" value="50.0" /></div>
         <div class="ctrl"><label for="slSeal">Seal Preload Drag per Carriage (N, BENCH_TBD)</label><span id="valSeal" style="font-family:var(--mono)"></span><input id="slSeal" type="range" min="0.0" max="1.0" step="0.05" value="0.0" /></div>
         <div class="ctrl"><label for="slEta">Gear-Train Efficiency eta (BENCH_TBD)</label><span id="valEta" style="font-family:var(--mono)"></span><input id="slEta" type="range" min="0.75" max="0.95" step="0.01" value="0.88" /></div>
@@ -268,11 +268,11 @@ footer {{ max-width: 1320px; margin: 0 auto; padding: 0 20px 24px; font-size: 0.
         <div class="ctrl"><label for="selSockPreset">Wear-Skin Preset</label><span id="valSockPreset" style="font-family:var(--mono)"></span>
           <select id="selSockPreset">
             <option value="w1" selected>W1 Shore-50A Silicone Sock (E=2.2 MPa, t_f=0.40, t_s=0.50 mm)</option>
-            <option value="w2">W2 Die-Cut PSA Friction Strip (E=0 MPa shunt, t_f=0.35, t_s=0.00 mm)</option>
-            <option value="w3">W3 Rigid TPU-95A Snap Cartridge (E=35.0 MPa, t_f=0.60, t_s=0.80 mm — FALSIFIED)</option>
+            <option value="w2">W2 Die-Cut PSA Friction Strip (E=3.0 MPa, t_f=0.35, t_s=0.00 mm — zero side shunt)</option>
+            <option value="w3">W3 Rigid TPU-95A Snap Cartridge (E=60.0 MPa, t_f=1.00, t_s=1.20 mm — FALSIFIED)</option>
           </select>
         </div>
-        <div class="ctrl"><label for="slE">Elastomer Young's Modulus E (MPa)</label><span id="valE" style="font-family:var(--mono)"></span><input id="slE" type="range" min="0.0" max="35.0" step="0.2" value="2.2" /></div>
+        <div class="ctrl"><label for="slE">Elastomer Young's Modulus E (MPa)</label><span id="valE" style="font-family:var(--mono)"></span><input id="slE" type="range" min="0.0" max="65.0" step="0.2" value="2.2" /></div>
         <div class="ctrl"><label for="slTf">Front Pad Wall Thickness t_f (mm)</label><span id="valTf" style="font-family:var(--mono)"></span><input id="slTf" type="range" min="0.20" max="1.00" step="0.05" value="0.40" /></div>
         <div class="ctrl"><label for="slTs">Side Web Thickness t_s (mm; 0 = open PSA strip)</label><span id="valTs" style="font-family:var(--mono)"></span><input id="slTs" type="range" min="0.0" max="1.20" step="0.05" value="0.50" /></div>
         <div class="ctrl"><label for="slKpad">G11-FTO Pad Flexure Stiffness k_pad (N/mm, BENCH_TBD)</label><span id="valKpad" style="font-family:var(--mono)"></span><input id="slKpad" type="range" min="50" max="300" step="5" value="150" /></div>
@@ -282,6 +282,8 @@ footer {{ max-width: 1320px; margin: 0 auto; padding: 0 20px 24px; font-size: 0.
     <div class="card">
       <h2>Committed J6 Guide &amp; Wear-Sock SSOT Comparison</h2>
       <div style="overflow-x:auto;"><table id="tblJ6Summary"></table></div>
+      <h3>Committed &lt;30 s Tactile Wear-Sock SSOT Comparison (2.35 mm Pad Span + 13 mm Toe)</h3>
+      <div style="overflow-x:auto;"><table id="tblSockSummary"></table></div>
     </div>
   </section>
 
@@ -672,7 +674,7 @@ function initApp() {{
     const zeta = Number(document.getElementById("slZeta").value);
     document.getElementById("valZvdVar").textContent = v;
     document.getElementById("valKth").textContent = k + " N*m/rad";
-    document.getElementById("valTau3").textContent = tau.toFixed(2) + " N*m";
+    document.getElementById("valTau3").textContent = tau.toFixed(3) + " N*m";
     document.getElementById("valZeta").textContent = zeta.toFixed(2);
     const r = computeZvdStoMetrics(k, tau, j3LinkI, zeta);
     renderKpis(document.getElementById("kpiZvd"), [
@@ -685,7 +687,7 @@ function initApp() {{
   }}
   document.getElementById("selZvdVar").addEventListener("change", () => {{
     const v = document.getElementById("selZvdVar").value;
-    document.getElementById("slTau3").value = v === "rev211" ? "2.95" : "3.22";
+    document.getElementById("slTau3").value = v === "rev211" ? "2.954" : "3.216";
     updateZvd();
   }});
   ["slKth", "slTau3", "slZeta"].forEach((id) => document.getElementById(id).addEventListener("input", updateZvd));
@@ -751,8 +753,8 @@ function initApp() {{
 
   const sockPresets = {{
     w1: [2.2, 0.40, 0.50, 150],
-    w2: [0.0, 0.35, 0.00, 150],
-    w3: [35.0, 0.60, 0.80, 150],
+    w2: [3.0, 0.35, 0.00, 150],
+    w3: [60.0, 1.00, 1.20, 150],
   }};
   function updateSock() {{
     const e = Number(document.getElementById("slE").value);
@@ -788,7 +790,7 @@ function initApp() {{
     g.force_loss_hysteresis_pct.toFixed(1) + "%",
     g.tau_16t_input_eta88_nm.toFixed(4) + " N*m",
     g.max_pinch_at_0p16nm_eta88_n.toFixed(2) + " N/jaw",
-    {{ text: g.exceeds_20pct_hyst_g13_trigger || g.exceeds_20pct_hysteresis_g13_trigger ? "ESCALATE" : "OK", cls: g.exceeds_20pct_hysteresis_g13_trigger ? "bad-txt" : "ok-txt" }}
+    {{ text: g.exceeds_20pct_hysteresis_g13_trigger ? "ESCALATE" : "OK", cls: g.exceeds_20pct_hysteresis_g13_trigger ? "bad-txt" : "ok-txt" }}
   ]);
   renderTable(document.getElementById("tblJ6Summary"), [
     {{ label: "Regime" }}, {{ label: "mu", num: true }}, {{ label: "L_brg / L_arm", num: true }},
@@ -796,16 +798,32 @@ function initApp() {{
     {{ label: "Max Pinch @ 0.16 N*m", num: true }}, {{ label: "G13 Trigger" }}
   ], j6Rows);
 
+  const sockRows = DATA.j6.wear_sock_options.map((opt) => [
+    opt.option_id,
+    opt.youngs_modulus_mpa.toFixed(1) + " MPa",
+    opt.front_wall_mm.toFixed(2) + " / " + opt.side_wall_mm.toFixed(2) + " mm",
+    opt.force_shunt_attenuation_pct.toFixed(2) + "%",
+    opt.uncompensated_egg_2p23n_err_n.toFixed(3) + " N",
+    (opt.retrofit_closed_gap_raw_mm >= 0 ? "+" : "") + opt.retrofit_closed_gap_raw_mm.toFixed(2) + " mm",
+    opt.est_swap_time_pair_s.toFixed(0) + " s",
+    {{ text: opt.overall_recommended ? "RECOMMENDED" : "FALSIFIED", cls: opt.overall_recommended ? "ok-txt" : "bad-txt" }}
+  ]);
+  renderTable(document.getElementById("tblSockSummary"), [
+    {{ label: "Wear-Skin Option" }}, {{ label: "E (MPa)", num: true }}, {{ label: "t_f / t_s", num: true }},
+    {{ label: "Load Shunt", num: true }}, {{ label: "Egg Err", num: true }},
+    {{ label: "Retrofit Gap", num: true }}, {{ label: "Swap", num: true }}, {{ label: "Verdict" }}
+  ], sockRows);
+
   // Tab 4 Tactile & Checklist
-  const t9 = DATA.tactile.tasks.task_9_perturbed_miss_and_recover;
-  const t10 = DATA.tactile.tasks.task_10_vision_touch_bolt_driving;
+  const t9 = DATA.tactile.tasks.find((t) => t.task === "task_9_perturbed_miss_and_recover");
+  const t10 = DATA.tactile.tasks.find((t) => t.task === "task_10_vision_touch_bolt_driving");
   document.getElementById("tacNote").textContent =
     DATA.tactile.engine + " | " + DATA.tactile.passed + "/" + DATA.tactile.total + " PASS | mjEQ_WELD = 0 | Saucer hits = 0 | " + t10.cycle_coupling_and_cam_over_note;
   renderTable(document.getElementById("tblTactile"), [
     {{ label: "Task" }}, {{ label: "Key Metrics (SIM_SCREENING_ONLY)" }}, {{ label: "Welds", num: true }}, {{ label: "Verdict" }}
   ], [
-    ["Task 9: Perturbed Miss-and-Recover", "Stale 30.5 mm offset -> empty-jaw miss detected (0.0/0.0 N @ 4.6 mm) -> re-observed -> " + t9.attempt2_pad_forces_n[0].toFixed(2) + "/" + t9.attempt2_pad_forces_n[1].toFixed(2) + " N grasp -> lift " + t9.peak_lift_z_mm.toFixed(1) + " mm -> place err " + t9.place_xy_err_mm.toFixed(2) + " mm (R_zz=" + t9.upright_rzz.toFixed(4) + ")", String(t9.mjEQ_WELD_active), {{ text: t9.pass ? "PASS" : "FAIL", cls: "ok-txt" }}],
-    ["Task 10: Vision+Touch Multi-Turn Hex Bolt", "18.0 mm hex on M14x2.0 screw joint (0.045 N*m / 0.025 N*m*s/rad) -> 3/3 tactile 180° J5 cycles -> " + t10.cumulative_rotation_deg.toFixed(1) + "° & " + t10.cumulative_thread_advance_mm.toFixed(3) + " mm net advance (kinematic " + t10.kinematic_expected_advance_mm.toFixed(3) + " mm; sag baseline " + t10.post_settle_gravity_sag_baseline_mm.toFixed(4) + " mm)", String(t10.mjEQ_WELD_active), {{ text: t10.pass ? "PASS" : "FAIL", cls: "ok-txt" }}],
+    ["Task 9: Perturbed Miss-and-Recover", "Stale 30.5 mm offset -> empty-jaw miss detected (0.0/0.0 N @ 4.6 mm) -> re-observed -> " + t9.attempt2_pad_forces_n[0].toFixed(2) + "/" + t9.attempt2_pad_forces_n[1].toFixed(2) + " N grasp -> lift " + t9.peak_lift_z_mm.toFixed(1) + " mm -> place err " + t9.final_xy_err_mm.toFixed(2) + " mm (R_zz=" + t9.upright_rzz.toFixed(4) + ")", String(t9.mjEQ_WELD_active), {{ text: t9.passed ? "PASS" : "FAIL", cls: t9.passed ? "ok-txt" : "bad-txt" }}],
+    ["Task 10: Vision+Touch Multi-Turn Hex Bolt", "18.0 mm hex on M14x2.0 screw joint (0.045 N*m / 0.025 N*m*s/rad) -> 3/3 tactile 180° J5 cycles -> " + t10.cumulative_rotation_deg.toFixed(1) + "° & " + t10.cumulative_thread_advance_mm.toFixed(3) + " mm net advance (kinematic " + t10.kinematic_expected_advance_mm.toFixed(3) + " mm; sag baseline " + t10.post_settle_gravity_sag_baseline_mm.toFixed(4) + " mm)", String(t10.mjEQ_WELD_active), {{ text: t10.passed ? "PASS" : "FAIL", cls: t10.passed ? "ok-txt" : "bad-txt" }}],
   ]);
   renderTable(document.getElementById("tblBoltCycles"), [
     {{ label: "Cycle", num: true }}, {{ label: "Pad R/L (N)", num: true }}, {{ label: "J5 Delta", num: true }},
@@ -881,6 +899,7 @@ if (typeof document !== "undefined" && document.addEventListener) {{
 if (typeof module !== "undefined" && module.exports) {{
   module.exports = {{
     DATA,
+    initApp,
     safeLoadStorageObj,
     csvCell,
     computePlg52PinionWalls,
