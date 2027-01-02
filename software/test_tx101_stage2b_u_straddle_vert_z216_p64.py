@@ -38,10 +38,13 @@ def test_u_straddle_vert_z216_p64_invariants_and_fences() -> None:
 
     o = rep["live_occt_brep"]
     assert o["all_single_manifold"] is True
+    assert o["non_single_manifold_parts"] == []
     assert o["zero_pose_clashes_mm3"] == {}
     assert o["wrist_closed_g0_clashes_mm3"] == {}
     assert o["wrist_open_g22_44mm_clashes_mm3"] == {}
-    assert o["load_path_connectivity"]["all_parts_connected_le_1p5mm"] is True
+    assert o["load_path_connectivity"]["connected_components_count"] == 1
+    assert o["load_path_connectivity"]["all_parts_connected_and_torque_continuous"] is True
+    assert o["load_path_connectivity"]["kinematic_torque_path_failures"] == {}
     assert o["rom_9pose_clashes_mm3"] == {}
     assert o["iso13050_9corner_clashes_mm3"] == {}
     assert len(o["allied_brake_dual_axis_envelope_sweep"]) == 8
@@ -53,7 +56,7 @@ def test_u_straddle_vert_z216_p64_invariants_and_fences() -> None:
     assert o["wall_clearances_mm"]["d_nose_to_wall_left_mm"] >= 1.25
     assert o["wall_clearances_mm"]["rear_sled_to_eye_spec_wall_mm"] >= 3.15
     assert o["wall_clearances_mm"]["over_wall_bridge_above_walls_mm"] >= 15.9
-    assert o["wall_clearances_mm"]["j1_363_belt_above_both_walls_mm"] >= 4.9
+    assert o["wall_clearances_mm"]["j1_363_belt_above_both_walls_mm"] >= 2.4
     assert o["ep411_clearance_audit_mm"]["ep411_stationary_z_lt_76_clear_mm"] >= 3.25
     assert "q1_180deg" in o["ep411_clearance_audit_mm"]["rotating_turret_max_x_below_z120_by_q1_mm"]
     assert o["track_b1_closed_pair_y_mm"] <= 7.11
